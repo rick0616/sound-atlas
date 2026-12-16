@@ -12,6 +12,7 @@ import SinoKorean from './topics/SinoKorean';
 import Fillers from './topics/Fillers';
 import SpeechLevels from './topics/SpeechLevels';
 import Reduplicated from './topics/Reduplicated';
+import Dialects from './topics/Dialects';
 import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
@@ -89,6 +90,13 @@ export const korean: LanguageModule = {
       native: '첩어 형용사 · 의태어',
       summary: '韓文最傳神的感官疊字：바삭바삭하다、쫄깃쫄깃하다、촉촉하다、말랑말랑하다、울퉁불퉁하다、알록달록하다、두근두근하다…從母音陰陽調和、子音三階強弱到吃播口感、觸感、視覺與情緒一次掌握。',
       Component: Reduplicated,
+    },
+    {
+      id: 'dialects',
+      title: '南韓各地區方言與腔調',
+      native: '사투리 · 지역 방언',
+      summary: '首爾、慶尚（釜山・大邱）、全羅、忠清、江原與濟州語六大方言區：中世聲調、-나/-노 疑問分工、招牌語尾（-유、-잉、-드래요、-마씸）、同句六區對照與方言假朋友。',
+      Component: Dialects,
     },
   ],
   externalLinks: (text) => [

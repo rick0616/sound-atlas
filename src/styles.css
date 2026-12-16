@@ -468,3 +468,11 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
   .rc-texture { background: #1d3427; color: #7fd1a0; }
   .rc-feeling { background: #2c233d; color: #c3a8f5; }
 }
+
+/* ---------- dialects */
+.dialect-meta {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 0.45rem 0.75rem; font-size: 0.9rem;
+}
+.dialect-std { font-size: 0.86rem; color: var(--accent); }
+.dialect-vocab { margin-top: 0.3rem; }

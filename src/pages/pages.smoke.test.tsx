@@ -57,7 +57,7 @@ describe('pages render without crashing', () => {
     '/ko/vocab/false-friends', '/ko/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
-    '/ko/topics/speech-levels', '/ko/topics/reduplicated',
+    '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
     '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
@@ -115,6 +115,16 @@ describe('pages render without crashing', () => {
     for (const token of [
       '바삭바삭하다', '쫄깃쫄깃하다', '울퉁불퉁하다', '알록달록하다',
       '싱숭생숭하다', '동글동글하다', '둥글둥글하다', '바삭빠사카다', '들쑹날쑤카다',
+    ]) {
+      expect(html).toContain(token);
+    }
+  });
+
+  it('dialects topic renders all 6 dialect regions, comparison table, and false friends', () => {
+    const html = render('/ko/topics/dialects');
+    for (const token of [
+      '경상도', '전라도', '충청도', '강원도', '제주어',
+      '억수로', '거시기', '폭싹 속았수다', '괜찮아유', '어디 가노',
     ]) {
       expect(html).toContain(token);
     }
