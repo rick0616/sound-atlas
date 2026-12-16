@@ -12,6 +12,7 @@ import Tools from './Tools';
 import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
+import Notebook from './Notebook';
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -39,6 +40,8 @@ function render(path: string) {
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
+          <Route path="notebook" element={<Notebook />} />
+          <Route path="notebook/:id" element={<Notebook />} />
         </Routes>
       </WordPanelProvider>
     </MemoryRouter>,
@@ -54,7 +57,7 @@ describe('pages render without crashing', () => {
     '/ko/vocab/false-friends', '/ko/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean',
-    '/ko/cards', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -87,5 +90,11 @@ describe('pages render without crashing', () => {
     expect(html).toContain('ctx-word on');
     expect(html).toContain('在學校讀書');
     expect(html).toContain('查詢詞源與聯想詞中');
+  });
+
+  it('notebook receive and missing pages', () => {
+    expect(render('/notebook/receive')).toContain('等待 vid-translate');
+    expect(render('/notebook/missing')).toContain('找不到這則筆記');
+    expect(render('/notebook')).toContain('還沒有筆記');
   });
 });
