@@ -15,6 +15,10 @@ export interface WordEntry {
   /** Optional hand-written pronunciation (overrides the analyser in lists). */
   pron?: string;
   tags?: string[];
+  /** Sentence or lyric line the word was clicked in (example sentence for cards). */
+  context?: string;
+  /** Where `context` comes from, e.g. "NMIXX – 노래 제목". */
+  source?: string;
 }
 
 export interface Letter {
@@ -115,6 +119,38 @@ export interface ExternalLink {
   url: string;
 }
 
+/** One piece of a word: 사랑했어 = 사랑하 (stem) + 았어 (ending). */
+export interface MorphPart {
+  text: string;
+  role: 'stem' | 'particle' | 'ending' | 'contraction';
+  /** What the piece does, in Traditional Chinese. */
+  label: string;
+  /** Grammar point that explains this piece. */
+  grammarId?: string;
+}
+
+/** Best-effort "what is this word" for a surface form found in running text. */
+export interface WordExplanation {
+  surface: string;
+  /** Dictionary form, e.g. 사랑하다 for 사랑했어. */
+  lemma: string;
+  gloss?: string;
+  /** 名詞 / 動詞 / 形容詞 / 副詞 / 代名詞 ... */
+  pos?: string;
+  parts: MorphPart[];
+  /** 'dict': stem found in the built-in dictionary; 'guess': split by pattern only. */
+  confidence: 'dict' | 'guess';
+  /** Words written together without a space (보고싶어 = 보고 + 싶어). */
+  segments?: WordExplanation[];
+}
+
+/** A grammar point spotted in a sentence (may span several words). */
+export interface GrammarHit {
+  grammarId: string;
+  /** The words that triggered it, e.g. "보고 싶어". */
+  match: string;
+}
+
 export interface LanguageTool {
   id: string;
   title: string;
@@ -135,6 +171,10 @@ export interface LanguageModule {
   examplesForLetter(letterId: string): LetterExampleSet[];
   words: WordEntry[];
   analyze?: (text: string) => Analysis;
+  /** Split a word from real text (lyrics) into stem + particles/endings, best guess first. */
+  explain?: (word: string) => WordExplanation[];
+  /** Grammar points used in a sentence (lyrics line). */
+  grammarIn?: (sentence: string) => GrammarHit[];
   rules: Rule[];
   grammar: GrammarPoint[];
   tools: LanguageTool[];

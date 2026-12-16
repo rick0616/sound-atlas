@@ -7,6 +7,8 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
+import { SpeakButton } from './Speak';
+import { WordExplain } from './WordExplain';
 
 interface Open { lang: LanguageModule; word: WordEntry }
 const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() => {});
@@ -37,6 +39,16 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
           ) : (
             <div className="spelled">{open.word.text}</div>
           )}
+          <WordExplain lang={open.lang} text={open.word.text} onNavigate={() => setOpen(null)} />
+          {open.word.context ? (
+            <div className="drawer-context">
+              <SpeakButton text={open.word.context} lang={open.lang.ttsLang} />
+              <div>
+                <div lang={open.lang.code}>{open.word.context}</div>
+                {open.word.source ? <small className="muted">— {open.word.source}</small> : null}
+              </div>
+            </div>
+          ) : null}
           <div className="drawer-foot">
             {open.lang.analyze ? (
               <Link to={`/${open.lang.code}/lookup?q=${encodeURIComponent(open.word.text)}`} onClick={() => setOpen(null)}>

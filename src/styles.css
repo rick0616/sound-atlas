@@ -194,3 +194,85 @@ th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .drawer-gloss { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.2rem; padding-right: 2rem; }
 .drawer-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ---------- word explanation (drawer) */
+.explain { margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px dashed var(--line); font-size: 0.93rem; }
+.explain-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.explain-lemma { font-size: 1.15rem; }
+.explain-gloss { color: var(--ink); }
+.explain-parts { list-style: none; padding: 0; margin: 0.5rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.part { display: inline-flex; gap: 0.4rem; align-items: baseline; border: 1px solid var(--line); border-radius: 8px; padding: 0.1rem 0.55rem; }
+.part b { font-weight: 600; }
+.part span, .part a { font-size: 0.85rem; }
+.part-stem b { color: var(--accent); }
+.part-ending b, .part-particle b { color: var(--warm); }
+.explain-alts { margin-top: 0.45rem; font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.badge.warn { color: var(--warm); border-color: var(--warm); }
+.badge.ok { color: var(--accent); border-color: var(--accent); }
+.drawer-context { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.7rem; padding: 0.5rem 0.7rem; background: var(--accent-soft); border-radius: 10px; }
+.drawer { max-height: calc(100vh - 2rem); overflow: auto; }
+
+/* ---------- lyrics */
+.tabs { display: flex; gap: 0.3rem; margin: 1rem 0; }
+.tabs button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0.3rem 0.9rem; }
+.tabs button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.lyrics-search { flex-wrap: wrap; }
+.lyrics-search input { min-width: 12rem; }
+.small-print { font-size: 0.85rem; margin-top: -0.4rem; }
+.results { list-style: none; padding: 0; margin: 1rem 0; }
+.results li { display: flex; gap: 1rem; align-items: flex-start; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.result-main { flex: 1; min-width: 0; }
+.result-tags { display: flex; gap: 0.3rem; margin: 0.2rem 0; }
+.result-tags .badge { margin-left: 0; }
+.result-preview { color: var(--muted); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.result-full { white-space: pre-wrap; font: inherit; font-size: 0.9rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem 0.8rem; max-height: 22rem; overflow: auto; }
+.result-actions { display: flex; gap: 0.4rem; }
+.result-actions button, .paste .primary { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 0.3rem 0.8rem; }
+button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+.paste { max-width: 46em; }
+.paste-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.field textarea {
+  font: inherit; font-size: 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); resize: vertical;
+}
+.song-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.song-head h1 { margin-bottom: 0; }
+.song-head p { margin: 0.1rem 0 0; }
+.song-tools { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; font-size: 0.9rem; }
+.song-tools label { display: inline-flex; gap: 0.3rem; align-items: center; cursor: pointer; }
+.link-button { border: 0; background: none; color: var(--accent); padding: 0; }
+.link-button.danger { color: var(--warm); }
+.hint { font-size: 0.88rem; }
+.lyrics { margin: 1rem 0 2rem; }
+.stanza-gap { height: 1.1rem; }
+.lyric-section { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; margin: 0.8rem 0 0.2rem 3.6rem; }
+.lyric { border-radius: 10px; padding: 0.15rem 0.3rem; }
+.lyric.open { background: var(--panel); box-shadow: var(--shadow); margin: 0.4rem 0; padding: 0.4rem 0.5rem; }
+.lyric-main { display: flex; gap: 0.35rem; align-items: flex-start; }
+.lyric-toggle { border: 0; background: none; color: var(--muted); width: 1.3rem; padding: 0.35rem 0 0; }
+.lyric .speak { padding: 0.1rem 0.45rem; font-size: 0.8rem; margin-top: 0.3rem; }
+.speak-spacer { display: inline-block; width: 2rem; }
+.lyric-body { flex: 1; min-width: 0; }
+.lyric-words { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 0.15rem; font-size: 1.2rem; line-height: 1.4; }
+.lyric-plain { padding: 0.1rem 0.15rem; color: var(--muted); }
+.lyric-word {
+  display: inline-flex; flex-direction: column; align-items: center; border: 0; background: none; color: var(--ink);
+  padding: 0.1rem 0.2rem; border-radius: 6px; font-size: inherit; line-height: inherit;
+}
+.lyric-word:hover { background: var(--accent-soft); }
+.lyric-word .g { font-size: 0.62rem; color: var(--muted); line-height: 1.2; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lyric-word.unknown .w { text-decoration: underline dotted var(--muted); text-underline-offset: 4px; }
+.lyric-pron { color: var(--warm); font-size: 0.95rem; padding-left: 0.2rem; }
+.lyric-roman { font-family: ui-monospace, Menlo, monospace; color: var(--muted); font-size: 0.85rem; padding-left: 0.2rem; }
+.lyric-note { font-size: 0.9rem; color: var(--accent); padding-left: 0.2rem; }
+.lyric-detail { margin: 0.6rem 0 0.3rem 3.6rem; }
+.lyric-detail .analysis { box-shadow: none; }
+.lyric-detail .pron { font-size: 1.3rem; }
+.line-grammar ul { margin: 0.2rem 0; padding-left: 1.2rem; font-size: 0.92rem; }
+.line-links { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.6rem 0; font-size: 0.9rem; }
+.vocab .chip small { white-space: nowrap; }
+@media (max-width: 820px) {
+  .lyric-section, .lyric-detail { margin-left: 0; }
+  .paste-meta { grid-template-columns: 1fr; }
+}

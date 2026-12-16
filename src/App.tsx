@@ -13,6 +13,7 @@ import Lookup from './pages/Lookup';
 import Rules from './pages/Rules';
 import Grammar from './pages/Grammar';
 import Tools from './pages/Tools';
+import Lyrics from './pages/Lyrics';
 
 function RateControl() {
   const [rate, set] = useState(getRate());
@@ -64,6 +65,7 @@ function Layout() {
         ...(mod.analyze ? [['lookup', '發音查詢']] : []),
         ...(mod.rules.length ? [['rules', '音變規則']] : []),
         ...(mod.grammar.length ? [['grammar', '文法']] : []),
+        ...(mod.analyze ? [['lyrics', '歌詞']] : []),
         ...(mod.tools.length ? [['tools', '工具']] : []),
       ]
     : [];
@@ -119,6 +121,8 @@ export default function App() {
             <Route path=":lang/rules/:id" element={<Rules />} />
             <Route path=":lang/grammar" element={<Grammar />} />
             <Route path=":lang/grammar/:id" element={<Grammar />} />
+            <Route path=":lang/lyrics" element={<Lyrics />} />
+            <Route path=":lang/lyrics/:id" element={<Lyrics />} />
             <Route path=":lang/tools" element={<Tools />} />
             <Route path="*" element={<p className="empty">找不到這一頁。<Link to="/">回首頁</Link></p>} />
           </Route>
