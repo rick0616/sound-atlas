@@ -470,6 +470,39 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 }
 
 /* ---------- dialects */
+.dialect-explorer { max-width: 52em; }
+.dialect-layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 720px) { .dialect-layout { grid-template-columns: 1fr; } }
+.dialect-map-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.dialect-map { width: 100%; max-width: 240px; height: auto; display: block; }
+.dialect-map-caption { margin: 0; text-align: center; line-height: 1.4; }
+.dialect-detail { display: grid; gap: 0.7rem; min-width: 0; }
+.map-region-group { cursor: pointer; outline: none; }
+.map-region { stroke: var(--panel); stroke-width: 2; stroke-linejoin: round; transition: fill 0.15s, filter 0.15s; }
+.r-seoul .map-region { fill: #dce6f5; }
+.r-gangwon .map-region { fill: #dceee3; }
+.r-chungcheong .map-region { fill: #f5ebd2; }
+.r-jeolla .map-region { fill: #eadff5; }
+.r-gyeongsang .map-region { fill: #f5dfd8; }
+.r-jeju .map-region { fill: #d8eeee; }
+.map-region-group:hover .map-region,
+.map-region-group:focus-visible .map-region { filter: brightness(0.93); stroke: var(--accent); stroke-width: 2.2; }
+.map-region-group.on .map-region { fill: var(--accent); stroke: var(--panel); stroke-width: 2.2; }
+.map-label { font-size: 11px; font-weight: 700; fill: var(--ink); pointer-events: none; user-select: none; }
+.map-region-group.on .map-label { fill: #ffffff; }
+.map-ridge { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.75; pointer-events: none; }
+.map-sea { font-size: 9.5px; fill: var(--muted); opacity: 0.65; pointer-events: none; user-select: none; }
+@media (prefers-color-scheme: dark) {
+  .r-seoul .map-region { fill: #253449; }
+  .r-gangwon .map-region { fill: #22382c; }
+  .r-chungcheong .map-region { fill: #3c331e; }
+  .r-jeolla .map-region { fill: #322640; }
+  .r-gyeongsang .map-region { fill: #402721; }
+  .r-jeju .map-region { fill: #1f3939; }
+  .map-region-group:hover .map-region,
+  .map-region-group:focus-visible .map-region { filter: brightness(1.18); }
+  .map-region-group.on .map-label { fill: #141416; }
+}
 .dialect-meta {
   background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
   padding: 0.45rem 0.75rem; font-size: 0.9rem;

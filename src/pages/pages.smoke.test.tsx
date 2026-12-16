@@ -125,6 +125,7 @@ describe('pages render without crashing', () => {
     for (const token of [
       '경상도', '전라도', '충청도', '강원도', '제주어',
       '억수로', '거시기', '폭싹 속았수다', '괜찮아유', '어디 가노',
+      '南韓六大方言區互動地圖', 'aria-pressed="true"', 'map-region-group r-gyeongsang on',
     ]) {
       expect(html).toContain(token);
     }

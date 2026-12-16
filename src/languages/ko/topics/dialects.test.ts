@@ -8,6 +8,7 @@ import {
   SAME_SENTENCE,
   type DialectRegionId,
 } from './dialects';
+import { MAP_REGIONS, MAP_VIEWBOX } from './KoreaDialectMap';
 
 const isCleanKorean = (s: string) =>
   s.trim().length > 0 && [...s].every((ch) => ch === ' ' || !!decompose(ch));
@@ -67,6 +68,22 @@ describe('Korean regional dialects data', () => {
     ];
     for (const [phrase, pron] of expected) {
       expect(pronounce(phrase), `${phrase} → ${pron}`).toBe(pron);
+    }
+  });
+
+  it('defines SVG map geometry for every dialect region inside viewBox bounds', () => {
+    const dataIds = new Set(DIALECT_REGIONS.map((r) => r.id));
+    const mapIds = new Set(MAP_REGIONS.map((r) => r.id));
+    expect(mapIds).toEqual(dataIds);
+    expect(MAP_REGIONS.length).toBe(6);
+
+    for (const r of MAP_REGIONS) {
+      expect(r.path.trim().startsWith('M '), `${r.id} path start`).toBe(true);
+      expect(r.lines.length, `${r.id} label lines`).toBeGreaterThanOrEqual(1);
+      expect(r.lx).toBeGreaterThan(0);
+      expect(r.lx).toBeLessThan(MAP_VIEWBOX.width);
+      expect(r.ly).toBeGreaterThan(0);
+      expect(r.ly).toBeLessThan(MAP_VIEWBOX.height);
     }
   });
 });
