@@ -69,6 +69,12 @@ export default function Grammar() {
                 <Link to={`/${lang.code}/topics/fillers`}>「口語填充詞與連接詞」</Link>。
               </p>
             ) : null}
+            {lang.articles.some((a) => a.id === 'speech-levels') ? (
+              <p className="muted">
+                不確定什麼時候該用 반말（半語）還是 존댓말（敬語）、何時加 -(으)시-，見專題
+                <Link to={`/${lang.code}/topics/speech-levels`}>「半語與敬語使用時機」</Link>。
+              </p>
+            ) : null}
             {categories.map((c) => (
               <div key={c}>
                 <h3>{c}</h3>

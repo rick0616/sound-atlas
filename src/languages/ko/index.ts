@@ -10,6 +10,7 @@ import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
 import Fillers from './topics/Fillers';
+import SpeechLevels from './topics/SpeechLevels';
 import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
@@ -73,6 +74,13 @@ export const korean: LanguageModule = {
       native: '담화표지 · 접속부사',
       summary: '韓國人聊天、看韓劇和綜藝天天聽到的語氣詞、緩衝詞與連接詞：근데、그니까、막、약간、있잖아、어쨌든、진짜…附書面／口語縮約、語氣差異、實際發音與例句。',
       Component: Fillers,
+    },
+    {
+      id: 'speech-levels',
+      title: '半語與敬語使用時機',
+      native: '반말 · 존댓말 · 높임법',
+      summary: '什麼時候用 합니다／해요／반말？怎麼切換半語（말 놓기）、何時加 -(으)시- 與敬語詞彙（드시다、주무시다、계시다），以及職場、長輩、同齡、陌生人與網路留言的實戰判斷與地雷。',
+      Component: SpeechLevels,
     },
   ],
   externalLinks: (text) => [

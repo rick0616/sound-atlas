@@ -115,6 +115,7 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
         <p>
           <b>怎麼用：</b>點任何韓文字（或藍底虛線詞）可以聽發音並看音變拆解；點例句左邊的 🔊 可聽整句朗讀，
           點右邊「看發音」會跳到發音查詢頁看整句的連音與音變過程。
+          不確定什麼場合該用半語還是敬語，見<Link to={`/${lang.code}/topics/speech-levels`}>〈半語與敬語使用時機〉</Link>。
         </p>
       </div>
 
