@@ -125,4 +125,18 @@ describe('pages render without crashing', () => {
     expect(render('/notebook/missing')).toContain('找不到這則筆記');
     expect(render('/notebook')).toContain('還沒有筆記');
   });
+
+  it('sino-korean renders clickable audio readings and phonetic guide', () => {
+    const html = render('/ko/topics/sino-korean');
+    expect(html).toContain('免背 IPA 音標速查表');
+    expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('教育部真人音檔');
+    expect(html).toContain('粵語「學」hok6');
+  });
+
+  it('kanji-on renders clickable Middle Chinese readings and collapsible guide', () => {
+    const html = render('/ja/topics/kanji-on');
+    expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('展開音標表');
+  });
 });

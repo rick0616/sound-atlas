@@ -265,6 +265,23 @@ td.big, .big { font-size: 1.35rem; }
 @media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
 .chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 button.card { color: inherit; background: var(--panel); cursor: pointer; }
+.audio-word.busy { opacity: 0.65; cursor: progress; }
+.audio-wait { color: var(--muted); font-size: 0.8em; }
+.audio-legend {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 0.65rem 1rem; margin: 0.9rem 0; font-size: 0.9rem;
+  display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; align-items: center; justify-content: space-between;
+}
+.audio-legend p { margin: 0; }
+.guide-box {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 1rem 1.2rem; margin: 1.2rem 0; box-shadow: var(--shadow);
+}
+.guide-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; }
+.guide-body { margin-top: 0.9rem; }
+.guide-tabs { margin-bottom: 0.8rem; }
+.guide-ex { display: inline-flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; }
+.guide-pill { padding: 0.05rem 0.35rem; border-radius: 6px; background: var(--bg); }
 
 /* ---------- dictionary, context, cards */
 .small { font-size: 0.85rem; }

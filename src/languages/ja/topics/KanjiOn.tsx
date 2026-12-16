@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
+import { speakMandarin } from '../../../core/phoneticSynth';
 import { InlineWord } from '../../../components/WordChip';
+import { AudioWord, McWord, PhoneticGuide } from '../../../components/PhoneticGuide';
 import { CODAS, KO_JA, ON_FEATURES, ON_ROWS, type Ex, type OnReading } from './kanjiOn';
 
 const enc = encodeURIComponent;
@@ -63,7 +65,7 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
       </p>
 
       <h2>吳音 vs 漢音 vs 唐音</h2>
-      <p className="muted">點一個規律，表格只留下相關的字；點例詞可以聽日語發音。</p>
+      <p className="muted">點一個規律，表格只留下相關的字；點例詞、中古擬音、華語或韓語都可以聽發音（中古漢語為瀏覽器語音模擬）。</p>
       <div className="chips">
         <button type="button" className={`chip ${tag === null ? 'on' : ''}`} onClick={() => setTag(null)}><b>全部</b></button>
         {ON_FEATURES.map((f) => (
@@ -82,7 +84,7 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
         <table>
           <thead>
             <tr>
-              <th>字</th><th>中古漢語<br /><small className="muted">Baxter</small></th>
+              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・模擬</small></th>
               <th>吳音</th><th>漢音</th><th>唐音</th><th>韓</th><th>華語</th><th>查</th>
             </tr>
           </thead>
@@ -90,12 +92,16 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
             {rows.map((r) => (
               <tr key={r.ch}>
                 <td className="big">{r.ch}</td>
-                <td className="mono">{r.mc}</td>
+                <td className="mono"><McWord mc={r.mc} /></td>
                 <Cell lang={lang} r={r.go} />
                 <Cell lang={lang} r={r.kan} />
                 <Cell lang={lang} r={r.to} />
                 <td className="big">{kw(r.ko, r.ch)}</td>
-                <td>{r.cmn}</td>
+                <td>
+                  <AudioWord onPlay={() => speakMandarin(r.ch)} title={`華語「${r.ch}」`}>
+                    {r.cmn}
+                  </AudioWord>
+                </td>
                 <td>
                   <a href={`https://en.wiktionary.org/wiki/${enc(r.ch)}#Japanese`} target="_blank" rel="noreferrer" style={{ marginRight: '0.4rem' }}>Wiktionary</a>
                   <a href={`https://jisho.org/search/${enc(r.ch)}%20%23kanji`} target="_blank" rel="noreferrer">Jisho</a>
@@ -176,6 +182,9 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
           韓 {kw('약속', '約束')}／日 {jw('約束', 'やくそく')}。
         </p>
       </div>
+
+      <h2>看不懂中古擬音？</h2>
+      <PhoneticGuide defaultTab="mc" collapsible defaultOpen={false} />
 
       <h2>延伸閱讀</h2>
       <ul>

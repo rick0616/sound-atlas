@@ -1,7 +1,16 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
+import { hasVoiceFor, onVoicesChanged } from '../../../core/tts';
+import { jaRomajiToKana } from '../../../core/phonetics';
+import {
+  speakCantonese,
+  speakJapaneseKana,
+  speakMandarin,
+  speakTaiwanese,
+} from '../../../core/phoneticSynth';
 import { InlineWord } from '../../../components/WordChip';
+import { AudioWord, McWord, PhoneticGuide } from '../../../components/PhoneticGuide';
 import { HUNMIN_INITIALS, MULTI_READINGS, SINO_FEATURES, SINO_ROWS } from './sino';
 
 const enc = encodeURIComponent;
@@ -10,6 +19,8 @@ export const hanjaLinks = (ch: string) => [
   { label: 'Wiktionary', url: `https://en.wiktionary.org/wiki/${enc(ch)}#Chinese` },
   { label: '韻典網', url: `https://ytenx.org/zim?dzih=${enc(ch)}` },
   { label: '漢典', url: `https://www.zdic.net/hant/${enc(ch)}` },
+  { label: '教育部台語', url: `https://sutian.moe.edu.tw/zh-hant/tshiau/?lui=tai_su&tsha=${enc(ch)}` },
+  { label: '粵音資料', url: `https://jyut.net/query?q=${enc(ch)}` },
 ];
 
 function Readings({ lang, ko, gloss }: { lang: LanguageModule; ko: string; gloss: string }) {
@@ -26,6 +37,25 @@ function Readings({ lang, ko, gloss }: { lang: LanguageModule; ko: string; gloss
   );
 }
 
+function JaRomajiReadings({ ja, ch }: { ja: string; ch: string }) {
+  const parts = ja.split('/');
+  return (
+    <>
+      {parts.map((p, k) => (
+        <Fragment key={p}>
+          {k ? '／' : null}
+          <AudioWord
+            onPlay={() => speakJapaneseKana(jaRomajiToKana(p))}
+            title={`日語「${ch}」音讀 ${jaRomajiToKana(p)}`}
+          >
+            {p}
+          </AudioWord>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 function HanjaLookup({ lang }: { lang: LanguageModule }) {
   const [q, setQ] = useState('學');
   const chars = [...new Set([...q].filter((c) => /\p{Script=Han}/u.test(c)))].slice(0, 8);
@@ -33,24 +63,61 @@ function HanjaLookup({ lang }: { lang: LanguageModule }) {
     <div className="tool-card converter">
       <h3 style={{ margin: 0 }}>查一個漢字的中古音</h3>
       <label className="field">
-        <span>輸入漢字（繁簡皆可）。表裡有的字直接顯示，其他字給你外部辭典連結。</span>
+        <span>輸入漢字（繁簡皆可）。表裡有的字直接顯示並可點擊發音，其他字給你外部辭典連結。</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 學、韓國、音樂" />
       </label>
       {chars.map((c) => {
         const row = SINO_ROWS.find((r) => r.ch === c);
+        const multi = !row ? MULTI_READINGS.find((m) => m.ch === c) : undefined;
         return (
           <div key={c} className="row" style={{ flexWrap: 'wrap', gap: '0.8rem' }}>
             <span className="big">{c}</span>
             {row ? (
               <span>
-                中古 <span className="mono">{row.mc}</span>{'　'}韓 <Readings lang={lang} ko={row.ko} gloss={row.gloss} />
-                {'　'}日 {row.ja}{'　'}台 {row.nan}{'　'}華 {row.cmn}{'　'}粵 {row.yue}
+                中古 <McWord mc={row.mc} className="mono" />{'　'}
+                韓 <Readings lang={lang} ko={row.ko} gloss={row.gloss} />{'　'}
+                日 <JaRomajiReadings ja={row.ja} ch={row.ch} />{'　'}
+                台{' '}
+                <AudioWord
+                  onPlay={() => speakTaiwanese(row.ch, row.nan, row.nanAudio)}
+                  title={`台語「${row.ch}」${row.nan}${row.nanAudio ? '（教育部真人音檔）' : '（語音模擬）'}`}
+                >
+                  {row.nan}
+                </AudioWord>
+                {'　'}
+                華{' '}
+                <AudioWord onPlay={() => speakMandarin(row.ch)} title={`華語「${row.ch}」`}>
+                  {row.cmn}
+                </AudioWord>
+                {'　'}
+                粵{' '}
+                <AudioWord
+                  onPlay={() => speakCantonese(row.ch, row.yue)}
+                  title={`粵語「${row.ch}」${row.yue}`}
+                  className="mono"
+                >
+                  {row.yue}
+                </AudioWord>
+              </span>
+            ) : multi ? (
+              <span>
+                {multi.readings.map(([ko, mc, sense], k) => (
+                  <Fragment key={ko}>
+                    {k ? '； ' : null}
+                    {sense}：中古 <McWord mc={mc} className="mono" /> ／ 韓{' '}
+                    <InlineWord lang={lang} text={ko} gloss={`${c}：${sense}`} />
+                  </Fragment>
+                ))}
               </span>
             ) : (
               <span className="muted">不在下面的表裡：</span>
             )}
             <span className="ext-links">
-              {hanjaLinks(c).map((l) => <a key={l.label} href={l.url} target="_blank" rel="noreferrer">{l.label}</a>)}
+              {hanjaLinks(c).map((l) => (
+                <a key={l.label} href={l.url} target="_blank" rel="noreferrer">
+                  {l.label}
+                </a>
+              ))}
             </span>
           </div>
         );
@@ -61,6 +128,12 @@ function HanjaLookup({ lang }: { lang: LanguageModule }) {
 
 export default function SinoKorean({ lang }: { lang: LanguageModule }) {
   const [tag, setTag] = useState<string | null>(null);
+  const [guideOpen, setGuideOpen] = useState(true);
+  const [, bumpVoices] = useState(0);
+  useEffect(() => onVoicesChanged(() => bumpVoices((n) => n + 1)), []);
+
+  const hasYue = hasVoiceFor('zh-HK');
+  const hasCmn = hasVoiceFor('zh-TW');
   const feature = SINO_FEATURES.find((f) => f.id === tag);
   const rows = tag ? SINO_ROWS.filter((r) => r.tags.includes(tag)) : SINO_ROWS;
   const w = (text: string, gloss?: string) => <InlineWord lang={lang} text={text} gloss={gloss} />;
@@ -98,11 +171,33 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         </div>
       ) : null}
 
+      <div className="audio-legend">
+        <p className="muted">
+          <b>點表格任一欄都能聽：</b>
+          中古漢語為瀏覽器語音模擬（初次點擊需載入引擎約 1 秒）；
+          台語優先用教育部辭典真人音檔（缺檔改模擬）；
+          粵語{hasYue ? '使用系統粵語語音' : '使用瀏覽器粵語模擬'}；
+          華語{hasCmn ? '使用系統中文語音' : '使用瀏覽器模擬'}。
+        </p>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            setGuideOpen(true);
+            setTimeout(() => {
+              document.getElementById('phonetic-guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 0);
+          }}
+        >
+          看不懂音標？跳到對照表 ↓
+        </button>
+      </div>
+
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>字</th><th>中古漢語<br /><small className="muted">Baxter</small></th><th>韓</th>
+              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・模擬</small></th><th>韓</th>
               <th>日 音讀<br /><small className="muted">吳／漢</small></th><th>台語 文讀</th><th>華語</th><th>粵語</th><th>查</th>
             </tr>
           </thead>
@@ -110,12 +205,30 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
             {rows.map((r) => (
               <tr key={r.ch}>
                 <td className="big">{r.ch}</td>
-                <td className="mono">{r.mc}</td>
+                <td className="mono"><McWord mc={r.mc} /></td>
                 <td className="big"><Readings lang={lang} ko={r.ko} gloss={r.gloss} /></td>
-                <td>{r.ja}</td>
-                <td>{r.nan}</td>
-                <td>{r.cmn}</td>
-                <td className="mono">{r.yue}</td>
+                <td><JaRomajiReadings ja={r.ja} ch={r.ch} /></td>
+                <td>
+                  <AudioWord
+                    onPlay={() => speakTaiwanese(r.ch, r.nan, r.nanAudio)}
+                    title={`台語「${r.ch}」${r.nan}${r.nanAudio ? '（教育部真人音檔）' : '（語音模擬）'}`}
+                  >
+                    {r.nan}
+                  </AudioWord>
+                </td>
+                <td>
+                  <AudioWord onPlay={() => speakMandarin(r.ch)} title={`華語「${r.ch}」`}>
+                    {r.cmn}
+                  </AudioWord>
+                </td>
+                <td className="mono">
+                  <AudioWord
+                    onPlay={() => speakCantonese(r.ch, r.yue)}
+                    title={`粵語「${r.ch}」${r.yue}${hasYue ? '' : '（語音模擬）'}`}
+                  >
+                    {r.yue}
+                  </AudioWord>
+                </td>
                 <td>
                   {hanjaLinks(r.ch).slice(0, 2).map((l) => (
                     <a key={l.label} href={l.url} target="_blank" rel="noreferrer" style={{ marginRight: '0.4rem', whiteSpace: 'nowrap' }}>{l.label}</a>
@@ -191,7 +304,7 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
                 <tr key={m.ch + ko}>
                   {k === 0 ? <td rowSpan={m.readings.length} className="big">{m.ch}</td> : null}
                   <td className="big">{w(ko, `${m.ch}：${sense}`)}</td>
-                  <td className="mono">{mc}</td>
+                  <td className="mono"><McWord mc={mc} /></td>
                   <td>{sense}</td>
                   <td>{w(ex)}</td>
                 </tr>
@@ -201,18 +314,20 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>怎麼讀擬音</h2>
+      <h2>怎麼讀擬音與音標</h2>
+      <PhoneticGuide
+        defaultTab="mc"
+        collapsible
+        open={guideOpen}
+        onOpenChange={setGuideOpen}
+      />
       <ul>
         <li>
-          表中用的是 <b>Baxter（1992）</b>的轉寫：它比較像一種「記錄《切韻》音類的拼法」，不完全是實際音值。
-          <span className="mono">X</span> 表示上聲、<span className="mono">H</span> 表示去聲、沒標的是平聲或入聲（-p -t -k）；
-          <span className="mono">'</span> 是影母（喉塞音）、<span className="mono">ny</span> 是日母、<span className="mono">ng</span> 是疑母。
+          擬音是學術推測，各家（高本漢、王力、鄭張尚芳、潘悟雲、unt、Baxter）不同；Wiktionary 與韻典網可對照多家擬音與《廣韻》反切。
         </li>
         <li>
-          其他常見擬音：高本漢、王力、鄭張尚芳、潘悟雲等。Wiktionary 的每個漢字頁都列出多家擬音，可以比較；
-          韻典網可以查《廣韻》的反切、聲母、韻部。
+          台語真人發音取自教育部《臺灣台語常用詞辭典》（CC BY-ND 3.0 TW）；缺檔詞目及中古漢語、無內建系統語音的方言由 eSpeak-NG（WebAssembly）模擬發音。
         </li>
-        <li>擬音是學術推測，各家不同；表中台語、粵語、日語也只列一種常見讀音。</li>
       </ul>
 
       <h2>延伸閱讀</h2>
