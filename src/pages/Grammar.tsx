@@ -63,6 +63,12 @@ export default function Grammar() {
           <>
             <h1>文法</h1>
             <p className="lead">每個例句都能播放，並一鍵查看整句的實際發音。</p>
+            {lang.articles.some((a) => a.id === 'fillers') ? (
+              <p className="muted">
+                想找日常口語常聽到的連接詞與語氣填充詞（근데、그니까、막、약간、있잖아…），見專題
+                <Link to={`/${lang.code}/topics/fillers`}>「口語填充詞與連接詞」</Link>。
+              </p>
+            ) : null}
             {categories.map((c) => (
               <div key={c}>
                 <h3>{c}</h3>
