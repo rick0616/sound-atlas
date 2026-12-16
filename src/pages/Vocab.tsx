@@ -100,6 +100,12 @@ export default function Vocab() {
             <p className="lead">
               韓文一大半的詞彙是漢字詞。只要掌握「中文怎麼唸 → 韓文怎麼唸」的對應，看到 학교 就想到「學校」、看到「電話」就能猜出 전화。建議照順序讀。
             </p>
+            {lang.articles.some((a) => a.id === 'sino-korean') ? (
+              <p className="muted">
+                想知道這些對應「為什麼」成立（中古漢語、台語文讀、粵語怎麼對），見專題
+                <Link to={`/${lang.code}/topics/sino-korean`}>「漢字音與中古漢語」</Link>。
+              </p>
+            ) : null}
             <div className="cards">
               {lang.vocab.map((s, k) => (
                 <Link key={s.id} to={`/${lang.code}/vocab/${s.id}`} className="card">

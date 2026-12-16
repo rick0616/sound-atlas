@@ -10,6 +10,7 @@ export default function LangHome() {
     { to: 'rules', title: '音變規則', desc: `${lang.rules.length} 條規則，附例字與圖表。`, on: lang.rules.length > 0 },
     { to: 'vocab', title: '背單字', desc: '用中文猜韓文：注音韻母→韓文母音、收音、子音的對應規則，字族與假朋友。', on: lang.vocab.length > 0 },
     { to: 'grammar', title: '文法', desc: `${lang.grammar.length} 個文法點，例句可點播。`, on: lang.grammar.length > 0 },
+    { to: 'topics', title: '專題', desc: lang.articles.map((a) => a.title).join('、'), on: lang.articles.length > 0 },
     { to: 'tools', title: '工具', desc: lang.tools.map((t) => t.title).join('、'), on: lang.tools.length > 0 },
   ];
   return (

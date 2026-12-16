@@ -230,3 +230,103 @@ button.pair:hover { border-color: var(--accent); background: var(--accent-soft);
 @media (prefers-color-scheme: dark) {
   .sino-list .good span, .verdict.good, .quiz-answer.good span { color: #7fcf98; }
 }
+/* ---------- topics (專題) */
+.topic { max-width: 52em; }
+.topic h2 { margin-top: 2em; padding-top: 0.6em; border-top: 1px solid var(--line); }
+.topic p, .topic li { max-width: 46em; }
+.iw {
+  border: 0; padding: 0 0.15em; margin: 0; background: none; color: var(--accent); font: inherit;
+  border-bottom: 1px dashed currentColor; border-radius: 0;
+}
+.iw:hover { background: var(--accent-soft); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+.table-wrap table { margin: 0; }
+td.mono, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; }
+td.big, .big { font-size: 1.35rem; }
+/* Middle Korean needs fonts with old-Hangul (옛한글) composition. */
+.old {
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Serif KR', 'Noto Sans CJK KR', 'Source Han Sans K',
+    'Nanum Myeongjo', serif;
+}
+.callout {
+  background: var(--accent-soft); border-radius: var(--radius); padding: 0.8rem 1.1rem; margin: 1rem 0;
+}
+.callout p { margin: 0.3rem 0; }
+.timeline { list-style: none; padding: 0; margin: 1rem 0; border-left: 2px solid var(--line); }
+.timeline li { padding: 0.2rem 0 0.7rem 1rem; position: relative; }
+.timeline li::before {
+  content: ''; position: absolute; left: -6px; top: 0.65rem; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+}
+.timeline b { margin-right: 0.4rem; }
+.converter { display: grid; gap: 0.6rem; }
+.converter .out { font-size: 1.6rem; font-weight: 700; color: var(--warm); }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+.chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+button.card { color: inherit; background: var(--panel); cursor: pointer; }
+
+/* ---------- dictionary, context, cards */
+.small { font-size: 0.85rem; }
+.link-btn { border: 0; background: none; color: var(--accent); padding: 0 0.3rem; font-size: inherit; }
+.link-btn:hover { text-decoration: underline; }
+.btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px;
+  padding: 0.45rem 0.9rem; font-weight: 500; display: inline-flex; align-items: center; white-space: nowrap;
+}
+.btn:hover:not(:disabled) { border-color: var(--accent); text-decoration: none; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ok { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.btn.danger { color: var(--warm); }
+.context {
+  background: var(--accent-soft); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem;
+}
+.ctx-sentence { font-size: 1.25rem; line-height: 1.9; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.1rem; }
+.ctx-word { border: 0; background: none; color: var(--ink); font-size: inherit; padding: 0 0.1rem; border-radius: 6px; }
+.ctx-word:hover { background: var(--panel); }
+.ctx-word.on { background: var(--warm-soft); color: var(--warm); font-weight: 600; }
+.dict-panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem;
+  box-shadow: var(--shadow); margin-top: 1rem;
+}
+.dict-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.lemma { font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+.gloss { color: var(--muted); }
+.origin { font-size: 0.85rem; padding: 0.2rem 0.7rem; border-radius: 999px; max-width: 26em; }
+.o-sino { background: var(--accent-soft); color: var(--accent); }
+.o-loan { background: var(--warm-soft); color: var(--warm); }
+.o-native { background: #e5f3ea; color: #23784a; }
+.o-unknown { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { .o-native { background: #1d3427; color: #7fd1a0; } }
+.hanja-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.8rem 0; }
+.hanja {
+  border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; text-align: center; min-width: 5.5rem;
+}
+.hanja-char { font-size: 2.2rem; line-height: 1.2; font-family: 'PingFang TC', 'Noto Serif TC', serif; }
+.hanja-read { color: var(--warm); font-weight: 600; }
+.hanja small { color: var(--muted); }
+.hj { color: var(--accent); font-family: 'PingFang TC', serif; }
+.etym { font-size: 0.92rem; color: var(--muted); }
+.senses { margin: 0.2rem 0 0.6rem; padding-left: 1.3rem; }
+.add-card { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
+.add-card input, .meaning-edit {
+  flex: 1 1 16rem; font: inherit; padding: 0.45rem 0.7rem; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--bg); color: var(--ink);
+}
+.toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin: 1rem 0; }
+.field.inline { margin: 0; }
+.field.inline input { font-size: 1rem; padding: 0.4rem 0.7rem; }
+.card-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.card-row {
+  display: flex; gap: 0.8rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 0.7rem 0.9rem;
+}
+.card-row.picked { border-color: var(--accent); }
+.card-row input[type='checkbox'] { margin-top: 0.6rem; accent-color: var(--accent); }
+.card-main { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.card-word { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
+.meaning-edit { flex: none; width: 100%; }
+.help { margin-top: 2rem; max-width: 46em; }
+.help summary { cursor: pointer; font-weight: 600; }
+.help pre { background: var(--panel); border: 1px solid var(--line); padding: 0.6rem; border-radius: 8px; overflow-x: auto; }
