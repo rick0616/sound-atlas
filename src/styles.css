@@ -373,3 +373,34 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .vocab-row .row { flex-wrap: wrap; }
 .grammar-note blockquote { margin: 0.3rem 0; padding: 0.3rem 0.8rem; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; }
 .chapters { padding-left: 1.2rem; }
+
+/* ---------- fillers */
+.filler-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+.filler {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+.filler-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; flex-wrap: wrap; }
+.filler-main { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.filler-word { font-size: 1.35rem; font-weight: 700; }
+.filler-term { display: inline-flex; align-items: baseline; gap: 0.2rem; }
+.filler-variants { display: inline-flex; align-items: baseline; gap: 0.35rem; flex-wrap: wrap; font-size: 1.05rem; }
+.filler-badges { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.filler-badges .badge { margin-left: 0; }
+.filler-meaning { margin: 0.35rem 0 0.2rem; font-weight: 500; }
+.filler-examples { margin: 0.2rem 0 0; }
+.filler-examples li:last-child { border-bottom: 0; padding-bottom: 0.1rem; }
+.filler-note { margin: 0.45rem 0 0; font-size: 0.9rem; }
+.filler-breakdown { font-size: 0.86rem; color: var(--accent); margin-top: 0.2rem; }
+.fc-pause { background: #f1ecfa; color: #5e3ea1; }
+.fc-contrast { background: var(--warm-soft); color: var(--warm); }
+.fc-cause { background: var(--accent-soft); color: var(--accent); }
+.fc-add_wrap { background: #e5f3ea; color: #23784a; }
+.fc-hedge { background: #fbf2dc; color: #8f6200; }
+.fc-react { background: #e6f4f4; color: #1b6f72; }
+@media (prefers-color-scheme: dark) {
+  .fc-pause { background: #2c233d; color: #c3a8f5; }
+  .fc-add_wrap { background: #1d3427; color: #7fd1a0; }
+  .fc-hedge { background: #362c16; color: #ecc56b; }
+  .fc-react { background: #193234; color: #7fd4d6; }
+}

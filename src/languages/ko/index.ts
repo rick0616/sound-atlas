@@ -9,6 +9,7 @@ import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
+import Fillers from './topics/Fillers';
 import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
@@ -65,6 +66,13 @@ export const korean: LanguageModule = {
       native: '사자성어',
       summary: '同一個成語在中、韓、日怎麼說：三國通用、字面不同、意思不同的「假朋友」、某國特有。附逐字讀音對照。',
       Component: Idioms,
+    },
+    {
+      id: 'fillers',
+      title: '口語填充詞與連接詞',
+      native: '담화표지 · 접속부사',
+      summary: '韓國人聊天、看韓劇和綜藝天天聽到的語氣詞、緩衝詞與連接詞：근데、그니까、막、약간、있잖아、어쨌든、진짜…附書面／口語縮約、語氣差異、實際發音與例句。',
+      Component: Fillers,
     },
   ],
   externalLinks: (text) => [
