@@ -431,3 +431,23 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 @media (prefers-color-scheme: dark) {
   .pitfall-good { background: #1d3427; color: #7fd1a0; }
 }
+
+/* ---------- reduplicated */
+.redup-contrast { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.redup-contrast.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) {
+  .redup-contrast, .redup-contrast.cols-3 { grid-template-columns: 1fr; }
+}
+.redup-card {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem 0.85rem;
+}
+.redup-pair { margin: 0.25rem 0 0.35rem; font-size: 0.94rem; }
+.rc-food { background: #fbf2dc; color: #8f6200; }
+.rc-texture { background: #e5f3ea; color: #23784a; }
+.rc-visual { background: var(--accent-soft); color: var(--accent); }
+.rc-feeling { background: #f1ecfa; color: #5e3ea1; }
+@media (prefers-color-scheme: dark) {
+  .rc-food { background: #362c16; color: #ecc56b; }
+  .rc-texture { background: #1d3427; color: #7fd1a0; }
+  .rc-feeling { background: #2c233d; color: #c3a8f5; }
+}
