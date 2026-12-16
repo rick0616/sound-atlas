@@ -1,0 +1,49 @@
+import { Link } from 'react-router-dom';
+import type { Analysis, LanguageModule } from '../core/types';
+import { SpeakButton } from './Speak';
+
+export function AnalysisView({ lang, analysis, compact }: { lang: LanguageModule; analysis: Analysis; compact?: boolean }) {
+  const ruleName = (id: string) => lang.rules.find((r) => r.id === id)?.name ?? id;
+  return (
+    <div className="analysis">
+      <div className="analysis-head">
+        <div>
+          <div className="spelled">{analysis.input}</div>
+          <div className="pron">[{analysis.output}]</div>
+          {analysis.romanization ? <div className="roman">{analysis.romanization}</div> : null}
+        </div>
+        <SpeakButton text={analysis.input} lang={lang.ttsLang} label="播放" />
+      </div>
+      {analysis.steps.length ? (
+        <ol className="steps">
+          {analysis.steps.map((s, k) => (
+            <li key={k}>
+              <Link to={`/${lang.code}/rules/${s.ruleId}`} className="rule-tag">{ruleName(s.ruleId)}</Link>
+              <span className="step-change">
+                {s.before} <span className="arrow">→</span> <b>{s.after}</b>
+              </span>
+              {s.note && !compact ? <small className="muted">{s.note}</small> : null}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="muted">照字面唸，沒有音變。</p>
+      )}
+      {analysis.notes.length && !compact ? (
+        <ul className="notes">
+          {analysis.notes.map((n) => <li key={n}>{n}</li>)}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+export function ExternalLinks({ lang, text }: { lang: LanguageModule; text: string }) {
+  return (
+    <div className="ext-links">
+      {lang.externalLinks(text).map((l) => (
+        <a key={l.label} href={l.url} target="_blank" rel="noreferrer noopener">{l.label} ↗</a>
+      ))}
+    </div>
+  );
+}

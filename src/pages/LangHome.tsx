@@ -1,0 +1,31 @@
+import { Link, Navigate } from 'react-router-dom';
+import { useLang } from './useLang';
+
+export default function LangHome() {
+  const lang = useLang();
+  if (!lang) return <Navigate to="/" replace />;
+  const blocks = [
+    { to: 'letters', title: '字母', desc: lang.letterGroups.map((g) => `${g.title} ${g.letters.length}`).join('、'), on: true },
+    { to: 'lookup', title: '發音查詢', desc: '輸入任何詞或句子，看實際發音與每一步音變。', on: !!lang.analyze },
+    { to: 'rules', title: '音變規則', desc: `${lang.rules.length} 條規則，附例字與圖表。`, on: lang.rules.length > 0 },
+    { to: 'grammar', title: '文法', desc: `${lang.grammar.length} 個文法點，例句可點播。`, on: lang.grammar.length > 0 },
+    { to: 'tools', title: '工具', desc: lang.tools.map((t) => t.title).join('、'), on: lang.tools.length > 0 },
+  ];
+  return (
+    <section>
+      <h1>{lang.nativeName} <span className="muted">{lang.name}</span></h1>
+      <p className="lead">{lang.tagline}</p>
+      {lang.status === 'planned' ? (
+        <p className="banner">這個語言還在規劃中：目前只有字母表與外部連結。架構已預留，見 README「新增語言」。</p>
+      ) : null}
+      <div className="cards">
+        {blocks.filter((b) => b.on).map((b) => (
+          <Link key={b.to} to={`/${lang.code}/${b.to}`} className="card">
+            <div className="card-title">{b.title}</div>
+            <p>{b.desc}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

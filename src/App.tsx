@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { HashRouter, Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router-dom';
+import { getLanguage, languages } from './core/registry';
+import { getRate, setRate, hasVoiceFor, ttsAvailable } from './core/tts';
+import { WordPanelProvider } from './components/WordPanel';
+import Home from './pages/Home';
+import LangHome from './pages/LangHome';
+import Letters from './pages/Letters';
+import Lookup from './pages/Lookup';
+import Rules from './pages/Rules';
+import Grammar from './pages/Grammar';
+import Tools from './pages/Tools';
+
+function RateControl() {
+  const [rate, set] = useState(getRate());
+  if (!ttsAvailable()) return null;
+  return (
+    <label className="rate" title="語音速度">
+      🐢
+      <input
+        type="range" min={0.5} max={1.2} step={0.05} value={rate}
+        onChange={(e) => { const r = Number(e.target.value); set(r); setRate(r); }}
+      />
+      🐇
+    </label>
+  );
+}
+
+function Layout() {
+  const { lang } = useParams();
+  const mod = getLanguage(lang);
+  const sections = mod
+    ? [
+        ['letters', '字母'],
+        ...(mod.analyze ? [['lookup', '發音查詢']] : []),
+        ...(mod.rules.length ? [['rules', '音變規則']] : []),
+        ...(mod.grammar.length ? [['grammar', '文法']] : []),
+        ...(mod.tools.length ? [['tools', '工具']] : []),
+      ]
+    : [];
+  return (
+    <>
+      <header className="top">
+        <Link to="/" className="brand">Sound Atlas</Link>
+        <nav className="langs">
+          {languages.map((l) => (
+            <NavLink key={l.code} to={`/${l.code}`} className={({ isActive }) => (isActive ? 'on' : '')}>
+              {l.nativeName}
+              {l.status === 'planned' ? <sup>soon</sup> : null}
+            </NavLink>
+          ))}
+        </nav>
+        <RateControl />
+      </header>
+      {mod ? (
+        <nav className="sections">
+          {sections.map(([path, label]) => (
+            <NavLink key={path} to={`/${mod.code}/${path}`}>{label}</NavLink>
+          ))}
+        </nav>
+      ) : null}
+      {mod && ttsAvailable() && !hasVoiceFor(mod.ttsLang) ? (
+        <p className="banner">
+          這台裝置似乎沒有 {mod.nativeName} 語音。macOS：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入 {mod.ttsLang} 語音。
+        </p>
+      ) : null}
+      <main>
+        <Outlet />
+      </main>
+      <footer className="foot">
+        發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS。
+      </footer>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <HashRouter>
+      <WordPanelProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path=":lang" element={<LangHome />} />
+            <Route path=":lang/letters" element={<Letters />} />
+            <Route path=":lang/letters/:id" element={<Letters />} />
+            <Route path=":lang/lookup" element={<Lookup />} />
+            <Route path=":lang/rules" element={<Rules />} />
+            <Route path=":lang/rules/:id" element={<Rules />} />
+            <Route path=":lang/grammar" element={<Grammar />} />
+            <Route path=":lang/grammar/:id" element={<Grammar />} />
+            <Route path=":lang/tools" element={<Tools />} />
+            <Route path="*" element={<p className="empty">找不到這一頁。<Link to="/">回首頁</Link></p>} />
+          </Route>
+        </Routes>
+      </WordPanelProvider>
+    </HashRouter>
+  );
+}
