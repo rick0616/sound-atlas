@@ -5,6 +5,7 @@ import { WORDS } from './words';
 import { RULES } from './rules';
 import { GRAMMAR } from './grammar';
 import ParticleHelper from './ParticleHelper';
+import { koreanDictionary } from './dictionary';
 
 const enc = encodeURIComponent;
 
@@ -19,6 +20,7 @@ export const korean: LanguageModule = {
   examplesForLetter,
   words: WORDS,
   analyze: analyzeKorean,
+  dictionary: koreanDictionary,
   rules: RULES,
   grammar: GRAMMAR,
   tools: [

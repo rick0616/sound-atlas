@@ -122,6 +122,48 @@ export interface LanguageTool {
   Component: ComponentType;
 }
 
+export type Origin = 'sino' | 'loan' | 'native' | 'hybrid' | 'unknown';
+
+/** One character of a Sino-Korean / kanji word: 學 → 학, 배울 학. */
+export interface CharGloss {
+  char: string;
+  reading: string;
+  meaning: string;
+}
+
+export interface Sense {
+  pos?: string;
+  text: string;
+}
+
+export interface RelatedGroup {
+  title: string;
+  words: WordEntry[];
+}
+
+/** Dictionary result for a clicked / typed word (may be an inflected form). */
+export interface DictEntry {
+  query: string;
+  /** Dictionary form actually looked up (학교에서 → 학교, 먹었어요 → 먹다). */
+  lemma: string;
+  /** Other dictionary-form guesses the user can switch to. */
+  alternatives: string[];
+  origin: Origin;
+  originLabel: string;
+  /** Hanja / kanji spelling(s), most common first. */
+  writings: string[];
+  chars: CharGloss[];
+  loan?: { lang: string; word: string };
+  etymology?: string;
+  senses: Sense[];
+  /** Short meaning from the site's own word list, if any. */
+  gloss?: string;
+  related: RelatedGroup[];
+  sources: ExternalLink[];
+  /** Why parts are missing (offline, not in Wiktionary...). */
+  warnings: string[];
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -139,4 +181,6 @@ export interface LanguageModule {
   grammar: GrammarPoint[];
   tools: LanguageTool[];
   externalLinks(text: string): ExternalLink[];
+  /** Etymology, meanings and related words; loads data lazily. */
+  dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
 }

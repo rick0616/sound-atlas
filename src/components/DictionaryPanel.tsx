@@ -1,0 +1,139 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { DictEntry, LanguageModule } from '../core/types';
+import { addCard, useCards } from '../core/cards';
+import { SpeakButton } from './Speak';
+import { WordChip } from './WordChip';
+
+const ORIGIN_CLASS: Record<DictEntry['origin'], string> = {
+  sino: 'o-sino', hybrid: 'o-sino', loan: 'o-loan', native: 'o-native', unknown: 'o-unknown',
+};
+
+export function DictionaryPanel({
+  lang, query, lemma, onLemma, context,
+}: {
+  lang: LanguageModule;
+  query: string;
+  lemma?: string;
+  onLemma: (l: string) => void;
+  context?: { sentence?: string; translation?: string; source?: string };
+}) {
+  const [entry, setEntry] = useState<DictEntry | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (!lang.dictionary) return;
+    let live = true;
+    setEntry(null);
+    setError('');
+    lang.dictionary(query, lemma).then((e) => live && setEntry(e)).catch((e) => live && setError(String(e.message ?? e)));
+    return () => { live = false; };
+  }, [lang, query, lemma]);
+
+  if (!lang.dictionary) return null;
+  if (error) return <div className="dict-panel"><p className="banner">{error}</p></div>;
+  if (!entry) return <div className="dict-panel muted">查詢詞源與聯想詞中…</div>;
+
+  const showChars = entry.chars.length > 0 && (entry.origin === 'sino' || entry.origin === 'hybrid');
+  return (
+    <div className="dict-panel">
+      <div className="dict-head">
+        <div>
+          <div className="muted small">字典形</div>
+          <div className="lemma">{entry.lemma} <SpeakButton text={entry.lemma} lang={lang.ttsLang} /></div>
+          {entry.gloss ? <div className="gloss">{entry.gloss}</div> : null}
+        </div>
+        <span className={`origin ${ORIGIN_CLASS[entry.origin]}`}>{entry.originLabel}</span>
+      </div>
+      {entry.alternatives.length ? (
+        <p className="muted small">
+          不是這個字？試試：{entry.alternatives.map((a) => (
+            <button key={a} className="link-btn" onClick={() => onLemma(a)}>{a}</button>
+          ))}
+        </p>
+      ) : null}
+
+      {showChars ? (
+        <div className="hanja-row">
+          {entry.chars.map((c, k) => (
+            <div key={k} className="hanja">
+              <div className="hanja-char">{c.char}</div>
+              <div className="hanja-read">{c.reading}</div>
+              <small>{c.meaning}</small>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      {entry.writings.length > (showChars ? 1 : 0) ? (
+        <p className="muted small">{showChars ? '同音的其他漢字詞' : '同音漢字詞'}：{entry.writings.slice(showChars ? 1 : 0).join('、')}</p>
+      ) : null}
+      {entry.etymology ? <p className="etym">{entry.etymology}</p> : null}
+
+      {entry.senses.length ? (
+        <>
+          <h4>釋義（英文 Wiktionary）</h4>
+          <ol className="senses">
+            {entry.senses.map((s, k) => <li key={k}>{s.pos ? <small className="muted">{s.pos} </small> : null}{s.text}</li>)}
+          </ol>
+        </>
+      ) : null}
+
+      <AddCard lang={lang} entry={entry} context={context} />
+
+      {entry.related.map((g) => (
+        <div key={g.title} className="example-set">
+          <h4>{g.title}</h4>
+          <div className="chips">{g.words.map((w) => <WordChip key={w.text + w.gloss} lang={lang} word={w} showPron={false} />)}</div>
+        </div>
+      ))}
+
+      <div className="ext-links">
+        {entry.sources.map((s) => <a key={s.label} href={s.url} target="_blank" rel="noreferrer noopener">{s.label} ↗</a>)}
+      </div>
+      {entry.warnings.length ? <ul className="notes">{entry.warnings.map((w) => <li key={w}>{w}</li>)}</ul> : null}
+    </div>
+  );
+}
+
+function defaultMeaning(e: DictEntry): string {
+  if (e.gloss) return e.gloss;
+  const first = e.senses[0]?.text ?? '';
+  return [e.origin === 'sino' || e.origin === 'hybrid' ? e.writings[0] : '', first].filter(Boolean).join(' ');
+}
+
+function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
+  const cards = useCards(lang.code);
+  const [meaning, setMeaning] = useState(defaultMeaning(entry));
+  useEffect(() => setMeaning(defaultMeaning(entry)), [entry]);
+  const saved = cards.some((c) => c.lemma === entry.lemma && (c.sentence ?? '') === (context?.sentence ?? ''));
+
+  const add = () => {
+    const a = lang.analyze?.(entry.lemma);
+    const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
+    addCard({
+      lang: lang.code,
+      word: entry.query,
+      lemma: entry.lemma,
+      pron: a?.output ?? '',
+      roman: a?.romanization ?? '',
+      meaning: meaning.trim(),
+      writing: sino ? entry.writings[0] : undefined,
+      etymology: entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
+        : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined,
+      related: entry.related.flatMap((g) => g.words.slice(0, 3).map((w) => w.text)).slice(0, 8),
+      sentence: context?.sentence,
+      translation: context?.translation,
+      source: context?.source,
+    });
+  };
+
+  return (
+    <div className="add-card">
+      <input value={meaning} onChange={(e) => setMeaning(e.target.value)} placeholder="中文意思（卡片背面）" aria-label="卡片上的意思" />
+      {saved ? (
+        <Link to={`/${lang.code}/cards`} className="btn ok">已加入 ✓ 看單字卡</Link>
+      ) : (
+        <button type="button" className="btn primary" onClick={add}>＋ 加入單字卡</button>
+      )}
+    </div>
+  );
+}
