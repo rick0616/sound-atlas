@@ -146,6 +146,9 @@ const ENDINGS: Ending[] = [
   { form: '-(스)ㅂ니다', label: '格式體（正式）', grammarId: 'formal-seumnida', build: E('ㅂ니다') },
   { form: '-(스)ㅂ니까', label: '格式體疑問', grammarId: 'formal-seumnida', build: E('ㅂ니까') },
   { form: '-고', label: '…而且；…然後', grammarId: 'and-go', build: N('고') },
+  { form: '-고서', label: '…之後；…著（動作先完成）', build: N('고서') },
+  { form: '-기에', label: '因為…；要…的話', build: N('기에') },
+  { form: '-기엔', label: '要…的話（還太…）（-기에는 縮略）', build: N('기엔') },
   { form: '-지', label: '…吧（確認）；或接 않다／말다（否定、禁止）', grammarId: 'confirm-jiyo', build: N('지') },
   { form: '-죠', label: '…吧（-지요 縮略）', grammarId: 'confirm-jiyo', build: N('죠') },
   { form: '-지요', label: '…吧（確認）', grammarId: 'confirm-jiyo', build: N('지요') },
@@ -283,6 +286,8 @@ const PARTICLES: Particle[] = [
   inv('하고', '和'),
   inv('만큼', '像…那樣'),
   inv('대로', '按照'),
+  inv('서', '在；從（에서 的縮略）'),
+  inv('엔', '在…（에는 的縮略）'),
 ];
 
 /** Does `p` fit after `base`? (은 after 받침, 는 after a vowel; 로 also after ㄹ) */
@@ -357,6 +362,7 @@ const CONTRACTIONS: Record<string, { lemma: string; gloss: string; parts: MorphP
   이걸: { lemma: '이것', gloss: '這個（이것을）', parts: [c('이거', '這個'), c('ㄹ', '을/를（縮略）')] },
   그걸: { lemma: '그것', gloss: '那個（그것을）', parts: [c('그거', '那個'), c('ㄹ', '을/를（縮略）')] },
   뭘: { lemma: '뭐', gloss: '什麼（뭐를，受詞）', parts: [c('뭐', '什麼'), c('ㄹ', '을/를（縮略）')] },
+  뭐랄까: { lemma: '뭐', gloss: '該怎麼說呢（뭐라고 할까）', parts: [c('뭐라', '뭐라고：說是什麼'), c('ㄹ까', '할까：要不要…（縮略）')] },
   뭔: { lemma: '뭐', gloss: '什麼（뭐인／무슨 的口語）', parts: [c('뭔', '뭐인 的縮略')] },
   건: { lemma: '것', gloss: '…的事（것은）', parts: [c('거', '것 的口語'), c('ㄴ', '은/는（縮略）')] },
   걸: { lemma: '것', gloss: '…的事（것을）；也可能是 -(으)ㄹ걸（…才對、…吧）', parts: [c('거', '것 的口語'), c('ㄹ', '을/를（縮略）')] },
@@ -396,6 +402,17 @@ function explainOne(word: string, allowGuess: boolean): WordExplanation[] {
     for (const e of NON_VERB.get(s.base) ?? []) out.push(nounExplanation(word, e, s.particles.map(particlePart)));
   }
 
+  // Vowel-final noun + ㄴ / ㄹ written into the last syllable: 소릴 = 소리를, 꿈속엔 handled above
+  const lastSyl = decompose(word[word.length - 1]);
+  if (lastSyl && (lastSyl.f === 'ㄴ' || lastSyl.f === 'ㄹ') && !CONTRACTIONS[word]) {
+    const base = setLast(word, { ...lastSyl, f: '' });
+    for (const e of NON_VERB.get(base) ?? []) {
+      if (e.pos !== 'n' && e.pos !== 'pron') continue;
+      const p = lastSyl.f === 'ㄴ' ? '은/는：主題（縮略）' : '을/를：受詞（縮略）';
+      out.push({ ...nounExplanation(word, e), gloss: `${e.gloss}（${base}${lastSyl.f === 'ㄴ' ? '는' : '를'}）`, parts: [{ text: base, role: 'stem', label: e.gloss }, { text: lastSyl.f, role: 'contraction', label: p }] });
+    }
+  }
+
   // X하다 verbs not in the dictionary: 고백했어 → 고백하다
   hadaForms ??= HADA_FORMS();
   for (const f of hadaForms) {
@@ -420,7 +437,8 @@ function explainOne(word: string, allowGuess: boolean): WordExplanation[] {
 
   if (!out.length && allowGuess) {
     // Unknown noun + a common particle, checked by allomorph only.
-    const common = new Set(['은/는', '이/가', '을/를', '의', '에', '에서', '도', '만', '(으)로', '과/와', '처럼']);
+    // 도 / 만 / 서 left out: -아/어도, -아/어서 verb forms would be misread as nouns.
+    const common = new Set(['은/는', '이/가', '을/를', '의', '에', '에서', '(으)로', '과/와', '처럼']);
     const s = stripParticles(word, 1).find((x) => common.has(x.particles[0].p.form) && x.base.length >= 2);
     if (s) {
       out.push({

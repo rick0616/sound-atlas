@@ -47,6 +47,12 @@ describe('explainKorean', () => {
     expect(best('내가').lemma).toBe('나');
   });
 
+  it('reads noun + ㄴ/ㄹ contractions and 에서 → 서', () => {
+    expect(best('소릴').parts.map((p) => p.text)).toEqual(['소리', 'ㄹ']);
+    expect(best('아래서').lemma).toBe('아래');
+    expect(best('안고서').lemma).toBe('안다');
+  });
+
   it('handles X하다 verbs outside the dictionary', () => {
     const x = best('고백했어');
     expect(x.lemma).toBe('고백하다');
@@ -60,6 +66,8 @@ describe('explainKorean', () => {
 
   it('prefers the adverb reading of 안 and leaves English alone', () => {
     expect(best('안').lemma).toBe('안');
+    expect(best('단').lemma).toBe('단');
+    expect(best('서툴러도').lemma).toBe('서투르다');
     expect(explainKorean('Heavy')).toEqual([]);
     expect(best('"널,').lemma).toBe('너');
   });
