@@ -110,6 +110,45 @@ export interface GrammarPoint {
   notes?: string[];
 }
 
+/** One word in a vocabulary section; `hanja` is the source spelling (漢字). */
+export interface VocabWord {
+  text: string;
+  hanja?: string;
+  gloss?: string;
+  /** Part of the word is not Sino (선생님 = 先生 + 님): skip 1-char-per-syllable checks and the quiz. */
+  mixed?: boolean;
+}
+
+/**
+ * A "cue → result" rule of thumb, e.g. 注音 ㄠ → 韓文 ㅗ, with the characters
+ * that show it. `pairs` / `except` are space-separated "漢字＋讀音" tokens
+ * ("高고 道도"). `check` is language-specific and validated by that
+ * language's tests (for Korean: which jamo slot, and the allowed jamo).
+ */
+export interface VocabGroup {
+  cue: string;
+  result: string;
+  /** 3 = very reliable, 2 = most of the time, 1 = tendency only. */
+  stars?: 1 | 2 | 3;
+  note?: string;
+  pairs?: string;
+  except?: string;
+  words?: VocabWord[];
+  check?: { part: string; allow: string[] };
+}
+
+export interface VocabSection {
+  id: string;
+  title: string;
+  summary: string;
+  body?: string[];
+  groups?: VocabGroup[];
+  /** Language-specific widget shown under the body. */
+  Component?: ComponentType;
+  /** Render the generic "see the 漢字, guess the word" drill. */
+  quiz?: boolean;
+}
+
 export interface ExternalLink {
   label: string;
   url: string;
@@ -137,6 +176,8 @@ export interface LanguageModule {
   analyze?: (text: string) => Analysis;
   rules: Rule[];
   grammar: GrammarPoint[];
+  /** Vocabulary shortcuts (e.g. 漢字音 correspondences). */
+  vocab: VocabSection[];
   tools: LanguageTool[];
   externalLinks(text: string): ExternalLink[];
 }

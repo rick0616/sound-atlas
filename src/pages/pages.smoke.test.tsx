@@ -9,6 +9,7 @@ import Lookup from './Lookup';
 import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
+import Vocab from './Vocab';
 
 function render(path: string) {
   return renderToString(
@@ -24,6 +25,8 @@ function render(path: string) {
           <Route path=":lang/rules/:id" element={<Rules />} />
           <Route path=":lang/grammar" element={<Grammar />} />
           <Route path=":lang/grammar/:id" element={<Grammar />} />
+          <Route path=":lang/vocab" element={<Vocab />} />
+          <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
         </Routes>
       </WordPanelProvider>
@@ -35,7 +38,9 @@ describe('pages render without crashing', () => {
   const paths = [
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
     '/ko/lookup', '/ko/lookup?q=읽는다', '/ko/rules', '/ko/rules/liquidization', '/ko/grammar',
-    '/ko/grammar/adnominal', '/ko/tools',
+    '/ko/grammar/adnominal', '/ko/tools', '/ko/vocab', '/ko/vocab/is-it-sino', '/ko/vocab/vowels',
+    '/ko/vocab/finals', '/ko/vocab/consonants', '/ko/vocab/initial-law', '/ko/vocab/families',
+    '/ko/vocab/false-friends', '/ko/vocab/practice',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -43,6 +48,18 @@ describe('pages render without crashing', () => {
     const html = render('/ko/letters/ㄹ');
     expect(html).toContain('收音（받침）');
     expect(html).toContain('가을');
+  });
+
+  it('vowel page shows the 注音 → 母音 table with examples and exceptions', () => {
+    const html = render('/ko/vocab/vowels');
+    expect(html).toContain('ㄠ ㄧㄠ（ao, iao）');
+    expect(html).toContain('高');
+    expect(html).toContain('例外');
+  });
+
+  it('漢字詞 checker rejects native finals', () => {
+    const html = render('/ko/vocab/is-it-sino');
+    expect(html).toContain('可能是漢字音');
   });
 
   it('lookup shows derivation', () => {
