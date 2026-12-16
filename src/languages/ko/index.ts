@@ -8,6 +8,7 @@ import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
+import { koreanDictionary } from './dictionary';
 
 const enc = encodeURIComponent;
 
@@ -22,6 +23,7 @@ export const korean: LanguageModule = {
   examplesForLetter,
   words: WORDS,
   analyze: analyzeKorean,
+  dictionary: koreanDictionary,
   rules: RULES,
   grammar: GRAMMAR,
   tools: [
