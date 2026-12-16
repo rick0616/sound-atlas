@@ -47,7 +47,8 @@ describe('pages render without crashing', () => {
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
     '/ko/lookup', '/ko/lookup?q=읽는다', '/ko/rules', '/ko/rules/liquidization', '/ko/grammar',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
-    '/ko/topics/history', '/ko/topics/sino-korean',
+    '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms',
+    '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
     '/ko/cards', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));

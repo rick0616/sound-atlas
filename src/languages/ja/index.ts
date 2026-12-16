@@ -5,6 +5,8 @@
  * 母音無聲化・アクセント), grammar.ts and an analyzer (kana → surface reading).
  */
 import type { Letter, LanguageModule } from '../../core/types';
+import KanjiOn from './topics/KanjiOn';
+import Idioms from '../shared/Idioms';
 
 const ROWS: [string, string][] = [
   ['あいうえお', 'a i u e o'],
@@ -38,8 +40,8 @@ export const japanese: LanguageModule = {
   name: '日文',
   nativeName: '日本語',
   ttsLang: 'ja-JP',
-  status: 'planned',
-  tagline: '規劃中：五十音、連濁、促音、撥音同化、長音、重音。',
+  status: 'preview',
+  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、中日韓四字成語。發音規則規劃中。',
   letterGroups: [
     { id: 'hiragana', title: '平假名（清音）', subtitle: '46 個', letters: kana(false) },
     { id: 'katakana', title: '片假名（清音）', subtitle: '46 個', letters: kana(true) },
@@ -49,7 +51,22 @@ export const japanese: LanguageModule = {
   rules: [],
   grammar: [],
   tools: [],
-  articles: [],
+  articles: [
+    {
+      id: 'kanji-on',
+      title: '漢字音讀：吳音・漢音・唐音',
+      native: '音読み',
+      summary: '同一個漢字為什麼有好幾種音讀？對照中古漢語與韓國漢字音，看韻尾 -p -t -k -m -ŋ 在日語變成什麼，以及韓語 → 日語的猜讀規則。',
+      Component: KanjiOn,
+    },
+    {
+      id: 'idioms',
+      title: '中日韓四字成語',
+      native: '四字熟語',
+      summary: '同一個成語在中、韓、日怎麼說：三國通用、字面不同、意思不同的「假朋友」、某國特有。附逐字讀音對照。',
+      Component: Idioms,
+    },
+  ],
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/japanese` },
     { label: 'Jisho', url: `https://jisho.org/search/${enc(text)}` },

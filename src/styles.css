@@ -295,3 +295,24 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .help { margin-top: 2rem; max-width: 46em; }
 .help summary { cursor: pointer; font-weight: 600; }
 .help pre { background: var(--panel); border: 1px solid var(--line); padding: 0.6rem; border-radius: 8px; overflow-x: auto; }
+
+/* ---------- idioms */
+.idiom-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+.idiom {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+.idiom-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; margin-bottom: 0.4rem; }
+.idiom-langs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; }
+@media (max-width: 640px) { .idiom-langs { grid-template-columns: 1fr; } }
+.idiom-form { font-size: 1.3rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+.idiom-note { margin: 0.5rem 0 0; font-size: 0.9rem; }
+.badge { font-size: 0.75rem; padding: 0.1rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+.k-same { background: #e5f3ea; color: #23784a; }
+.k-form { background: var(--accent-soft); color: var(--accent); }
+.k-sense { background: var(--warm-soft); color: var(--warm); }
+.k-local { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+@media (prefers-color-scheme: dark) { .k-same { background: #1d3427; color: #7fd1a0; } }
+table.align { width: auto; margin: 0.6rem 0 0; font-size: 0.9rem; background: transparent; }
+table.align td { text-align: center; padding: 0.1rem 0.6rem; border-bottom: 0; }
+table.align tr:first-child td { border-bottom: 1px solid var(--line); }

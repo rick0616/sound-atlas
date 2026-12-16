@@ -8,6 +8,7 @@ import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
+import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
 const enc = encodeURIComponent;
@@ -55,6 +56,13 @@ export const korean: LanguageModule = {
       native: '한자음과 중고 한어',
       summary: '韓國漢字音和中古漢語、日語音讀、台語文讀、粵語的對應：-t → ㄹ、-m 保留、見組不顎化、疑母脫落…附擬音與查字。',
       Component: SinoKorean,
+    },
+    {
+      id: 'idioms',
+      title: '中日韓四字成語',
+      native: '사자성어',
+      summary: '同一個成語在中、韓、日怎麼說：三國通用、字面不同、意思不同的「假朋友」、某國特有。附逐字讀音對照。',
+      Component: Idioms,
     },
   ],
   externalLinks: (text) => [

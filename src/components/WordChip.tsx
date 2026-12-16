@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { useWordPanel } from './WordPanel';
 
@@ -13,12 +14,16 @@ export function WordChip({ lang, word, showPron = true }: { lang: LanguageModule
   );
 }
 
-/** A word inside running text or a table cell: click to hear it and open the panel. */
-export function InlineWord({ lang, text, gloss }: { lang: LanguageModule; text: string; gloss?: string }) {
+/**
+ * A word inside running text or a table cell: click to hear it and open the panel.
+ * `text` is what gets spoken and analysed; `label` (default: text) is what is shown,
+ * e.g. show 明日 but speak みょうにち.
+ */
+export function InlineWord({ lang, text, gloss, label }: { lang: LanguageModule; text: string; gloss?: string; label?: ReactNode }) {
   const open = useWordPanel();
   return (
     <button type="button" className="iw" onClick={() => open(lang, { text, gloss: gloss ?? '' })} title="點一下：播放＋發音分析">
-      {text}
+      {label ?? text}
     </button>
   );
 }
