@@ -9,8 +9,10 @@ import Lookup from './Lookup';
 import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
+import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
+import Notebook from './Notebook';
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -32,10 +34,14 @@ function render(path: string) {
           <Route path=":lang/rules/:id" element={<Rules />} />
           <Route path=":lang/grammar" element={<Grammar />} />
           <Route path=":lang/grammar/:id" element={<Grammar />} />
+          <Route path=":lang/vocab" element={<Vocab />} />
+          <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
+          <Route path="notebook" element={<Notebook />} />
+          <Route path="notebook/:id" element={<Notebook />} />
         </Routes>
       </WordPanelProvider>
     </MemoryRouter>,
@@ -46,10 +52,13 @@ describe('pages render without crashing', () => {
   const paths = [
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
     '/ko/lookup', '/ko/lookup?q=읽는다', '/ko/rules', '/ko/rules/liquidization', '/ko/grammar',
+    '/ko/grammar/adnominal', '/ko/tools', '/ko/vocab', '/ko/vocab/is-it-sino', '/ko/vocab/vowels',
+    '/ko/vocab/finals', '/ko/vocab/consonants', '/ko/vocab/initial-law', '/ko/vocab/families',
+    '/ko/vocab/false-friends', '/ko/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
-    '/ko/cards', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -57,6 +66,18 @@ describe('pages render without crashing', () => {
     const html = render('/ko/letters/ㄹ');
     expect(html).toContain('收音（받침）');
     expect(html).toContain('가을');
+  });
+
+  it('vowel page shows the 注音 → 母音 table with examples and exceptions', () => {
+    const html = render('/ko/vocab/vowels');
+    expect(html).toContain('ㄠ ㄧㄠ（ao, iao）');
+    expect(html).toContain('高');
+    expect(html).toContain('例外');
+  });
+
+  it('漢字詞 checker rejects native finals', () => {
+    const html = render('/ko/vocab/is-it-sino');
+    expect(html).toContain('可能是漢字音');
   });
 
   it('lookup shows derivation', () => {
@@ -70,5 +91,11 @@ describe('pages render without crashing', () => {
     expect(html).toContain('ctx-word on');
     expect(html).toContain('在學校讀書');
     expect(html).toContain('查詢詞源與聯想詞中');
+  });
+
+  it('notebook receive and missing pages', () => {
+    expect(render('/notebook/receive')).toContain('等待 vid-translate');
+    expect(render('/notebook/missing')).toContain('找不到這則筆記');
+    expect(render('/notebook')).toContain('還沒有筆記');
   });
 });

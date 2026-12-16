@@ -4,6 +4,7 @@ import { LETTER_GROUPS, examplesForLetter } from './jamo';
 import { WORDS } from './words';
 import { RULES } from './rules';
 import { GRAMMAR } from './grammar';
+import { VOCAB } from './vocab';
 import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
@@ -19,7 +20,7 @@ export const korean: LanguageModule = {
   nativeName: '한국어',
   ttsLang: 'ko-KR',
   status: 'ready',
-  tagline: '40 個字母、收音與雙收音、音變規則、發音查詢與文法。',
+  tagline: '40 個字母、收音與雙收音、音變規則、發音查詢、漢字詞速記與文法。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
@@ -27,6 +28,7 @@ export const korean: LanguageModule = {
   dictionary: koreanDictionary,
   rules: RULES,
   grammar: GRAMMAR,
+  vocab: VOCAB,
   tools: [
     {
       id: 'particles',

@@ -12,9 +12,11 @@ import Letters from './pages/Letters';
 import Lookup from './pages/Lookup';
 import Rules from './pages/Rules';
 import Grammar from './pages/Grammar';
+import Vocab from './pages/Vocab';
 import Tools from './pages/Tools';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
+import Notebook from './pages/Notebook';
 import { useCards } from './core/cards';
 
 function RateControl() {
@@ -67,6 +69,7 @@ function Layout() {
         ['letters', '字母'],
         ...(mod.analyze ? [['lookup', '發音查詢']] : []),
         ...(mod.rules.length ? [['rules', '音變規則']] : []),
+        ...(mod.vocab.length ? [['vocab', '背單字']] : []),
         ...(mod.grammar.length ? [['grammar', '文法']] : []),
         ...(mod.tools.length ? [['tools', '工具']] : []),
         ...(mod.articles.length ? [['topics', '專題']] : []),
@@ -84,6 +87,7 @@ function Layout() {
               {l.status === 'planned' ? <sup>soon</sup> : null}
             </NavLink>
           ))}
+          <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
         </nav>
         {mod ? <VoiceControl lang={mod.ttsLang} /> : null}
         <RateControl />
@@ -117,6 +121,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="notebook" element={<Notebook />} />
+            <Route path="notebook/:id" element={<Notebook />} />
             <Route path=":lang" element={<LangHome />} />
             <Route path=":lang/letters" element={<Letters />} />
             <Route path=":lang/letters/:id" element={<Letters />} />
@@ -125,6 +131,8 @@ export default function App() {
             <Route path=":lang/rules/:id" element={<Rules />} />
             <Route path=":lang/grammar" element={<Grammar />} />
             <Route path=":lang/grammar/:id" element={<Grammar />} />
+            <Route path=":lang/vocab" element={<Vocab />} />
+            <Route path=":lang/vocab/:id" element={<Vocab />} />
             <Route path=":lang/tools" element={<Tools />} />
             <Route path=":lang/topics" element={<Topics />} />
             <Route path=":lang/topics/:id" element={<Topics />} />

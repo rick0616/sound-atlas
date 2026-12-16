@@ -34,7 +34,7 @@ function IdiomCard({ i }: { i: Idiom }) {
   return (
     <div className="idiom">
       <div className="idiom-head">
-        <span className={`badge k-${i.kind}`}>{KIND_LABEL[i.kind].title}</span>
+        <span className={`kind-badge k-${i.kind}`}>{KIND_LABEL[i.kind].title}</span>
         <span>{i.meaning}</span>
       </div>
       <div className="idiom-langs">

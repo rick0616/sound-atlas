@@ -50,6 +50,7 @@ export const japanese: LanguageModule = {
   words: [],
   rules: [],
   grammar: [],
+  vocab: [],
   tools: [],
   articles: [
     {
