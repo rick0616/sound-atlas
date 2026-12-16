@@ -114,6 +114,45 @@ export interface GrammarPoint {
   notes?: string[];
 }
 
+/** One word in a vocabulary section; `hanja` is the source spelling (漢字). */
+export interface VocabWord {
+  text: string;
+  hanja?: string;
+  gloss?: string;
+  /** Part of the word is not Sino (선생님 = 先生 + 님): skip 1-char-per-syllable checks and the quiz. */
+  mixed?: boolean;
+}
+
+/**
+ * A "cue → result" rule of thumb, e.g. 注音 ㄠ → 韓文 ㅗ, with the characters
+ * that show it. `pairs` / `except` are space-separated "漢字＋讀音" tokens
+ * ("高고 道도"). `check` is language-specific and validated by that
+ * language's tests (for Korean: which jamo slot, and the allowed jamo).
+ */
+export interface VocabGroup {
+  cue: string;
+  result: string;
+  /** 3 = very reliable, 2 = most of the time, 1 = tendency only. */
+  stars?: 1 | 2 | 3;
+  note?: string;
+  pairs?: string;
+  except?: string;
+  words?: VocabWord[];
+  check?: { part: string; allow: string[] };
+}
+
+export interface VocabSection {
+  id: string;
+  title: string;
+  summary: string;
+  body?: string[];
+  groups?: VocabGroup[];
+  /** Language-specific widget shown under the body. */
+  Component?: ComponentType;
+  /** Render the generic "see the 漢字, guess the word" drill. */
+  quiz?: boolean;
+}
+
 export interface ExternalLink {
   label: string;
   url: string;
@@ -158,6 +197,58 @@ export interface LanguageTool {
   Component: ComponentType;
 }
 
+/** A long-form topic page (history, dialects…) rendered by the language module. */
+export interface Article {
+  id: string;
+  title: string;
+  /** Native term, e.g. 두음 법칙. */
+  native?: string;
+  summary: string;
+  Component: ComponentType<{ lang: LanguageModule }>;
+}
+
+export type Origin = 'sino' | 'loan' | 'native' | 'hybrid' | 'unknown';
+
+/** One character of a Sino-Korean / kanji word: 學 → 학, 배울 학. */
+export interface CharGloss {
+  char: string;
+  reading: string;
+  meaning: string;
+}
+
+export interface Sense {
+  pos?: string;
+  text: string;
+}
+
+export interface RelatedGroup {
+  title: string;
+  words: WordEntry[];
+}
+
+/** Dictionary result for a clicked / typed word (may be an inflected form). */
+export interface DictEntry {
+  query: string;
+  /** Dictionary form actually looked up (학교에서 → 학교, 먹었어요 → 먹다). */
+  lemma: string;
+  /** Other dictionary-form guesses the user can switch to. */
+  alternatives: string[];
+  origin: Origin;
+  originLabel: string;
+  /** Hanja / kanji spelling(s), most common first. */
+  writings: string[];
+  chars: CharGloss[];
+  loan?: { lang: string; word: string };
+  etymology?: string;
+  senses: Sense[];
+  /** Short meaning from the site's own word list, if any. */
+  gloss?: string;
+  related: RelatedGroup[];
+  sources: ExternalLink[];
+  /** Why parts are missing (offline, not in Wiktionary...). */
+  warnings: string[];
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -177,6 +268,12 @@ export interface LanguageModule {
   grammarIn?: (sentence: string) => GrammarHit[];
   rules: Rule[];
   grammar: GrammarPoint[];
+  /** Vocabulary shortcuts (e.g. 漢字音 correspondences). */
+  vocab: VocabSection[];
   tools: LanguageTool[];
+  /** Topic pages (專題): history, North/South differences… */
+  articles: Article[];
   externalLinks(text: string): ExternalLink[];
+  /** Etymology, meanings and related words; loads data lazily. */
+  dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
 }

@@ -10,6 +10,15 @@ import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
 import Lyrics from './Lyrics';
+import Vocab from './Vocab';
+import Topics from './Topics';
+import Cards from './Cards';
+
+const store = new Map<string, string>();
+Object.assign(globalThis, {
+  location: { origin: "http://localhost" },
+  localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) },
+});
 
 function render(path: string) {
   return renderToString(
@@ -25,9 +34,14 @@ function render(path: string) {
           <Route path=":lang/rules/:id" element={<Rules />} />
           <Route path=":lang/grammar" element={<Grammar />} />
           <Route path=":lang/grammar/:id" element={<Grammar />} />
+          <Route path=":lang/vocab" element={<Vocab />} />
+          <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
           <Route path=":lang/lyrics" element={<Lyrics />} />
           <Route path=":lang/lyrics/:id" element={<Lyrics />} />
+          <Route path=":lang/topics" element={<Topics />} />
+          <Route path=":lang/topics/:id" element={<Topics />} />
+          <Route path=":lang/cards" element={<Cards />} />
         </Routes>
       </WordPanelProvider>
     </MemoryRouter>,
@@ -38,7 +52,12 @@ describe('pages render without crashing', () => {
   const paths = [
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
     '/ko/lookup', '/ko/lookup?q=읽는다', '/ko/rules', '/ko/rules/liquidization', '/ko/grammar',
-    '/ko/grammar/adnominal', '/ko/tools', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing',
+    '/ko/grammar/adnominal', '/ko/tools', '/ko/vocab', '/ko/vocab/is-it-sino', '/ko/vocab/vowels',
+    '/ko/vocab/finals', '/ko/vocab/consonants', '/ko/vocab/initial-law', '/ko/vocab/families',
+    '/ko/vocab/false-friends', '/ko/vocab/practice',
+    '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
+    '/ko/topics/history', '/ko/topics/sino-korean',
+    '/ko/cards', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -48,9 +67,28 @@ describe('pages render without crashing', () => {
     expect(html).toContain('가을');
   });
 
+  it('vowel page shows the 注音 → 母音 table with examples and exceptions', () => {
+    const html = render('/ko/vocab/vowels');
+    expect(html).toContain('ㄠ ㄧㄠ（ao, iao）');
+    expect(html).toContain('高');
+    expect(html).toContain('例外');
+  });
+
+  it('漢字詞 checker rejects native finals', () => {
+    const html = render('/ko/vocab/is-it-sino');
+    expect(html).toContain('可能是漢字音');
+  });
+
   it('lookup shows derivation', () => {
     const html = render('/ko/lookup?q=읽는다');
     expect(html).toContain('잉는다');
     expect(html).toContain('youglish.com/pronounce/');
+  });
+
+  it('lookup shows the video sentence with clickable words', () => {
+    const html = render('/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=影片 1:23');
+    expect(html).toContain('ctx-word on');
+    expect(html).toContain('在學校讀書');
+    expect(html).toContain('查詢詞源與聯想詞中');
   });
 });
