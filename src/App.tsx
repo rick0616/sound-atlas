@@ -17,6 +17,7 @@ import Tools from './pages/Tools';
 import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
+import Notebook from './pages/Notebook';
 import { useCards } from './core/cards';
 
 function RateControl() {
@@ -88,6 +89,7 @@ function Layout() {
               {l.status === 'planned' ? <sup>soon</sup> : null}
             </NavLink>
           ))}
+          <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
         </nav>
         {mod ? <VoiceControl lang={mod.ttsLang} /> : null}
         <RateControl />
@@ -121,6 +123,8 @@ export default function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="notebook" element={<Notebook />} />
+            <Route path="notebook/:id" element={<Notebook />} />
             <Route path=":lang" element={<LangHome />} />
             <Route path=":lang/letters" element={<Letters />} />
             <Route path=":lang/letters/:id" element={<Letters />} />
