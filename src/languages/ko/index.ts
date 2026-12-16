@@ -11,6 +11,7 @@ import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
 import Fillers from './topics/Fillers';
 import SpeechLevels from './topics/SpeechLevels';
+import Reduplicated from './topics/Reduplicated';
 import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
@@ -81,6 +82,13 @@ export const korean: LanguageModule = {
       native: '반말 · 존댓말 · 높임법',
       summary: '什麼時候用 합니다／해요／반말？怎麼切換半語（말 놓기）、何時加 -(으)시- 與敬語詞彙（드시다、주무시다、계시다），以及職場、長輩、同齡、陌生人與網路留言的實戰判斷與地雷。',
       Component: SpeechLevels,
+    },
+    {
+      id: 'reduplicated',
+      title: '疊字形容詞與擬態詞',
+      native: '첩어 형용사 · 의태어',
+      summary: '韓文最傳神的感官疊字：바삭바삭하다、쫄깃쫄깃하다、촉촉하다、말랑말랑하다、울퉁불퉁하다、알록달록하다、두근두근하다…從母音陰陽調和、子音三階強弱到吃播口感、觸感、視覺與情緒一次掌握。',
+      Component: Reduplicated,
     },
   ],
   externalLinks: (text) => [
