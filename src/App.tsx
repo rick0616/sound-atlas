@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { HashRouter, Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { getLanguage, languages } from './core/registry';
-import { getRate, setRate, hasVoiceFor, ttsAvailable } from './core/tts';
+import {
+  getRate, setRate, hasVoiceFor, ttsAvailable,
+  listVoices, getVoiceName, setVoiceName, onVoicesChanged, pickVoice, speak,
+} from './core/tts';
 import { WordPanelProvider } from './components/WordPanel';
 import Home from './pages/Home';
 import LangHome from './pages/LangHome';
@@ -23,6 +26,32 @@ function RateControl() {
       />
       🐇
     </label>
+  );
+}
+
+const SAMPLE: Record<string, string> = { ko: '안녕하세요', ja: 'こんにちは' };
+
+function VoiceControl({ lang }: { lang: string }) {
+  const [, bump] = useState(0);
+  useEffect(() => onVoicesChanged(() => bump((n) => n + 1)), []);
+  const voices = listVoices(lang);
+  if (!ttsAvailable() || voices.length < 2) return null;
+  const current = getVoiceName(lang) ?? pickVoice(lang)?.name ?? '';
+  return (
+    <select
+      className="voice"
+      title="選擇語音"
+      value={current}
+      onChange={(e) => {
+        setVoiceName(lang, e.target.value);
+        bump((n) => n + 1);
+        speak(SAMPLE[lang.split('-')[0]] ?? '', lang);
+      }}
+    >
+      {voices.map((v) => (
+        <option key={v.name} value={v.name}>{v.name}</option>
+      ))}
+    </select>
   );
 }
 
@@ -50,6 +79,7 @@ function Layout() {
             </NavLink>
           ))}
         </nav>
+        {mod ? <VoiceControl lang={mod.ttsLang} /> : null}
         <RateControl />
       </header>
       {mod ? (
