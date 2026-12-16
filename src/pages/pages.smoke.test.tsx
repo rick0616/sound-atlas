@@ -57,6 +57,7 @@ describe('pages render without crashing', () => {
     '/ko/vocab/false-friends', '/ko/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
+    '/ko/topics/speech-levels',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
     '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
@@ -99,6 +100,14 @@ describe('pages render without crashing', () => {
       expect(html).toContain(token);
     }
     expect(render('/ko/grammar')).toContain('/ko/topics/fillers');
+  });
+
+  it('speech-levels topic renders honorific guide and links from grammar', () => {
+    const html = render('/ko/topics/speech-levels');
+    for (const token of ['합쇼체', '해요체', '반말', '말 놓기', '계시다', '있으시다', '당신', '노핌뻡', '존댄말']) {
+      expect(html).toContain(token);
+    }
+    expect(render('/ko/grammar')).toContain('/ko/topics/speech-levels');
   });
 
   it('notebook receive and missing pages', () => {

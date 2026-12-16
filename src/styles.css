@@ -404,3 +404,30 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
   .fc-hedge { background: #362c16; color: #ecc56b; }
   .fc-react { background: #193234; color: #7fd4d6; }
 }
+
+/* ---------- speech levels */
+.scenario-box { display: grid; gap: 0.7rem; }
+.scenario-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; }
+.scenario-rec {
+  font-size: 0.85rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+}
+.scenario-caution {
+  background: var(--warm-soft); color: var(--ink); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 0.92rem;
+}
+.scenario-caution b { color: var(--warm); }
+.pitfall-list { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.8rem; }
+.pitfall {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+.pitfall-pair { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; font-size: 0.92rem; }
+.pitfall-bad { background: var(--warm-soft); color: var(--warm); padding: 0.15rem 0.55rem; border-radius: 8px; }
+.pitfall-good { background: #e5f3ea; color: #23784a; padding: 0.15rem 0.55rem; border-radius: 8px; }
+.who-tag {
+  display: inline-block; font-size: 0.76rem; padding: 0.05rem 0.5rem; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--line); color: var(--muted); margin-bottom: 0.2rem;
+}
+@media (prefers-color-scheme: dark) {
+  .pitfall-good { background: #1d3427; color: #7fd1a0; }
+}
