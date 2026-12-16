@@ -49,6 +49,7 @@ export const japanese: LanguageModule = {
   rules: [],
   grammar: [],
   tools: [],
+  articles: [],
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/japanese` },
     { label: 'Jisho', url: `https://jisho.org/search/${enc(text)}` },

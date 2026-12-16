@@ -9,6 +9,7 @@ export default function LangHome() {
     { to: 'lookup', title: '發音查詢', desc: '輸入任何詞或句子，看實際發音與每一步音變。', on: !!lang.analyze },
     { to: 'rules', title: '音變規則', desc: `${lang.rules.length} 條規則，附例字與圖表。`, on: lang.rules.length > 0 },
     { to: 'grammar', title: '文法', desc: `${lang.grammar.length} 個文法點，例句可點播。`, on: lang.grammar.length > 0 },
+    { to: 'topics', title: '專題', desc: lang.articles.map((a) => a.title).join('、'), on: lang.articles.length > 0 },
     { to: 'tools', title: '工具', desc: lang.tools.map((t) => t.title).join('、'), on: lang.tools.length > 0 },
   ];
   return (

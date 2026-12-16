@@ -122,6 +122,16 @@ export interface LanguageTool {
   Component: ComponentType;
 }
 
+/** A long-form topic page (history, dialects…) rendered by the language module. */
+export interface Article {
+  id: string;
+  title: string;
+  /** Native term, e.g. 두음 법칙. */
+  native?: string;
+  summary: string;
+  Component: ComponentType<{ lang: LanguageModule }>;
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -138,5 +148,7 @@ export interface LanguageModule {
   rules: Rule[];
   grammar: GrammarPoint[];
   tools: LanguageTool[];
+  /** Topic pages (專題): history, North/South differences… */
+  articles: Article[];
   externalLinks(text: string): ExternalLink[];
 }

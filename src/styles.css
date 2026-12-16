@@ -194,3 +194,39 @@ th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .drawer-gloss { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.2rem; padding-right: 2rem; }
 .drawer-foot { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.8rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ---------- topics (專題) */
+.topic { max-width: 52em; }
+.topic h2 { margin-top: 2em; padding-top: 0.6em; border-top: 1px solid var(--line); }
+.topic p, .topic li { max-width: 46em; }
+.iw {
+  border: 0; padding: 0 0.15em; margin: 0; background: none; color: var(--accent); font: inherit;
+  border-bottom: 1px dashed currentColor; border-radius: 0;
+}
+.iw:hover { background: var(--accent-soft); }
+.table-wrap { overflow-x: auto; margin: 1rem 0; }
+.table-wrap table { margin: 0; }
+td.mono, .mono { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; }
+td.big, .big { font-size: 1.35rem; }
+/* Middle Korean needs fonts with old-Hangul (옛한글) composition. */
+.old {
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Serif KR', 'Noto Sans CJK KR', 'Source Han Sans K',
+    'Nanum Myeongjo', serif;
+}
+.callout {
+  background: var(--accent-soft); border-radius: var(--radius); padding: 0.8rem 1.1rem; margin: 1rem 0;
+}
+.callout p { margin: 0.3rem 0; }
+.timeline { list-style: none; padding: 0; margin: 1rem 0; border-left: 2px solid var(--line); }
+.timeline li { padding: 0.2rem 0 0.7rem 1rem; position: relative; }
+.timeline li::before {
+  content: ''; position: absolute; left: -6px; top: 0.65rem; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--accent);
+}
+.timeline b { margin-right: 0.4rem; }
+.converter { display: grid; gap: 0.6rem; }
+.converter .out { font-size: 1.6rem; font-weight: 700; color: var(--warm); }
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+@media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+.chip.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+button.card { color: inherit; background: var(--panel); cursor: pointer; }
