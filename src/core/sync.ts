@@ -1,0 +1,261 @@
+/**
+ * Sync the notebook and word cards through a private GitHub repo.
+ *
+ * Repo layout (one commit per sync, only when something changed):
+ *   data/notebook.json   { version, items, deleted }
+ *   data/cards.json      { version, items, deleted }
+ *   notes/<語言>/<title> (<id>).md   read-only Markdown mirror of each notebook entry
+ *
+ * Merge rule: per item, the newer `updatedAt` wins; a deletion wins over any
+ * version older than it. Uses a fine-grained token limited to that one repo.
+ */
+import { loadCards, saveCards, type Card } from './cards';
+import { fileName, LANG_TAG, loadNotebook, saveNotebook, toMarkdown, type NotebookEntry } from './notebook';
+import { clearDirty, loadDeleted, saveDeleted, stamp, withoutDirty, type Deleted, type Kind } from './tombstones';
+
+export interface SyncConfig {
+  owner: string;
+  repo: string;
+  branch: string;
+  token: string;
+}
+
+export interface SyncStatus {
+  at: number;
+  ok: boolean;
+  message: string;
+}
+
+const CONFIG_KEY = 'sound-atlas:sync';
+const STATUS_KEY = 'sound-atlas:sync-status';
+export const STATUS_EVENT = 'sound-atlas:sync-status';
+const API = 'https://api.github.com';
+
+export function getConfig(): SyncConfig | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CONFIG_KEY) ?? 'null');
+    return c?.owner && c?.repo && c?.token ? { branch: 'main', ...c } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setConfig(c: SyncConfig | null) {
+  if (c) localStorage.setItem(CONFIG_KEY, JSON.stringify(c));
+  else localStorage.removeItem(CONFIG_KEY);
+}
+
+export function getStatus(): SyncStatus | null {
+  try {
+    return JSON.parse(localStorage.getItem(STATUS_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
+function setStatus(s: SyncStatus) {
+  localStorage.setItem(STATUS_KEY, JSON.stringify(s));
+  window.dispatchEvent(new Event(STATUS_EVENT));
+}
+
+// ------------------------------------------------------------------ merging (pure)
+
+interface Remote<T> {
+  version: 1;
+  items: T[];
+  deleted: Deleted;
+}
+
+export function mergeDeleted(a: Deleted, b: Deleted): Deleted {
+  const out: Deleted = { ...a };
+  for (const [id, t] of Object.entries(b)) out[id] = Math.max(out[id] ?? 0, t);
+  return out;
+}
+
+export function mergeItems<T extends { id: string; updatedAt?: number; savedAt?: number; createdAt?: number }>(local: T[], remote: T[], deleted: Deleted): T[] {
+  const byId = new Map<string, T>();
+  for (const x of [...remote, ...local]) {
+    const cur = byId.get(x.id);
+    if (!cur || stamp(x) >= stamp(cur)) byId.set(x.id, x);
+  }
+  return [...byId.values()].filter((x) => !(deleted[x.id] >= stamp(x)));
+}
+
+/**
+ * The same vid-translate job saved in two browsers gets two ids: keep the
+ * newest, carry over the other's tags, and delete the other everywhere.
+ */
+export function collapseNotebook(list: NotebookEntry[], deleted: Deleted): { items: NotebookEntry[]; deleted: Deleted } {
+  const out = new Map<string, NotebookEntry>();
+  const gone: Deleted = { ...deleted };
+  for (const e of [...list].sort((a, b) => stamp(b) - stamp(a))) {
+    const key = e.sourceId ? `job:${e.sourceId}` : e.id;
+    const kept = out.get(key);
+    if (!kept) out.set(key, e);
+    else {
+      out.set(key, { ...kept, tags: [...new Set([...kept.tags, ...e.tags])] });
+      gone[e.id] = Math.max(gone[e.id] ?? 0, stamp(e));
+    }
+  }
+  return { items: [...out.values()].sort((a, b) => b.savedAt - a.savedAt), deleted: gone };
+}
+
+export function collapseCards(list: Card[], deleted: Deleted): { items: Card[]; deleted: Deleted } {
+  const out = new Map<string, Card>();
+  const gone: Deleted = { ...deleted };
+  for (const c of [...list].sort((a, b) => stamp(b) - stamp(a))) {
+    const key = `${c.lang}|${c.lemma}|${c.sentence ?? ''}`;
+    if (!out.has(key)) out.set(key, c);
+    else gone[c.id] = Math.max(gone[c.id] ?? 0, stamp(c));
+  }
+  return { items: [...out.values()].sort((a, b) => b.createdAt - a.createdAt), deleted: gone };
+}
+
+/** Deterministic file text, so an unchanged sync makes no commit. */
+const fileText = <T,>(items: T[], deleted: Deleted) =>
+  JSON.stringify({ version: 1, items, deleted: Object.fromEntries(Object.entries(deleted).sort()) }, null, 1) + '\n';
+
+export function notePath(e: NotebookEntry): string {
+  const lang = e.sections[0]?.language || e.language;
+  return `notes/${LANG_TAG[lang] ?? (lang || '其他')}/${fileName(e.title)} (${e.id.slice(0, 6)}).md`;
+}
+
+// ------------------------------------------------------------------ GitHub
+
+class GitHubError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+async function gh(cfg: SyncConfig, path: string, init: RequestInit & { raw?: boolean } = {}): Promise<any> {
+  const res = await fetch(`${API}/repos/${cfg.owner}/${cfg.repo}${path}`, {
+    ...init,
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      Accept: init.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+    },
+  });
+  if (!res.ok) {
+    let msg = res.statusText;
+    try {
+      msg = (await res.json()).message ?? msg;
+    } catch { /* not JSON */ }
+    throw new GitHubError(res.status, msg);
+  }
+  return init.raw ? res.text() : res.json();
+}
+
+function explain(e: unknown): string {
+  if (e instanceof GitHubError) {
+    if (e.status === 401) return 'Token 無效或過期，請到同步設定重新貼一個。';
+    if (e.status === 403) return `GitHub 拒絕：token 沒有這個 repo 的 Contents 讀寫權限，或達到流量上限（${e.message}）。`;
+    if (e.status === 404) return '找不到 repo（或 token 看不到它）：檢查擁有者、repo 名稱，以及 token 是否勾選了這個 repo。';
+    return `GitHub ${e.status}：${e.message}`;
+  }
+  return e instanceof TypeError ? '連不上 GitHub（離線？）' : String((e as Error).message ?? e);
+}
+
+async function readRemote<T>(cfg: SyncConfig, commit: string, path: string): Promise<Remote<T>> {
+  try {
+    const text: string = await gh(cfg, `/contents/${path}?ref=${commit}`, { raw: true });
+    const data = JSON.parse(text);
+    return { version: 1, items: Array.isArray(data.items) ? data.items : [], deleted: data.deleted ?? {} };
+  } catch (e) {
+    if (e instanceof GitHubError && e.status === 404) return { version: 1, items: [], deleted: {} };
+    throw e;
+  }
+}
+
+async function head(cfg: SyncConfig): Promise<{ commit: string; tree: string }> {
+  try {
+    const ref = await gh(cfg, `/git/ref/heads/${cfg.branch}`);
+    const commit = await gh(cfg, `/git/commits/${ref.object.sha}`);
+    return { commit: ref.object.sha, tree: commit.tree.sha };
+  } catch (e) {
+    // empty repository: create a first file so there is a branch to build on
+    if (e instanceof GitHubError && (e.status === 409 || e.status === 404)) {
+      await gh(cfg, '/contents/README.md', {
+        method: 'PUT',
+        body: JSON.stringify({ message: 'Start Sound Atlas data', branch: cfg.branch, content: btoa('# Sound Atlas data\n') }),
+      });
+      return head(cfg);
+    }
+    throw e;
+  }
+}
+
+let running: Promise<SyncStatus> | null = null;
+
+/** Pull, merge, write back locally, and push one commit if anything changed. */
+export function syncNow(): Promise<SyncStatus> {
+  running ??= (async () => {
+    const cfg = getConfig();
+    if (!cfg) return { at: Date.now(), ok: false, message: '還沒設定同步。' };
+    let status: SyncStatus;
+    try {
+      status = await attempt(cfg).catch((e) => {
+        // someone else pushed in between: start over once from their commit
+        if (e instanceof GitHubError && e.status === 422) return attempt(cfg);
+        throw e;
+      });
+    } catch (e) {
+      status = { at: Date.now(), ok: false, message: explain(e) };
+    }
+    setStatus(status);
+    return status;
+  })().finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
+  const base = await head(cfg);
+  const [rn, rc] = await Promise.all([
+    readRemote<NotebookEntry>(cfg, base.commit, 'data/notebook.json'),
+    readRemote<Card>(cfg, base.commit, 'data/cards.json'),
+  ]);
+
+  const nDel = mergeDeleted(loadDeleted('notebook'), rn.deleted);
+  const nb = collapseNotebook(mergeItems(loadNotebook(), rn.items, nDel), nDel);
+  const cDel = mergeDeleted(loadDeleted('cards'), rc.deleted);
+  const cards = collapseCards(mergeItems(loadCards(), rc.items, cDel), cDel);
+
+  withoutDirty(() => {
+    saveNotebook(nb.items);
+    saveCards(cards.items);
+    saveDeleted('notebook' as Kind, nb.deleted);
+    saveDeleted('cards' as Kind, cards.deleted);
+  });
+
+  // Markdown mirror: write every note, remove files of notes that are gone
+  const tree = await gh(cfg, `/git/trees/${base.tree}?recursive=1`);
+  const wanted = new Map(nb.items.map((e) => [notePath(e), toMarkdown(e)]));
+  const stale = (tree.tree as { path: string; type: string }[])
+    .filter((t) => t.type === 'blob' && t.path.startsWith('notes/') && t.path.endsWith('.md') && !wanted.has(t.path))
+    .map((t) => t.path);
+
+  const entries = [
+    { path: 'data/notebook.json', mode: '100644', type: 'blob', content: fileText(nb.items, nb.deleted) },
+    { path: 'data/cards.json', mode: '100644', type: 'blob', content: fileText(cards.items, cards.deleted) },
+    ...[...wanted].map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })),
+    ...stale.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })),
+  ];
+  const next = await gh(cfg, '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree, tree: entries }) });
+  const counts = `筆記 ${nb.items.length} 則、單字卡 ${cards.items.length} 張`;
+  if (next.sha === base.tree) {
+    clearDirty();
+    return { at: Date.now(), ok: true, message: `已是最新（${counts}）。` };
+  }
+  const commit = await gh(cfg, '/git/commits', {
+    method: 'POST',
+    body: JSON.stringify({ message: `Sync from Sound Atlas (${counts})`, tree: next.sha, parents: [base.commit] }),
+  });
+  await gh(cfg, `/git/refs/heads/${cfg.branch}`, { method: 'PATCH', body: JSON.stringify({ sha: commit.sha }) });
+  clearDirty();
+  return { at: Date.now(), ok: true, message: `已同步（${counts}）。` };
+}

@@ -10,11 +10,11 @@ import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
-import Fillers from './topics/Fillers';
-import SpeechLevels from './topics/SpeechLevels';
-import Reduplicated from './topics/Reduplicated';
-import Dialects from './topics/Dialects';
-import Idioms from '../shared/Idioms';
+import Fillers from './topics/FillersTopic';
+import SpeechLevels from './topics/SpeechLevelsTopic';
+import Reduplicated from './topics/ReduplicatedTopic';
+import Dialects from './topics/DialectsTopic';
+import Idioms from '../shared/IdiomsTopic';
 import { koreanDictionary } from './dictionary';
 
 const enc = encodeURIComponent;

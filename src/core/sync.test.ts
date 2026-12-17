@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// ---- browser stand-ins
+const store = new Map<string, string>();
+vi.stubGlobal('localStorage', {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => store.set(k, v),
+  removeItem: (k: string) => store.delete(k),
+});
+vi.stubGlobal('window', Object.assign(new EventTarget(), { setTimeout, clearTimeout }));
+
+// ---- a tiny in-memory GitHub (refs, commits, trees, contents)
+let commits: Record<string, { tree: Record<string, string>; parent?: string }>;
+let branchHead: string;
+let n = 0;
+const sha = () => `sha${++n}`;
+function fakeGitHub(input: string, init: RequestInit = {}) {
+  const url = new URL(input);
+  const path = url.pathname.replace(/^\/repos\/me\/data/, '');
+  const body = init.body ? JSON.parse(String(init.body)) : null;
+  const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
+  if (path === '/git/ref/heads/main') return json({ object: { sha: branchHead } });
+  if (path.startsWith('/git/commits/')) return json({ tree: { sha: `tree:${path.split('/').pop()}` } });
+  if (path.startsWith('/git/trees/tree:')) {
+    const c = commits[path.split(':')[1]];
+    return json({ tree: Object.keys(c.tree).map((p) => ({ path: p, type: 'blob' })) });
+  }
+  if (path.startsWith('/contents/')) {
+    const file = commits[url.searchParams.get('ref')!].tree[path.slice('/contents/'.length)];
+    return file == null ? json({ message: 'Not Found' }, 404) : new Response(file);
+  }
+  if (path === '/git/trees' && init.method === 'POST') {
+    const baseCommit = body.base_tree.split(':')[1];
+    const tree = { ...commits[baseCommit].tree };
+    for (const e of body.tree) {
+      if (e.sha === null) delete tree[e.path];
+      else tree[e.path] = e.content;
+    }
+    const same = JSON.stringify(tree) === JSON.stringify(commits[baseCommit].tree);
+    const id = same ? baseCommit : sha();
+    if (!same) commits[id] = { tree };
+    return json({ sha: `tree:${id}` });
+  }
+  if (path === '/git/commits' && init.method === 'POST') return json({ sha: body.tree.split(':')[1] });
+  if (path === '/git/refs/heads/main' && init.method === 'PATCH') {
+    branchHead = body.sha;
+    return json({});
+  }
+  return json({ message: `unhandled ${init.method} ${path}` }, 500);
+}
+
+const { setConfig, syncNow, mergeItems, collapseNotebook } = await import('./sync');
+const { addCard, loadCards, removeCards } = await import('./cards');
+const { fromStudy, loadNotebook, saveEntry, updateEntry } = await import('./notebook');
+
+const study = (id: string, title: string) => ({
+  format: 'vid-translate-study/1', id, title, language: 'ko', created: 0,
+  sections: [{ language: 'ko', level: 'TOPIK 2', vocab: [{ term: '학교', meaning_zh: '學校' }], notes: [] }],
+});
+const card = (lemma: string) => ({ lang: 'ko', word: lemma, lemma, pron: '', roman: '', meaning: '', related: [] });
+
+/** Switch to another "browser": same GitHub, empty local storage. */
+function newBrowser() {
+  store.clear();
+  setConfig({ owner: 'me', repo: 'data', branch: 'main', token: 't' });
+}
+
+beforeEach(() => {
+  commits = { root: { tree: { 'README.md': '# data' } } };
+  branchHead = 'root';
+  vi.stubGlobal('fetch', vi.fn(async (u: string, i?: RequestInit) => fakeGitHub(u, i)));
+  newBrowser();
+});
+
+describe('merge rules', () => {
+  it('newer version wins; deletion beats older versions only', () => {
+    const a = { id: '1', updatedAt: 5, v: 'local' };
+    const b = { id: '1', updatedAt: 9, v: 'remote' };
+    expect(mergeItems([a], [b], {})).toEqual([b]);
+    expect(mergeItems([a], [], { 1: 6 })).toEqual([]);
+    expect(mergeItems([b], [], { 1: 6 })).toEqual([b]);
+  });
+  it('collapses the same vid-translate job saved in two browsers', () => {
+    const x = { ...fromStudy(study('job', 'A')), id: 'x', tags: ['韓文', '綜藝'], updatedAt: 1 };
+    const y = { ...fromStudy(study('job', 'A')), id: 'y', tags: ['韓文'], updatedAt: 2 };
+    const r = collapseNotebook([x, y], {});
+    expect(r.items.map((e) => e.id)).toEqual(['y']);
+    expect(r.items[0].tags).toContain('綜藝');
+    expect(r.deleted.x).toBe(1);
+  });
+});
+
+describe('sync through GitHub', () => {
+  it('Safari saves, Chrome pulls, Chrome deletes, Safari sees the deletion', async () => {
+    // Safari
+    saveEntry(fromStudy(study('job1', '갓생루틴')));
+    addCard(card('학교'));
+    expect((await syncNow()).ok).toBe(true);
+    const files = Object.keys(commits[branchHead].tree);
+    expect(files).toContain('data/notebook.json');
+    expect(files.some((f) => f.startsWith('notes/韓文/갓생루틴 ('))).toBe(true);
+    const safariStore = new Map(store);
+
+    // Chrome
+    newBrowser();
+    await syncNow();
+    expect(loadNotebook().map((e) => e.title)).toEqual(['갓생루틴']);
+    expect(loadCards().map((c) => c.lemma)).toEqual(['학교']);
+    removeCards([loadCards()[0].id]);
+    updateEntry(loadNotebook()[0].id, { tags: ['韓文', '晚間'] });
+    await syncNow();
+
+    // back to Safari
+    store.clear();
+    for (const [k, v] of safariStore) store.set(k, v);
+    await syncNow();
+    expect(loadCards()).toEqual([]);
+    expect(loadNotebook()[0].tags).toEqual(['韓文', '晚間']);
+  });
+
+  it('makes no commit when nothing changed', async () => {
+    addCard(card('사랑'));
+    await syncNow();
+    const head = branchHead;
+    const s = await syncNow();
+    expect(branchHead).toBe(head);
+    expect(s.message).toContain('已是最新');
+  });
+
+  it('removes the Markdown file of a deleted note', async () => {
+    const e = saveEntry(fromStudy(study('job2', 'Old')));
+    await syncNow();
+    expect(Object.keys(commits[branchHead].tree).some((f) => f.includes('Old ('))).toBe(true);
+    const { removeEntry } = await import('./notebook');
+    removeEntry(e.id);
+    await syncNow();
+    expect(Object.keys(commits[branchHead].tree).some((f) => f.includes('Old ('))).toBe(false);
+  });
+
+  it('explains a bad token', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ message: 'Bad credentials' }), { status: 401 })));
+    const s = await syncNow();
+    expect(s.ok).toBe(false);
+    expect(s.message).toContain('Token');
+  });
+});

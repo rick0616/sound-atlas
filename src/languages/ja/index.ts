@@ -5,8 +5,8 @@
  * 母音無聲化・アクセント), grammar.ts and an analyzer (kana → surface reading).
  */
 import type { Letter, LanguageModule } from '../../core/types';
-import KanjiOn from './topics/KanjiOn';
-import Idioms from '../shared/Idioms';
+import KanjiOn from './topics/KanjiOnTopic';
+import Idioms from '../shared/IdiomsTopic';
 import { VOCAB_JA } from './vocab';
 
 const ROWS: [string, string][] = [

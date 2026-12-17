@@ -3,6 +3,7 @@
  * straight to a running Anki through the AnkiConnect add-on.
  */
 import { useEffect, useState } from 'react';
+import { markDirty, recordDeleted } from './tombstones';
 
 export interface Card {
   id: string;
@@ -21,6 +22,7 @@ export interface Card {
   translation?: string;
   source?: string;
   createdAt: number;
+  updatedAt?: number;
 }
 
 const KEY = 'sound-atlas:cards';
@@ -35,26 +37,30 @@ export function loadCards(): Card[] {
   }
 }
 
-function save(cards: Card[]) {
+export function saveCards(cards: Card[]) {
   localStorage.setItem(KEY, JSON.stringify(cards));
+  markDirty();
   window.dispatchEvent(new Event(EVENT));
 }
+const save = saveCards;
 
 export function addCard(c: Omit<Card, 'id' | 'createdAt'>): Card {
   const cards = loadCards();
   const dup = cards.find((x) => x.lang === c.lang && x.lemma === c.lemma && (x.sentence ?? '') === (c.sentence ?? ''));
   if (dup) return dup;
-  const card: Card = { ...c, id: crypto.randomUUID(), createdAt: Date.now() };
+  const now = Date.now();
+  const card: Card = { ...c, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
   save([card, ...cards]);
   return card;
 }
 
 export function updateCard(id: string, patch: Partial<Card>) {
-  save(loadCards().map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  save(loadCards().map((c) => (c.id === id ? { ...c, ...patch, updatedAt: Date.now() } : c)));
 }
 
 export function removeCards(ids: string[]) {
   const drop = new Set(ids);
+  recordDeleted('cards', ids);
   save(loadCards().filter((c) => !drop.has(c.id)));
 }
 
