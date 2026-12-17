@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { japanese } from '.';
 import { LETTER_GROUPS, examplesForLetter } from './letters';
+import { analyzeJapanese } from './pronounce';
 import { expectUniqueIds } from './testKit';
-import { WORDS } from './words';
+import { JA_WORDS, WORDS } from './words';
 
 describe('Japanese letter groups', () => {
   it('defines all 6 groups with expected counts and unique ids', () => {
@@ -147,6 +148,38 @@ describe('examplesForLetter', () => {
     const uu = bar.find((x) => x.label === 'う段＋う → [uː]')!;
     for (const w of uu.words) {
       expect(/\p{Script=Han}う$/u.test(w.text), `unexpected verb -う ending in uu: ${w.text}`).toBe(false);
+    }
+  });
+
+  it('groups っ, ん and ー examples by the realisation the engine gives them', () => {
+    const kanaOf = new Map(JA_WORDS.map((w) => [w.text, w.kana]));
+    const phonetic = (text: string) => analyzeJapanese(kanaOf.get(text)!).phonetic ?? '';
+    const expected: [string, string, RegExp][] = [
+      ['っ', '＋か行 [kk]', /kk/],
+      ['っ', '＋さ行 [ss]', /ss|ɕɕ/],
+      ['っ', '＋た行 [tt]', /tt/],
+      ['っ', '＋ぱ行 [pp]', /pp/],
+      ['ん', '＋ま・ば・ぱ行 → [m]', /m[mpb]/],
+      ['ん', '＋た・だ・な・ら行 → [n]', /n[tdnɾ]/],
+      ['ん', '＋か・が行 → [ŋ]', /ŋ[kg]/],
+      ['ん', '詞尾 → [ɴ]', /ɴ$/],
+      ['ん', '＋母音・や行・わ行・さ行・は行 → 鼻化母音', /\u0303/],
+      ['ー', 'おう・おお → [oː]', /oː/],
+      ['ー', 'えい → [eː]', /eː/],
+      ['ー', 'う段＋う → [uː]', /ɯː/],
+    ];
+    for (const [id, label, re] of expected) {
+      const s = examplesForLetter(id).find((x) => x.label === label)!;
+      for (const w of s.words) {
+        expect(phonetic(w.text), `${id} ${label}: ${w.text}`).toMatch(re);
+      }
+    }
+  });
+
+  it('keeps hiragana long-vowel groups free of katakana words', () => {
+    for (const label of ['おう・おお → [oː]', 'えい → [eː]', 'う段＋う → [uː]']) {
+      const s = examplesForLetter('ー').find((x) => x.label === label)!;
+      for (const w of s.words) expect(/[ァ-ヺー]/.test(w.text), `${label}: ${w.text}`).toBe(false);
     }
   });
 });

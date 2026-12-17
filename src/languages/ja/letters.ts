@@ -219,7 +219,7 @@ const SPECIAL: Letter[] = [
     glyph: 'っ',
     roman: 'kk/tt',
     ipa: 'Q (ː)',
-    note: '促音，單獨佔一拍。在無聲子音前短暫憋氣停頓一拍再發後面的音（雙子音 [kk/ss/tt/pp]）；不會單獨唸出聲。',
+    note: '促音，單獨佔一拍，本身不發聲：在 か・た・ぱ 行前是嘴巴先擺好下一個子音的位置、閉住停一拍再放開 [kk/tt/pp]；在 さ 行前則是把 s（或 ɕ）拉長一拍 [ss]。',
     related: ['ん', 'ー'],
   },
   N_LETTER,
@@ -281,6 +281,8 @@ const wordEntries = JA_WORDS.map((jw, idx): { raw: JaWord; entry: WordEntry } =>
   entry: WORDS[idx],
 }));
 
+const HAS_KATAKANA = /[ァ-ヺー]/;
+
 function scanWords(pred: (raw: JaWord, hiraMorae: string[]) => boolean, limit = LIMIT): WordEntry[] {
   const out: WordEntry[] = [];
   for (const { raw, entry } of wordEntries) {
@@ -329,10 +331,10 @@ export function examplesForLetter(id: string): LetterExampleSet[] {
       scanWords((_, ms) =>
         ms.some(
           (m, i) =>
-            m === 'ん' && i + 1 < ms.length && 'たちつてとだぢづでどなにぬねのらりるれろ'.includes(ms[i + 1][0]),
+            m === 'ん' && i + 1 < ms.length && 'たつてとだづでどなぬねのらりるれろ'.includes(ms[i + 1][0]),
         ),
       ),
-      '舌尖抵住上齒齦，唸 [n]。',
+      '舌尖抵住上齒齦，唸 [n]。（後面接 に・ち 時舌面抬高，接近 [ɲ]，所以不列在這組。）',
     );
     push(
       '＋か・が行 → [ŋ]',
@@ -362,11 +364,13 @@ export function examplesForLetter(id: string): LetterExampleSet[] {
       scanWords((raw) => raw.text.includes('ー')),
     );
     const ooWords = scanWords(
-      (_, ms) =>
+      (raw, ms) =>
+        !HAS_KATAKANA.test(raw.text) &&
         ms.some((m, i) => i + 1 < ms.length && 'おこごそぞとどのほぼぽもよろょ'.includes(m[m.length - 1]) && ms[i + 1] === 'お'),
       4,
     );
     const ouWords = scanWords((raw, ms) =>
+      !HAS_KATAKANA.test(raw.text) &&
       ms.some(
         (m, i) =>
           i + 1 < ms.length &&
@@ -387,7 +391,8 @@ export function examplesForLetter(id: string): LetterExampleSet[] {
     push('おう・おお → [oː]', combinedO, '大多數「お段＋う」與「お段＋お」合唸成長音 [oː]。');
     push(
       'えい → [eː]',
-      scanWords((_, ms) =>
+      scanWords((raw, ms) =>
+        !HAS_KATAKANA.test(raw.text) &&
         ms.some((m, i) => i + 1 < ms.length && 'えけげせぜてでねへべぺめれ'.includes(m[m.length - 1]) && ms[i + 1] === 'い'),
       ),
       '漢字詞中的「え段＋い」通常唸成長音 [eː]。',
@@ -395,6 +400,7 @@ export function examplesForLetter(id: string): LetterExampleSet[] {
     push(
       'う段＋う → [uː]',
       scanWords((raw, ms) =>
+        !HAS_KATAKANA.test(raw.text) &&
         ms.some(
           (m, i) =>
             i + 1 < ms.length &&

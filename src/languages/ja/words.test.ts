@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { morae, toHiragana } from './kana';
 import { LETTER_GROUPS } from './letters';
+import { analyzeJapanese } from './pronounce';
 import { expectHeadword, isKatakana } from './testKit';
 import { JA_WORDS, MINIMAL_SETS, WORDS } from './words';
 
@@ -88,5 +89,10 @@ describe('Japanese words list', () => {
     ]) {
       expect(allTexts.has(required), `missing minimal contrast word: ${required}`).toBe(true);
     }
+  });
+
+  it('every reading is fully read by the pronunciation engine', () => {
+    const unread = JA_WORDS.filter((w) => analyzeJapanese(w.kana).unread).map((w) => `${w.text}（${w.kana}）`);
+    expect(unread).toEqual([]);
   });
 });
