@@ -21,12 +21,20 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 8,
+    id: 9,
     date: '2026-12-17',
     title: '查詢頁的原形與點字一致',
     items: [
       { text: '查詢頁判斷的原形改成和點字抽屜、單字卡相同（사랑했어 → 사랑하다，不再是 사랑）。', to: '/ko/lookup?q=사랑했어' },
       { text: '方言頁慶尚道 -나／-노 問句的例句也能「看發音」。', to: '/ko/topics/dialects' },
+    ],
+  },
+  {
+    id: 8,
+    date: '2026-12-17',
+    title: '日本方言',
+    items: [
+      { text: '日文專題：日本方言，附可點的九區互動地圖（北海道到沖繩），東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。', to: '/ja/topics/dialects' },
     ],
   },
   {
