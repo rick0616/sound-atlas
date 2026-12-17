@@ -5,7 +5,7 @@ import { getLanguage } from '../../core/registry';
 import { decompose } from '../ko/hangul';
 import { SpeakButton } from '../../components/Speak';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, Chip, textMatches, WordWithPron } from '../../components/TopicKit';
+import { CategoryChips, Chip, textMatches, TopicTabs, WordWithPron } from '../../components/TopicKit';
 import {
   buildQuizQuestion,
   CONTRASTS,
@@ -363,8 +363,8 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
     <>
       <p>
         韓語和日語都有大量漢字詞，表面上看來節奏或聲調差很多，底層卻有不少能直接搬來用的規律。
-        這個專題分成兩半：前半整理 <b>{CONTRASTS.length} 個發音系統對照</b>（哪些可以通用、哪些只有日文或韓文要注意、以及方言例外），
-        後半整理 <b>{PAIRS.length} 個漢字音收音對應表</b>並附四選一練習，幫你用韓文漢字音反推日文音讀。
+        這個專題分成三個分頁：先整理 <b>{CONTRASTS.length} 個發音系統對照</b>（哪些可以通用、哪些只有日文或韓文要注意、以及方言例外），
+        再整理 <b>{PAIRS.length} 個漢字音收音對應表</b>，最後是四選一練習，幫你用韓文漢字音反推日文音讀。
       </p>
 
       <div className="callout">
@@ -374,255 +374,281 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <h2>1. 發音系統比較（{CONTRASTS.length} 個對照點）</h2>
+      <TopicTabs
+        tabs={[
+          {
+            id: 'system',
+            label: '發音系統比較',
+            content: (
+              <>
+              <h2>1. 發音系統比較（{CONTRASTS.length} 個對照點）</h2>
 
-      <div className="toolbar">
-        <CategoryChips
-          items={CONTRASTS}
-          of={(item) => item.kind}
-          labels={KIND_LABEL}
-          value={kind}
-          onChange={setKind}
-        />
-        <label className="field inline">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="搜尋：發音現象、假名、한글、說明"
-          />
-        </label>
-      </div>
-
-      {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
-      {kind || q.trim() ? (
-        <p className="muted small">顯示 {contrasts.length} / {CONTRASTS.length} 筆</p>
-      ) : null}
-
-      <div className="idiom-list">
-        {contrasts.map((item) => (
-          <ContrastCard key={item.id} item={item} ja={ja} ko={ko} />
-        ))}
-        {!contrasts.length ? <p className="empty">找不到符合的發音比較條目。</p> : null}
-      </div>
-
-      <h2>2. 漢字音對應：從韓文收音猜日文音讀</h2>
-      <p>
-        會韓文漢字詞的人學日文音讀時，最穩的線索是<b>收音（韻尾）</b>：中古漢語的 -k、-t、-p、-ŋ、-n、-m 在韓語留下六種收音，
-        對到日語音讀的結尾非常有規律；只看收音就能先篩掉大半錯誤選項（可搭配
-        <Link to="/ja/vocab/finals">〈音讀速記：收音〉</Link>與
-        <Link to="/ja/topics/kanji-on">〈漢字音讀：吳音・漢音・唐音〉</Link>對照看）。
-      </p>
-
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>韓文收音</th>
-              <th>中古韻尾</th>
-              <th>日文音讀結尾</th>
-              <th>對應字例（點字聽發音）</th>
-              <th>說明</th>
-            </tr>
-          </thead>
-          <tbody>
-            {FINALS.map((row) => {
-              const rowPairs = REGULAR_PAIRS.filter((p) => decompose(p.ko)?.f === row.koFinal);
-              return (
-                <tr key={row.label}>
-                  <td className="big" lang="ko">{row.label}</td>
-                  <td className="mono">{row.mcCoda}</td>
-                  <td><b lang="ja">{row.jaLabel}</b></td>
-                  <td>
-                    <div className="guide-ex">
-                      {rowPairs.map((pair) => (
-                        <PairChip key={pair.hanja} pair={pair} ja={ja} ko={ko} />
-                      ))}
-                    </div>
-                  </td>
-                  <td className="small">{row.note}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <h3>常見例外：慣用音、中古複母音、組詞促音化與兩讀</h3>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>漢字</th>
-              <th>韓文</th>
-              <th>實際日文音讀</th>
-              <th>一般收音規則</th>
-              <th>例外說明</th>
-            </tr>
-          </thead>
-          <tbody>
-            {exceptions.map((pair) => {
-              const rule = getFinalMapping(pair.ko);
-              return (
-                <tr key={pair.hanja}>
-                  <td className="big">
-                    {pair.hanja}
-                    {pair.jaKanji ? <small className="muted">/{pair.jaKanji}</small> : null}
-                  </td>
-                  <td className="big" lang="ko">
-                    {ko ? (
-                      <InlineWord lang={ko} text={pair.ko} gloss={`${pair.hanja}｜${pair.gloss}`} />
-                    ) : (
-                      pair.ko
-                    )}
-                  </td>
-                  <td className="big" lang="ja">
-                    {ja ? (
-                      <InlineWord
-                        lang={ja}
-                        text={pair.ja}
-                        gloss={`${pair.jaKanji ?? pair.hanja}（${pair.ja}）｜${pair.gloss}`}
-                      />
-                    ) : (
-                      pair.ja
-                    )}
-                  </td>
-                  <td className="small muted">
-                    {rule ? `收音 ${rule.label} → ${rule.jaLabel}` : '—'}
-                  </td>
-                  <td className="small">{pair.exception}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="vs">
-        <div className="card">
-          <div className="card-title">組詞促音化與半濁音化</div>
-          <p>入聲收音 ㄱ・ㄹ・ㅂ 對應的 く・き・つ・ち，組詞遇 か・さ・た・は 行常縮成促音 っ：</p>
-          {SOKUON_COMPOUNDS.map((c) => (
-            <div key={c.hanja} className="redup-pair">
-              <b>{c.hanja}</b>{' '}
-              <span lang="ko">
-                {ko ? <WordWithPron lang={ko} text={c.ko} gloss={c.hanja} /> : c.ko}
-              </span>
-              {' ／ '}
-              <span lang="ja">
-                {ja ? (
-                  <InlineWord
-                    lang={ja}
-                    text={c.jaKana}
-                    gloss={`${c.jaText}（${c.jaKana}）｜${c.hanja}`}
-                    label={`${c.jaText} ${c.jaKana}`}
+              <div className="toolbar">
+                <CategoryChips
+                  items={CONTRASTS}
+                  of={(item) => item.kind}
+                  labels={KIND_LABEL}
+                  value={kind}
+                  onChange={setKind}
+                />
+                <label className="field inline">
+                  <input
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    placeholder="搜尋：發音現象、假名、한글、說明"
                   />
-                ) : (
-                  `${c.jaText} ${c.jaKana}`
-                )}
-              </span>
-              <div className="muted small">{c.note}</div>
-            </div>
-          ))}
-        </div>
+                </label>
+              </div>
 
-        <div className="card">
-          <div className="card-title">吳音／漢音兩讀</div>
-          <p>
-            韓文 -엉／-영／-앵 類的字，在日文常同時有漢音（えい）與吳音（ょう）兩種音讀：
-          </p>
-          {GO_KAN_DUALS.map((d) => (
-            <div key={d.hanja} className="redup-pair">
-              <b>{d.hanja}</b>{' '}
-              <span lang="ko">
-                {ko ? <InlineWord lang={ko} text={d.ko} gloss={d.hanja} /> : d.ko}
-              </span>
-              {'：漢音 '}
-              <span lang="ja">
-                {ja ? (
-                  <InlineWord
-                    lang={ja}
-                    text={d.kan.kana}
-                    gloss={`${d.kan.word}（${d.kan.kana}）`}
-                    label={`${d.kan.word} ${d.kan.kana}`}
-                  />
-                ) : (
-                  `${d.kan.word} ${d.kan.kana}`
-                )}
-              </span>
-              {' ／ 吳音 '}
-              <span lang="ja">
-                {ja ? (
-                  <InlineWord
-                    lang={ja}
-                    text={d.go.kana}
-                    gloss={`${d.go.word}（${d.go.kana}）`}
-                    label={`${d.go.word} ${d.go.kana}`}
-                  />
-                ) : (
-                  `${d.go.word} ${d.go.kana}`
-                )}
-              </span>
-            </div>
-          ))}
-          <p className="small">
-            更多吳音／漢音／唐音分層見 <Link to="/ja/topics/kanji-on">〈漢字音讀：吳音・漢音・唐音〉</Link>。
-          </p>
-        </div>
-      </div>
+              {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
+              {kind || q.trim() ? (
+                <p className="muted small">顯示 {contrasts.length} / {CONTRASTS.length} 筆</p>
+              ) : null}
 
-      <h3>規律性高的聲母對應（精選 {INITIAL_HINTS.length} 條）</h3>
-      <p>
-        比起收音，日韓漢字音的<b>聲母</b>對應有較多時代與清濁分歧，不建議硬記一長串表格；下面只收規律性最高、最常派上用場的 {INITIAL_HINTS.length} 條：
-      </p>
+              <div className="idiom-list">
+                {contrasts.map((item) => (
+                  <ContrastCard key={item.id} item={item} ja={ja} ko={ko} />
+                ))}
+                {!contrasts.length ? <p className="empty">找不到符合的發音比較條目。</p> : null}
+              </div>
+              </>
+            ),
+          },
+          {
+            id: 'sino',
+            label: '漢字音對應',
+            content: (
+              <>
+              <h2>2. 漢字音對應：從韓文收音猜日文音讀</h2>
+              <p>
+                會韓文漢字詞的人學日文音讀時，最穩的線索是<b>收音（韻尾）</b>：中古漢語的 -k、-t、-p、-ŋ、-n、-m 在韓語留下六種收音，
+                對到日語音讀的結尾非常有規律；只看收音就能先篩掉大半錯誤選項（可搭配
+                <Link to="/ja/vocab/finals">〈音讀速記：收音〉</Link>與
+                <Link to="/ja/topics/kanji-on">〈漢字音讀：吳音・漢音・唐音〉</Link>對照看）。
+              </p>
 
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>韓文初聲</th>
-              <th>日文音讀行</th>
-              <th>代表字例</th>
-              <th>說明</th>
-            </tr>
-          </thead>
-          <tbody>
-            {INITIAL_HINTS.map((hint) => (
-              <tr key={hint.id}>
-                <td lang="ko"><b>{hint.koInitial}</b></td>
-                <td lang="ja"><b>{hint.jaRow}</b></td>
-                <td>
-                  <div className="guide-ex">
-                    {hint.examples.map((ex) => (
-                      <span key={ex.hanja} className="guide-pill">
-                        <b>{ex.hanja}</b>
-                        {ex.jaKanji ? <small className="muted">/{ex.jaKanji}</small> : null}{' '}
-                        <span lang="ko">
-                          {ko ? <InlineWord lang={ko} text={ex.ko} gloss={ex.hanja} /> : ex.ko}
-                        </span>{' '}
-                        <span lang="ja">
-                          {ja ? (
-                            <InlineWord
-                              lang={ja}
-                              text={ex.ja}
-                              gloss={`${ex.jaKanji ?? ex.hanja}（${ex.ja}）`}
-                            />
-                          ) : (
-                            ex.ja
-                          )}
-                        </span>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>韓文收音</th>
+                      <th>中古韻尾</th>
+                      <th>日文音讀結尾</th>
+                      <th>對應字例（點字聽發音）</th>
+                      <th>說明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {FINALS.map((row) => {
+                      const rowPairs = REGULAR_PAIRS.filter((p) => decompose(p.ko)?.f === row.koFinal);
+                      return (
+                        <tr key={row.label}>
+                          <td className="big" lang="ko">{row.label}</td>
+                          <td className="mono">{row.mcCoda}</td>
+                          <td><b lang="ja">{row.jaLabel}</b></td>
+                          <td>
+                            <div className="guide-ex">
+                              {rowPairs.map((pair) => (
+                                <PairChip key={pair.hanja} pair={pair} ja={ja} ko={ko} />
+                              ))}
+                            </div>
+                          </td>
+                          <td className="small">{row.note}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <h3>常見例外：慣用音、中古複母音、組詞促音化與兩讀</h3>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>漢字</th>
+                      <th>韓文</th>
+                      <th>實際日文音讀</th>
+                      <th>一般收音規則</th>
+                      <th>例外說明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {exceptions.map((pair) => {
+                      const rule = getFinalMapping(pair.ko);
+                      return (
+                        <tr key={pair.hanja}>
+                          <td className="big">
+                            {pair.hanja}
+                            {pair.jaKanji ? <small className="muted">/{pair.jaKanji}</small> : null}
+                          </td>
+                          <td className="big" lang="ko">
+                            {ko ? (
+                              <InlineWord lang={ko} text={pair.ko} gloss={`${pair.hanja}｜${pair.gloss}`} />
+                            ) : (
+                              pair.ko
+                            )}
+                          </td>
+                          <td className="big" lang="ja">
+                            {ja ? (
+                              <InlineWord
+                                lang={ja}
+                                text={pair.ja}
+                                gloss={`${pair.jaKanji ?? pair.hanja}（${pair.ja}）｜${pair.gloss}`}
+                              />
+                            ) : (
+                              pair.ja
+                            )}
+                          </td>
+                          <td className="small muted">
+                            {rule ? `收音 ${rule.label} → ${rule.jaLabel}` : '—'}
+                          </td>
+                          <td className="small">{pair.exception}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="vs">
+                <div className="card">
+                  <div className="card-title">組詞促音化與半濁音化</div>
+                  <p>入聲收音 ㄱ・ㄹ・ㅂ 對應的 く・き・つ・ち，組詞遇 か・さ・た・は 行常縮成促音 っ：</p>
+                  {SOKUON_COMPOUNDS.map((c) => (
+                    <div key={c.hanja} className="redup-pair">
+                      <b>{c.hanja}</b>{' '}
+                      <span lang="ko">
+                        {ko ? <WordWithPron lang={ko} text={c.ko} gloss={c.hanja} /> : c.ko}
                       </span>
-                    ))}
-                  </div>
-                </td>
-                <td className="small">{hint.note}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                      {' ／ '}
+                      <span lang="ja">
+                        {ja ? (
+                          <InlineWord
+                            lang={ja}
+                            text={c.jaKana}
+                            gloss={`${c.jaText}（${c.jaKana}）｜${c.hanja}`}
+                            label={`${c.jaText} ${c.jaKana}`}
+                          />
+                        ) : (
+                          `${c.jaText} ${c.jaKana}`
+                        )}
+                      </span>
+                      <div className="muted small">{c.note}</div>
+                    </div>
+                  ))}
+                </div>
 
-      <h3>小練習：看韓文漢字音猜日文音讀（四選一）</h3>
-      <SinoGuessQuiz ja={ja} ko={ko} />
+                <div className="card">
+                  <div className="card-title">吳音／漢音兩讀</div>
+                  <p>
+                    韓文 -엉／-영／-앵 類的字，在日文常同時有漢音（えい）與吳音（ょう）兩種音讀：
+                  </p>
+                  {GO_KAN_DUALS.map((d) => (
+                    <div key={d.hanja} className="redup-pair">
+                      <b>{d.hanja}</b>{' '}
+                      <span lang="ko">
+                        {ko ? <InlineWord lang={ko} text={d.ko} gloss={d.hanja} /> : d.ko}
+                      </span>
+                      {'：漢音 '}
+                      <span lang="ja">
+                        {ja ? (
+                          <InlineWord
+                            lang={ja}
+                            text={d.kan.kana}
+                            gloss={`${d.kan.word}（${d.kan.kana}）`}
+                            label={`${d.kan.word} ${d.kan.kana}`}
+                          />
+                        ) : (
+                          `${d.kan.word} ${d.kan.kana}`
+                        )}
+                      </span>
+                      {' ／ 吳音 '}
+                      <span lang="ja">
+                        {ja ? (
+                          <InlineWord
+                            lang={ja}
+                            text={d.go.kana}
+                            gloss={`${d.go.word}（${d.go.kana}）`}
+                            label={`${d.go.word} ${d.go.kana}`}
+                          />
+                        ) : (
+                          `${d.go.word} ${d.go.kana}`
+                        )}
+                      </span>
+                    </div>
+                  ))}
+                  <p className="small">
+                    更多吳音／漢音／唐音分層見 <Link to="/ja/topics/kanji-on">〈漢字音讀：吳音・漢音・唐音〉</Link>。
+                  </p>
+                </div>
+              </div>
+
+              <h3>規律性高的聲母對應（精選 {INITIAL_HINTS.length} 條）</h3>
+              <p>
+                比起收音，日韓漢字音的<b>聲母</b>對應有較多時代與清濁分歧，不建議硬記一長串表格；下面只收規律性最高、最常派上用場的 {INITIAL_HINTS.length} 條：
+              </p>
+
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>韓文初聲</th>
+                      <th>日文音讀行</th>
+                      <th>代表字例</th>
+                      <th>說明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {INITIAL_HINTS.map((hint) => (
+                      <tr key={hint.id}>
+                        <td lang="ko"><b>{hint.koInitial}</b></td>
+                        <td lang="ja"><b>{hint.jaRow}</b></td>
+                        <td>
+                          <div className="guide-ex">
+                            {hint.examples.map((ex) => (
+                              <span key={ex.hanja} className="guide-pill">
+                                <b>{ex.hanja}</b>
+                                {ex.jaKanji ? <small className="muted">/{ex.jaKanji}</small> : null}{' '}
+                                <span lang="ko">
+                                  {ko ? <InlineWord lang={ko} text={ex.ko} gloss={ex.hanja} /> : ex.ko}
+                                </span>{' '}
+                                <span lang="ja">
+                                  {ja ? (
+                                    <InlineWord
+                                      lang={ja}
+                                      text={ex.ja}
+                                      gloss={`${ex.jaKanji ?? ex.hanja}（${ex.ja}）`}
+                                    />
+                                  ) : (
+                                    ex.ja
+                                  )}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="small">{hint.note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              </>
+            ),
+          },
+          {
+            id: 'quiz',
+            label: '猜讀練習',
+            content: (
+              <>
+              <h2>小練習：看韓文漢字音猜日文音讀（四選一）</h2>
+              <SinoGuessQuiz ja={ja} ko={ko} />
+              </>
+            ),
+          },
+        ]}
+      />
 
       <h2>延伸閱讀</h2>
       <ul>

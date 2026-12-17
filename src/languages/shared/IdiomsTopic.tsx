@@ -4,18 +4,25 @@ import type { LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
 import { SpeakButton } from '../../components/Speak';
+import { Expandable, ExpandGroup } from '../../components/TopicKit';
 import { IDIOMS, KIND_LABEL, type Idiom, type IdiomKind } from './idioms';
 
 const KINDS = Object.keys(KIND_LABEL) as IdiomKind[];
 
+/** Whether Korean and Japanese forms line up one character to one reading. */
+const alignable = (i: Idiom): boolean =>
+  !!i.ko && !!i.ja &&
+  [...i.ko.hanja].length === [...i.ja.kanji].length &&
+  i.ja.kana.split(' ').length === [...i.ja.kanji].length &&
+  [...i.ko.hangul].length === [...i.ko.hanja].length;
+
 /** Per-character readings when Korean and Japanese forms line up. */
 function Aligned({ i }: { i: Idiom }) {
-  if (!i.ko || !i.ja) return null;
+  if (!i.ko || !i.ja || !alignable(i)) return null;
   const koChars = [...i.ko.hanja];
   const jaChars = [...i.ja.kanji];
   const kana = i.ja.kana.split(' ');
   const hangul = [...i.ko.hangul];
-  if (koChars.length !== jaChars.length || kana.length !== jaChars.length || hangul.length !== koChars.length) return null;
   return (
     <table className="align">
       <tbody>
@@ -31,8 +38,8 @@ function IdiomCard({ i }: { i: Idiom }) {
   const ko = getLanguage('ko');
   const ja = getLanguage('ja');
   const kana = i.ja?.kana.replace(/ /g, '');
-  return (
-    <div className="idiom">
+  const head = (
+    <>
       <div className="idiom-head">
         <span className={`kind-badge k-${i.kind}`}>{KIND_LABEL[i.kind].title}</span>
         <span>{i.meaning}</span>
@@ -69,9 +76,14 @@ function IdiomCard({ i }: { i: Idiom }) {
           ) : <div className="muted">—</div>}
         </div>
       </div>
-      <Aligned i={i} />
+    </>
+  );
+  const hasAlign = alignable(i);
+  return (
+    <Expandable className="idiom" head={head} label={hasAlign && i.note ? '逐字讀音・說明' : hasAlign ? '逐字讀音' : '說明'}>
+      {hasAlign ? <Aligned i={i} /> : null}
       {i.note ? <p className="muted idiom-note">{i.note}</p> : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -113,10 +125,12 @@ export default function Idioms(_: { lang: LanguageModule }) {
       </div>
       {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
 
-      <div className="idiom-list">
-        {list.map((i) => <IdiomCard key={(i.zh ?? '') + (i.ko?.hanja ?? '') + (i.ja?.kanji ?? '')} i={i} />)}
-        {!list.length ? <p className="empty">找不到符合的成語。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="idiom-list">
+          {list.map((i) => <IdiomCard key={(i.zh ?? '') + (i.ko?.hanja ?? '') + (i.ja?.kanji ?? '')} i={i} />)}
+          {!list.length ? <p className="empty">找不到符合的成語。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>延伸閱讀</h2>
       <ul>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, SentenceRow, textMatches } from '../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches } from '../../components/TopicKit';
 import { FALSE_FRIENDS, KIND_LABEL, type FalseFriend, type FalseFriendKind } from './falseFriends';
 
 const KIND_BADGE: Record<FalseFriendKind, string> = {
@@ -85,8 +85,8 @@ function FalseFriendCard({
         ? item.ko.hanja
         : `${item.ko.hanja}／${item.ja.kanji}`;
 
-  return (
-    <div className="idiom">
+  const head = (
+    <>
       <div className="idiom-head">
         <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
         <b>{headline}</b>
@@ -139,7 +139,11 @@ function FalseFriendCard({
           )}
         </div>
       </div>
+    </>
+  );
 
+  return (
+    <Expandable className="idiom" head={head} label="逐字讀音・例句">
       <Aligned item={item} />
 
       <ul className="sentences filler-examples">
@@ -152,7 +156,7 @@ function FalseFriendCard({
       </ul>
 
       <p className="muted idiom-note">{item.note}</p>
-    </div>
+    </Expandable>
   );
 }
 
@@ -208,12 +212,14 @@ export default function FalseFriendsTopic({ lang }: { lang: LanguageModule }) {
         <p className="muted small">顯示 {list.length} / {FALSE_FRIENDS.length} 筆</p>
       ) : null}
 
-      <div className="idiom-list">
-        {list.map((item) => (
-          <FalseFriendCard key={item.id} item={item} ja={ja} ko={ko} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的詞條。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="idiom-list">
+          {list.map((item) => (
+            <FalseFriendCard key={item.id} item={item} ja={ja} ko={ko} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的詞條。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>延伸閱讀</h2>
       <ul>
