@@ -639,3 +639,63 @@ tr.row-on td { background: var(--accent-soft); }
 /* ---------- theme toggle */
 .theme-toggle { background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0.3rem 0.55rem; }
 .theme-toggle:hover { border-color: var(--accent); }
+
+/* ---------- guide & change log */
+.guide-link { position: relative; }
+.new-dot {
+  display: inline-block; width: 0.45rem; height: 0.45rem; border-radius: 50%;
+  background: var(--warm); margin-left: 0.3rem; vertical-align: 0.4em;
+}
+.guide-hint {
+  background: var(--accent-soft); color: var(--ink); padding: 0.6rem 1rem; border-radius: var(--radius);
+  max-width: 44em; font-size: 0.95rem;
+}
+.guide-hint a + a { margin-left: 0.8rem; }
+.guide { max-width: 52em; }
+.guide-tabs { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 1rem 0 1.4rem; border-bottom: 1px solid var(--line); }
+.guide-tabs a {
+  padding: 0.45rem 0.9rem; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.guide-tabs a:hover { text-decoration: none; color: var(--ink); }
+.guide-tabs a.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.guide-steps { padding-left: 1.4rem; }
+.guide-steps > li { margin: 0.7rem 0; }
+.guide-try { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+.guide-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.45rem 1.2rem; margin: 0.6rem 0; }
+.guide-dl dt { font-weight: 600; white-space: nowrap; }
+.guide-dl dd { margin: 0; color: var(--muted); }
+@media (max-width: 560px) {
+  .guide-dl { grid-template-columns: 1fr; gap: 0.1rem; }
+  .guide-dl dd { margin-bottom: 0.5rem; }
+}
+.guide-pages { display: flex; flex-direction: column; gap: 0.8rem; }
+.guide-page {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.4rem 1.1rem 0.6rem;
+}
+.guide-page h3 { margin: 0.6rem 0 0.2rem; }
+.guide-page p { margin: 0.3rem 0; }
+.guide-page ul { margin: 0.3rem 0; padding-left: 1.2rem; color: var(--muted); font-size: 0.93rem; }
+.guide-code {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.9rem;
+  overflow-x: auto; font-size: 0.88rem;
+}
+.changelog { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+.changelog > li { position: relative; padding: 0 0 1.2rem 1.2rem; }
+.changelog > li::before {
+  content: ''; position: absolute; left: -0.4rem; top: 0.5rem; width: 0.65rem; height: 0.65rem;
+  border-radius: 50%; background: var(--panel); border: 2px solid var(--accent);
+}
+.changelog-head { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+.changelog-head time { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.changelog > li ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+.changelog > li ul li { margin: 0.2rem 0; }
+.badge-new {
+  font-size: 0.72rem; background: var(--warm-soft); color: var(--warm); border-radius: 999px; padding: 0.05rem 0.5rem;
+}
+
+/* ---------- narrow screens: let the header wrap instead of squeezing labels to one character per line */
+.langs a { white-space: nowrap; }
+@media (max-width: 720px) {
+  .top { flex-wrap: wrap; gap: 0.5rem 0.8rem; padding: 0.6rem 1rem; }
+  .langs { flex-wrap: wrap; order: 3; flex-basis: 100%; }
+}
