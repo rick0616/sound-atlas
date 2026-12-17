@@ -42,12 +42,15 @@ export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
 export const collectsCards = (lang?: LanguageModule): boolean => !!(lang?.dictionary || lang?.analyze);
 
 /**
- * Analyse `text`, or `reading` when the analyser cannot read `text` (a Japanese
- * word written in 漢字: 学校 is read from がっこう).
+ * Analyse `text`, or a reading of it when the analyser cannot read `text` (a
+ * Japanese word written in 漢字: 学校 is read from がっこう): `reading` if given,
+ * else the language's tokenizer reading (`readingOf`), once that has loaded.
  */
 export function analyzeWithReading(lang: LanguageModule, text: string, reading?: string): Analysis | undefined {
   const a = lang.analyze?.(text);
-  return a?.unread && reading?.trim() ? lang.analyze?.(reading.trim()) : a;
+  if (!a?.unread) return a;
+  const r = reading?.trim() || lang.readingOf?.(text)?.trim();
+  return r ? lang.analyze?.(r) : a;
 }
 
 export const updateCard = (id: string, patch: Partial<Card>) => store.update(id, patch);

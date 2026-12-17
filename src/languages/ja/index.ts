@@ -1,8 +1,8 @@
 /**
- * Japanese module. The analyser (pronounce.ts) reads kana only; pitch accent
+ * Japanese module. The analyser (pronounce.ts) reads kana only; text with 漢字
+ * is read through the kuromoji tokenizer (tokenizer.ts), loaded on demand with
+ * the JMdict dictionary (dict.ts, explain.ts, dictionary.ts). Pitch accent
  * (accent.ts) comes from UniDic and also finds words by their written form.
- * See docs/japanese-plan.md for what is still to come (tokenizer and
- * dictionary, lyrics, cards).
  */
 import type { LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
@@ -22,6 +22,10 @@ import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
 import { pitchJapanese } from './accent';
+import { loadTokenizer, readingOf } from './tokenizer';
+import { loadJaDict } from './dict';
+import { explainJapanese, grammarInJapanese, segmentJapanese } from './explain';
+import { japaneseDictionary } from './dictionary';
 import { RULES_JA } from './rules';
 import { GRAMMAR_JA } from './grammar';
 import ConjugationTool from './tools/ConjugationTool';
@@ -35,14 +39,21 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'ready',
-  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）與單詞的東京式音調、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、外來語、日韓同形異義詞、漢字音讀、方言等專題，可收集單字卡匯出到 Anki。歌詞規劃中。',
+  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）與單詞的東京式音調、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、外來語、日韓同形異義詞、漢字音讀、方言等專題；漢字句子自動斷詞標讀音，內建 JMdict 字典（和語／漢語／外來語、漢字的韓國漢字音、對應的韓文漢字詞），可讀 J-pop 歌詞並收集單字卡匯出到 Anki。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
   analyze: analyzeJapanese,
   pitch: pitchJapanese,
-  lookupSamples: ['はし', 'がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
-  lookupPlaceholder: '輸入假名，例如 とうきょう、はし、わたしは がくせいです（漢字只查得到單詞的音調）',
+  explain: explainJapanese,
+  grammarIn: grammarInJapanese,
+  dictionary: japaneseDictionary,
+  loadExplainData: () => Promise.all([loadTokenizer(), loadJaDict()]).then(() => undefined),
+  readingOf,
+  segment: segmentJapanese,
+  explainDataSize: '約 20 MB',
+  lookupSamples: ['はし', 'がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん', '学校', '飲んでいます', '私は毎朝コーヒーを飲みます'],
+  lookupPlaceholder: '輸入日文，例如 とうきょう、はし、学校、私は学生です（含漢字時會先載入斷詞字典）',
   rules: RULES_JA,
   grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,

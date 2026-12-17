@@ -7,6 +7,8 @@ import { analyzeWithReading, collectsCards } from '../core/cards';
 import { PitchSection } from '../components/Pitch';
 import { isSingleWord } from '../components/WordPanel';
 import { SpeakButton } from '../components/Speak';
+import { ExplainDataGate } from '../components/WordExplain';
+import { useExplainData } from '../components/useExplainData';
 import { useLang } from './useLang';
 
 export default function Lookup() {
@@ -29,11 +31,19 @@ export default function Lookup() {
   };
   const [draft, setDraft] = useState(q);
   useEffect(() => setDraft(q), [q]);
+  // Japanese 漢字 are read by the tokenizer: load it when the analyser cannot read the query (or its sentence).
+  const unread = (t: string) => !!t && !!lang?.explainDataSize && !!lang.analyze?.(t).unread;
+  const { status } = useExplainData(lang, (unread(q) && !reading.trim()) || unread(ctx));
   if (!lang) return <Navigate to="/" replace />;
   if (!lang.analyze) return <p className="empty">{lang.name}的發音分析還在規劃中。</p>;
 
   const analysis = q ? analyzeWithReading(lang, q, reading) ?? null : null;
-  const readFrom = analysis && reading.trim() && analysis.input === reading.trim() && analysis.input !== q.trim() ? reading.trim() : '';
+  const readFrom = analysis && !analysis.unread && analysis.input !== q.trim() ? analysis.input : '';
+  const guessed = readFrom && readFrom !== reading.trim();
+  // A sentence typed without spaces (私は学生です): its words, to look up one by one.
+  const words = q && lang.segment ? lang.segment(q.trim())?.filter((x) => x.word) ?? null : null;
+  const sentence = !!words && words.length > 1;
+  const ctxPieces = ctx ? (lang.segment ? lang.segment(ctx) : null) ?? ctx.split(/(\s+)/).map((t) => ({ text: t, word: /\S/.test(t) })) : [];
   const matches = q ? lang.words.filter((w) => w.text.includes(q) || w.gloss.includes(q)).slice(0, 12) : [];
 
   return (
@@ -59,9 +69,9 @@ export default function Lookup() {
         <div className="context">
           {src ? <div className="muted small">🎬 {src}</div> : null}
           <div className="ctx-sentence" lang={lang.code}>
-            {ctx.split(/(\s+)/).map((tok, k) =>
-              /\S/.test(tok) ? (
-                <button key={k} type="button" className={`ctx-word ${tok.includes(q) && q ? 'on' : ''}`} onClick={() => go({ q: tok.replace(/[.,!?…"“”'‘’()「」]/g, '') })}>
+            {ctxPieces.map(({ text: tok, word }, k) =>
+              word ? (
+                <button key={k} type="button" className={`ctx-word ${tok.includes(q) && q ? 'on' : ''}`} onClick={() => go({ q: tok.replace(/[.,!?…"“”'‘’()「」、。！？]/g, '') })}>
                   {tok}
                 </button>
               ) : tok,
@@ -75,14 +85,30 @@ export default function Lookup() {
 
       {analysis ? (
         <>
-          {readFrom ? <p className="muted small">「{q}」讀作 <b lang={lang.code}>{readFrom}</b>，下面分析這個讀音。</p> : null}
+          {readFrom ? (
+            <p className="muted small">
+              「{q}」{guessed ? '依斷詞推測' : ''}讀作 <b lang={lang.code}>{readFrom}</b>，下面分析這個讀音。
+              {guessed ? '（多音字可能讀錯；單詞可在下方「音調」點選正確讀音。）' : ''}
+            </p>
+          ) : null}
+          {analysis.unread && !reading.trim() && status !== 'ready' ? <ExplainDataGate lang={lang} text={q} what="讀出漢字" /> : null}
+          {sentence ? (
+            <>
+              <h3>逐詞查詢</h3>
+              <div className="chips">
+                {words!.map((w, k) => (
+                  <button key={k} className="chip" onClick={() => go({ q: w.text, ctx: q.trim() })}><b lang={lang.code}>{w.text}</b></button>
+                ))}
+              </div>
+            </>
+          ) : null}
           <AnalysisView lang={lang} analysis={analysis} />
-          {lang.pitch && isSingleWord(q) ? <PitchSection
+          {lang.pitch && isSingleWord(q) && !sentence ? <PitchSection
               lang={lang}
               text={q.trim()}
               readingHref={(r) => `/${lang.code}/lookup?${new URLSearchParams({ q, r, ...(lemma ? { lemma } : {}), ...(ctx ? { ctx } : {}), ...(tr ? { tr } : {}), ...(src ? { src } : {}) })}`}
             /> : null}
-          {lang.dictionary && q.trim() && !/\s/.test(q.trim()) ? (
+          {lang.dictionary && q.trim() && !/\s/.test(q.trim()) && !sentence ? (
             <DictionaryPanel
               lang={lang}
               query={q}

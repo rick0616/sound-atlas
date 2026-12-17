@@ -25,6 +25,8 @@ export interface Song extends Stored {
   lyrics: string;
   source: 'lrclib' | 'paste';
   sourceId?: number;
+  /** Language page the song was loaded on; songs saved before Japanese lyrics are Korean. */
+  lang?: string;
   /** line index → the learner's own translation / note */
   notes: Record<number, string>;
 }
@@ -41,7 +43,7 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
  * Search LRCLIB. Tries the precise fields first, then a free-text query
  * (catches "NMIXX" vs "엔믹스", featured artists, typos in one field).
  */
-export async function searchLyrics(title: string, artist: string, signal?: AbortSignal): Promise<LyricsResult[]> {
+export async function searchLyrics(title: string, artist: string, signal?: AbortSignal, script?: RegExp): Promise<LyricsResult[]> {
   const t = title.trim();
   const a = artist.trim();
   const seen = new Map<number, LyricsResult>();
@@ -55,18 +57,22 @@ export async function searchLyrics(title: string, artist: string, signal?: Abort
     const q = [a, t].filter(Boolean).join(' ');
     if (q) add(await getJson<LyricsResult[]>(`${API}/search?${new URLSearchParams({ q })}`, signal));
   }
-  return rankResults([...seen.values()]);
+  return rankResults([...seen.values()], script);
 }
 
-const hangul = (s: string | null | undefined) => !!s && /[가-힣]/.test(s);
+const HANGUL = /[가-힣]/;
 
-/** Results with Korean (Hangul) lyrics first, then those with any lyrics at all. */
-export function rankResults(list: LyricsResult[]): LyricsResult[] {
-  const score = (r: LyricsResult) => (hangul(lyricsOf(r)) ? 2 : 0) + (lyricsOf(r) ? 1 : 0);
+/** Results whose lyrics are in the wanted script (default Hangul) first, then those with any lyrics at all. */
+export function rankResults(list: LyricsResult[], script: RegExp = HANGUL): LyricsResult[] {
+  const score = (r: LyricsResult) => (script.test(lyricsOf(r)) ? 2 : 0) + (lyricsOf(r) ? 1 : 0);
   return [...list].sort((x, y) => score(y) - score(x));
 }
 
-export const resultHasHangul = (r: LyricsResult) => hangul(lyricsOf(r));
+export const resultHasHangul = (r: LyricsResult) => HANGUL.test(lyricsOf(r));
+export const resultHasScript = (r: LyricsResult, script: RegExp) => script.test(lyricsOf(r));
+
+/** Songs of one language page (songs without `lang` are Korean). */
+export const songsFor = (songs: Song[], lang: string) => songs.filter((s) => (s.lang ?? 'ko') === lang);
 
 /** [mm:ss.xx] tags and LRC metadata lines removed. */
 export function stripTimestamps(lrc: string): string {

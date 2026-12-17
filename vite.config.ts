@@ -41,12 +41,47 @@ function espeakDataPlugin(): Plugin {
   };
 }
 
+/**
+ * kuromoji's IPADIC files (src/languages/ja/tokenizer.ts), served from node_modules as
+ * kuromoji/<name>.gz.bin so the repo holds no copy. The `.bin` name stops dev servers
+ * and hosts from treating them as already compressed; the tokenizer gunzips them.
+ */
+function kuromojiDictPlugin(): Plugin {
+  const rootDir = path.dirname(fileURLToPath(import.meta.url));
+  const dictDir = path.join(rootDir, 'node_modules/kuromoji/dict');
+  const files = () => fs.readdirSync(dictDir).filter((f) => f.endsWith('.dat.gz'));
+  const servedName = (f: string) => f.replace(/\.dat\.gz$/, '.gz.bin');
+
+  return {
+    name: 'kuromoji-dict',
+    configureServer(server) {
+      server.middlewares.use('/kuromoji', (req, res, next) => {
+        const name = (req.url ?? '').split('?')[0].replace(/^\/+/, '');
+        const file = files().find((f) => servedName(f) === name);
+        if (!file) return next();
+        res.setHeader('Content-Type', 'application/octet-stream');
+        fs.createReadStream(path.join(dictDir, file)).pipe(res);
+      });
+    },
+    writeBundle(options) {
+      const outDir = path.resolve(options.dir ?? path.join(rootDir, 'dist'), 'kuromoji');
+      fs.mkdirSync(outDir, { recursive: true });
+      for (const f of files()) fs.copyFileSync(path.join(dictDir, f), path.join(outDir, servedName(f)));
+      // The dictionary is mecab-ipadic (NAIST), whose license asks that copies carry its notice.
+      const pkg = path.join(rootDir, 'node_modules/kuromoji');
+      fs.copyFileSync(path.join(pkg, 'NOTICE.md'), path.join(outDir, 'NOTICE.md'));
+      fs.copyFileSync(path.join(pkg, 'LICENSE-2.0.txt'), path.join(outDir, 'LICENSE-2.0.txt'));
+    },
+  };
+}
+
 // base './' keeps asset paths relative so the build works on GitHub Pages
 // (https://<user>.github.io/<repo>/) and on any static host. Routing uses HashRouter.
 export default defineConfig({
   base: './',
-  plugins: [react(), espeakDataPlugin()],
+  plugins: [react(), espeakDataPlugin(), kuromojiDictPlugin()],
   optimizeDeps: {
     exclude: ['@spelling-creator/spellophone'],
+    include: ['kuromoji/src/dict/DynamicDictionaries', 'kuromoji/src/Tokenizer'],
   },
 });
