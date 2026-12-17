@@ -99,7 +99,7 @@ export const japanese: LanguageModule = {
       id: 'loanwords',
       title: '外來語與和製英語',
       native: 'カタカナ語・和製英語',
-      summary: '12 條英語 → 片假名轉寫規則、10 個四拍縮略詞與 30 個和製英語（附英語原說法與韓語對照），加上看片假名猜英文小練習。',
+      summary: '12 條英語 → 片假名轉寫規則、10 個常見縮略詞與 30 個和製英語（附英語原說法與韓語對照），加上看片假名猜英文小練習。',
       Component: Loanwords,
     },
   ],

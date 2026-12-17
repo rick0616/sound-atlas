@@ -164,8 +164,8 @@ export const LOANWORD_RULES: LoanwordRule[] = [
     result: 'ファ・フィ・フ・フェ・フォ',
     note: '現代外來語利用「フ＋小母音（ァィェォ）」拼出 f 開頭音節；不過較早期借入的詞（像 コーヒー coffee）仍保留舊習慣，用ハ行拼寫。',
     examples: [
-      ex('ファン', 'fan', '粉絲；電風扇'),
-      ex('コーヒー', 'coffee', '咖啡'),
+      ex('ファン', 'fan', '粉絲；（機器的）風扇'),
+      ex('フィルム', 'film', '底片；膠片；薄膜'),
       ex('ファイル', 'file', '檔案；資料夾'),
       ex('カフェ', 'cafe', '咖啡廳'),
       ex('フォーク', 'fork', '叉子'),
@@ -216,15 +216,16 @@ export const LOANWORD_RULES: LoanwordRule[] = [
   {
     id: 'final-y',
     title: '詞尾 -y 變ー／イ',
-    cue: '詞尾 -y',
+    cue: '詞尾 -y（含 -ey／-ee）',
     result: 'ー（長音）或 イ',
-    note: '單純的詞尾 [i] 音（-y／-ey）通常拉長寫成「ー」（如 コピー、パーティー）；若前面構成雙母音 -ay／-oy／-y（[aɪ]），則寫出「イ」（如 プレイ）。',
+    note: '單純的詞尾 [i] 音（-y／-ey／-ee）通常拉長寫成「ー」（如 コピー、パーティー、コーヒー）；若 y 屬於雙母音的一部分（-ay [eɪ]、-oy [ɔɪ]，或 -y 唸 [aɪ]），則寫出「イ」（如 プレイ、ボーイ、スカイ）。',
     examples: [
       ex('コピー', 'copy', '影印；複製'),
       ex('パーティー', 'party', '派對'),
       ex('ファミリー', 'family', '家庭；家族'),
       ex('ストーリー', 'story', '故事；劇情'),
-      ex('プレイ', 'play', '遊玩；播放'),
+      ex('プレイ', 'play', '遊玩；（比賽中的）表現'),
+      ex('コーヒー', 'coffee', '咖啡'),
     ],
   },
 ];
@@ -295,7 +296,7 @@ export const ABBREVIATIONS: AbbreviationItem[] = [
     'smartphone',
     '智慧型手機',
     '스마트폰',
-    '日語把 7 拍縮成 3 拍「スマ＋ホ」（フォ簡化成ホ）；韓語則完整音譯「스마트폰」。',
+    '日語把 6 拍縮成 3 拍「スマ＋ホ」（フォ簡化成ホ）；韓語則完整音譯「스마트폰」。',
   ),
   abbr(
     'konbini',
@@ -415,7 +416,7 @@ export const WASEI_EIGO: WaseiItem[] = [
     'laptop',
     '노트북',
     false,
-    '日語說 ノートパソコン（簡稱 ノートPC）；韓語則取 notebook 縮成 노트북，兩邊雖然都非英語標準說法，但造法不同。',
+    '日語說 ノートパソコン（簡稱 ノートPC）；韓語則直接音譯 notebook 作 노트북（英語雖有 notebook computer 的說法，但現在一般說 laptop），兩邊造法不同。',
   ),
   wasei(
     'hotchikisu',
@@ -437,7 +438,7 @@ export const WASEI_EIGO: WaseiItem[] = [
     'mechanical pencil',
     '샤프',
     true,
-    '源自創辦人早川德次發明的「Ever-Ready Sharp Pencil」，商品名成為通稱；韓語同樣借用簡稱 샤프。',
+    '源自夏普（Sharp）創辦人早川德次發明的「Ever-Ready Sharp Pencil」，商品名成為通稱；韓語同樣借用簡稱 샤프。',
   ),
   wasei(
     'kanningu',
@@ -446,9 +447,9 @@ export const WASEI_EIGO: WaseiItem[] = [
     '考試作弊',
     'cunning',
     'cheating on an exam',
-    '컨닝',
+    '커닝',
     true,
-    '英語 cunning 指「狡猾、精明」，日語轉指「作弊」；韓語也借進相同用法作 컨닝。',
+    '英語 cunning 指「狡猾、精明」，日語轉指「作弊」；韓語也借進相同用法，標準寫法 커닝（口語常寫 컨닝）。',
   ),
   wasei(
     'homupeji',
@@ -483,7 +484,7 @@ export const WASEI_EIGO: WaseiItem[] = [
     'power outlet',
     '콘센트',
     true,
-    '來自英語 concentric plug（同心圓插頭）的截頭縮寫，最後指牆上的插座；韓語也用 콘센트。',
+    '一般認為來自英語 concentric plug（同心圓插頭）的截短，語源並無定論，後來指牆上的插座；韓語也用 콘센트。',
   ),
   wasei(
     'kura',
@@ -619,7 +620,7 @@ export const WASEI_EIGO: WaseiItem[] = [
     'motorcycle',
     '오토바이',
     false,
-    '英語 bike 多指腳踏車（或視語境簡稱）；日語 バイク 專指摩托車（腳踏車用 自転車）。韓語則借自 autobike 作 오토바이。',
+    '英語 bike 多指腳踏車（或視語境簡稱）；日語 バイク 專指摩托車（腳踏車用 自転車）。韓語則說 오토바이，借自日語另一個和製英語 オートバイ（auto＋bicycle）。',
   ),
   wasei(
     'furaidopoteto',

@@ -82,6 +82,9 @@ describe('Japanese loanwords & wasei-eigo topic data', () => {
       const analyzed = analyzeJapanese(text);
       expect(analyzed.unread, `${label} ${text} has unread chars: ${analyzed.unread}`).toBeUndefined();
       expect(analyzed.output.length, `${label} ${text} output empty`).toBeGreaterThan(0);
+      const hira = analyzeJapanese(toHiragana(text));
+      expect(hira.unread, `${label} ${toHiragana(text)} (hiragana) has unread chars: ${hira.unread}`).toBeUndefined();
+      expect(hira.output.length, `${label} ${toHiragana(text)} (hiragana) output empty`).toBeGreaterThan(0);
     };
 
     for (const rule of LOANWORD_RULES) {
