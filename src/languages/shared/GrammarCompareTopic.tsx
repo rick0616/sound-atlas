@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { GrammarPoint, LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, SpokenLine, sentenceLookup, textMatches } from '../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SpokenLine, sentenceLookup, textMatches } from '../../components/TopicKit';
 import { GRAMMAR_JA } from '../ja/grammar';
 import { GRAMMAR as GRAMMAR_KO } from '../ko/grammar';
 import {
@@ -59,19 +59,30 @@ function CompareCard({
     .filter((g): g is GrammarPoint => Boolean(g));
   const topicLinks = item.topics ?? [];
 
-  return (
-    <div className="idiom">
+  const head = (
+    <>
       <div className="idiom-head">
         <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
         <b>{item.title}</b>
       </div>
+      <div className="vs compare-patterns">
+        <div>
+          <small className="muted">日語</small>{' '}
+          <code className="pattern" lang="ja">{item.ja.pattern}</code>
+        </div>
+        <div>
+          <small className="muted">韓語</small>{' '}
+          <code className="pattern" lang="ko">{item.ko.pattern}</code>
+        </div>
+      </div>
+    </>
+  );
 
-      <div className="vs">
+  return (
+    <Expandable className="idiom" head={head}>
+      <div className="vs" style={{ marginTop: '0.55rem' }}>
         <div className="redup-card">
-          <small className="muted">日語</small>
-          <div style={{ margin: '0.2rem 0 0.55rem' }}>
-            <code className="pattern" lang="ja">{item.ja.pattern}</code>
-          </div>
+          <small className="muted">日語例句</small>
           {ja ? (
             <SpokenLine lang={ja} text={item.ja.example.text} gloss={item.ja.example.zh} />
           ) : (
@@ -83,10 +94,7 @@ function CompareCard({
         </div>
 
         <div className="redup-card">
-          <small className="muted">韓語</small>
-          <div style={{ margin: '0.2rem 0 0.55rem' }}>
-            <code className="pattern" lang="ko">{item.ko.pattern}</code>
-          </div>
+          <small className="muted">韓語例句</small>
           {ko ? (
             <SpokenLine lang={ko} text={item.ko.example.text} gloss={item.ko.example.zh}>
               {ko.analyze ? (
@@ -126,7 +134,7 @@ function CompareCard({
           ))}
         </div>
       ) : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -153,8 +161,8 @@ export default function GrammarCompareTopic({ lang }: { lang: LanguageModule }) 
 
       <div className="callout">
         <p>
-          <b>怎麼用：</b>上方標籤可依「可以直接套用／形似但會套錯／各自獨有」篩選；每筆並列日韓句型與同義例句，按 🔊 可聽整句朗讀。
-          下面附有「看文法點」連結，點過去可直接看接續表與完整例句，本頁只做結構比較而不重複講解。
+          <b>怎麼用：</b>上方標籤可依「可以直接套用／形似但會套錯／各自獨有」篩選；每筆先列日韓句型，點「例句與說明」展開同義例句（按 🔊 可聽整句朗讀），
+          展開後附有「看文法點」連結，點過去可直接看接續表與完整例句，本頁只做結構比較而不重複講解。
         </p>
       </div>
 
@@ -180,12 +188,14 @@ export default function GrammarCompareTopic({ lang }: { lang: LanguageModule }) 
         <p className="muted small">顯示 {list.length} / {GRAMMAR_COMPARE.length} 筆</p>
       ) : null}
 
-      <div className="idiom-list">
-        {list.map((item) => (
-          <CompareCard key={item.id} item={item} ja={ja} ko={ko} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的文法比較項目。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="idiom-list">
+          {list.map((item) => (
+            <CompareCard key={item.id} item={item} ja={ja} ko={ko} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的文法比較項目。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>延伸閱讀</h2>
       <ul>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   COLOR_REDUPS,
@@ -20,8 +20,8 @@ const matches = (item: RedupItem, q: string) =>
   textMatches(q, [item.text, item.adverbStem, item.pair?.text, item.pair?.diff, item.meaning, item.note, item.example.text, item.example.gloss]);
 
 function RedupCard({ lang, item }: { lang: LanguageModule; item: RedupItem }) {
-  return (
-    <div className="filler">
+  const head = (
+    <>
       <div className="filler-head">
         <div className="filler-main">
           <span className="filler-word" lang={lang.code}>
@@ -49,13 +49,17 @@ function RedupCard({ lang, item }: { lang: LanguageModule; item: RedupItem }) {
           <span className="muted small">（{item.pair.diff}）</span>
         </div>
       ) : null}
+    </>
+  );
 
+  return (
+    <Expandable className="filler" head={head}>
       <ul className="sentences filler-examples">
         <SentenceRow lang={lang} text={item.example.text} gloss={item.example.gloss} />
       </ul>
 
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -140,12 +144,14 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
       {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
       {pattern ? <p className="muted">{PATTERN_LABEL[pattern].desc}</p> : null}
 
-      <div className="filler-list">
-        {list.map((item) => (
-          <RedupCard key={item.id} lang={lang} item={item} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的疊字形容詞。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="filler-list">
+          {list.map((item) => (
+            <RedupCard key={item.id} lang={lang} item={item} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的疊字形容詞。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>顏色疊字：把深淺與好壞「唸」出來</h2>
       <p>

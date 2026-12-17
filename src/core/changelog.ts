@@ -27,6 +27,14 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 17,
+    date: '2026-12-18 06:12',
+    title: '專題清單變短',
+    items: [
+      { text: '詞條很多的專題（同形異義詞、成語、填充詞、疊字、擬聲擬態語、文法比較、表記）改成預設只列詞、意思與標籤，點「例句與說明」才展開；清單上方有「全部展開」，用瀏覽器搜尋（Ctrl+F）也會自動打開找到的詞條。', to: '/ko/topics/false-friends' },
+    ],
+  },
+  {
     id: 16,
     date: '2026-12-18 01:18',
     title: '日文斷詞、字典與 J-pop 歌詞',

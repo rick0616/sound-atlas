@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   FILLERS,
@@ -17,8 +17,8 @@ const matches = (item: FillerItem, q: string) =>
   textMatches(q, [item.text, ...(item.spoken ?? []), item.meaning, item.note, ...item.examples.flatMap((ex) => [ex.text, ex.gloss])]);
 
 function FillerCard({ lang, item }: { lang: LanguageModule; item: FillerItem }) {
-  return (
-    <div className="filler">
+  const head = (
+    <>
       <div className="filler-head">
         <div className="filler-main">
           <span className="filler-word" lang={lang.code}>
@@ -47,13 +47,17 @@ function FillerCard({ lang, item }: { lang: LanguageModule; item: FillerItem }) 
       </div>
 
       <p className="filler-meaning">{item.meaning}</p>
+    </>
+  );
 
+  return (
+    <Expandable className="filler" head={head}>
       <ul className="sentences filler-examples">
         {item.examples.map((ex) => <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss} />)}
       </ul>
 
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -87,12 +91,14 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
       </div>
       {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
 
-      <div className="filler-list">
-        {list.map((item) => (
-          <FillerCard key={item.id} lang={lang} item={item} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="filler-list">
+          {list.map((item) => (
+            <FillerCard key={item.id} lang={lang} item={item} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>「그-」連接詞家族一次分清</h2>
       <p>

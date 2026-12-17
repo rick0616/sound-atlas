@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   FORM_LABEL,
   KIND_LABEL,
@@ -52,8 +52,8 @@ function OnomatopoeiaCard({
   item: OnomatopoeiaItem;
 }) {
   const drawerGloss = item.text !== item.kana ? `${item.kana}｜${item.gloss}` : item.gloss;
-  return (
-    <div className="filler">
+  const head = (
+    <>
       <div className="filler-head">
         <div className="filler-main">
           <span className="filler-word" lang={lang.code}>
@@ -80,7 +80,11 @@ function OnomatopoeiaCard({
           </span>
         </div>
       ) : null}
+    </>
+  );
 
+  return (
+    <Expandable className="filler" head={head}>
       <ul className="sentences filler-examples">
         {item.examples.map((ex) => (
           <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss} />
@@ -88,7 +92,7 @@ function OnomatopoeiaCard({
       </ul>
 
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -191,12 +195,14 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
         <p className="muted small">顯示 {list.length} / {ONOMATOPOEIA.length} 個詞</p>
       ) : null}
 
-      <div className="filler-list">
-        {list.map((item) => (
-          <OnomatopoeiaCard key={item.id} lang={lang} ko={ko} item={item} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的擬聲擬態語。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="filler-list">
+          {list.map((item) => (
+            <OnomatopoeiaCard key={item.id} lang={lang} ko={ko} item={item} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的擬聲擬態語。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>和韓語對照：清濁 vs 母音陰陽與子音強弱</h2>
       <p>

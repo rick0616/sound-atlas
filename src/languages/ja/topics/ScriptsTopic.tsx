@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
 import { SpeakButton } from '../../../components/Speak';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, SentenceRow, textMatches } from '../../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches } from '../../../components/TopicKit';
 import {
   DEMO_SENTENCE,
   KOKUJI,
@@ -195,51 +195,53 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
         <p className="muted small">顯示 {rules.length} / {RULES.length} 條規則</p>
       ) : null}
 
-      <div className="filler-list">
-        {rules.map((rule) => (
-          <div key={rule.id} className="filler">
-            <div className="filler-head">
-              <div className="filler-main">
-                <b style={{ fontSize: '1.12rem' }}>{rule.title}</b>
-              </div>
-              <div className="filler-badges">
-                <span className={`kind-badge ${KIND_BADGE[rule.kind]}`}>{SCRIPT_KIND_LABEL[rule.kind].title}</span>
-              </div>
-            </div>
-
-            <p className="filler-note" style={{ marginTop: '0.4rem' }}>{rule.body}</p>
-
-            {rule.id === 'kata-onomatopoeia' ? (
-              <p className="small" style={{ margin: '0.35rem 0' }}>
-                延伸對照：<Link to={`/${lang.code}/topics/onomatopoeia`}>日語擬聲擬態語（オノマトペ）專題</Link>（比較擬聲片假名與擬態平假名、清濁音對比）。
-              </p>
-            ) : null}
-
-            <div className="script-ex-list">
-              {rule.examples.map((ex) => (
-                <div key={ex.text} className="script-ex">
-                  <span lang={lang.code} style={{ fontSize: '1.15rem', fontWeight: 600 }}>
-                    <JaTerm lang={lang} text={ex.text} kana={ex.kana} gloss={ex.gloss} />
-                  </span>
-                  {ex.alt ? (
-                    <span className="script-alt" lang={lang.code}>
-                      → 另一種寫法：<InlineWord lang={lang} text={ex.kana} label={ex.alt} gloss={`${ex.alt}（${ex.kana}）｜${ex.gloss}`} />
-                    </span>
-                  ) : null}
-                  <span className="muted small">{ex.gloss}</span>
+      <ExpandGroup>
+        <div className="filler-list">
+          {rules.map((rule) => (
+            <Expandable key={rule.id} className="filler" label="例字與例句" head={<>
+              <div className="filler-head">
+                <div className="filler-main">
+                  <b style={{ fontSize: '1.12rem' }}>{rule.title}</b>
                 </div>
-              ))}
-            </div>
+                <div className="filler-badges">
+                  <span className={`kind-badge ${KIND_BADGE[rule.kind]}`}>{SCRIPT_KIND_LABEL[rule.kind].title}</span>
+                </div>
+              </div>
 
-            <ul className="sentences filler-examples">
-              <SentenceRow lang={lang} text={rule.sentence.ja} gloss={rule.sentence.zh}>
-                <div className="muted small" lang={lang.code}>{rule.sentence.kana}</div>
-              </SentenceRow>
-            </ul>
-          </div>
-        ))}
-        {!rules.length ? <p className="empty">找不到符合的規則。</p> : null}
-      </div>
+              <p className="filler-note" style={{ marginTop: '0.4rem' }}>{rule.body}</p>
+
+              {rule.id === 'kata-onomatopoeia' ? (
+                <p className="small" style={{ margin: '0.35rem 0' }}>
+                  延伸對照：<Link to={`/${lang.code}/topics/onomatopoeia`}>日語擬聲擬態語（オノマトペ）專題</Link>（比較擬聲片假名與擬態平假名、清濁音對比）。
+                </p>
+              ) : null}
+            </>}>
+              <div className="script-ex-list">
+                {rule.examples.map((ex) => (
+                  <div key={ex.text} className="script-ex">
+                    <span lang={lang.code} style={{ fontSize: '1.15rem', fontWeight: 600 }}>
+                      <JaTerm lang={lang} text={ex.text} kana={ex.kana} gloss={ex.gloss} />
+                    </span>
+                    {ex.alt ? (
+                      <span className="script-alt" lang={lang.code}>
+                        → 另一種寫法：<InlineWord lang={lang} text={ex.kana} label={ex.alt} gloss={`${ex.alt}（${ex.kana}）｜${ex.gloss}`} />
+                      </span>
+                    ) : null}
+                    <span className="muted small">{ex.gloss}</span>
+                  </div>
+                ))}
+              </div>
+
+              <ul className="sentences filler-examples">
+                <SentenceRow lang={lang} text={rule.sentence.ja} gloss={rule.sentence.zh}>
+                  <div className="muted small" lang={lang.code}>{rule.sentence.kana}</div>
+                </SentenceRow>
+              </ul>
+            </Expandable>
+          ))}
+          {!rules.length ? <p className="empty">找不到符合的規則。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>2. 國字（和製漢字，{KOKUJI.length} 字）</h2>
       <p>
@@ -251,41 +253,43 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <div className="filler-list">
-        {KOKUJI.map((item) => (
-          <div key={item.id} className="filler">
-            <div className="filler-head">
-              <div className="filler-main">
-                <span className="filler-word" lang={lang.code} style={{ fontSize: '1.65rem' }}>
-                  <InlineWord
-                    lang={lang}
-                    text={item.wordKana}
-                    label={item.text}
-                    gloss={`${item.text}（${item.word}・${item.wordKana}）｜${item.gloss}`}
-                  />
-                </span>
-                <span lang={lang.code}>
-                  代表詞：<JaTerm lang={lang} text={item.word} kana={item.wordKana} gloss={item.gloss} />
-                </span>
+      <ExpandGroup>
+        <div className="filler-list">
+          {KOKUJI.map((item) => (
+            <Expandable key={item.id} className="filler" head={<>
+              <div className="filler-head">
+                <div className="filler-main">
+                  <span className="filler-word" lang={lang.code} style={{ fontSize: '1.65rem' }}>
+                    <InlineWord
+                      lang={lang}
+                      text={item.wordKana}
+                      label={item.text}
+                      gloss={`${item.text}（${item.word}・${item.wordKana}）｜${item.gloss}`}
+                    />
+                  </span>
+                  <span lang={lang.code}>
+                    代表詞：<JaTerm lang={lang} text={item.word} kana={item.wordKana} gloss={item.gloss} />
+                  </span>
+                </div>
+                <div className="filler-badges">
+                  <span className="kind-badge fc-pause">結構：{item.parts}</span>
+                  {item.onYomi ? <span className="badge">音讀：{item.onYomi}</span> : <span className="badge">僅訓讀</span>}
+                </div>
               </div>
-              <div className="filler-badges">
-                <span className="kind-badge fc-pause">結構：{item.parts}</span>
-                {item.onYomi ? <span className="badge">音讀：{item.onYomi}</span> : <span className="badge">僅訓讀</span>}
-              </div>
-            </div>
 
-            <p className="filler-meaning">{item.gloss}</p>
+              <p className="filler-meaning">{item.gloss}</p>
+            </>}>
+              <ul className="sentences filler-examples">
+                <SentenceRow lang={lang} text={item.sentence.ja} gloss={item.sentence.zh}>
+                  <div className="muted small" lang={lang.code}>{item.sentence.kana}</div>
+                </SentenceRow>
+              </ul>
 
-            <ul className="sentences filler-examples">
-              <SentenceRow lang={lang} text={item.sentence.ja} gloss={item.sentence.zh}>
-                <div className="muted small" lang={lang.code}>{item.sentence.kana}</div>
-              </SentenceRow>
-            </ul>
-
-            <p className="muted filler-note">{item.note}</p>
-          </div>
-        ))}
-      </div>
+              <p className="muted filler-note">{item.note}</p>
+            </Expandable>
+          ))}
+        </div>
+      </ExpandGroup>
 
       <h2>3. 和製漢語（{WASEI_KANGO.length} 詞）：日・韓・中對照</h2>
       <p>
@@ -310,59 +314,61 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
       </div>
       {waseiOrigin ? <p className="muted">{WASEI_ORIGIN_LABEL[waseiOrigin].desc}</p> : null}
 
-      <div className="idiom-list">
-        {waseiList.map((item) => (
-          <div key={item.id} className="idiom">
-            <div className="idiom-head">
-              <span className={`kind-badge ${ORIGIN_BADGE[item.origin]}`}>{WASEI_ORIGIN_LABEL[item.origin].title}</span>
-              <b>{item.text}</b>
-              <span className="muted small mono">← {item.sourceTerm}</span>
-            </div>
+      <ExpandGroup>
+        <div className="idiom-list">
+          {waseiList.map((item) => (
+            <Expandable key={item.id} className="idiom" head={<>
+              <div className="idiom-head">
+                <span className={`kind-badge ${ORIGIN_BADGE[item.origin]}`}>{WASEI_ORIGIN_LABEL[item.origin].title}</span>
+                <b>{item.text}</b>
+                <span className="muted small mono">← {item.sourceTerm}</span>
+              </div>
 
-            <div className="idiom-langs">
-              <div>
-                <small className="muted">日語</small>
-                <div className="idiom-form" lang={lang.code}>
-                  <JaTerm lang={lang} text={item.text} kana={item.kana} gloss={`${item.gloss}（← ${item.sourceTerm}）`} />
+              <div className="idiom-langs">
+                <div>
+                  <small className="muted">日語</small>
+                  <div className="idiom-form" lang={lang.code}>
+                    <JaTerm lang={lang} text={item.text} kana={item.kana} gloss={`${item.gloss}（← ${item.sourceTerm}）`} />
+                  </div>
+                  <div>{item.gloss}</div>
                 </div>
-                <div>{item.gloss}</div>
-              </div>
 
-              <div>
-                <small className="muted">韓語對應</small>
-                <div className="idiom-form" lang="ko">
-                  {ko ? (
-                    <InlineWord
-                      lang={ko}
-                      text={item.ko.hangul}
-                      gloss={`${item.ko.hanja}｜${item.gloss}（日語 ${item.text}）`}
-                    />
-                  ) : (
-                    item.ko.hangul
-                  )}
-                  <small className="muted">{item.ko.hanja}</small>
+                <div>
+                  <small className="muted">韓語對應</small>
+                  <div className="idiom-form" lang="ko">
+                    {ko ? (
+                      <InlineWord
+                        lang={ko}
+                        text={item.ko.hangul}
+                        gloss={`${item.ko.hanja}｜${item.gloss}（日語 ${item.text}）`}
+                      />
+                    ) : (
+                      item.ko.hangul
+                    )}
+                    <small className="muted">{item.ko.hanja}</small>
+                  </div>
+                  <div className="muted small">同形同義漢字詞</div>
                 </div>
-                <div className="muted small">同形同義漢字詞</div>
+
+                <div>
+                  <small className="muted">對譯概念</small>
+                  <div className="mono">{item.sourceTerm}</div>
+                  <div className="muted small">{item.gloss}</div>
+                </div>
               </div>
+            </>}>
+              <ul className="sentences filler-examples">
+                <SentenceRow lang={lang} text={item.sentence.ja} gloss={item.sentence.zh}>
+                  <div className="muted small" lang={lang.code}>{item.sentence.kana}</div>
+                </SentenceRow>
+              </ul>
 
-              <div>
-                <small className="muted">對譯概念</small>
-                <div className="mono">{item.sourceTerm}</div>
-                <div className="muted small">{item.gloss}</div>
-              </div>
-            </div>
-
-            <ul className="sentences filler-examples">
-              <SentenceRow lang={lang} text={item.sentence.ja} gloss={item.sentence.zh}>
-                <div className="muted small" lang={lang.code}>{item.sentence.kana}</div>
-              </SentenceRow>
-            </ul>
-
-            <p className="muted idiom-note">{item.note}</p>
-          </div>
-        ))}
-        {!waseiList.length ? <p className="empty">找不到符合的和製漢語。</p> : null}
-      </div>
+              <p className="muted idiom-note">{item.note}</p>
+            </Expandable>
+          ))}
+          {!waseiList.length ? <p className="empty">找不到符合的和製漢語。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>延伸閱讀</h2>
       <ul>

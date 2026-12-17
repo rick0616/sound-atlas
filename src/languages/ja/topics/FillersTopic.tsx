@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   AIZUCHI_LIST,
   BOSS_SAFETY_LABEL,
@@ -68,8 +68,8 @@ function JaTerm({
 }
 
 function FillerCard({ lang, item }: { lang: LanguageModule; item: JaFillerItem }) {
-  return (
-    <div className="filler">
+  const head = (
+    <>
       <div className="filler-head">
         <div className="filler-main">
           <span className="filler-word" lang={lang.code}>
@@ -98,7 +98,11 @@ function FillerCard({ lang, item }: { lang: LanguageModule; item: JaFillerItem }
       </div>
 
       <p className="filler-meaning">{item.meaning}</p>
+    </>
+  );
 
+  return (
+    <Expandable className="filler" head={head}>
       <ul className="sentences filler-examples">
         {item.examples.map((ex) => (
           <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss} />
@@ -112,7 +116,7 @@ function FillerCard({ lang, item }: { lang: LanguageModule; item: JaFillerItem }
         </p>
       ) : null}
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -157,12 +161,14 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
       </div>
       {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
 
-      <div className="filler-list">
-        {list.map((item) => (
-          <FillerCard key={item.id} lang={lang} item={item} />
-        ))}
-        {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
-      </div>
+      <ExpandGroup>
+        <div className="filler-list">
+          {list.map((item) => (
+            <FillerCard key={item.id} lang={lang} item={item} />
+          ))}
+          {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
+        </div>
+      </ExpandGroup>
 
       <h2>相槌（あいづち）專區：對方還沒講完就要接！</h2>
       <p>
