@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 16,
-    date: '2026-12-18 01:18',
+    date: '2026-12-18 01:21',
     title: '日文斷詞、字典與 J-pop 歌詞',
     items: [
       { text: '日文查詢可以直接輸入漢字：第一次會下載斷詞字典（約 20 MB），之後自動推測讀音（飲んでいます → のんでいます），句子列出「逐詞查詢」。', to: '/ja/lookup?q=私は毎朝コーヒーを飲みます' },
