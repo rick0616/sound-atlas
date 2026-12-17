@@ -27,7 +27,7 @@ export default function Topics() {
         ) : (
           <>
             <h1>專題</h1>
-            <p className="lead">發音規則背後的故事：為什麼這樣唸、以前怎麼唸、南北怎麼不同。</p>
+            <p className="lead">深入認識語言的背景與真實用法：語音史、漢字音、四字成語、日常口語與各地差異。</p>
             <div className="cards">
               {lang.articles.map((a) => (
                 <Link key={a.id} to={`/${lang.code}/topics/${a.id}`} className="card">

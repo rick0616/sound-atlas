@@ -276,6 +276,7 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
 
       <h2>延伸閱讀</h2>
       <ul>
+        <li><Link to={`/${lang.code}/topics/dialects`}>南韓各地區方言與腔調</Link>：慶尚（釜山・大邱）、全羅、忠清、江原與濟州語六大方言區比較</li>
         <li><a href="https://en.wikipedia.org/wiki/North%E2%80%93South_differences_in_the_Korean_language" target="_blank" rel="noreferrer">Wikipedia：North–South differences in the Korean language</a></li>
         <li><a href="https://ko.wikipedia.org/wiki/%EB%91%90%EC%9D%8C_%EB%B2%95%EC%B9%99" target="_blank" rel="noreferrer">위키백과：두음 법칙</a></li>
         <li><a href="https://ko.wikipedia.org/wiki/%EB%AC%B8%ED%99%94%EC%96%B4" target="_blank" rel="noreferrer">위키백과：문화어</a></li>
