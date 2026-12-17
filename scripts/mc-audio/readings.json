@@ -1,0 +1,547 @@
+[
+ {
+  "slug": "bjut",
+  "mc": "bjut",
+  "char": "佛",
+  "qieyun": "並三文入",
+  "usedFor": [
+   "佛"
+  ]
+ },
+ {
+  "slug": "bjuw_h",
+  "mc": "bjuwH",
+  "char": "復",
+  "qieyun": "並三尤去",
+  "usedFor": [
+   "復：再、又"
+  ]
+ },
+ {
+  "slug": "bjuwk",
+  "mc": "bjuwk",
+  "char": "復",
+  "qieyun": "並三東入",
+  "usedFor": [
+   "復：恢復"
+  ]
+ },
+ {
+  "slug": "daj_h",
+  "mc": "dajH",
+  "char": "大",
+  "qieyun": "定開一泰去",
+  "usedFor": [
+   "大"
+  ]
+ },
+ {
+  "slug": "dak",
+  "mc": "dak",
+  "char": "度",
+  "qieyun": "定開一唐入",
+  "usedFor": [
+   "度：揣度"
+  ]
+ },
+ {
+  "slug": "deng_h",
+  "mc": "dengH",
+  "char": "定",
+  "qieyun": "定開四青去",
+  "usedFor": [
+   "定"
+  ]
+ },
+ {
+  "slug": "du_h",
+  "mc": "duH",
+  "char": "度",
+  "qieyun": "定一模去",
+  "usedFor": [
+   "度：程度"
+  ]
+ },
+ {
+  "slug": "duw",
+  "mc": "duw",
+  "char": "頭",
+  "qieyun": "定開一侯平",
+  "usedFor": [
+   "頭"
+  ]
+ },
+ {
+  "slug": "dzij_h",
+  "mc": "dzijH",
+  "char": "自",
+  "qieyun": "從開三脂去",
+  "usedFor": [
+   "自"
+  ]
+ },
+ {
+  "slug": "dzyip",
+  "mc": "dzyip",
+  "char": "十",
+  "qieyun": "常開三侵入",
+  "usedFor": [
+   "十"
+  ]
+ },
+ {
+  "slug": "hae_x",
+  "mc": "haeX",
+  "char": "下",
+  "qieyun": "匣開二麻上",
+  "usedFor": [
+   "下"
+  ]
+ },
+ {
+  "slug": "haeng",
+  "mc": "haeng",
+  "char": "行",
+  "qieyun": "匣開二庚平",
+  "usedFor": [
+   "行",
+   "行：行走"
+  ]
+ },
+ {
+  "slug": "haewk",
+  "mc": "haewk",
+  "char": "學",
+  "qieyun": "匣二江入",
+  "usedFor": [
+   "學"
+  ]
+ },
+ {
+  "slug": "hang",
+  "mc": "hang",
+  "char": "行",
+  "qieyun": "匣開一唐平",
+  "usedFor": [
+   "行：行列（輩分）"
+  ]
+ },
+ {
+  "slug": "hjuw_x",
+  "mc": "hjuwX",
+  "char": "有",
+  "qieyun": "云三尤上",
+  "usedFor": [
+   "有"
+  ]
+ },
+ {
+  "slug": "kae",
+  "mc": "kae",
+  "char": "家",
+  "qieyun": "見開二麻平",
+  "usedFor": [
+   "家"
+  ]
+ },
+ {
+  "slug": "kaewng",
+  "mc": "kaewng",
+  "char": "江",
+  "qieyun": "見二江平",
+  "usedFor": [
+   "江"
+  ]
+ },
+ {
+  "slug": "kean",
+  "mc": "kean",
+  "char": "閒",
+  "qieyun": "見開二山平",
+  "usedFor": [
+   "間"
+  ],
+  "note": "Qieyun data lists 間 under its variant 閒"
+ },
+ {
+  "slug": "keng",
+  "mc": "keng",
+  "char": "經",
+  "qieyun": "見開四青平",
+  "usedFor": [
+   "經"
+  ]
+ },
+ {
+  "slug": "kim",
+  "mc": "kim",
+  "char": "金",
+  "qieyun": "見開三B侵平",
+  "usedFor": [
+   "金"
+  ]
+ },
+ {
+  "slug": "kjaeng",
+  "mc": "kjaeng",
+  "char": "京",
+  "qieyun": "見開三庚平",
+  "usedFor": [
+   "京"
+  ]
+ },
+ {
+  "slug": "kwok",
+  "mc": "kwok",
+  "char": "國",
+  "qieyun": "見合一登入",
+  "usedFor": [
+   "國"
+  ]
+ },
+ {
+  "slug": "lak",
+  "mc": "lak",
+  "char": "樂",
+  "qieyun": "來開一唐入",
+  "usedFor": [
+   "樂：快樂"
+  ]
+ },
+ {
+  "slug": "lek",
+  "mc": "lek",
+  "char": "歷",
+  "qieyun": "來開四青入",
+  "usedFor": [
+   "歷"
+  ]
+ },
+ {
+  "slug": "li_x",
+  "mc": "liX",
+  "char": "李",
+  "qieyun": "來開三之上",
+  "usedFor": [
+   "李"
+  ]
+ },
+ {
+  "slug": "ljuwk",
+  "mc": "ljuwk",
+  "char": "六",
+  "qieyun": "來三東入",
+  "usedFor": [
+   "六"
+  ]
+ },
+ {
+  "slug": "loj",
+  "mc": "loj",
+  "char": "來",
+  "qieyun": "來開一咍平",
+  "usedFor": [
+   "來"
+  ]
+ },
+ {
+  "slug": "mae_x",
+  "mc": "maeX",
+  "char": "馬",
+  "qieyun": "明二麻上",
+  "usedFor": [
+   "馬"
+  ]
+ },
+ {
+  "slug": "mej_x",
+  "mc": "mejX",
+  "char": "米",
+  "qieyun": "明四齊上",
+  "usedFor": [
+   "米"
+  ]
+ },
+ {
+  "slug": "mjaeng",
+  "mc": "mjaeng",
+  "char": "明",
+  "qieyun": "明三庚平",
+  "usedFor": [
+   "明"
+  ]
+ },
+ {
+  "slug": "mjon_h",
+  "mc": "mjonH",
+  "char": "萬",
+  "qieyun": "明三元去",
+  "usedFor": [
+   "萬"
+  ]
+ },
+ {
+  "slug": "mjun",
+  "mc": "mjun",
+  "char": "文",
+  "qieyun": "明三文平",
+  "usedFor": [
+   "文"
+  ]
+ },
+ {
+  "slug": "mjut",
+  "mc": "mjut",
+  "char": "物",
+  "qieyun": "明三文入",
+  "usedFor": [
+   "物"
+  ]
+ },
+ {
+  "slug": "nen",
+  "mc": "nen",
+  "char": "年",
+  "qieyun": "泥開四先平",
+  "usedFor": [
+   "年"
+  ]
+ },
+ {
+  "slug": "nga_x",
+  "mc": "ngaX",
+  "char": "我",
+  "qieyun": "疑開一歌上",
+  "usedFor": [
+   "我"
+  ]
+ },
+ {
+  "slug": "ngaew_h",
+  "mc": "ngaewH",
+  "char": "樂",
+  "qieyun": "疑開二肴去",
+  "usedFor": [
+   "樂：喜好"
+  ]
+ },
+ {
+  "slug": "ngaewk",
+  "mc": "ngaewk",
+  "char": "樂",
+  "qieyun": "疑二江入",
+  "usedFor": [
+   "樂：音樂"
+  ]
+ },
+ {
+  "slug": "ngjaep",
+  "mc": "ngjaep",
+  "char": "業",
+  "qieyun": "疑開三嚴入",
+  "usedFor": [
+   "業"
+  ]
+ },
+ {
+  "slug": "ngjuw",
+  "mc": "ngjuw",
+  "char": "牛",
+  "qieyun": "疑三尤平",
+  "usedFor": [
+   "牛"
+  ]
+ },
+ {
+  "slug": "ngjwot",
+  "mc": "ngjwot",
+  "char": "月",
+  "qieyun": "疑合三元入",
+  "usedFor": [
+   "月"
+  ]
+ },
+ {
+  "slug": "ngu_x",
+  "mc": "nguX",
+  "char": "五",
+  "qieyun": "疑一模上",
+  "usedFor": [
+   "五"
+  ]
+ },
+ {
+  "slug": "nguaj_h",
+  "mc": "nguajH",
+  "char": "外",
+  "qieyun": "疑合一泰去",
+  "usedFor": [
+   "外"
+  ],
+  "note": "Baxter 1992 writes this ngwajH"
+ },
+ {
+  "slug": "nom",
+  "mc": "nom",
+  "char": "南",
+  "qieyun": "泥開一覃平",
+  "usedFor": [
+   "南",
+   "男"
+  ]
+ },
+ {
+  "slug": "nrjo_x",
+  "mc": "nrjoX",
+  "char": "女",
+  "qieyun": "孃開三魚上",
+  "usedFor": [
+   "女"
+  ]
+ },
+ {
+  "slug": "nyin",
+  "mc": "nyin",
+  "char": "人",
+  "qieyun": "日開三眞平",
+  "usedFor": [
+   "人"
+  ]
+ },
+ {
+  "slug": "nyit",
+  "mc": "nyit",
+  "char": "日",
+  "qieyun": "日開三眞入",
+  "usedFor": [
+   "日"
+  ]
+ },
+ {
+  "slug": "peat",
+  "mc": "peat",
+  "char": "八",
+  "qieyun": "幫二山入",
+  "usedFor": [
+   "八"
+  ]
+ },
+ {
+  "slug": "pjop",
+  "mc": "pjop",
+  "char": "法",
+  "qieyun": "幫三凡入",
+  "usedFor": [
+   "法"
+  ]
+ },
+ {
+  "slug": "q_ak",
+  "mc": "'ak",
+  "char": "惡",
+  "qieyun": "影開一唐入",
+  "usedFor": [
+   "惡：惡（壞）"
+  ]
+ },
+ {
+  "slug": "q_jit",
+  "mc": "'jit",
+  "char": "一",
+  "qieyun": "影開三A眞入",
+  "usedFor": [
+   "一"
+  ]
+ },
+ {
+  "slug": "q_u_h",
+  "mc": "'uH",
+  "char": "惡",
+  "qieyun": "影一模去",
+  "usedFor": [
+   "惡：厭惡"
+  ]
+ },
+ {
+  "slug": "sam",
+  "mc": "sam",
+  "char": "三",
+  "qieyun": "心開一談平",
+  "usedFor": [
+   "三"
+  ]
+ },
+ {
+  "slug": "sim",
+  "mc": "sim",
+  "char": "心",
+  "qieyun": "心開三侵平",
+  "usedFor": [
+   "心"
+  ]
+ },
+ {
+  "slug": "sraeng",
+  "mc": "sraeng",
+  "char": "生",
+  "qieyun": "生開三庚平",
+  "usedFor": [
+   "生"
+  ],
+  "note": "Qieyun files 莊-group 庚 under division III; same syllable as Baxter sraeng"
+ },
+ {
+  "slug": "then",
+  "mc": "then",
+  "char": "天",
+  "qieyun": "透開四先平",
+  "usedFor": [
+   "天"
+  ]
+ },
+ {
+  "slug": "tshit",
+  "mc": "tshit",
+  "char": "七",
+  "qieyun": "清開三眞入",
+  "usedFor": [
+   "七"
+  ]
+ },
+ {
+  "slug": "tsi_x",
+  "mc": "tsiX",
+  "char": "子",
+  "qieyun": "精開三之上",
+  "usedFor": [
+   "子"
+  ]
+ },
+ {
+  "slug": "tsyeng_h",
+  "mc": "tsyengH",
+  "char": "正",
+  "qieyun": "章開三清去",
+  "usedFor": [
+   "正"
+  ]
+ },
+ {
+  "slug": "tuwng",
+  "mc": "tuwng",
+  "char": "東",
+  "qieyun": "端一東平",
+  "usedFor": [
+   "東"
+  ]
+ },
+ {
+  "slug": "xan_h",
+  "mc": "xanH",
+  "char": "漢",
+  "qieyun": "曉開一寒去",
+  "usedFor": [
+   "漢"
+  ]
+ }
+]
