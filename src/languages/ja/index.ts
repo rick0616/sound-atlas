@@ -8,6 +8,7 @@ import type { Letter, LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
+import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import { VOCAB_JA } from './vocab';
 
 const ROWS: [string, string][] = [
@@ -75,6 +76,13 @@ export const japanese: LanguageModule = {
       native: '方言・〜弁',
       summary: '可點擊的九區互動地圖：北海道到沖繩的音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。',
       Component: Dialects,
+    },
+    {
+      id: 'onomatopoeia',
+      title: '擬聲擬態語',
+      native: 'オノマトペ',
+      summary: '56 個高頻日語擬聲語、擬態語與擬情語：清濁對比（ころころ／ごろごろ、さらさら／ざらざら）、構詞篩選、日韓強弱表達對照與句型用法。',
+      Component: Onomatopoeia,
     },
   ],
   externalLinks: (text) => [
