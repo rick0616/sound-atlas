@@ -9,6 +9,7 @@ import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
 import { VOCAB_JA } from './vocab';
+import { GRAMMAR_JA } from './grammar';
 
 const ROWS: [string, string][] = [
   ['あいうえお', 'a i u e o'],
@@ -51,7 +52,7 @@ export const japanese: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [],
+  grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,
   tools: [],
   articles: [
