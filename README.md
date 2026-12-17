@@ -24,7 +24,7 @@
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
 - **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
-- **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本與單字卡就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`，每則筆記另存 `notes/<語言>/*.md`。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
+- **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本、單字卡與歌詞就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`、`data/songs.json`，每則筆記另存 `notes/<語言>/*.md`，每首歌（含逐行筆記）另存 `notes/歌詞/*.md`。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
 - **與 vid-translate 連動**：vid-translate 的韓文原文字幕可以直接點詞，跳到這裡的查詢頁（帶著整句、翻譯、影片時間）。網址格式：`#/ko/lookup?q=<詞>&ctx=<原句>&tr=<翻譯>&src=<出處>`，其他工具也能用。
 
 ## 開發

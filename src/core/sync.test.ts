@@ -52,6 +52,7 @@ function fakeGitHub(input: string, init: RequestInit = {}) {
 const { setConfig, syncNow, mergeItems, collapseNotebook } = await import('./sync');
 const { addCard, loadCards, removeCards } = await import('./cards');
 const { fromStudy, loadNotebook, saveEntry, updateEntry } = await import('./notebook');
+const { saveSong, loadSongs, updateSong, deleteSong } = await import('./lyrics');
 
 const study = (id: string, title: string) => ({
   format: 'vid-translate-study/1', id, title, language: 'ko', created: 0,
@@ -142,5 +143,31 @@ describe('sync through GitHub', () => {
     const s = await syncNow();
     expect(s.ok).toBe(false);
     expect(s.message).toContain('Token');
+  });
+
+  it('syncs saved lyrics and line notes, mirrors them as Markdown, and syncs deletion', async () => {
+    const song = saveSong({ title: '봄날', artist: 'BTS', lyrics: '보고 싶다\n이렇게 말하니까', source: 'lrclib', sourceId: 42 });
+    updateSong(song.id, { notes: { 0: '好想你' } });
+    await syncNow();
+    const tree = commits[branchHead].tree;
+    const md = Object.entries(tree).find(([p]) => p.startsWith('notes/歌詞/BTS - 봄날 ('))?.[1];
+    expect(md).toContain('보고 싶다\n> 好想你');
+    const safariStore = new Map(store);
+
+    newBrowser();
+    // Chrome had saved the same LRCLIB song on its own, with a different note
+    const mine = saveSong({ title: '봄날', artist: 'BTS', lyrics: '보고 싶다\n이렇게 말하니까', source: 'lrclib', sourceId: 42 });
+    updateSong(mine.id, { notes: { 1: '這樣說' } });
+    await syncNow();
+    expect(loadSongs()).toHaveLength(1);
+    expect(loadSongs()[0].notes).toEqual({ 0: '好想你', 1: '這樣說' });
+    deleteSong(loadSongs()[0].id);
+    await syncNow();
+    expect(Object.keys(commits[branchHead].tree).some((p) => p.startsWith('notes/歌詞/'))).toBe(false);
+
+    store.clear();
+    for (const [k, v] of safariStore) store.set(k, v);
+    await syncNow();
+    expect(loadSongs()).toEqual([]);
   });
 });

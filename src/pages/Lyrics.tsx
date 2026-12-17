@@ -5,7 +5,7 @@ import { SpeakButton } from '../components/Speak';
 import { useWordPanel } from '../components/WordPanel';
 import {
   deleteSong, formatDuration, getSong, loadSongs, lyricsOf, parseLyrics, resultHasHangul, saveSong,
-  searchLyrics, updateSong, type LyricsResult, type Song,
+  searchLyrics, SONGS_EVENT, updateSong, type LyricsResult, type Song,
 } from '../core/lyrics';
 import type { LanguageModule, WordExplanation } from '../core/types';
 import { useLang } from './useLang';
@@ -34,6 +34,11 @@ export default function Lyrics() {
   const { id } = useParams();
   const [songs, setSongs] = useState<Song[]>([]);
   useEffect(() => setSongs(loadSongs()), [id]);
+  useEffect(() => {
+    const on = () => setSongs(loadSongs());
+    window.addEventListener(SONGS_EVENT, on);
+    return () => window.removeEventListener(SONGS_EVENT, on);
+  }, []);
   if (!lang) return <Navigate to="/" replace />;
   if (!lang.analyze) return <p className="empty">{lang.name}的歌詞功能還在規劃中。</p>;
   const song = id && id !== 'new' ? getSong(id) : undefined;
