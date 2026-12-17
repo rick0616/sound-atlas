@@ -63,6 +63,18 @@ export default function Grammar() {
           <>
             <h1>文法</h1>
             <p className="lead">每個例句都能播放，並一鍵查看整句的實際發音。</p>
+            {lang.articles.some((a) => a.id === 'fillers') ? (
+              <p className="muted">
+                想找日常口語常聽到的連接詞與語氣填充詞（근데、그니까、막、약간、있잖아…），見專題
+                <Link to={`/${lang.code}/topics/fillers`}>「口語填充詞與連接詞」</Link>。
+              </p>
+            ) : null}
+            {lang.articles.some((a) => a.id === 'speech-levels') ? (
+              <p className="muted">
+                不確定什麼時候該用 반말（半語）還是 존댓말（敬語）、何時加 -(으)시-，見專題
+                <Link to={`/${lang.code}/topics/speech-levels`}>「半語與敬語使用時機」</Link>。
+              </p>
+            ) : null}
             {categories.map((c) => (
               <div key={c}>
                 <h3>{c}</h3>

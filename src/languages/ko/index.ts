@@ -10,6 +10,11 @@ import ParticleHelper from './ParticleHelper';
 import NorthSouth from './topics/NorthSouth';
 import History from './topics/History';
 import SinoKorean from './topics/SinoKorean';
+import Fillers from './topics/Fillers';
+import SpeechLevels from './topics/SpeechLevels';
+import Reduplicated from './topics/Reduplicated';
+import Dialects from './topics/Dialects';
+import Idioms from '../shared/Idioms';
 import { koreanDictionary } from './dictionary';
 
 const enc = encodeURIComponent;
@@ -60,6 +65,41 @@ export const korean: LanguageModule = {
       native: '한자음과 중고 한어',
       summary: '韓國漢字音和中古漢語、日語音讀、台語文讀、粵語的對應：-t → ㄹ、-m 保留、見組不顎化、疑母脫落…附擬音與查字。',
       Component: SinoKorean,
+    },
+    {
+      id: 'idioms',
+      title: '中日韓四字成語',
+      native: '사자성어',
+      summary: '同一個成語在中、韓、日怎麼說：三國通用、字面不同、意思不同的「假朋友」、某國特有。附逐字讀音對照。',
+      Component: Idioms,
+    },
+    {
+      id: 'fillers',
+      title: '口語填充詞與連接詞',
+      native: '담화표지 · 접속부사',
+      summary: '韓國人聊天、看韓劇和綜藝天天聽到的語氣詞、緩衝詞與連接詞：근데、그니까、막、약간、있잖아、어쨌든、진짜…附書面／口語縮約、語氣差異、實際發音與例句。',
+      Component: Fillers,
+    },
+    {
+      id: 'speech-levels',
+      title: '半語與敬語使用時機',
+      native: '반말 · 존댓말 · 높임법',
+      summary: '什麼時候用 합니다／해요／반말？怎麼切換半語（말 놓기）、何時加 -(으)시- 與敬語詞彙（드시다、주무시다、계시다），以及職場、長輩、同齡、陌生人與網路留言的實戰判斷與地雷。',
+      Component: SpeechLevels,
+    },
+    {
+      id: 'reduplicated',
+      title: '疊字形容詞與擬態詞',
+      native: '첩어 형용사 · 의태어',
+      summary: '韓文最傳神的感官疊字：바삭바삭하다、쫄깃쫄깃하다、촉촉하다、말랑말랑하다、울퉁불퉁하다、알록달록하다、두근두근하다…從母音陰陽調和、子音三階強弱到吃播口感、觸感、視覺與情緒一次掌握。',
+      Component: Reduplicated,
+    },
+    {
+      id: 'dialects',
+      title: '南韓各地區方言與腔調',
+      native: '사투리 · 지역 방언',
+      summary: '首爾、慶尚（釜山・大邱）、全羅、忠清、江原與濟州語六大方言區：中世聲調、-나/-노 疑問分工、招牌語尾（-유、-잉、-드래요、-마씸）、同句六區對照與方言假朋友。',
+      Component: Dialects,
     },
   ],
   externalLinks: (text) => [

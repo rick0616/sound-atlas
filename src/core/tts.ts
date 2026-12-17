@@ -28,9 +28,49 @@ export function ttsAvailable(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-function voicesFor(lang: string): SpeechSynthesisVoice[] {
-  const prefix = lang.split('-')[0].toLowerCase();
-  return loadVoices().filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(prefix));
+function normLang(lang: string): string {
+  return lang.trim().toLowerCase().replace(/_/g, '-');
+}
+
+const YUE_LANG = /^(?:zh-(?:hant-)?hk|yue|zh-yue)(?:-|$)/;
+const YUE_NAME = /cantonese|sin-?ji|hiugaai|hiumaan|wanlung|tracy|danny|香港|粵語|廣東話/i;
+const NAN_LANG = /^(?:nan|zh-min-nan)(?:-|$)/;
+const NAN_NAME = /hokkien|taiwanese|taigi|min-?nan|台語|臺語|閩南/i;
+const MANDARIN_LANG = /^(?:zh-(?:tw|cn|sg|hans|hant)|cmn)(?:-|$)/;
+const MANDARIN_NAME = /mandarin|putonghua|國語|普通話|國語|華語/i;
+
+function isCantoneseVoice(v: SpeechSynthesisVoice): boolean {
+  const vl = normLang(v.lang);
+  if (YUE_LANG.test(vl)) return true;
+  if (NAN_LANG.test(vl) || MANDARIN_LANG.test(vl) || MANDARIN_NAME.test(v.name)) return false;
+  return vl.startsWith('zh') && YUE_NAME.test(v.name);
+}
+
+function isHokkienVoice(v: SpeechSynthesisVoice): boolean {
+  const vl = normLang(v.lang);
+  if (NAN_LANG.test(vl)) return true;
+  if (YUE_LANG.test(vl) || MANDARIN_LANG.test(vl) || MANDARIN_NAME.test(v.name)) return false;
+  return vl.startsWith('zh') && NAN_NAME.test(v.name);
+}
+
+export function voicesFor(lang: string): SpeechSynthesisVoice[] {
+  const norm = normLang(lang);
+  const all = loadVoices();
+  if (YUE_LANG.test(norm)) {
+    return all.filter(isCantoneseVoice);
+  }
+  if (NAN_LANG.test(norm)) {
+    return all.filter(isHokkienVoice);
+  }
+  if (norm === 'zh' || norm.startsWith('zh-') || norm === 'cmn' || norm.startsWith('cmn-')) {
+    return all.filter((v) => {
+      const vl = normLang(v.lang);
+      if (!(vl === 'zh' || vl.startsWith('zh-') || vl === 'cmn' || vl.startsWith('cmn-'))) return false;
+      return !isCantoneseVoice(v) && !isHokkienVoice(v);
+    });
+  }
+  const prefix = norm.split('-')[0];
+  return all.filter((v) => normLang(v.lang).split('-')[0] === prefix);
 }
 
 export function hasVoiceFor(lang: string): boolean {
@@ -50,13 +90,22 @@ function score(v: SpeechSynthesisVoice, lang: string): number {
   const n = v.name;
   if (BAD_VOICE.test(n)) return -100;
   let s = 0;
-  if (v.lang.toLowerCase().replace('_', '-') === lang.toLowerCase()) s += 5;
+  const vl = normLang(v.lang);
+  const target = normLang(lang);
+  if (vl === target) s += 25;
+  else if (vl.startsWith(`${target}-`) || target.startsWith(`${vl}-`)) s += 10;
   if (/online \(natural\)|neural/i.test(n)) s += 60; // Edge: Microsoft SunHi Online (Natural)
   if (/premium/i.test(n)) s += 50; // macOS downloaded high-quality voices
   if (/enhanced|siri/i.test(n)) s += 40;
   if (/google/i.test(n)) s += 35; // Chrome: Google 한국의
   // Good built-in system voices.
-  if (/yuna|suhyun|sora|minsu|jian|heami|sunhi|injoon|hyunsu|kyoko|otoya|nanami|keita|haruka|ayumi|ichiro/i.test(n)) s += 20;
+  if (
+    /yuna|suhyun|sora|minsu|jian|heami|sunhi|injoon|hyunsu|kyoko|otoya|nanami|keita|haruka|ayumi|ichiro|sin-?ji|hiugaai|hiumaan|wanlung|mei-?jia|hsiaochen|hsiaoyu|yunjhe/i.test(
+      n,
+    )
+  ) {
+    s += 20;
+  }
   if (v.default) s += 3;
   return s;
 }
@@ -75,7 +124,10 @@ export function listVoices(lang: string): SpeechSynthesisVoice[] {
   return good.length ? good : ranked;
 }
 
-const VOICE_KEY = (lang: string) => `sound-atlas:voice:${lang.split('-')[0]}`;
+const VOICE_KEY = (lang: string) => {
+  const norm = normLang(lang);
+  return `sound-atlas:voice:${norm.startsWith('zh') ? norm : norm.split('-')[0]}`;
+};
 
 export function getVoiceName(lang: string): string | null {
   return localStorage.getItem(VOICE_KEY(lang));
@@ -107,6 +159,11 @@ export function setRate(r: number): void {
   localStorage.setItem(RATE_KEY, String(r));
 }
 
+export function stopSpeaking(): void {
+  if (!ttsAvailable()) return;
+  window.speechSynthesis.cancel();
+}
+
 export function speak(text: string, lang: string): void {
   if (!ttsAvailable()) return;
   const synth = window.speechSynthesis;
@@ -122,4 +179,10 @@ export function speak(text: string, lang: string): void {
     u.lang = voice.lang;
   }
   synth.speak(u);
+}
+
+export function speakIfVoice(text: string, lang: string): boolean {
+  if (!ttsAvailable() || !hasVoiceFor(lang)) return false;
+  speak(text, lang);
+  return true;
 }
