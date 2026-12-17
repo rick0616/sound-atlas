@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
-import { addCard, analyzeWithReading, useCards, type Card } from '../core/cards';
+import { addCard, analyzeWithReading, joinPos, useCards, type Card } from '../core/cards';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -45,6 +45,7 @@ export function DictionaryPanel({
             {entry.reading && entry.reading !== entry.lemma ? <span className="lemma-reading" lang={lang.code}>{entry.reading}</span> : null}
             {' '}<SpeakButton text={entry.lemma} lang={lang.ttsLang} />
           </div>
+          {entry.pos?.length ? <PosTags pos={entry.pos} /> : null}
           {entry.gloss ? <div className="gloss">{entry.gloss}</div> : null}
         </div>
         <span className={`origin ${ORIGIN_CLASS[entry.origin]}`}>{entry.originLabel}</span>
@@ -123,6 +124,7 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
     lang: lang.code,
     word: entry.query,
     lemma: entry.lemma,
+    pos: joinPos(entry.pos),
     pron: a && !a.unread ? a.output : '',
     roman: a && !a.unread ? a.romanization ?? '' : '',
     // Korean: the 漢字 behind the word; Japanese: another spelling (コーヒー → 珈琲).
@@ -154,4 +156,10 @@ export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; in
       )}
     </div>
   );
+}
+
+/** Part-of-speech tags: 名詞 動詞 (a word can be more than one). */
+export function PosTags({ pos }: { pos: string | string[] }) {
+  const list = typeof pos === 'string' ? pos.split('・').filter(Boolean) : pos;
+  return <span className="pos-tags">{list.map((p) => <span key={p} className="pos-tag">{p}</span>)}</span>;
 }

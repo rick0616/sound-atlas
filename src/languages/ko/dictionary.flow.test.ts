@@ -37,6 +37,7 @@ describe('dictionary flow', () => {
     expect(e.related[0].title).toContain('學');
     expect(e.related[0].words.length).toBeGreaterThan(5);
     expect(e.senses[0].text).toBe('school');
+    expect(e.pos).toEqual(['名詞']);
   });
   it('컴퓨터를 → loanword from English', async () => {
     const e = await koreanDictionary('컴퓨터를');
@@ -47,6 +48,7 @@ describe('dictionary flow', () => {
     const e = await koreanDictionary('먹었어요');
     expect(e.lemma).toBe('먹다');
     expect(e.origin).toBe('native');
+    expect(e.pos).toEqual(['動詞']);
   });
   it('공부했어요 → hanja of the noun part (not on the stub wiki)', async () => {
     const e = await koreanDictionary('공부했어요');
@@ -70,5 +72,7 @@ describe('dictionary flow', () => {
     expect(e.lemma).toBe('대통령');
     expect(e.writings[0]).toBe('大統領');
     expect(e.warnings.join()).toContain('Wiktionary');
+    // part of speech from the built-in word list when Wiktionary is out of reach
+    expect((await koreanDictionary('사랑했어')).pos).toEqual(['動詞']);
   });
 });

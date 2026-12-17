@@ -27,8 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 19,
+    date: '2026-12-18 06:55',
+    title: '查詢與單字卡標出詞性',
+    items: [
+      { text: '發音查詢的字典區在字典形下方標出詞性（名詞、動詞、形容詞、副詞…；日文分い形容詞／な形容詞），一個詞有多種詞性時全部列出。', to: '/ko/lookup?q=학교에서' },
+      { text: '單字卡清單和複習頁的正面都會顯示詞性；之前加的卡片會在打開單字卡頁時自動補上。匯出到 Anki 時，詞性放在意思前面，例如〔名詞〕學校。', to: '/ko/cards' },
+    ],
+  },
+  {
     id: 18,
-    date: '2026-12-18 06:40',
+    date: '2026-12-18 06:35',
     title: '單字卡直接在網站上複習',
     items: [
       { text: '單字卡頁多了「開始複習」：用跟 Anki 一樣的間隔重複排程（重來／困難／良好／簡單），先看單字和例句，按空白鍵翻答案，再按 1–4 回答；按鈕上會標出下次什麼時候再出現。不用另外開 Anki。', to: '/ko/cards/review' },

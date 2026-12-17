@@ -3,6 +3,7 @@
  * spaced repetition (srs.ts); still exportable to Anki as TSV or sent straight
  * to a running Anki through the AnkiConnect add-on.
  */
+import { useEffect } from 'react';
 import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
 import type { Analysis, LanguageModule } from './types';
@@ -16,6 +17,8 @@ export interface Card extends Stored {
   pron: string;
   roman: string;
   meaning: string;
+  /** Part(s) of speech in Chinese, 名詞 or 名詞・動詞; '' when the dictionary had none. */
+  pos?: string;
   writing?: string;
   etymology?: string;
   related: string[];
@@ -69,6 +72,45 @@ export function reviewCard(card: Card, grade: Grade, now = Date.now()): Srs | un
 /** Put review progress back (undo), or clear it so the card is new again. */
 export const setProgress = (id: string, srs: Srs | undefined) => updateCard(id, { srs });
 
+/** Parts of speech as stored on a card: 名詞・動詞. */
+export const joinPos = (list?: string[]) => (list ?? []).join('・');
+
+/**
+ * A part of speech from a word's explanation (the drawer), when it is one:
+ * not a guess (動詞／形容詞？) or an origin or phrase label (漢字詞, 詞組).
+ */
+export function explainedPos(x?: { pos?: string; confidence: string }): string | undefined {
+  const p = x?.confidence === 'dict' ? x.pos : undefined;
+  return p && !/[？?]|漢字詞|詞組/.test(p) ? p : undefined;
+}
+
+const posPending = new Set<string>();
+
+/**
+ * Look up the part of speech of cards saved before cards had one, one card at
+ * a time, while a card page is open. A lookup that fails is tried again next time.
+ */
+export function useCardPos(lang: LanguageModule | undefined, cards: Card[]) {
+  const missing = cards.filter((c) => c.pos === undefined && !posPending.has(c.id));
+  const key = missing.map((c) => c.id).join();
+  useEffect(() => {
+    const find = lang?.partsOfSpeech;
+    if (!find || !missing.length) return;
+    // Not cancelled when the list changes (each answer changes it); `posPending` keeps runs apart.
+    for (const c of missing) posPending.add(c.id);
+    (async () => {
+      for (const c of missing) {
+        try {
+          updateCard(c.id, { pos: joinPos(await find(c.lemma, c.pron || undefined)) });
+        } catch {
+          // offline or data failed to load: leave it for next time
+        }
+        posPending.delete(c.id);
+      }
+    })();
+  }, [lang, key]);
+}
+
 /** How many never-studied cards review introduces per day, per language (Anki's default is 20). */
 const newPerDayKey = (lang: string) => `sound-atlas:new-per-day:${lang}`;
 export function getNewPerDay(lang: string): number {
@@ -98,7 +140,8 @@ export function cardFields(c: Card) {
   return {
     Word: esc(c.lemma),
     Pronunciation: c.pron ? `[${esc(c.pron)}] <span class=rm>${esc(c.roman)}</span>` : '',
-    Meaning: esc(c.meaning),
+    // The Anki note type has no part-of-speech field: it goes in front of the meaning.
+    Meaning: [c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning)].join(''),
     Etymology: [c.writing ? `<span class=hj>${esc(c.writing)}</span>` : '', esc(c.etymology ?? '')].filter(Boolean).join(' '),
     Related: esc(c.related.join('、')),
     Sentence: markSentence(c),

@@ -783,3 +783,13 @@ tr.row-on td { background: var(--accent-soft); }
   .review-word { font-size: 2.1rem; }
   .grade { min-width: 0; flex: 1 1 0; padding: 0.4rem 0.3rem; }
 }
+
+/* ---------- part of speech */
+.pos-tags { display: inline-flex; gap: 0.25rem; flex-wrap: wrap; vertical-align: middle; }
+.pos-tag {
+  font-size: 0.75rem; line-height: 1.5; padding: 0 0.45rem; border-radius: 6px; white-space: nowrap;
+  background: var(--warm-soft); color: var(--warm); font-weight: 600;
+}
+.dict-head .pos-tags { margin: 0.15rem 0 0.2rem; }
+.review-front .pos-tags { margin-top: 0.2rem; }
+.review-front .pos-tag { font-size: 0.85rem; }

@@ -94,7 +94,11 @@ const RELATED_HEADERS: Record<string, string> = {
   Synonyms: '同義詞', Antonyms: '反義詞', 'Derived terms': '衍生詞', 'Related terms': '相關詞',
   Compounds: '複合詞', 'See also': '參見', Hypernyms: '上位詞', Hyponyms: '下位詞', Coordinate: '同類詞',
 };
-const POS = new Set(['Noun', 'Verb', 'Adjective', 'Adverb', 'Pronoun', 'Numeral', 'Particle', 'Interjection', 'Determiner', 'Suffix', 'Prefix', 'Phrase', 'Proper noun', 'Counter']);
+/** Wiktionary part-of-speech headers, in the Chinese the site uses (Korean grammar terms: Determiner = 冠形詞). */
+const POS: Record<string, string> = {
+  Noun: '名詞', Verb: '動詞', Adjective: '形容詞', Adverb: '副詞', Pronoun: '代名詞', Numeral: '數詞', Particle: '助詞',
+  Interjection: '感嘆詞', Determiner: '冠形詞', Suffix: '接尾詞', Prefix: '接頭詞', Phrase: '片語', 'Proper noun': '專有名詞', Counter: '量詞',
+};
 
 export function parseSection(title: string, section: string, script: RegExp): WiktParsed {
   const out: WiktParsed = { title, hanja: [], sinoChars: [], native: false, senses: [], related: [] };
@@ -111,7 +115,7 @@ export function parseSection(title: string, section: string, script: RegExp): Wi
     const h = line.match(HEADER);
     if (h) {
       header = h[2].replace(/\s+\d+$/, '');
-      if (POS.has(header)) pos = header;
+      if (POS[header]) pos = POS[header];
       continue;
     }
     for (const m of line.matchAll(/\|hanja=([^|}]+)/g)) {

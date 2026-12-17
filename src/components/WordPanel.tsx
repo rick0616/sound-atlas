@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, analyzeWithReading, collectsCards, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, collectsCards, explainedPos, useCards } from '../core/cards';
 import { dictionaryForm } from '../core/explain';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
@@ -37,6 +37,7 @@ function QuickAdd({ lang, word }: Open) {
         addCard({
           lang: lang.code, word: word.text, lemma, pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
           meaning: word.gloss || x?.gloss || '', related: [],
+          ...(explainedPos(x) && x?.lemma === lemma ? { pos: explainedPos(x) } : {}),
           ...(word.context ? { sentence: word.context } : {}),
           ...(word.source ? { source: word.source } : {}),
         });

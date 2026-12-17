@@ -16,7 +16,7 @@ vi.mock('../ko/dictionary', () => ({
   },
 }));
 
-const { alignReading, japaneseDictionary, koreanForm } = await import('./dictionary');
+const { alignReading, japaneseDictionary, japanesePartsOfSpeech, koreanForm } = await import('./dictionary');
 
 let d: JaDict;
 beforeAll(async () => {
@@ -140,11 +140,14 @@ describe('japaneseDictionary', () => {
     expect(e.chars.map((c) => [c.char, c.reading])).toEqual([['学（學）', 'がっ／학'], ['校', 'こう／교']]);
     expect(e.see?.map((x) => x.text)).toContain('학교');
     expect(e.senses[0].text).toMatch(/school/);
+    expect(e.pos).toEqual(['名詞']);
   });
 
   it('an inflected form looks up its dictionary form', async () => {
     const e = await japaneseDictionary('飲んでいます');
     expect([e.lemma, e.reading, e.origin]).toEqual(['飲む', 'のむ', 'native']);
+    expect(e.pos).toEqual(['動詞']);
+    expect(await japanesePartsOfSpeech('静か', 'しずか')).toEqual(['な形容詞']);
   });
 
   it('loanwords name their source; 和製英語 says so', async () => {

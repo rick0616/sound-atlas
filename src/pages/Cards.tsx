@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCards, type Card } from '../core/cards';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { PosTags } from '../components/DictionaryPanel';
 import { queue, statusLabel } from '../core/srs';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
@@ -16,6 +17,7 @@ export default function Cards() {
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
+  useCardPos(lang, cards);
   if (!lang) return <Navigate to="/" replace />;
 
   const now = Date.now();
@@ -97,6 +99,7 @@ export default function Cards() {
               <div className="card-main">
                 <div className="row">
                   <Link to={`/${lang.code}/lookup?${new URLSearchParams({ q: c.word, lemma: c.lemma, ...(c.sentence ? { ctx: c.sentence } : {}), ...(c.translation ? { tr: c.translation } : {}), ...(c.source ? { src: c.source } : {}) })}`} className="card-word">{c.lemma}</Link>
+                  {c.pos ? <PosTags pos={c.pos} /> : null}
                   {c.pron ? <span className="chip-pron">[{c.pron}]</span> : null}
                   {c.writing ? <span className="hj">{c.writing}</span> : null}
                   <SpeakButton text={c.lemma} lang={lang.ttsLang} />
