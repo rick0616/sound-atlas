@@ -14,6 +14,7 @@ import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import Fillers from './topics/FillersTopic';
 import Loanwords from './topics/LoanwordsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
+import KanaMemo from './topics/KanaMemoTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -112,6 +113,13 @@ export const japanese: LanguageModule = {
       native: '동형이의어 · 同形異義語',
       summary: '收錄 56 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
       Component: FalseFriends,
+    },
+    {
+      id: 'kana-memo',
+      title: '假名怎麼記',
+      native: '仮名の覚え方',
+      summary: '用台灣人熟悉的漢字學五十音：46 個清音平片假名字源對照（可篩選同源／異源）、15 組易混淆字形分辨法，以及從清音、濁音、拗音到片假名的 5 步學習順序。',
+      Component: KanaMemo,
     },
   ],
   externalLinks: (text) => [
