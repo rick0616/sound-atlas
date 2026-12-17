@@ -121,6 +121,12 @@ export interface VocabWord {
   gloss?: string;
   /** Part of the word is not Sino (선생님 = 先生 + 님): skip 1-char-per-syllable checks and the quiz. */
   mixed?: boolean;
+  /**
+   * Reading when `text` is not already phonetic (Japanese), one segment per
+   * 漢字 separated by ・: がっ・こう. Shown as the pronunciation and used as the
+   * quiz answer and for per-character hints.
+   */
+  reading?: string;
 }
 
 /**

@@ -17,7 +17,10 @@ const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() =>
 export const useWordPanel = () => useContext(Ctx);
 
 function QuickAdd({ lang, word }: Open) {
-  const saved = useCards(lang.code).some((c) => c.lemma === word.text);
+  // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
+  const x = lang.explain?.(word.text)[0];
+  const lemma = x && x.confidence === 'dict' && !x.segments ? x.lemma : word.text;
+  const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
   if (!lang.dictionary) return null;
   if (saved) return <span className="muted small">已在單字卡 ✓</span>;
   return (
@@ -25,8 +28,13 @@ function QuickAdd({ lang, word }: Open) {
       type="button"
       className="link-btn"
       onClick={() => {
-        const a = lang.analyze?.(word.text);
-        addCard({ lang: lang.code, word: word.text, lemma: word.text, pron: a?.output ?? '', roman: a?.romanization ?? '', meaning: word.gloss, related: [] });
+        const a = lang.analyze?.(lemma);
+        addCard({
+          lang: lang.code, word: word.text, lemma, pron: a?.output ?? '', roman: a?.romanization ?? '',
+          meaning: word.gloss || x?.gloss || '', related: [],
+          ...(word.context ? { sentence: word.context } : {}),
+          ...(word.source ? { source: word.source } : {}),
+        });
       }}
     >
       ＋ 單字卡
@@ -70,7 +78,14 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
           ) : null}
           <div className="drawer-foot">
             {open.lang.analyze ? (
-              <Link to={`/${open.lang.code}/lookup?q=${encodeURIComponent(open.word.text)}`} onClick={() => setOpen(null)}>
+              <Link
+                to={`/${open.lang.code}/lookup?${new URLSearchParams({
+                  q: open.word.text,
+                  ...(open.word.context ? { ctx: open.word.context } : {}),
+                  ...(open.word.source ? { src: open.word.source } : {}),
+                })}`}
+                onClick={() => setOpen(null)}
+              >
                 詞源・聯想 →
               </Link>
             ) : null}

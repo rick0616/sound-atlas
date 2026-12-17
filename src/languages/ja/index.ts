@@ -7,6 +7,7 @@
 import type { Letter, LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOn';
 import Idioms from '../shared/Idioms';
+import { VOCAB_JA } from './vocab';
 
 const ROWS: [string, string][] = [
   ['あいうえお', 'a i u e o'],
@@ -41,7 +42,7 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'preview',
-  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、中日韓四字成語。發音規則規劃中。',
+  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語。發音規則規劃中。',
   letterGroups: [
     { id: 'hiragana', title: '平假名（清音）', subtitle: '46 個', letters: kana(false) },
     { id: 'katakana', title: '片假名（清音）', subtitle: '46 個', letters: kana(true) },
@@ -50,7 +51,7 @@ export const japanese: LanguageModule = {
   words: [],
   rules: [],
   grammar: [],
-  vocab: [],
+  vocab: VOCAB_JA,
   tools: [],
   articles: [
     {

@@ -14,11 +14,11 @@ import Rules from './pages/Rules';
 import Grammar from './pages/Grammar';
 import Vocab from './pages/Vocab';
 import Tools from './pages/Tools';
+import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
 import Notebook from './pages/Notebook';
 import { useCards } from './core/cards';
-import Lyrics from './pages/Lyrics';
 
 function RateControl() {
   const [rate, set] = useState(getRate());
@@ -133,10 +133,10 @@ export default function App() {
             <Route path=":lang/rules/:id" element={<Rules />} />
             <Route path=":lang/grammar" element={<Grammar />} />
             <Route path=":lang/grammar/:id" element={<Grammar />} />
-            <Route path=":lang/vocab" element={<Vocab />} />
-            <Route path=":lang/vocab/:id" element={<Vocab />} />
             <Route path=":lang/lyrics" element={<Lyrics />} />
             <Route path=":lang/lyrics/:id" element={<Lyrics />} />
+            <Route path=":lang/vocab" element={<Vocab />} />
+            <Route path=":lang/vocab/:id" element={<Vocab />} />
             <Route path=":lang/tools" element={<Tools />} />
             <Route path=":lang/topics" element={<Topics />} />
             <Route path=":lang/topics/:id" element={<Topics />} />
