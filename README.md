@@ -1,6 +1,6 @@
 # Sound Atlas
 
-韓文、日文發音學習網站：字母、收音／雙收音、音變規則、發音查詢、文法。日文單詞查得到東京式音調；日文也能收單字卡，還沒有歌詞。
+韓文、日文發音學習網站：字母、收音／雙收音、音變規則、發音查詢、文法。日文單詞查得到東京式音調；日文句子自動斷詞、標讀音，有內建字典、歌詞與單字卡。
 
 - **字母**：40 個字母（14 基本子音、5 雙子音、10 基本母音、11 複合母音）＋ 11 個雙收音。點一個字母，就列出它在「詞首初聲／詞中初聲／收音／雙收音」的例字，以及平音‧緊音‧送氣音等對比組。
 - **YouGlish 式互動**：網站上任何單字都能點。點了會播放發音（瀏覽器 TTS）、顯示實際發音與每一步音變，並附 YouGlish / Naver / Forvo / Wiktionary 連結。
@@ -34,11 +34,12 @@
   - 日本方言：可點擊的九區互動地圖（北海道到沖繩，沖繩放大框），各區音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、代表句與常用詞；東西對立（だ／や・ない／ん・いる／おる）、東京 vs 關西音調（箸／橋）、同句九區對照與方言假朋友。地圖由 Natural Earth（公有領域）的縣界合併簡化而成。
 - **日文字母**：清音、濁音・半濁音、拗音、片假名外來音、特殊拍（っ ん ー）；點一個假名列出詞首／詞中例字與清濁、長短音、促音對比組，っ ん ー 依實際讀音分組（例字表 377 詞，讀音由發音引擎檢查）。
 - **日文文法與工具**：N5～N3 文法 35 點，每點附韓語對照；動詞・形容詞活用表（18 種活用形）與 は／が 選擇器。
-- **日文發音查詢**：輸入假名 → 實際讀音（助詞 は→わ、長音 とうきょう → とーきょー）、國際音標（ん 的同化 さんぽ [sampo]／てんき [teŋkʲi]／ほんや [hoɰ̃ja]、促音、母音無聲化 です [desɯ̥]）、依發音的平文式羅馬字與推導步驟；附 8 條音變規則頁。漢字請改輸入讀音。
+- **日文發音查詢**：輸入假名 → 實際讀音（助詞 は→わ、長音 とうきょう → とーきょー）、國際音標（ん 的同化 さんぽ [sampo]／てんき [teŋkʲi]／ほんや [hoɰ̃ja]、促音、母音無聲化 です [desɯ̥]）、依發音的平文式羅馬字與推導步驟；附 8 條音變規則頁。輸入漢字時會先下載斷詞字典（約 20 MB，只下載一次）推測讀音，句子另列「逐詞查詢」。
 - **日文音調（アクセント）**：查詢單詞時列出東京式音調（約 4 萬詞，取自 UniDic）：每一拍的高低與接助詞 が 的高低、平板／頭高／中高／尾高與下降位置 [數字]；同音異調的詞並列（はし：箸 [1]／橋 [2]／端 [0]），輸入漢字的單詞也查得到（学校 → がっこう [0]）。單字抽屜也顯示；規則頁〈音調〉有四種型的圖解。複合詞、活用形與句子的音調變化尚未處理。
+- **日文斷詞、字典與歌詞**：用 [kuromoji.js](https://github.com/takuyaa/kuromoji.js) 斷詞（字典約 18 MB，只在需要時下載），可點的單位是文節（私は、飲んでいます），拆成詞幹＋活用＋助詞並連到文法頁（〜ている、〜てもいい…）。內建 JMdict 常用詞約 3.8 萬：讀音、英文釋義、和語／漢語／外來語（コーヒー ← 英語 coffee、和製英語另外標出）、每個漢字的音讀與韓國漢字音（学（學） がっ／학），漢語詞連到對應的韓文漢字詞（学校 ↔ 학교）。歌詞頁可搜 J-pop：漢字上標振假名、每個文節下方列出意思（依整行判斷，ここにいたい 的 いたい 是 いる＋たい）、整行讀音與文法。
 - **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)；交給 Antigravity 的工作說明在 [docs/antigravity/](docs/antigravity/README.md)。
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
-- **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。只要有發音查詢的語言就能收卡（日文目前沒有詞源與聯想詞）；日文漢字詞用 `r=<讀音>` 帶讀音（`#/ja/lookup?q=学校&r=がっこう`）。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
+- **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。只要有發音查詢的語言就能收卡；日文漢字詞會用斷詞推測的讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
 - **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本、單字卡與歌詞就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`、`data/songs.json`，每則筆記另存 `notes/<語言>/*.md`，每首歌（含逐行筆記）另存 `notes/歌詞/*.md`。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
 - **使用說明與更新紀錄**：頁首「？說明」（`#/guide`）分四頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。有新的更新時「？說明」旁會出現小點，看過更新紀錄就消失。
@@ -100,7 +101,11 @@ src/
       words.ts        例字表（表記｜平假名讀音｜釋義）；letters.ts 由它掃描產生字母頁例字與對比組
       letters.ts      假名表（清音、濁音、拗音、外來音、特殊拍）＋「點假名給例字」邏輯
       grammar.ts      文法點（每點附韓語對照）
-      conjugate.ts    動詞・形容詞活用（之後歌詞反推原形也用它）；tools/ 是活用表與 は／が 選擇器
+      conjugate.ts    動詞・形容詞活用；tools/ 是活用表與 は／が 選擇器
+      tokenizer.ts    kuromoji 斷詞（延遲載入 IPADIC）、把詞素組成詞與文節、讀音、振假名
+      dict.ts         延遲載入 public/data/ja-dict.tsv、ja-kanji.tsv（JMdict／KANJIDIC2）與查詞排序
+      explain.ts      文節拆解（詞幹＋活用＋助詞，連到文法頁）、句中文法、歌詞用的分段
+      dictionary.ts   查詢頁的詞源：語種、外來語來源、逐字音讀＋韓國漢字音、對應的韓文漢字詞
       testKit.ts      日文資料測試共用的檢查（乾淨的寫法、平假名讀音）
       index.ts        日文模組（註冊以上各部分、外部連結）
       topics/         漢字音讀、日本方言（含地圖）、敬語、擬聲擬態語、口語填充詞、外來語、假名字源、三種文字分工
@@ -119,6 +124,8 @@ src/
 
 - `public/data/ko-hanja-*.txt`：由 [libhangul](https://github.com/libhangul/libhangul) 的漢字資料（LGPL-2.1）經 `scripts/build_hanja.py` 轉成，常用度前 7 萬個漢字詞。
 - `public/data/ja-accent.tsv`：日文音調表（讀音｜寫法｜音調數字｜詞性，約 4 萬詞、1.4 MB，gzip 後約 0.4 MB，只在日文查詢頁需要時下載）。來源是 [UniDic](https://clrd.ninjal.ac.jp/unidic/) 2.1.2（© The UniDic Consortium），取自 PyPI 套件 [unidic-lite](https://pypi.org/project/unidic-lite/)；UniDic 以 GPL／LGPL／BSD 三種授權發布，這裡依 BSD 授權使用，授權全文在 `public/data/ja-accent.LICENSE.txt`。重建：`pip install unidic-lite` 後執行 `python3 scripts/build_ja_accent.py`。腳本直接讀 MeCab 的二進位字典 `sys.dic`，只留內容詞的辭書形；UniDic 沒有詞頻，常用度用詞的成本（wcost）相對於同一連接類別的預設成本估計，兩拍以下的短詞全收。UniDic 是「短單位」，図書館、お金 這類複合詞不在表內；人名與機構名不收。
+- `public/data/ja-dict.tsv`、`ja-kanji.tsv`：日文字典（約 3.8 萬詞、2.8 MB）與漢字表（約 4,600 字），由 [JMdict／KANJIDIC2](https://www.edrdg.org/edrdg/licence.html)（© EDRDG，CC BY-SA 4.0）經 `scripts/build_ja_dict.py` 轉成，語種取自 UniDic；這兩個檔案同樣以 CC BY-SA 4.0 釋出，說明在 `public/data/ja-dict.LICENSE.txt`。
+- 日文斷詞：[kuromoji.js](https://github.com/takuyaa/kuromoji.js)（Apache-2.0）與它內附的 mecab-ipadic 字典（© NAIST）；建置時從 `node_modules/kuromoji/dict` 複製到 `dist/kuromoji/`，附上 IPADIC 授權（`NOTICE.md`）。
 - 外來語來源、英文釋義、同義／衍生詞：查詢時即時讀取英文 Wiktionary（CC BY-SA），不存進 repo。
 - 單字卡只存在瀏覽器的 localStorage；可用「備份」匯出 JSON。
 

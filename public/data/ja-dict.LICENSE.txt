@@ -1,0 +1,19 @@
+ja-dict.tsv and ja-kanji.tsv are derived from JMdict and KANJIDIC2, the property of
+the Electronic Dictionary Research and Development Group (EDRDG), and are used in
+conformance with the Group's licence:
+
+  https://www.edrdg.org/edrdg/licence.html
+  https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+  https://www.edrdg.org/wiki/index.php/KANJIDIC_Project
+
+The dictionary files are made available under the Creative Commons
+Attribution-ShareAlike 4.0 International licence
+(https://creativecommons.org/licenses/by-sa/4.0/). ja-dict.tsv and ja-kanji.tsv are
+released under the same licence.
+
+Changes from the source: only common words (and words in ja-accent.tsv) are kept,
+senses are shortened to their English glosses, parts of speech are relabelled in
+Chinese, word origin (語種) is added from UniDic 2.1.2 (BSD licence, see
+ja-accent.LICENSE.txt), and Korean readings and traditional forms are adjusted using
+ko-hanja-chars.txt (libhangul, LGPL-2.1) and OpenCC JPVariants.txt (Apache-2.0).
+Rebuild with scripts/build_ja_dict.py.

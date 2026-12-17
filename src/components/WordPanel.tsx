@@ -12,6 +12,7 @@ import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
 import { PitchBrief } from './Pitch';
+import { useExplainData } from './useExplainData';
 
 interface Open { lang: LanguageModule; word: WordEntry }
 const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() => {});
@@ -20,7 +21,7 @@ export const useWordPanel = () => useContext(Ctx);
 
 function QuickAdd({ lang, word }: Open) {
   // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
-  const readings = lang.explain?.(word.text) ?? [];
+  const readings = word.explain ? [word.explain] : lang.explain?.(word.text) ?? [];
   const x = readings[0];
   const lemma = dictionaryForm(readings) ?? word.text;
   const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
@@ -31,8 +32,8 @@ function QuickAdd({ lang, word }: Open) {
       type="button"
       className="link-btn"
       onClick={() => {
-        // Japanese words keep their kana reading in `pron` (学校 → がっこう).
-        const a = analyzeWithReading(lang, lemma, word.pron);
+        // Japanese words keep their kana reading in `pron` (学校 → がっこう); it is the reading of the clicked form.
+        const a = analyzeWithReading(lang, lemma, lemma === word.text ? word.pron : undefined);
         addCard({
           lang: lang.code, word: word.text, lemma, pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
           meaning: word.gloss || x?.gloss || '', related: [],
@@ -64,17 +65,26 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      {open ? (
+      {open ? <Drawer open={open} close={() => setOpen(null)} /> : null}
+    </Ctx.Provider>
+  );
+}
+
+function Drawer({ open, close }: { open: Open; close: () => void }) {
+  // Re-render when the tokenizer arrives: 漢字 can then be read and explained.
+  useExplainData(open.lang, false);
+  return (
         <aside className="drawer" role="dialog" aria-label={`「${open.word.text}」的發音`}>
-          <button className="drawer-close" onClick={() => setOpen(null)} aria-label="關閉">×</button>
+          <button className="drawer-close" onClick={() => close()} aria-label="關閉">×</button>
           {open.word.gloss ? <div className="drawer-gloss">{open.word.gloss}</div> : null}
           {open.lang.analyze ? (
-            <AnalysisView lang={open.lang} analysis={open.lang.analyze(open.word.text)} compact />
+            <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, open.word.text, open.word.pron)!} compact />
           ) : (
             <div className="spelled">{open.word.text}</div>
           )}
-          {open.lang.pitch && isSingleWord(open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
-          <WordExplain lang={open.lang} text={open.word.text} onNavigate={() => setOpen(null)} />
+          {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
+          {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
+          <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">
               <SpeakButton text={open.word.context} lang={open.lang.ttsLang} />
@@ -92,7 +102,7 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
                   ...(open.word.context ? { ctx: open.word.context } : {}),
                   ...(open.word.source ? { src: open.word.source } : {}),
                 })}`}
-                onClick={() => setOpen(null)}
+                onClick={() => close()}
               >
                 詞源・聯想 →
               </Link>
@@ -101,7 +111,5 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
             <ExternalLinks lang={open.lang} text={open.word.text} />
           </div>
         </aside>
-      ) : null}
-    </Ctx.Provider>
   );
 }

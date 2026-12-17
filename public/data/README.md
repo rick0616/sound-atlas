@@ -9,3 +9,21 @@ speech) is derived from UniDic 2.1.2 as packaged in unidic-lite
 (https://pypi.org/project/unidic-lite/), © The UniDic Consortium, used under the
 BSD license (UniDic is GPL/LGPL/BSD triple-licensed); see `ja-accent.LICENSE.txt`.
 Regenerate with `pip install unidic-lite` and `python3 scripts/build_ja_accent.py`.
+
+`ja-dict.tsv` (about 38,000 common words: written forms, readings, part of speech,
+English glosses, word origin 和語／漢語／外來語／混種語, loanword source, common and
+usually-kana flags) and `ja-kanji.tsv` (about 4,600 kanji: on and kun readings,
+English meanings, Korean readings, and the traditional form Korean writes) are derived
+from JMdict and KANJIDIC2, © the Electronic Dictionary Research and Development
+Group, used under the Creative Commons Attribution-ShareAlike 4.0 license
+(https://www.edrdg.org/edrdg/licence.html); see `ja-dict.LICENSE.txt`. These two
+files are released under the same license. Word origin comes from UniDic (as for
+`ja-accent.tsv`); Korean readings and forms also use `ko-hanja-chars.txt` above and a
+few variant pairs from OpenCC's `JPVariants.txt` (Apache-2.0,
+https://github.com/BYVoid/OpenCC). Regenerate with `scripts/build_ja_dict.py` (its
+docstring lists the inputs).
+
+The Japanese tokenizer is kuromoji.js (Apache-2.0, https://github.com/takuyaa/kuromoji.js)
+with its mecab-ipadic dictionary (© Nara Institute of Science and Technology). The
+build copies the dictionary from `node_modules/kuromoji/dict` to `kuromoji/` next to
+the site, with kuromoji's `NOTICE.md` (the IPADIC license) and `LICENSE-2.0.txt`.

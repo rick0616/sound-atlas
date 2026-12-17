@@ -392,6 +392,8 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 }
 .dict-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
 .lemma { font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+.lemma-reading { font-size: 1rem; font-weight: 400; color: var(--muted); }
+.dict-see { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
 .gloss { color: var(--muted); }
 .origin { font-size: 0.85rem; padding: 0.2rem 0.7rem; border-radius: 999px; max-width: 26em; }
 .o-sino { background: var(--accent-soft); color: var(--accent); }

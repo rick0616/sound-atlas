@@ -19,6 +19,8 @@ export interface WordEntry {
   context?: string;
   /** Where `context` comes from, e.g. "NMIXX – 노래 제목". */
   source?: string;
+  /** The word as read in `context`, when the page worked that out (Japanese lyrics). */
+  explain?: WordExplanation;
 }
 
 export interface Letter {
@@ -246,19 +248,29 @@ export interface DictEntry {
   query: string;
   /** Dictionary form actually looked up (학교에서 → 학교, 먹었어요 → 먹다). */
   lemma: string;
+  /** Reading of `lemma` in the language's phonetic script, when it is not phonetic itself (学校 → がっこう). */
+  reading?: string;
   /** Other dictionary-form guesses the user can switch to. */
   alternatives: string[];
   origin: Origin;
   originLabel: string;
   /** Hanja / kanji spelling(s), most common first. */
   writings: string[];
+  /** Heading for `writings` (default: 同音漢字詞, for Korean homophones). */
+  writingsLabel?: string;
   chars: CharGloss[];
+  /** Show `chars` whatever the origin (Japanese 和語 are written in 漢字 too). Default: Sino words only. */
+  showChars?: boolean;
   loan?: { lang: string; word: string };
   etymology?: string;
   senses: Sense[];
+  /** Heading for `senses` (default: 釋義（英文 Wiktionary）). */
+  sensesLabel?: string;
   /** Short meaning from the site's own word list, if any. */
   gloss?: string;
   related: RelatedGroup[];
+  /** Pages of this site in another language: the Korean 漢字語 for a Japanese 漢語. */
+  see?: { label: string; text: string; to: string }[];
   sources: ExternalLink[];
   /** Why parts are missing (offline, not in Wiktionary...). */
   warnings: string[];
@@ -319,6 +331,24 @@ export interface LanguageModule {
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */
   loadExplainData?: () => Promise<void>;
+  /**
+   * Phonetic spelling of text the analyser cannot read (Japanese 漢字: 私は学生です →
+   * わたしは がくせいです), as the tokenizer reads it. Undefined until `loadExplainData` has
+   * loaded what it needs; `explain` and `grammarIn` likewise return nothing until then.
+   */
+  readingOf?: (text: string) => string | undefined;
+  /**
+   * Download size of `loadExplainData` when it is large (Japanese: about 20 MB of
+   * tokenizer dictionary). Pages then load it only when they cannot do without it
+   * (漢字 to read) or the user asks.
+   */
+  explainDataSize?: string;
+  /**
+   * Split running text (a lyric line) into clickable words; null until loaded. Default:
+   * split on spaces. `explain` is the word read in its sentence, which can differ from
+   * the word looked up alone.
+   */
+  segment?: (text: string) => { text: string; word: boolean; ruby?: { text: string; rt?: string }[]; explain?: WordExplanation }[] | null;
   /** Pitch accent of a single word (kana or written form); loads its data lazily. */
   pitch?: (text: string) => Promise<PitchCandidate[]>;
 }

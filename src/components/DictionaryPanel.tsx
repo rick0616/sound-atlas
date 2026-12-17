@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
-import { addCard, useCards, type Card } from '../core/cards';
+import { addCard, analyzeWithReading, useCards, type Card } from '../core/cards';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -33,13 +33,18 @@ export function DictionaryPanel({
   if (error) return <div className="dict-panel"><p className="banner">{error}</p></div>;
   if (!entry) return <div className="dict-panel muted">查詢詞源與聯想詞中…</div>;
 
-  const showChars = entry.chars.length > 0 && (entry.origin === 'sino' || entry.origin === 'hybrid');
+  const showChars = entry.chars.length > 0 && (entry.showChars || entry.origin === 'sino' || entry.origin === 'hybrid');
+  const otherWritings = entry.writingsLabel ? entry.writings : entry.writings.slice(showChars ? 1 : 0);
   return (
     <div className="dict-panel">
       <div className="dict-head">
         <div>
           <div className="muted small">字典形</div>
-          <div className="lemma">{entry.lemma} <SpeakButton text={entry.lemma} lang={lang.ttsLang} /></div>
+          <div className="lemma">
+            <span lang={lang.code}>{entry.lemma}</span>
+            {entry.reading && entry.reading !== entry.lemma ? <span className="lemma-reading" lang={lang.code}>{entry.reading}</span> : null}
+            {' '}<SpeakButton text={entry.lemma} lang={lang.ttsLang} />
+          </div>
           {entry.gloss ? <div className="gloss">{entry.gloss}</div> : null}
         </div>
         <span className={`origin ${ORIGIN_CLASS[entry.origin]}`}>{entry.originLabel}</span>
@@ -63,14 +68,23 @@ export function DictionaryPanel({
           ))}
         </div>
       ) : null}
-      {entry.writings.length > (showChars ? 1 : 0) ? (
-        <p className="muted small">{showChars ? '同音的其他漢字詞' : '同音漢字詞'}：{entry.writings.slice(showChars ? 1 : 0).join('、')}</p>
+      {otherWritings.length ? (
+        <p className="muted small">{entry.writingsLabel ?? (showChars ? '同音的其他漢字詞' : '同音漢字詞')}：{otherWritings.join('、')}</p>
+      ) : null}
+      {entry.see?.length ? (
+        <p className="dict-see">
+          {entry.see.map((x) => (
+            <span key={x.to}>
+              <span className="muted small">{x.label}</span> <Link to={x.to}>{x.text}</Link>
+            </span>
+          ))}
+        </p>
       ) : null}
       {entry.etymology ? <p className="etym">{entry.etymology}</p> : null}
 
       {entry.senses.length ? (
         <>
-          <h4>釋義（英文 Wiktionary）</h4>
+          <h4>{entry.sensesLabel ?? '釋義（英文 Wiktionary）'}</h4>
           <ol className="senses">
             {entry.senses.map((s, k) => <li key={k}>{s.pos ? <small className="muted">{s.pos} </small> : null}{s.text}</li>)}
           </ol>
@@ -97,21 +111,22 @@ export function DictionaryPanel({
 function defaultMeaning(e: DictEntry): string {
   if (e.gloss) return e.gloss;
   const first = e.senses[0]?.text ?? '';
-  return [e.origin === 'sino' || e.origin === 'hybrid' ? e.writings[0] : '', first].filter(Boolean).join(' ');
+  return [(e.origin === 'sino' || e.origin === 'hybrid') && !e.writingsLabel ? e.writings[0] : '', first].filter(Boolean).join(' ');
 }
 
 type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
 
 function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
-  const a = lang.analyze?.(entry.lemma);
+  const a = analyzeWithReading(lang, entry.lemma, entry.reading);
   const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
   const card: CardDraft = {
     lang: lang.code,
     word: entry.query,
     lemma: entry.lemma,
-    pron: a?.output ?? '',
-    roman: a?.romanization ?? '',
-    writing: sino ? entry.writings[0] : undefined,
+    pron: a && !a.unread ? a.output : '',
+    roman: a && !a.unread ? a.romanization ?? '' : '',
+    // Korean: the 漢字 behind the word; Japanese: another spelling (コーヒー → 珈琲).
+    writing: entry.writingsLabel ? entry.writings[0] : sino ? entry.writings[0] : undefined,
     etymology: entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
       : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined,
     related: entry.related.flatMap((g) => g.words.slice(0, 3).map((w) => w.text)).slice(0, 8),
