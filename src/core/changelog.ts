@@ -37,7 +37,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 18,
-    date: '2026-12-18 06:40',
+    date: '2026-12-18 06:35',
     title: '單字卡直接在網站上複習',
     items: [
       { text: '單字卡頁多了「開始複習」：用跟 Anki 一樣的間隔重複排程（重來／困難／良好／簡單），先看單字和例句，按空白鍵翻答案，再按 1–4 回答；按鈕上會標出下次什麼時候再出現。不用另外開 Anki。', to: '/ko/cards/review' },
