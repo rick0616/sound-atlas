@@ -12,6 +12,7 @@ import { LETTER_GROUPS, examplesForLetter } from './letters';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import Fillers from './topics/FillersTopic';
 import Loanwords from './topics/LoanwordsTopic';
+import FalseFriends from '../shared/FalseFriendsTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -101,6 +102,13 @@ export const japanese: LanguageModule = {
       native: 'カタカナ語・和製英語',
       summary: '12 條英語 → 片假名轉寫規則、10 個常見縮略詞與 30 個和製英語（附英語原說法與韓語對照），加上看片假名猜英文小練習。',
       Component: Loanwords,
+    },
+    {
+      id: 'false-friends',
+      title: '日韓同形異義漢字詞',
+      native: '동형이의어 · 同形異義語',
+      summary: '收錄 56 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
+      Component: FalseFriends,
     },
   ],
   externalLinks: (text) => [
