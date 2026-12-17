@@ -3,42 +3,19 @@
  * see docs/japanese-plan.md for what is still to come (pitch accent,
  * tokenizer and dictionary, lyrics, cards).
  */
-import type { Letter, LanguageModule } from '../../core/types';
+import type { LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
+import { LETTER_GROUPS, examplesForLetter } from './letters';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import { VOCAB_JA } from './vocab';
+import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
 import { RULES_JA } from './rules';
 import { GRAMMAR_JA } from './grammar';
 import ConjugationTool from './tools/ConjugationTool';
 import WaGaTool from './tools/WaGaTool';
-
-const ROWS: [string, string][] = [
-  ['あいうえお', 'a i u e o'],
-  ['かきくけこ', 'ka ki ku ke ko'],
-  ['さしすせそ', 'sa shi su se so'],
-  ['たちつてと', 'ta chi tsu te to'],
-  ['なにぬねの', 'na ni nu ne no'],
-  ['はひふへほ', 'ha hi fu he ho'],
-  ['まみむめも', 'ma mi mu me mo'],
-  ['やゆよ', 'ya yu yo'],
-  ['らりるれろ', 'ra ri ru re ro'],
-  ['わをん', 'wa wo n'],
-];
-
-const toKatakana = (s: string) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
-
-function kana(katakana: boolean): Letter[] {
-  return ROWS.flatMap(([chars, romaji]) => {
-    const rs = romaji.split(' ');
-    return [...chars].map((c, k) => {
-      const glyph = katakana ? toKatakana(c) : c;
-      return { id: glyph, glyph, roman: rs[k], name: katakana ? c : toKatakana(c) };
-    });
-  });
-}
 
 const enc = encodeURIComponent;
 
@@ -49,12 +26,9 @@ export const japanese: LanguageModule = {
   ttsLang: 'ja-JP',
   status: 'preview',
   tagline: '預覽：發音查詢（長音、促音、ん 的同化、母音無聲化）、五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語、日本方言地圖。',
-  letterGroups: [
-    { id: 'hiragana', title: '平假名（清音）', subtitle: '46 個', letters: kana(false) },
-    { id: 'katakana', title: '片假名（清音）', subtitle: '46 個', letters: kana(true) },
-  ],
-  examplesForLetter: () => [],
-  words: [],
+  letterGroups: LETTER_GROUPS,
+  examplesForLetter,
+  words: WORDS,
   analyze: analyzeJapanese,
   lookupSamples: ['がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
   lookupPlaceholder: '輸入假名，例如 とうきょう、わたしは がくせいです（漢字請改輸入讀音）',
