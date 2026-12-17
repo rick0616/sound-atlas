@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   COLOR_REDUPS,
@@ -88,157 +88,183 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <h2>母音陰陽調和與子音三階強弱</h2>
-      <p>
-        <b>陽性母音</b>（ㅏ、ㅗ）給人輕巧、明亮、小巧的感覺；<b>陰性母音</b>（ㅓ、ㅜ）則偏大、沉重、昏暗或負面。
-        子音再分<b>平音 → 緊音 → 送氣音</b>三階，語感逐步加強。點一組比較：
-      </p>
+      <TopicTabs
+        tabs={[
+          {
+            id: 'sound',
+            label: '陰陽與強弱',
+            content: (
+              <>
+              <h2>母音陰陽調和與子音三階強弱</h2>
+              <p>
+                <b>陽性母音</b>（ㅏ、ㅗ）給人輕巧、明亮、小巧的感覺；<b>陰性母音</b>（ㅓ、ㅜ）則偏大、沉重、昏暗或負面。
+                子音再分<b>平音 → 緊音 → 送氣音</b>三階，語感逐步加強。點一組比較：
+              </p>
 
-      <div className="tool-card scenario-box">
-        <div className="chips">
-          {SOUND_SYMBOL_GROUPS.map((g) => (
-            <Chip key={g.id} on={g.id === group.id} onClick={() => setGroupId(g.id)} label={g.title} sub={g.kind === 'vowel' ? '母音對比' : '子音強弱'} />
-          ))}
-        </div>
-        <p style={{ margin: 0 }}>{group.concept}</p>
-        <div className={`redup-contrast ${group.forms.length === 3 ? 'cols-3' : ''}`}>
-          {group.forms.map((f) => (
-            <div key={f.text} className="redup-card">
-              <div className="small muted">{f.label}</div>
-              <div className="filler-word" lang={lang.code} style={{ margin: '0.2rem 0' }}>
-                <WordWithPron lang={lang} text={f.text} gloss={f.nuance} />
+              <div className="tool-card scenario-box">
+                <div className="chips">
+                  {SOUND_SYMBOL_GROUPS.map((g) => (
+                    <Chip key={g.id} on={g.id === group.id} onClick={() => setGroupId(g.id)} label={g.title} sub={g.kind === 'vowel' ? '母音對比' : '子音強弱'} />
+                  ))}
+                </div>
+                <p style={{ margin: 0 }}>{group.concept}</p>
+                <div className={`redup-contrast ${group.forms.length === 3 ? 'cols-3' : ''}`}>
+                  {group.forms.map((f) => (
+                    <div key={f.text} className="redup-card">
+                      <div className="small muted">{f.label}</div>
+                      <div className="filler-word" lang={lang.code} style={{ margin: '0.2rem 0' }}>
+                        <WordWithPron lang={lang} text={f.text} gloss={f.nuance} />
+                      </div>
+                      <p className="small" style={{ margin: '0.25rem 0 0.5rem' }}>{f.nuance}</p>
+                      <SpokenLine lang={lang} text={f.example} gloss={f.gloss} />
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="small" style={{ margin: '0.25rem 0 0.5rem' }}>{f.nuance}</p>
-              <SpokenLine lang={lang} text={f.example} gloss={f.gloss} />
-            </div>
-          ))}
-        </div>
-      </div>
+              </>
+            ),
+          },
+          {
+            id: 'list',
+            label: `速查（${REDUPLICATED.length}）`,
+            content: (
+              <>
+              <h2>{REDUPLICATED.length} 個高頻疊字形容詞速查</h2>
+              <div className="toolbar">
+                <CategoryChips items={REDUPLICATED} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
+                <label className="field inline">
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、意思、例句" />
+                </label>
+              </div>
 
-      <h2>{REDUPLICATED.length} 個高頻疊字形容詞速查</h2>
-      <div className="toolbar">
-        <CategoryChips items={REDUPLICATED} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-        <label className="field inline">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、意思、例句" />
-        </label>
-      </div>
+              <div className="tag-bar">
+                <button type="button" className={`tag ${pattern === null ? 'on' : ''}`} onClick={() => setPattern(null)}>
+                  全部結構
+                </button>
+                {PATTERNS.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    className={`tag ${pattern === p ? 'on' : ''}`}
+                    onClick={() => setPattern(p)}
+                    title={PATTERN_LABEL[p].desc}
+                  >
+                    {PATTERN_LABEL[p].title}
+                    <small>{REDUPLICATED.filter((item) => item.pattern === p).length}</small>
+                  </button>
+                ))}
+              </div>
 
-      <div className="tag-bar">
-        <button type="button" className={`tag ${pattern === null ? 'on' : ''}`} onClick={() => setPattern(null)}>
-          全部結構
-        </button>
-        {PATTERNS.map((p) => (
-          <button
-            key={p}
-            type="button"
-            className={`tag ${pattern === p ? 'on' : ''}`}
-            onClick={() => setPattern(p)}
-            title={PATTERN_LABEL[p].desc}
-          >
-            {PATTERN_LABEL[p].title}
-            <small>{REDUPLICATED.filter((item) => item.pattern === p).length}</small>
-          </button>
-        ))}
-      </div>
+              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
+              {pattern ? <p className="muted">{PATTERN_LABEL[pattern].desc}</p> : null}
 
-      {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
-      {pattern ? <p className="muted">{PATTERN_LABEL[pattern].desc}</p> : null}
+              <ExpandGroup>
+                <div className="filler-list">
+                  {list.map((item) => (
+                    <RedupCard key={item.id} lang={lang} item={item} />
+                  ))}
+                  {!list.length ? <p className="empty">找不到符合的疊字形容詞。</p> : null}
+                </div>
+              </ExpandGroup>
+              </>
+            ),
+          },
+          {
+            id: 'usage',
+            label: '顏色・用法・音變',
+            content: (
+              <>
+              <h2>顏色疊字：把深淺與好壞「唸」出來</h2>
+              <p>
+                韓文的顏色形容詞也能像這樣套上母音陰陽調和，變成帶質感和畫面細節的疊字：
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>基本色</th>
+                      <th>陽性（明亮・可愛・料理誘人）</th>
+                      <th>陰性（偏暗・大片・負面感）</th>
+                      <th>意思與用法</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {COLOR_REDUPS.map((row) => (
+                      <tr key={row.base}>
+                        <td lang={lang.code}>{w(row.base, row.meaning)}</td>
+                        <td lang={lang.code}><WordWithPron lang={lang} text={row.bright} gloss={row.meaning} /></td>
+                        <td lang={lang.code}>
+                          {row.dark ? (
+                            <WordWithPron lang={lang} text={row.dark} gloss={row.meaning} />
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                        <td>
+                          <div><b>{row.meaning}</b></div>
+                          <div className="muted small">{row.note}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-      <ExpandGroup>
-        <div className="filler-list">
-          {list.map((item) => (
-            <RedupCard key={item.id} lang={lang} item={item} />
-          ))}
-          {!list.length ? <p className="empty">找不到符合的疊字形容詞。</p> : null}
-        </div>
-      </ExpandGroup>
+              <h2>用法提醒：什麼時候可以拿掉 -하다？</h2>
+              <div className="callout">
+                <p><b>看結構判斷：</b>ABAB 型幾乎都能拿掉 -하다 當副詞；AA 型通常不行。</p>
+              </div>
+              <ul>
+                <li>
+                  <b>ABAB 型可直接當副詞：</b>바삭바삭 굽다（烤得酥酥脆脆）、반짝반짝 빛나다（一閃一閃發亮）；
+                  當述語才加 -해요（바삭바삭해요）。
+                </li>
+                <li>
+                  <b>AA 型要保留 -하다 / -하게：</b>{w('촉촉하다')}、{w('찝찝하다')} 不能單講「× 촉촉」「× 찝찝」，
+                  修飾動詞要用 -하게（촉촉하게 바르다）。
+                </li>
+                <li>
+                  <b>修飾名詞直接用 <Link to={`/${lang.code}/grammar/adnominal`}>-한</Link>：</b>
+                  各型都一樣，把 -하다 換成 -한：촉촉한 케이크（濕潤的蛋糕）、알록달록한 옷（五顏六色的衣服）。
+                </li>
+              </ul>
 
-      <h2>顏色疊字：把深淺與好壞「唸」出來</h2>
-      <p>
-        韓文的顏色形容詞也能像這樣套上母音陰陽調和，變成帶質感和畫面細節的疊字：
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>基本色</th>
-              <th>陽性（明亮・可愛・料理誘人）</th>
-              <th>陰性（偏暗・大片・負面感）</th>
-              <th>意思與用法</th>
-            </tr>
-          </thead>
-          <tbody>
-            {COLOR_REDUPS.map((row) => (
-              <tr key={row.base}>
-                <td lang={lang.code}>{w(row.base, row.meaning)}</td>
-                <td lang={lang.code}><WordWithPron lang={lang} text={row.bright} gloss={row.meaning} /></td>
-                <td lang={lang.code}>
-                  {row.dark ? (
-                    <WordWithPron lang={lang} text={row.dark} gloss={row.meaning} />
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-                <td>
-                  <div><b>{row.meaning}</b></div>
-                  <div className="muted small">{row.note}</div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h2>用法提醒：什麼時候可以拿掉 -하다？</h2>
-      <div className="callout">
-        <p><b>看結構判斷：</b>ABAB 型幾乎都能拿掉 -하다 當副詞；AA 型通常不行。</p>
-      </div>
-      <ul>
-        <li>
-          <b>ABAB 型可直接當副詞：</b>바삭바삭 굽다（烤得酥酥脆脆）、반짝반짝 빛나다（一閃一閃發亮）；
-          當述語才加 -해요（바삭바삭해요）。
-        </li>
-        <li>
-          <b>AA 型要保留 -하다 / -하게：</b>{w('촉촉하다')}、{w('찝찝하다')} 不能單講「× 촉촉」「× 찝찝」，
-          修飾動詞要用 -하게（촉촉하게 바르다）。
-        </li>
-        <li>
-          <b>修飾名詞直接用 <Link to={`/${lang.code}/grammar/adnominal`}>-한</Link>：</b>
-          各型都一樣，把 -하다 換成 -한：촉촉한 케이크（濕潤的蛋糕）、알록달록한 옷（五顏六色的衣服）。
-        </li>
-      </ul>
-
-      <h2>疊字形容詞最常觸發的音變</h2>
-      <ul>
-        <li>
-          <b>收音 ㄱ/ㄷ/ㅂ ＋ 하다 激音化（<Link to={`/${lang.code}/rules/aspiration`}>거센소리되기</Link>）：</b>
-          收音遇到 ㅎ 合併成送氣音：
-          <WordWithPron lang={lang} text="바삭바삭하다" />、
-          <WordWithPron lang={lang} text="촉촉하다" />、
-          <WordWithPron lang={lang} text="쫄깃쫄깃하다" />、
-          <WordWithPron lang={lang} text="답답하다" />、
-          <WordWithPron lang={lang} text="시끌벅적하다" />。
-        </li>
-        <li>
-          <b>鼻音化（<Link to={`/${lang.code}/rules/nasalization`}>비음화</Link>）：</b>
-          收音遇到 ㄴ/ㅁ 鼻音化：
-          <WordWithPron lang={lang} text="눅눅하다" />、
-          <WordWithPron lang={lang} text="노릇노릇하다" />、
-          <WordWithPron lang={lang} text="들쑥날쑥하다" />。
-        </li>
-        <li>
-          <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>
-          收音 ㄱ/ㄷ/ㅂ 後的平音變緊音：
-          <WordWithPron lang={lang} text="폭신폭신하다" />、
-          <WordWithPron lang={lang} text="알록달록하다" />。
-        </li>
-        <li>
-          <b>連音（<Link to={`/${lang.code}/rules/liaison`}>연음</Link>）：</b>
-          收音後接母音時直接連過去：
-          <WordWithPron lang={lang} text="어질어질하다" />、
-          <WordWithPron lang={lang} text="아슬아슬하다" />。
-        </li>
-      </ul>
+              <h2>疊字形容詞最常觸發的音變</h2>
+              <ul>
+                <li>
+                  <b>收音 ㄱ/ㄷ/ㅂ ＋ 하다 激音化（<Link to={`/${lang.code}/rules/aspiration`}>거센소리되기</Link>）：</b>
+                  收音遇到 ㅎ 合併成送氣音：
+                  <WordWithPron lang={lang} text="바삭바삭하다" />、
+                  <WordWithPron lang={lang} text="촉촉하다" />、
+                  <WordWithPron lang={lang} text="쫄깃쫄깃하다" />、
+                  <WordWithPron lang={lang} text="답답하다" />、
+                  <WordWithPron lang={lang} text="시끌벅적하다" />。
+                </li>
+                <li>
+                  <b>鼻音化（<Link to={`/${lang.code}/rules/nasalization`}>비음화</Link>）：</b>
+                  收音遇到 ㄴ/ㅁ 鼻音化：
+                  <WordWithPron lang={lang} text="눅눅하다" />、
+                  <WordWithPron lang={lang} text="노릇노릇하다" />、
+                  <WordWithPron lang={lang} text="들쑥날쑥하다" />。
+                </li>
+                <li>
+                  <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>
+                  收音 ㄱ/ㄷ/ㅂ 後的平音變緊音：
+                  <WordWithPron lang={lang} text="폭신폭신하다" />、
+                  <WordWithPron lang={lang} text="알록달록하다" />。
+                </li>
+                <li>
+                  <b>連音（<Link to={`/${lang.code}/rules/liaison`}>연음</Link>）：</b>
+                  收音後接母音時直接連過去：
+                  <WordWithPron lang={lang} text="어질어질하다" />、
+                  <WordWithPron lang={lang} text="아슬아슬하다" />。
+                </li>
+              </ul>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

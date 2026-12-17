@@ -1,6 +1,6 @@
 /** Building blocks shared by the topic pages (專題): clickable words, example sentences, filter chips. */
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../core/types';
 import { SpeakButton } from './Speak';
 import { InlineWord } from './WordChip';
@@ -172,6 +172,86 @@ export function Expandable({ className, head, children, label = '例句與說明
           </button>
         </>
       ) : null}
+    </div>
+  );
+}
+
+export interface TopicTab {
+  /** Goes in the URL as ?tab=<id>; the first tab has no ?tab. */
+  id: string;
+  label: ReactNode;
+  content: ReactNode;
+}
+
+/**
+ * Splits a long topic page into tabs. The open tab is kept in the URL
+ * (?tab=<id>) so it can be linked and survives a reload. The other tabs stay
+ * in the page as `hidden="until-found"`: find-in-page still reaches them and
+ * switches to the tab it found. Each tab ends with a link to the next one.
+ */
+export function TopicTabs({ tabs }: { tabs: TopicTab[] }) {
+  const [params, setParams] = useSearchParams();
+  const bar = useRef<HTMLDivElement>(null);
+  const active = tabs.find((t) => t.id === params.get('tab'))?.id ?? tabs[0].id;
+  const go = (id: string, scroll = false) => {
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (id === tabs[0].id) next.delete('tab');
+        else next.set('tab', id);
+        return next;
+      },
+      { replace: true },
+    );
+    if (scroll) bar.current?.scrollIntoView({ block: 'start' });
+  };
+  return (
+    <>
+      <div className="topic-tabs" role="tablist" ref={bar}>
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={t.id === active}
+            className={t.id === active ? 'on' : ''}
+            onClick={() => go(t.id)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {tabs.map((t, i) => (
+        <TabPanel key={t.id} active={t.id === active} onReveal={() => go(t.id)}>
+          {t.content}
+          {tabs[i + 1] ? (
+            <p className="next-tab">
+              <button type="button" className="expand-toggle" onClick={() => go(tabs[i + 1].id, true)}>
+                下一個分頁：{tabs[i + 1].label} →
+              </button>
+            </p>
+          ) : null}
+        </TabPanel>
+      ))}
+    </>
+  );
+}
+
+function TabPanel({ active, onReveal, children }: { active: boolean; onReveal: () => void; children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  const reveal = useRef(onReveal);
+  reveal.current = onReveal;
+  useEffect(() => {
+    const e = el.current;
+    if (!e || active) return;
+    e.setAttribute('hidden', 'until-found');
+    const on = () => reveal.current();
+    e.addEventListener('beforematch', on);
+    return () => e.removeEventListener('beforematch', on);
+  }, [active]);
+  return (
+    <div ref={el} role="tabpanel" hidden={!active}>
+      {children}
     </div>
   );
 }

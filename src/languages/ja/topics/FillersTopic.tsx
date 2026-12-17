@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   AIZUCHI_LIST,
   BOSS_SAFETY_LABEL,
@@ -150,116 +150,142 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <div className="toolbar">
-        <CategoryChips items={JA_FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-        <label className="field inline">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：假名、漢字、韓語、中文、例句" />
-        </label>
-      </div>
-      <div className="toolbar" style={{ marginTop: 0 }}>
-        <CategoryChips items={JA_FILLERS} of={(item) => item.register} labels={REGISTER_LABEL} value={register} onChange={setRegister} />
-      </div>
-      {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
+      <TopicTabs
+        tabs={[
+          {
+            id: 'list',
+            label: `詞表（${JA_FILLERS.length}）`,
+            content: (
+              <>
+              <div className="toolbar">
+                <CategoryChips items={JA_FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
+                <label className="field inline">
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：假名、漢字、韓語、中文、例句" />
+                </label>
+              </div>
+              <div className="toolbar" style={{ marginTop: 0 }}>
+                <CategoryChips items={JA_FILLERS} of={(item) => item.register} labels={REGISTER_LABEL} value={register} onChange={setRegister} />
+              </div>
+              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
 
-      <ExpandGroup>
-        <div className="filler-list">
-          {list.map((item) => (
-            <FillerCard key={item.id} lang={lang} item={item} />
-          ))}
-          {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
-        </div>
-      </ExpandGroup>
+              <ExpandGroup>
+                <div className="filler-list">
+                  {list.map((item) => (
+                    <FillerCard key={item.id} lang={lang} item={item} />
+                  ))}
+                  {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
+                </div>
+              </ExpandGroup>
+              </>
+            ),
+          },
+          {
+            id: 'aizuchi',
+            label: '相槌',
+            content: (
+              <>
+              <h2>相槌（あいづち）專區：對方還沒講完就要接！</h2>
+              <p>
+                日語對話裡的<b>相槌</b>一般認為比中文、韓語更頻繁，而且常在對方話還沒說完時就插進來：說話者講到一個段落或稍微停頓時，聽者就接上短短的 {w('はい', '是／嗯')}、
+                {w('うん', '嗯')}、{w('そうなんですね', '原來是這樣呢')} 表示「我有在聽、我理解你的感受」。如果從頭到尾安靜聽到對方講完，對方可能反而會擔心你是不是沒在聽或不同意。
+                但要注意：職場上有些常用相槌對上司或客戶可能被認為不夠禮貌（常被提醒的是 {w('なるほど', '原來如此')}）。
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>表現</th>
+                      <th>意思</th>
+                      <th>對上司可以用嗎</th>
+                      <th>韓語對照</th>
+                      <th>場合說明</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {AIZUCHI_LIST.map((a) => (
+                      <tr key={a.text}>
+                        <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
+                          {w(a.text, a.meaning, a.kana)}
+                          {a.kana && a.kana !== a.text ? <div className="muted small">[{a.kana}]</div> : null}
+                        </td>
+                        <td>{a.meaning}</td>
+                        <td>
+                          <span className={BOSS_BADGE[a.boss]} style={{ whiteSpace: 'nowrap', marginLeft: 0 }}>
+                            {BOSS_SAFETY_LABEL[a.boss]}
+                          </span>
+                        </td>
+                        <td lang="ko">{a.ko ?? <span className="muted">—</span>}</td>
+                        <td>{a.bossNote}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              </>
+            ),
+          },
+          {
+            id: 'so',
+            label: 'そ- 家族與疊用',
+            content: (
+              <>
+              <h2>「そ-」連接詞家族一次分清</h2>
+              <p>
+                和<Link to="/ko/topics/fillers">韓文「그-」連接詞家族</Link>（그래서、그런데、그러니까…）一樣，日語最常用的連接詞大多來自指示詞「そ」（那樣）。
+                先記住書面・標準形，再把右欄的口語縮約配起來聽，追劇和聽廣播會立刻順很多。
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>書面・標準形</th>
+                      <th>口語縮約</th>
+                      <th>意思與語氣</th>
+                      <th>韓語對照</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {SO_FAMILY.map((row) => (
+                      <tr key={row.written}>
+                        <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
+                          {w(row.written, row.meaning, row.kana)}
+                        </td>
+                        <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
+                          {row.spoken?.length ? (
+                            row.spoken.map((sp, idx) => (
+                              <Fragment key={sp}>
+                                {idx > 0 ? <span className="muted"> → </span> : null}
+                                {w(sp, `${row.written} 的口語｜${row.meaning}`)}
+                              </Fragment>
+                            ))
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                        <td>{row.meaning}</td>
+                        <td lang="ko">{row.ko}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-      <h2>相槌（あいづち）專區：對方還沒講完就要接！</h2>
-      <p>
-        日語對話裡的<b>相槌</b>一般認為比中文、韓語更頻繁，而且常在對方話還沒說完時就插進來：說話者講到一個段落或稍微停頓時，聽者就接上短短的 {w('はい', '是／嗯')}、
-        {w('うん', '嗯')}、{w('そうなんですね', '原來是這樣呢')} 表示「我有在聽、我理解你的感受」。如果從頭到尾安靜聽到對方講完，對方可能反而會擔心你是不是沒在聽或不同意。
-        但要注意：職場上有些常用相槌對上司或客戶可能被認為不夠禮貌（常被提醒的是 {w('なるほど', '原來如此')}）。
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>表現</th>
-              <th>意思</th>
-              <th>對上司可以用嗎</th>
-              <th>韓語對照</th>
-              <th>場合說明</th>
-            </tr>
-          </thead>
-          <tbody>
-            {AIZUCHI_LIST.map((a) => (
-              <tr key={a.text}>
-                <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
-                  {w(a.text, a.meaning, a.kana)}
-                  {a.kana && a.kana !== a.text ? <div className="muted small">[{a.kana}]</div> : null}
-                </td>
-                <td>{a.meaning}</td>
-                <td>
-                  <span className={BOSS_BADGE[a.boss]} style={{ whiteSpace: 'nowrap', marginLeft: 0 }}>
-                    {BOSS_SAFETY_LABEL[a.boss]}
-                  </span>
-                </td>
-                <td lang="ko">{a.ko ?? <span className="muted">—</span>}</td>
-                <td>{a.bossNote}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h2>「そ-」連接詞家族一次分清</h2>
-      <p>
-        和<Link to="/ko/topics/fillers">韓文「그-」連接詞家族</Link>（그래서、그런데、그러니까…）一樣，日語最常用的連接詞大多來自指示詞「そ」（那樣）。
-        先記住書面・標準形，再把右欄的口語縮約配起來聽，追劇和聽廣播會立刻順很多。
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>書面・標準形</th>
-              <th>口語縮約</th>
-              <th>意思與語氣</th>
-              <th>韓語對照</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SO_FAMILY.map((row) => (
-              <tr key={row.written}>
-                <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
-                  {w(row.written, row.meaning, row.kana)}
-                </td>
-                <td className="big" lang={lang.code} style={{ whiteSpace: 'nowrap' }}>
-                  {row.spoken?.length ? (
-                    row.spoken.map((sp, idx) => (
-                      <Fragment key={sp}>
-                        {idx > 0 ? <span className="muted"> → </span> : null}
-                        {w(sp, `${row.written} 的口語｜${row.meaning}`)}
-                      </Fragment>
-                    ))
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-                <td>{row.meaning}</td>
-                <td lang="ko">{row.ko}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h2>日本人怎麼疊用？（真實口語連招）</h2>
-      <p>
-        實際對話常把「猶豫起頭＋緩衝＋強調＋句尾柔化」連成一串。認得哪些詞只是鋪陳語氣，就能馬上抓到句子真正想表達的重點。
-      </p>
-      <ul className="sentences">
-        {JA_STACKED_EXAMPLES.map((ex) => (
-          <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss}>
-            <div className="filler-breakdown">{ex.breakdown}</div>
-          </SentenceRow>
-        ))}
-      </ul>
+              <h2>日本人怎麼疊用？（真實口語連招）</h2>
+              <p>
+                實際對話常把「猶豫起頭＋緩衝＋強調＋句尾柔化」連成一串。認得哪些詞只是鋪陳語氣，就能馬上抓到句子真正想表達的重點。
+              </p>
+              <ul className="sentences">
+                {JA_STACKED_EXAMPLES.map((ex) => (
+                  <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss}>
+                    <div className="filler-breakdown">{ex.breakdown}</div>
+                  </SentenceRow>
+                ))}
+              </ul>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }

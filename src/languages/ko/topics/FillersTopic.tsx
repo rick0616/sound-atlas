@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   FILLERS,
@@ -83,106 +83,132 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <div className="toolbar">
-        <CategoryChips items={FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-        <label className="field inline">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、中文意思、例句" />
-        </label>
-      </div>
-      {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
+      <TopicTabs
+        tabs={[
+          {
+            id: 'list',
+            label: `詞表（${FILLERS.length}）`,
+            content: (
+              <>
+              <div className="toolbar">
+                <CategoryChips items={FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
+                <label className="field inline">
+                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、中文意思、例句" />
+                </label>
+              </div>
+              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
 
-      <ExpandGroup>
-        <div className="filler-list">
-          {list.map((item) => (
-            <FillerCard key={item.id} lang={lang} item={item} />
-          ))}
-          {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
-        </div>
-      </ExpandGroup>
+              <ExpandGroup>
+                <div className="filler-list">
+                  {list.map((item) => (
+                    <FillerCard key={item.id} lang={lang} item={item} />
+                  ))}
+                  {!list.length ? <p className="empty">找不到符合的表達。</p> : null}
+                </div>
+              </ExpandGroup>
+              </>
+            ),
+          },
+          {
+            id: 'geu',
+            label: '그- 家族與疊用',
+            content: (
+              <>
+              <h2>「그-」連接詞家族一次分清</h2>
+              <p>
+                這組連接詞都來自指示詞「그」（那樣），多半就是「그러하다／그렇다」接上連接語尾，
+                意思多半能對應到右欄的連接語尾。
+              </p>
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>書面・標準形</th>
+                      <th>口語縮約</th>
+                      <th>意思與語氣</th>
+                      <th>對應語尾</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {GEU_FAMILY.map((row) => (
+                      <tr key={row.written}>
+                        <td className="big" lang={lang.code}>{w(row.written, row.meaning)}</td>
+                        <td className="big" lang={lang.code}>
+                          {row.spoken ? w(row.spoken, `${row.written} 的口語｜${row.meaning}`) : <span className="muted">—</span>}
+                        </td>
+                        <td>{row.meaning}</td>
+                        <td>
+                          {row.grammarId && row.grammarLabel ? (
+                            <Link to={`/${lang.code}/grammar/${row.grammarId}`}>{row.grammarLabel}</Link>
+                          ) : (
+                            <span className="muted">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
-      <h2>「그-」連接詞家族一次分清</h2>
-      <p>
-        這組連接詞都來自指示詞「그」（那樣），多半就是「그러하다／그렇다」接上連接語尾，
-        意思多半能對應到右欄的連接語尾。
-      </p>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>書面・標準形</th>
-              <th>口語縮約</th>
-              <th>意思與語氣</th>
-              <th>對應語尾</th>
-            </tr>
-          </thead>
-          <tbody>
-            {GEU_FAMILY.map((row) => (
-              <tr key={row.written}>
-                <td className="big" lang={lang.code}>{w(row.written, row.meaning)}</td>
-                <td className="big" lang={lang.code}>
-                  {row.spoken ? w(row.spoken, `${row.written} 的口語｜${row.meaning}`) : <span className="muted">—</span>}
-                </td>
-                <td>{row.meaning}</td>
-                <td>
-                  {row.grammarId && row.grammarLabel ? (
-                    <Link to={`/${lang.code}/grammar/${row.grammarId}`}>{row.grammarLabel}</Link>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              <h2>韓國人怎麼疊用？（真實口語連招）</h2>
+              <p>
+                實際對話常把「起頭＋轉折＋強調＋緩衝」疊在一起。認得哪些字只是在鋪陳語氣，就抓得到真正的重點。
+              </p>
+              <ul className="sentences">
+                {STACKED_EXAMPLES.map((ex) => (
+                  <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss}>
+                    <div className="filler-breakdown">{ex.breakdown}</div>
+                  </SentenceRow>
+                ))}
+              </ul>
+              </>
+            ),
+          },
+          {
+            id: 'sound',
+            label: '發音與口語提醒',
+            content: (
+              <>
+              <h2>聽力發音與書面／口語提醒</h2>
+              <ul>
+                <li>
+                  <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>
+                  很多高頻詞聽起來比拼寫更「硬」：{w('약간', '有點 [약깐]')}、{w('혹시', '請問／萬一 [혹씨]')}、
+                  {w('막상', '真的到時候 [막쌍]')}、{w('어쨌든', '不管怎樣 [어짿뜬]')}、
+                  {w('있잖아요', '欸跟你說 [읻짜나요]')}。漢字詞 ㄹ 後面的 ㄷ／ㅈ 也會變緊音，如 {w('일단', '先… [일딴]')}、
+                  {w('솔직히', '老實說 [솔찌키]')}；但 {w('결국', '結果 [결국]')} 後接 ㄱ 不緊音化。
+                </li>
+                <li>
+                  <b>激音化與縮約（<Link to={`/${lang.code}/rules/aspiration`}>거센소리되기</Link>）：</b>
+                  {w('그렇지만', '雖然如此 [그러치만]')} → {w('그치만')}、{w('그렇지', '對吧 [그러치]')} → {w('그치')}、
+                  {w('그렇구나', '原來如此 [그러쿠나]')}。聽到 ㅊ、ㅋ 時，拼寫背後往往藏著 ㅎ。
+                </li>
+                <li>
+                  <b>流音化（<Link to={`/${lang.code}/rules/liquidization`}>유음화</Link>）：</b>
+                  {w('원래', '本來')} 因為 ㄴ＋ㄹ 相遇，唸成 [월래]。
+                </li>
+                <li>
+                  <b>快速口語的 ㅎ 弱化（<Link to={`/${lang.code}/rules/h-weakening`}>ㅎ 약화</Link>）：</b>
+                  {w('말하자면', '換句話說')} 的 ㅎ 常幾乎聽不見，接近 [마라자면]。
+                </li>
+                <li>
+                  <b>收音被吞掉：</b>{w('있잖아요', '欸跟你說')} 快講時收音常被吞掉，聽起來像 [이짜나요]。
+                </li>
+              </ul>
 
-      <h2>韓國人怎麼疊用？（真實口語連招）</h2>
-      <p>
-        實際對話常把「起頭＋轉折＋強調＋緩衝」疊在一起。認得哪些字只是在鋪陳語氣，就抓得到真正的重點。
-      </p>
-      <ul className="sentences">
-        {STACKED_EXAMPLES.map((ex) => (
-          <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss}>
-            <div className="filler-breakdown">{ex.breakdown}</div>
-          </SentenceRow>
-        ))}
-      </ul>
-
-      <h2>聽力發音與書面／口語提醒</h2>
-      <ul>
-        <li>
-          <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>
-          很多高頻詞聽起來比拼寫更「硬」：{w('약간', '有點 [약깐]')}、{w('혹시', '請問／萬一 [혹씨]')}、
-          {w('막상', '真的到時候 [막쌍]')}、{w('어쨌든', '不管怎樣 [어짿뜬]')}、
-          {w('있잖아요', '欸跟你說 [읻짜나요]')}。漢字詞 ㄹ 後面的 ㄷ／ㅈ 也會變緊音，如 {w('일단', '先… [일딴]')}、
-          {w('솔직히', '老實說 [솔찌키]')}；但 {w('결국', '結果 [결국]')} 後接 ㄱ 不緊音化。
-        </li>
-        <li>
-          <b>激音化與縮約（<Link to={`/${lang.code}/rules/aspiration`}>거센소리되기</Link>）：</b>
-          {w('그렇지만', '雖然如此 [그러치만]')} → {w('그치만')}、{w('그렇지', '對吧 [그러치]')} → {w('그치')}、
-          {w('그렇구나', '原來如此 [그러쿠나]')}。聽到 ㅊ、ㅋ 時，拼寫背後往往藏著 ㅎ。
-        </li>
-        <li>
-          <b>流音化（<Link to={`/${lang.code}/rules/liquidization`}>유음화</Link>）：</b>
-          {w('원래', '本來')} 因為 ㄴ＋ㄹ 相遇，唸成 [월래]。
-        </li>
-        <li>
-          <b>快速口語的 ㅎ 弱化（<Link to={`/${lang.code}/rules/h-weakening`}>ㅎ 약화</Link>）：</b>
-          {w('말하자면', '換句話說')} 的 ㅎ 常幾乎聽不見，接近 [마라자면]。
-        </li>
-        <li>
-          <b>收音被吞掉：</b>{w('있잖아요', '欸跟你說')} 快講時收音常被吞掉，聽起來像 [이짜나요]。
-        </li>
-      </ul>
-
-      <div className="callout">
-        <p><b>課本寫法 vs 日常口語：</b></p>
-        <p>
-          {w('그러나', '然而（書面）')} → {w('근데', '可是／不過')}　｜　
-          {w('그러므로', '因此（書面）')}／{w('따라서', '因此（書面）')} → {w('그래서', '所以')}／{w('그니까', '所以說嘛')}　｜　
-          {w('매우', '非常（書面）')}／{w('아주', '很（較中性）')} → {w('진짜', '真的')}／{w('되게', '非常')}／{w('엄청', '超級')}
-        </p>
-      </div>
+              <div className="callout">
+                <p><b>課本寫法 vs 日常口語：</b></p>
+                <p>
+                  {w('그러나', '然而（書面）')} → {w('근데', '可是／不過')}　｜　
+                  {w('그러므로', '因此（書面）')}／{w('따라서', '因此（書面）')} → {w('그래서', '所以')}／{w('그니까', '所以說嘛')}　｜　
+                  {w('매우', '非常（書面）')}／{w('아주', '很（較中性）')} → {w('진짜', '真的')}／{w('되게', '非常')}／{w('엄청', '超級')}
+                </p>
+              </div>
+              </>
+            ),
+          },
+        ]}
+      />
     </>
   );
 }
