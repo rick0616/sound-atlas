@@ -1,6 +1,6 @@
 # Sound Atlas
 
-韓文、日文發音學習網站：字母、收音／雙收音、音變規則、發音查詢、文法。日文還沒有歌詞、單字卡與音調。
+韓文、日文發音學習網站：字母、收音／雙收音、音變規則、發音查詢、文法。日文單詞查得到東京式音調；日文還沒有歌詞與單字卡。
 
 - **字母**：40 個字母（14 基本子音、5 雙子音、10 基本母音、11 複合母音）＋ 11 個雙收音。點一個字母，就列出它在「詞首初聲／詞中初聲／收音／雙收音」的例字，以及平音‧緊音‧送氣音等對比組。
 - **YouGlish 式互動**：網站上任何單字都能點。點了會播放發音（瀏覽器 TTS）、顯示實際發音與每一步音變，並附 YouGlish / Naver / Forvo / Wiktionary 連結。
@@ -27,7 +27,8 @@
   - 日本方言：可點擊的九區互動地圖（北海道到沖繩，沖繩放大框），各區音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、代表句與常用詞；東西對立（だ／や・ない／ん・いる／おる）、東京 vs 關西音調（箸／橋）、同句九區對照與方言假朋友。地圖由 Natural Earth（公有領域）的縣界合併簡化而成。
 - **日文字母**：清音、濁音・半濁音、拗音、片假名外來音、特殊拍（っ ん ー）；點一個假名列出詞首／詞中例字與清濁、長短音、促音對比組，っ ん ー 依實際讀音分組（例字表 377 詞，讀音由發音引擎檢查）。
 - **日文文法與工具**：N5～N3 文法 35 點，每點附韓語對照；動詞・形容詞活用表（18 種活用形）與 は／が 選擇器。
-- **日文發音查詢**：輸入假名 → 實際讀音（助詞 は→わ、長音 とうきょう → とーきょー）、國際音標（ん 的同化 さんぽ [sampo]／てんき [teŋkʲi]／ほんや [hoɰ̃ja]、促音、母音無聲化 です [desɯ̥]）、依發音的平文式羅馬字與推導步驟；附 7 條音變規則頁。漢字請改輸入讀音。
+- **日文發音查詢**：輸入假名 → 實際讀音（助詞 は→わ、長音 とうきょう → とーきょー）、國際音標（ん 的同化 さんぽ [sampo]／てんき [teŋkʲi]／ほんや [hoɰ̃ja]、促音、母音無聲化 です [desɯ̥]）、依發音的平文式羅馬字與推導步驟；附 8 條音變規則頁。漢字請改輸入讀音。
+- **日文音調（アクセント）**：查詢單詞時列出東京式音調（約 4 萬詞，取自 UniDic）：每一拍的高低與接助詞 が 的高低、平板／頭高／中高／尾高與下降位置 [數字]；同音異調的詞並列（はし：箸 [1]／橋 [2]／端 [0]），輸入漢字的單詞也查得到（学校 → がっこう [0]）。單字抽屜也顯示；規則頁〈音調〉有四種型的圖解。複合詞、活用形與句子的音調變化尚未處理。
 - **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)；交給 Antigravity 的工作說明在 [docs/antigravity/](docs/antigravity/README.md)。
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
 - **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
@@ -63,7 +64,7 @@ src/
     store.ts          單字卡／筆記／歌詞共用的 localStorage 清單（存檔、跨分頁更新、刪除紀錄）
     sync.ts           透過私人 GitHub repo 同步上面三種資料
     explain.ts        「原形」的唯一判準：抽屜、查詢頁、單字卡都用它
-  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TopicKit 是專題頁共用的例句列與篩選標籤）
+  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TopicKit 是專題頁共用的例句列與篩選標籤；Pitch 是逐拍高低圖與查詢頁的音調區）
   pages/              語言無關的頁面，透過 /:lang/... 路由讀取模組
   languages/
     ko/
@@ -87,6 +88,7 @@ src/
       vocab.ts        背單字：中文 → 音讀對應表（例字由 vocab.test.ts 用羅馬字檢查）
       kana.ts         假名 → 羅馬字、分拍、「可能是音讀嗎」判斷＋ OnCheck.tsx
       pronounce.ts    發音引擎：假名 → 實際讀音（助詞、長音、撥音同化、促音、無聲化）＋ IPA，每條規則一個 pass
+      accent.ts       音調：延遲載入 public/data/ja-accent.tsv、查讀音或寫法、東京式高低（H/L）與型名；AccentDemo.tsx 是規則頁的圖解
       rules.ts        規則教學內容（例字的 IPA 由 pronounce.test.ts 檢查）
       words.ts        例字表（表記｜平假名讀音｜釋義）；letters.ts 由它掃描產生字母頁例字與對比組
       letters.ts      假名表（清音、濁音、拗音、外來音、特殊拍）＋「點假名給例字」邏輯
@@ -102,13 +104,14 @@ src/
 
 1. 在 `src/languages/<code>/` 實作 `LanguageModule`（見 `src/core/types.ts`）。
 2. 在 `src/core/registry.ts` 加入。
-3. 有 `analyze` 就會自動出現「發音查詢」；`rules`／`vocab`／`grammar`／`tools` 非空就會出現對應頁面。
+3. 有 `analyze` 就會自動出現「發音查詢」；有 `pitch` 時查詢頁與單字抽屜會多一區音調；`rules`／`vocab`／`grammar`／`tools` 非空就會出現對應頁面。
 
 日文的分階段規劃與分工見 [docs/japanese-plan.md](docs/japanese-plan.md)。日文的 `analyze` 只讀假名，結果多一行 `phonetic`（IPA），因為假名寫不出 ん 的同化與無聲化；有 `explain` 的語言才會出現歌詞頁。
 
 ### 資料來源
 
 - `public/data/ko-hanja-*.txt`：由 [libhangul](https://github.com/libhangul/libhangul) 的漢字資料（LGPL-2.1）經 `scripts/build_hanja.py` 轉成，常用度前 7 萬個漢字詞。
+- `public/data/ja-accent.tsv`：日文音調表（讀音｜寫法｜音調數字｜詞性，約 4 萬詞、1.4 MB，gzip 後約 0.4 MB，只在日文查詢頁需要時下載）。來源是 [UniDic](https://clrd.ninjal.ac.jp/unidic/) 2.1.2（© The UniDic Consortium），取自 PyPI 套件 [unidic-lite](https://pypi.org/project/unidic-lite/)；UniDic 以 GPL／LGPL／BSD 三種授權發布，這裡依 BSD 授權使用，授權全文在 `public/data/ja-accent.LICENSE.txt`。重建：`pip install unidic-lite` 後執行 `python3 scripts/build_ja_accent.py`。腳本直接讀 MeCab 的二進位字典 `sys.dic`，只留內容詞的辭書形；UniDic 沒有詞頻，常用度用詞的成本（wcost）相對於同一連接類別的預設成本估計，兩拍以下的短詞全收。UniDic 是「短單位」，図書館、お金 這類複合詞不在表內；人名與機構名不收。
 - 外來語來源、英文釋義、同義／衍生詞：查詢時即時讀取英文 Wiktionary（CC BY-SA），不存進 repo。
 - 單字卡只存在瀏覽器的 localStorage；可用「備份」匯出 JSON。
 

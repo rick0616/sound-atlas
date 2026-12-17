@@ -71,6 +71,8 @@ const PALATAL: Record<string, string> = {
   び: 'bʲ', ぴ: 'pʲ', み: 'mʲ', り: 'ɾʲ',
 };
 const SMALL_Y: Record<string, string> = { ゃ: 'a', ゅ: 'u', ょ: 'o' };
+/** Loanword combinations with small ゅ (デュ, テュ, フュ, ヴュ: プロデューサー, フュージョン). */
+const EXT_PALATAL: Record<string, string> = { て: 'tʲ', で: 'dʲ', ふ: 'ɸʲ', ゔ: 'vʲ' };
 
 /** Loanword combinations with a small vowel (ファ ティ ウィ ヴァ シェ…): onset per base kana. */
 const SMALL_V: Record<string, string> = { ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o' };
@@ -80,7 +82,7 @@ const EXT_ONSET: Record<string, string> = {
 };
 
 const IPA_V: Record<string, string> = { a: 'a', i: 'i', u: 'ɯ', e: 'e', o: 'o' };
-const VOICELESS = new Set(['k', 'kʲ', 'kw', 's', 'ɕ', 't', 'tɕ', 'ts', 'h', 'ç', 'ɸ', 'p', 'pʲ']);
+const VOICELESS = new Set(['k', 'kʲ', 'kw', 's', 'ɕ', 't', 'tʲ', 'tɕ', 'ts', 'h', 'ç', 'ɸ', 'ɸʲ', 'p', 'pʲ']);
 
 // ---------------------------------------------------------------- romaji
 
@@ -88,9 +90,10 @@ const R_ONSET: Record<string, string> = {
   '': '', k: 'k', kʲ: 'k', kw: 'kw', g: 'g', gʲ: 'g', gw: 'gw', s: 's', ɕ: 'sh', z: 'z', dʑ: 'j',
   t: 't', tɕ: 'ch', ts: 'ts', d: 'd', n: 'n', ɲ: 'n', h: 'h', ç: 'h', ɸ: 'f',
   b: 'b', bʲ: 'b', p: 'p', pʲ: 'p', m: 'm', mʲ: 'm', ɾ: 'r', ɾʲ: 'r', j: 'y', w: 'w', v: 'v',
+  tʲ: 't', dʲ: 'd', ɸʲ: 'f', vʲ: 'v',
 };
 /** Onsets that take a y before a/u/o in romaji (kya, nya; not sha, cha, ja). */
-const R_Y = new Set(['kʲ', 'gʲ', 'ɲ', 'ç', 'bʲ', 'pʲ', 'mʲ', 'ɾʲ']);
+const R_Y = new Set(['kʲ', 'gʲ', 'ɲ', 'ç', 'bʲ', 'pʲ', 'mʲ', 'ɾʲ', 'tʲ', 'dʲ', 'ɸʲ', 'vʲ']);
 const MACRON: Record<string, string> = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' };
 
 function moraRoman(m: Mora): string {
@@ -124,8 +127,8 @@ function parse(text: string): { units: Unit[]; unread: string } {
     if (h === 'ん') { units.push({ text: c, kind: 'N', on: '', v: '', out: c }); continue; }
     if (h === 'っ') { units.push({ text: c, kind: 'Q', on: '', v: '', out: c }); continue; }
     const next = chars[k + 1] ? toHiragana(chars[k + 1]) : '';
-    if (SMALL_Y[next] && PALATAL[h]) {
-      units.push({ text: c + chars[k + 1], kind: 'mora', on: PALATAL[h], v: SMALL_Y[next], out: c + chars[k + 1] });
+    if (SMALL_Y[next] && (PALATAL[h] || (next === 'ゅ' && EXT_PALATAL[h]))) {
+      units.push({ text: c + chars[k + 1], kind: 'mora', on: PALATAL[h] ?? EXT_PALATAL[h], v: SMALL_Y[next], out: c + chars[k + 1] });
       k++;
       continue;
     }
@@ -139,6 +142,23 @@ function parse(text: string): { units: Unit[]; unread: string } {
     units.push({ text: c, kind: 'mora', on: b[0], v: b[1], out: c });
   }
   return { units, unread };
+}
+
+/** One mora as the engine counts it: ん, っ, ー and the second vowel of a long vowel each count. */
+export interface MoraInfo {
+  /** As typed: きょ, ファ, ん, ー. */
+  text: string;
+  kind: 'mora' | 'N' | 'Q' | 'long';
+  /** a i u e o; for ー the vowel it lengthens; '' for ん and っ. */
+  vowel: string;
+}
+
+/**
+ * Split kana into morae the way the analyser does: small ゃゅょ and small vowels
+ * (ファ, ティ) join the kana before them. Characters that are not kana are skipped.
+ */
+export function splitMorae(text: string): MoraInfo[] {
+  return parse(text).units.filter(isMora).map((m) => ({ text: m.text, kind: m.kind, vowel: m.v }));
 }
 
 /** The next mora, looking across word spaces but stopping at a pause. */

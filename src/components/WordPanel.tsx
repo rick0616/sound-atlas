@@ -11,6 +11,7 @@ import { dictionaryForm } from '../core/explain';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
+import { PitchBrief } from './Pitch';
 
 interface Open { lang: LanguageModule; word: WordEntry }
 const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() => {});
@@ -44,6 +45,9 @@ function QuickAdd({ lang, word }: Open) {
   );
 }
 
+/** One word, not a phrase or sentence: what `LanguageModule.pitch` looks up. */
+export const isSingleWord = (text: string) => !!text.trim() && !/\s/u.test(text.trim()) && [...text.trim()].length <= 20;
+
 export function WordPanelProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const show = useCallback((lang: LanguageModule, word: WordEntry) => {
@@ -68,6 +72,7 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
           ) : (
             <div className="spelled">{open.word.text}</div>
           )}
+          {open.lang.pitch && isSingleWord(open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
           <WordExplain lang={open.lang} text={open.word.text} onNavigate={() => setOpen(null)} />
           {open.word.context ? (
             <div className="drawer-context">

@@ -67,7 +67,7 @@ describe('pages render without crashing', () => {
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms', '/ja/topics/dialects',
-    '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/rules', '/ja/rules/hatsuon',
+    '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/lookup?q=はし', '/ja/rules', '/ja/rules/hatsuon', '/ja/rules/accent',
     '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
     '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
   ];
@@ -76,6 +76,15 @@ describe('pages render without crashing', () => {
   it('Japanese lookup shows the IPA line and asks for kana when given 漢字', () => {
     expect(render('/ja/lookup?q=さんぽ')).toContain('sampo');
     expect(render('/ja/lookup?q=学校')).toContain('看不出讀音');
+  });
+
+  it('Japanese lookup has a pitch section for single words only; Korean has none', () => {
+    expect(render('/ja/lookup?q=はし')).toContain('音調（東京）');
+    expect(render('/ja/lookup?q=わたしは がくせいです')).not.toContain('音調（東京）');
+    expect(render('/ko/lookup?q=학교')).not.toContain('音調');
+    const rule = render('/ja/rules/accent');
+    expect(rule).toContain('頭高');
+    expect(rule).toContain('p-hi');
   });
 
   it('letter page lists examples by position', () => {
