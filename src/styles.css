@@ -590,3 +590,8 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 }
 .dialect-std { font-size: 0.86rem; color: var(--accent); }
 .dialect-vocab { margin-top: 0.3rem; }
+
+/* ---------- sync */
+.sync-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem 1rem; margin: 1rem 0; }
+.sync-form input { font-size: 1rem; padding: 0.45rem 0.7rem; }
+.banner.ok { background: var(--accent-soft); color: var(--accent); }

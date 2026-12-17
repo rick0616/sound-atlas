@@ -18,6 +18,9 @@ import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
 import Notebook from './pages/Notebook';
+import Sync, { useSyncStatus } from './pages/Sync';
+import { useAutoSync } from './core/useAutoSync';
+import { getConfig } from './core/sync';
 import { useCards } from './core/cards';
 
 function RateControl() {
@@ -61,7 +64,19 @@ function VoiceControl({ lang }: { lang: string }) {
   );
 }
 
+function SyncBadge() {
+  const status = useSyncStatus();
+  const on = !!getConfig();
+  const mark = !on ? '' : status?.ok ? ' ✓' : status ? ' ⚠' : '';
+  return (
+    <NavLink to="/sync" className={({ isActive }) => (isActive ? 'on' : '')} title={status?.message ?? '設定 GitHub 同步'}>
+      ☁︎{on ? mark : ' 同步'}
+    </NavLink>
+  );
+}
+
 function Layout() {
+  useAutoSync();
   const { lang } = useParams();
   const mod = getLanguage(lang);
   const cardCount = useCards(mod?.code).length;
@@ -90,6 +105,7 @@ function Layout() {
             </NavLink>
           ))}
           <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
+          <SyncBadge />
         </nav>
         {mod ? <VoiceControl lang={mod.ttsLang} /> : null}
         <RateControl />
@@ -124,6 +140,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="notebook" element={<Notebook />} />
+            <Route path="sync" element={<Sync />} />
             <Route path="notebook/:id" element={<Notebook />} />
             <Route path=":lang" element={<LangHome />} />
             <Route path=":lang/letters" element={<Letters />} />
