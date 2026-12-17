@@ -117,20 +117,20 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>
-        韓文最讓人著迷也最難靠字典死背的，是一整批把「聲音、畫面、觸感、情緒」直接寫進音節裡的<b>疊字形容詞與擬態詞</b>
-        （첩어 형용사 · 의태어）。從吃播天天喊的 {w('바삭바삭하다', '酥脆')}、{w('쫄깃쫄깃하다', 'Q彈')}，
-        到形容情緒的 {w('싱숭생숭하다', '心神不寧')}、{w('찝찝하다', '心裡毛毛的')}，只要抓到母音與子音的規律，就能聽聲音就猜出畫面感。
+        韓文有一大批把聲音、畫面、觸感、情緒直接寫進音節的<b>疊字形容詞與擬態詞</b>（첩어 형용사 · 의태어），
+        從吃播常說的 {w('바삭바삭하다', '酥脆')}、{w('쫄깃쫄깃하다', 'Q彈')}，
+        到形容情緒的 {w('싱숭생숭하다', '心神不寧')}、{w('찝찝하다', '心裡毛毛的')}。抓到母音與子音的規律，就能從聲音猜出畫面。
       </p>
       <div className="callout">
         <p>
-          <b>怎麼用：</b>點任何韓文字可以聽發音並看音變拆解；點例句左邊的 🔊 可聽整句朗讀，點「看發音」會跳到發音查詢頁看整句的連音與音變。
+          <b>怎麼用：</b>點韓文字可聽發音、看音變；🔊 播放整句，「看發音」跳到查詢頁看整句的音變。
         </p>
       </div>
 
       <h2>母音陰陽調和與子音三階強弱</h2>
       <p>
-        韓文把母音分成<b>陽性母音</b>（ㅏ、ㅗ：輕巧、明亮、小而可愛）與<b>陰性母音</b>（ㅓ、ㅜ：龐大、沉重、昏暗或帶負面感），
-        再搭配子音三階強弱（<b>平音 → 緊音 → 送氣音</b>）把力道往上拉。點下面任何一組立刻對比差別：
+        <b>陽性母音</b>（ㅏ、ㅗ）給人輕巧、明亮、小巧的感覺；<b>陰性母音</b>（ㅓ、ㅜ）則偏大、沉重、昏暗或負面。
+        子音再分<b>平音 → 緊音 → 送氣音</b>三階，語感逐步加強。點一組比較：
       </p>
 
       <div className="tool-card scenario-box">
@@ -259,20 +259,20 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
 
       <h2>用法提醒：什麼時候可以拿掉 -하다？</h2>
       <div className="callout">
-        <p><b>看結構判斷：</b>ABAB 型幾乎都能把 -하다 拿掉當副詞修飾動作；AA 型和部分 ABCB 型通常不能裸用。</p>
+        <p><b>看結構判斷：</b>ABAB 型幾乎都能拿掉 -하다 當副詞；AA 型通常不行。</p>
       </div>
       <ul>
         <li>
-          <b>ABAB 型可直接當副詞：</b>修飾動詞時把 -하다 拿掉就行，如「바삭바삭 굽다」（烤得酥酥脆脆）、
-          「반짝반짝 빛나다」（一閃一閃發亮）；要當句尾形容詞才加 -해요（바삭바삭해요）。
+          <b>ABAB 型可直接當副詞：</b>바삭바삭 굽다（烤得酥酥脆脆）、반짝반짝 빛나다（一閃一閃發亮）；
+          當述語才加 -해요（바삭바삭해요）。
         </li>
         <li>
-          <b>AA 型與部分 ABCB 型必須保留 -하다 / -하게：</b>像 {w('촉촉하다')}、{w('딱딱하다')}、{w('찝찝하다')}、
-          {w('아기자기하다')}、{w('싱숭생숭하다')} 通常不能單講「× 촉촉」「× 찝찝」，修飾動詞要改用 -하게（촉촉하게 바르다）。
+          <b>AA 型要保留 -하다 / -하게：</b>{w('촉촉하다')}、{w('찝찝하다')} 不能單講「× 촉촉」「× 찝찝」，
+          修飾動詞要用 -하게（촉촉하게 바르다）。
         </li>
         <li>
           <b>修飾名詞直接用 <Link to={`/${lang.code}/grammar/adnominal`}>-한</Link>：</b>
-          不管是哪一型，放到名詞前面只要把 -하다 換成 -한 即可：촉촉한 케이크（濕潤的蛋糕）、알록달록한 옷（五彩繽紛的衣服）。
+          各型都一樣，把 -하다 換成 -한：촉촉한 케이크（濕潤的蛋糕）、알록달록한 옷（五顏六色的衣服）。
         </li>
       </ul>
 
@@ -280,7 +280,7 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
       <ul>
         <li>
           <b>收音 ㄱ/ㄷ/ㅂ ＋ 하다 激音化（<Link to={`/${lang.code}/rules/aspiration`}>거센소리되기</Link>）：</b>
-          尾音遇上 ㅎ 會合併送氣：
+          收音遇到 ㅎ 合併成送氣音：
           <WordWithPron lang={lang} text="바삭바삭하다" />、
           <WordWithPron lang={lang} text="촉촉하다" />、
           <WordWithPron lang={lang} text="쫄깃쫄깃하다" />、
@@ -289,20 +289,20 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
         </li>
         <li>
           <b>鼻音化（<Link to={`/${lang.code}/rules/nasalization`}>비음화</Link>）：</b>
-          前段尾音遇到 ㄴ/ㅁ 時會鼻音化：
+          收音遇到 ㄴ/ㅁ 鼻音化：
           <WordWithPron lang={lang} text="눅눅하다" />、
           <WordWithPron lang={lang} text="노릇노릇하다" />、
           <WordWithPron lang={lang} text="들쑥날쑥하다" />。
         </li>
         <li>
           <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>
-          ㄱ/ㄷ/ㅂ 收音後面常觸發緊音，加上字本身自帶的緊音，節奏非常明顯（見 <Link to={`/${lang.code}/letters`}>40 音字母</Link>）：
+          收音 ㄱ/ㄷ/ㅂ 後的平音變緊音：
           <WordWithPron lang={lang} text="폭신폭신하다" />、
           <WordWithPron lang={lang} text="알록달록하다" />。
         </li>
         <li>
           <b>連音（<Link to={`/${lang.code}/rules/liaison`}>연음</Link>）：</b>
-          前段有收音、後段母音開頭時直接連過去：
+          收音後接母音時直接連過去：
           <WordWithPron lang={lang} text="어질어질하다" />、
           <WordWithPron lang={lang} text="아슬아슬하다" />。
         </li>

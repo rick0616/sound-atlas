@@ -323,7 +323,7 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
       />
       <ul>
         <li>
-          擬音是學術推測，各家（高本漢、王力、鄭張尚芳、潘悟雲、unt、Baxter）不同；Wiktionary 與韻典網可對照多家擬音與《廣韻》反切。
+          擬音是學術推測，各家（高本漢、王力、鄭張尚芳、潘悟雲、Baxter）不同；Wiktionary 與韻典網可對照多家擬音與《廣韻》反切。
         </li>
         <li>
           台語真人發音取自教育部《臺灣台語常用詞辭典》（CC BY-ND 3.0 TW）；缺檔詞目及中古漢語、無內建系統語音的方言由 eSpeak-NG（WebAssembly）模擬發音。

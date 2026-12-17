@@ -219,7 +219,7 @@ const NAN_SOUND_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
   },
   {
     sym: 'b / g / j / ng',
-    desc: '濁音（馬 b、我 g、日 j）；ng 放字首或單獨成音如「五」',
+    desc: '濁音（文 b、月 g、日 j）；ng 可放字首或單獨成音節，如「五」',
     ex: [{ ch: '文', reading: 'bûn', moe: '796(1)' }, { ch: '月', reading: 'gua̍t', moe: '802(1)' }, { ch: '日', reading: 'ji̍t', moe: '801(1)' }, { ch: '五', reading: 'ngóo', moe: '566(1)' }],
   },
   {
@@ -242,7 +242,7 @@ const NAN_SOUND_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
 const NAN_TONE_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
   { sym: '第 1 聲（無調號）', desc: '高平調，像華語一聲', ex: [{ ch: '三', reading: 'sam', moe: '162(1)' }, { ch: '東', reading: 'tong', moe: '4188(1)' }] },
   { sym: '第 2 聲（´ 尖音）', desc: '高降調，乾脆往下掉', ex: [{ ch: '我', reading: 'ngóo', moe: '3140(1)' }, { ch: '李', reading: 'lí', moe: '3217(1)' }] },
-  { sym: '第 3 聲（` 抑音）', desc: '低降調，低沉短促往下', ex: [{ ch: '漢', reading: 'hàn', moe: '10609(1)' }] },
+  { sym: '第 3 聲（` 抑音）', desc: '低降調，低沉往下', ex: [{ ch: '漢', reading: 'hàn', moe: '10609(1)' }] },
   { sym: '第 4 聲（無號＋入聲尾）', desc: '中短促音，-p/-t/-k/-h 煞住', ex: [{ ch: '法', reading: 'huat', moe: '4263(1)' }, { ch: '國', reading: 'kok', moe: '7071(1)' }] },
   { sym: '第 5 聲（^ 帽子）', desc: '低升調，接近華語二聲', ex: [{ ch: '南', reading: 'lâm', moe: '4701(1)' }, { ch: '來', reading: 'lâi', moe: '3529(1)' }] },
   { sym: '第 7 聲（¯ 橫線）', desc: '中平調，比第 1 聲低一點', ex: [{ ch: '大', reading: 'tāi', moe: '187(1)' }, { ch: '萬', reading: 'bān', moe: '9861(1)' }] },
@@ -290,7 +290,7 @@ const YUE_SOUND_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
 const YUE_TONE_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
   { sym: '1（高平 55 / 高陰入）', desc: '像國語一聲，或高音短促入聲', ex: [{ ch: '三', reading: 'saam1' }, { ch: '一', reading: 'jat1' }] },
   { sym: '2（中高升 35）', desc: '像國語二聲「咦？」往上揚', ex: [{ ch: '水', reading: 'seoi2' }, { ch: '九', reading: 'gau2' }] },
-  { sym: '3（中平 33 / 低陰入）', desc: '不高不低的平音（中音 Do/Re）', ex: [{ ch: '漢', reading: 'hon3' }, { ch: '法', reading: 'faat3' }] },
+  { sym: '3（中平 33 / 低陰入）', desc: '不高不低的平調', ex: [{ ch: '漢', reading: 'hon3' }, { ch: '法', reading: 'faat3' }] },
   { sym: '4（低降 21）', desc: '壓得很低、往下沉下去', ex: [{ ch: '人', reading: 'jan4' }, { ch: '南', reading: 'naam4' }] },
   { sym: '5（低升 23）', desc: '從低處微微往上抬', ex: [{ ch: '我', reading: 'ngo5' }, { ch: '李', reading: 'lei5' }] },
   { sym: '6（低平 22 / 陽入）', desc: '低低的平調，或低沉短促入聲', ex: [{ ch: '大', reading: 'daai6' }, { ch: '學', reading: 'hok6' }] },
@@ -325,9 +325,9 @@ export function PhoneticGuide({
     <section id={id} className="guide-box">
       <div className="guide-head">
         <div>
-          <h3 style={{ margin: 0 }}>免背 IPA 音標速查表</h3>
+          <h3 style={{ margin: 0 }}>音標速查表</h3>
           <p className="muted small" style={{ margin: '0.2rem 0 0' }}>
-            點任何例字可以直接聽聲音（中古漢語為瀏覽器 eSpeak-NG 語音模擬，台語優先用教育部真人音檔）。
+            點例字可以聽（中古漢語為 eSpeak-NG 模擬，台語優先用教育部真人音檔）。
           </p>
         </div>
         {collapsible ? (
@@ -384,7 +384,7 @@ export function PhoneticGuide({
                   <b>看懂 Baxter（1992）只要記三件事：</b>
                   ① <span className="mono">p / t / k / ts</span> 不送氣（<span className="mono">ph / th / kh / tsh</span> 才送氣）；
                   ② 字尾大寫 <span className="mono">X / H</span> 是上聲／去聲調號，<b>不唸出聲</b>；
-                  ③ 它記錄《切韻》音類，學術界另有高本漢、鄭張尚芳、unt 等不同擬音。
+                  ③ 它記錄的是《切韻》的音類，不是確切音值；高本漢、王力、鄭張尚芳等各家擬音不同。
                 </p>
               </div>
               <h4>聲母（開頭子音）</h4>
@@ -418,10 +418,8 @@ export function PhoneticGuide({
                 </table>
               </div>
               <p className="muted small">
-                <b>想聽更自然的整句 AI 朗讀？</b>{' '}
-                <a href="https://qieyun-tts.com/home" target="_blank" rel="noreferrer">Qieyun-TTS（切韻 AI 合成）</a>
-                {' · '}
-                <a href="https://middle-chinese-tts.vercel.app/" target="_blank" rel="noreferrer">中古音 IPA 朗讀工具</a>
+                <b>想聽整句朗讀？</b>{' '}
+                <a href="https://middle-chinese-tts.vercel.app/" target="_blank" rel="noreferrer">Middle Chinese Voice（唐詩中古音朗讀）</a>
                 {' · '}
                 <a href="https://nk2028.shn.hk/tshet-uinh-deriver/" target="_blank" rel="noreferrer">切韻音系自動推導器（切換各家擬音）</a>
               </p>

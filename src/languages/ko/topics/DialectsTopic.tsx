@@ -20,19 +20,19 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>
-        看韓劇、聽綜藝或到釜山・全州・濟州島旅遊時，常常會突然聽見課本沒教過的語尾和腔調——韓文統稱{' '}
-        {w('사투리', '方言、地方腔')} 或 {w('방언', '方言')}。各地區方言其實保存了不同時期的韓語面貌：慶尚道留著中世聲調、
-        濟州語留著 15 世紀消失的母音 ㆍ，理解它們就能把<Link to={`/${lang.code}/topics/history`}>韓語發音史</Link>和真實生活連起來。
+        看韓劇、綜藝或到釜山、全州、濟州旅遊，常會聽到課本沒教的語尾和腔調，韓文稱{' '}
+        {w('사투리', '方言、地方腔')} 或 {w('방언', '方言')}。方言保存了不同時期的韓語：慶尚道的聲調承襲自中世韓語，
+        濟州語還留著本土早已消失的母音 ㆍ，可以和<Link to={`/${lang.code}/topics/history`}>韓語發音史</Link>對照著看。
       </p>
       <div className="callout">
         <p>
-          <b>發音提醒：</b>本站的 🔊 語音使用南韓標準語（首爾腔）<code>ko-KR</code> TTS，所以點方言句子聽到的是「首爾人照字唸」，
-          無法重現釜山聲調或濟州母音。點任何藍色詞條可以查看音變分析，並透過 <b>YouGlish</b> 連結聽韓國各地真人口音。
+          <b>發音提醒：</b>🔊 用的是標準語（<code>ko-KR</code>）語音，方言句子只是「照字唸」，
+          無法重現釜山聲調或濟州母音。
         </p>
       </div>
 
       <h2>六大方言區特色與代表句</h2>
-      <p className="muted">點地圖上的地區或下方按鈕，查看主要城市、語調特色、代表句與高頻詞彙。</p>
+      <p className="muted">點地圖或下方按鈕切換地區，看語調特色、代表句與常用詞。</p>
 
       <div className="tool-card dialect-explorer">
         <div className="dialect-layout">
@@ -119,7 +119,7 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
       </div>
 
       <h2>同一句話，六個地區怎麼說？</h2>
-      <p className="muted">點任何一格都可以看實際發音與音變過程，並連往 YouGlish 聽真人用法。</p>
+      <p className="muted">點任何一格可看音變過程。</p>
       <div className="table-wrap">
         <table>
           <thead>
@@ -156,15 +156,15 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
 
       <h3>1. 中世韓語留下的高低音調（성조）</h3>
       <p>
-        慶尚道和江原道嶺東保留了 15 世紀<Link to={`/${lang.code}/topics/history`}>中世韓語</Link>的高低音調，
-        所以聽起來抑揚頓挫特別強。最經典的網路考題就是「2<sup>2</sup>」和「e<sup>2</sup>」在慶尚道都寫成{' '}
-        {w('이의 이승', '2的2次方 / e的2次方')}，還有連用 4 個 가 的名句「{w('가가 가가', '那個人是他嗎')}？」
-        （＝ 표준어「그 애가 그 애야?」），以及靠音高區分的 {w('손', '手 / 客人')}、{w('말', '馬 / 話')}、{w('눈', '眼睛 / 雪')}。
+        慶尚道和江原道嶺東的高低音調承襲自 15 世紀<Link to={`/${lang.code}/topics/history`}>中世韓語</Link>，
+        所以抑揚頓挫特別明顯。經典網路梗：2<sup>2</sup>、e<sup>2</sup>、2<sup>e</sup>、e<sup>e</sup> 都唸{' '}
+        {w('이의 이승', '2的2次方 / e的2次方')}，慶尚道人靠音高就能分辨；還有連用 4 個 가 的「{w('가가 가가', '那孩子是那孩子嗎')}？」
+        （＝標準語「그 애가 그 애야?」）。
       </p>
 
       <h3>2. 疑問語尾 -나 vs -노 嚴格分工</h3>
       <p>
-        外地人模仿釜山腔最常出錯的地方，就是把 -노 到處亂套。在慶尚道文法裡，-나 和 -노 就像英文的 Yes/No 問句與 Wh- 問句一樣不能互換：
+        外地人模仿釜山腔最常錯在把 -노 到處亂套。-나 和 -노 就像英文的 Yes/No 問句與 Wh- 問句，不能互換：
       </p>
       <div className="vs">
         <div className="card">
@@ -199,13 +199,12 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         </div>
       </div>
       <p className="muted" style={{ marginTop: '0.6rem' }}>
-        補充：韓國網路論壇有時會有人把 -노 不合文法地亂加在各種句子後面（常涉及特定網路社群梗），
-        因此現代年輕人在網路文字裡常刻意避開或只跟熟人講真方言時用。
+        補充：網路上把 -노 亂加在句尾是源自特定社群的貶損梗，網路文字裡亂用 -노 容易引起反感。
       </p>
 
       <h2>小心「方言假朋友」與各地特色詞</h2>
       <p>
-        有些詞拼寫和標準語一樣（或聽起來很像粗口／外來語），意思卻完全不同：
+        有些詞看起來像標準語，意思卻完全不同；有些則是標準語少用、在方言裡天天聽到：
       </p>
       <div className="table-wrap">
         <table>
