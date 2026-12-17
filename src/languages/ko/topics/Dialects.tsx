@@ -10,6 +10,7 @@ import {
   SAME_SENTENCE,
   type DialectRegionId,
 } from './dialects';
+import KoreaDialectMap from './KoreaDialectMap';
 
 export default function Dialects({ lang }: { lang: LanguageModule }) {
   const [regionId, setRegionId] = useState<DialectRegionId>('gyeongsang');
@@ -31,78 +32,89 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
       </div>
 
       <h2>六大方言區特色與代表句</h2>
-      <p className="muted">點一個地區，看語調特色、代表句與常用詞。</p>
+      <p className="muted">點地圖或下方按鈕切換地區，看語調特色、代表句與常用詞。</p>
 
-      <div className="tool-card scenario-box">
-        <div className="chips">
-          {DIALECT_REGIONS.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              className={`chip ${r.id === region.id ? 'on' : ''}`}
-              onClick={() => setRegionId(r.id)}
-            >
-              <b>{r.name}</b>
-              <small>{r.native.split(' · ')[0]}・{r.cities.split('・')[0]}</small>
-            </button>
-          ))}
-        </div>
-
-        <div className="scenario-head">
-          <div>
-            <h3 style={{ margin: '0.2rem 0' }}>
-              {region.name} <small className="muted">{region.native}</small>
-            </h3>
-            <div className="muted small">代表城市：{region.cities}</div>
+      <div className="tool-card dialect-explorer">
+        <div className="dialect-layout">
+          <div className="dialect-map-wrap">
+            <KoreaDialectMap selected={region.id} onSelect={setRegionId} />
+            <p className="muted small dialect-map-caption">
+              點地圖切換地區；江原道虛線為太白山脈（嶺西／嶺東分界）。
+            </p>
           </div>
-          <span className="scenario-rec">{region.tag}</span>
-        </div>
 
-        <div className="dialect-meta">
-          <b>語調與聲調：</b>{region.pitchNote}
-          {'　｜　'}
-          <b>招牌語尾：</b><span className="mono">{region.endings.join('、')}</span>
-        </div>
-
-        <p style={{ margin: 0 }}>{region.summary}</p>
-
-        <ul style={{ margin: '0.2rem 0 0', paddingLeft: '1.3rem' }}>
-          {region.features.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-
-        <h4 style={{ marginBottom: 0 }}>代表句</h4>
-        <ul className="sentences filler-examples">
-          {region.examples.map((ex) => (
-            <li key={ex.dialect}>
-              <SpeakButton text={ex.dialect} lang={lang.ttsLang} />
-              <div>
-                <div lang={lang.code} className="sentence">{ex.dialect}</div>
-                <div className="dialect-std">標準語：{ex.standard}</div>
-                <div className="muted">{ex.gloss}</div>
-                {ex.note ? <div className="muted small">{ex.note}</div> : null}
-              </div>
-              {lang.analyze ? (
-                <Link
-                  className="small-link"
-                  to={`/${lang.code}/lookup?q=${encodeURIComponent(ex.dialect.replace(/[.?!…]/g, ''))}`}
+          <div className="dialect-detail">
+            <div className="chips">
+              {DIALECT_REGIONS.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className={`chip ${r.id === region.id ? 'on' : ''}`}
+                  onClick={() => setRegionId(r.id)}
                 >
-                  看發音
-                </Link>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+                  <b>{r.name}</b>
+                  <small>{r.native.split(' · ')[0]}・{r.cities.split('・')[0]}</small>
+                </button>
+              ))}
+            </div>
 
-        <h4 style={{ marginBottom: 0 }}>常用方言詞彙</h4>
-        <div className="chips dialect-vocab">
-          {region.vocab.map((v) => (
-            <span key={v.text} className="chip static" lang={lang.code}>
-              <b>{w(v.text, `標準語：${v.standard}｜${v.gloss}`)}</b>
-              <small>{v.standard}｜{v.gloss}</small>
-            </span>
-          ))}
+            <div className="scenario-head">
+              <div>
+                <h3 style={{ margin: '0.2rem 0' }}>
+                  {region.name} <small className="muted">{region.native}</small>
+                </h3>
+                <div className="muted small">代表城市：{region.cities}</div>
+              </div>
+              <span className="scenario-rec">{region.tag}</span>
+            </div>
+
+            <div className="dialect-meta">
+              <b>語調與聲調：</b>{region.pitchNote}
+              {'　｜　'}
+              <b>招牌語尾：</b><span className="mono">{region.endings.join('、')}</span>
+            </div>
+
+            <p style={{ margin: 0 }}>{region.summary}</p>
+
+            <ul style={{ margin: '0.2rem 0 0', paddingLeft: '1.3rem' }}>
+              {region.features.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+
+            <h4 style={{ marginBottom: 0 }}>代表句</h4>
+            <ul className="sentences filler-examples">
+              {region.examples.map((ex) => (
+                <li key={ex.dialect}>
+                  <SpeakButton text={ex.dialect} lang={lang.ttsLang} />
+                  <div>
+                    <div lang={lang.code} className="sentence">{ex.dialect}</div>
+                    <div className="dialect-std">標準語：{ex.standard}</div>
+                    <div className="muted">{ex.gloss}</div>
+                    {ex.note ? <div className="muted small">{ex.note}</div> : null}
+                  </div>
+                  {lang.analyze ? (
+                    <Link
+                      className="small-link"
+                      to={`/${lang.code}/lookup?q=${encodeURIComponent(ex.dialect.replace(/[.?!…]/g, ''))}`}
+                    >
+                      看發音
+                    </Link>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+
+            <h4 style={{ marginBottom: 0 }}>常用方言詞彙</h4>
+            <div className="chips dialect-vocab">
+              {region.vocab.map((v) => (
+                <span key={v.text} className="chip static" lang={lang.code}>
+                  <b>{w(v.text, `標準語：${v.standard}｜${v.gloss}`)}</b>
+                  <small>{v.standard}｜{v.gloss}</small>
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

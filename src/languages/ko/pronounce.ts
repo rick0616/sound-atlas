@@ -12,6 +12,7 @@
 import type { Analysis, RuleStep } from '../../core/types';
 import { COMPLEX_FINALS, compose, decompose } from './hangul';
 import { LEXICON, type LexKind } from './lexicon';
+import { isLEndingBeforeGeJi } from './morph';
 
 interface Syl {
   i: string;
@@ -145,6 +146,18 @@ const hasH = (f: string) => f in H_REST;
 
 type Pass = { id: string; note?: string; run: (tokens: Token[]) => void };
 
+/**
+ * After -(으)ㄹ, a following ㄱ ㄷ ㅂ ㅅ ㅈ in the same word is tensed
+ * (표준 발음법 제27항 붙임): 할게 [할께], 갈까, 올지 [올찌], 할수록 [할쑤록].
+ * Unambiguous spellings are tensed outright; bare 게 / 지 could also be an
+ * ㄹ-final stem + -게 / -지 (알게, 놀지), so the word explainer decides.
+ */
+function afterLEnding(w: Word, k: number): boolean {
+  const rest = w.spelled.slice(k + 1);
+  if (/^(게요|걸|수록|세라|지라도)/.test(rest)) return true;
+  return /^[게지]/.test(rest) && isLEndingBeforeGeJi(w.spelled.slice(0, k + 2));
+}
+
 const PASSES: Pass[] = [
   {
     id: 'n-insertion',
@@ -259,7 +272,7 @@ const PASSES: Pass[] = [
         const nextIsGwa = b.i === 'ㄱ' && b.v === 'ㅘ' && !b.f; // particle 과: 삶과 [삼과]
         const verbStemFinal =
           ['ㄵ', 'ㄻ', 'ㄼ', 'ㄾ'].includes(a.of) || (a.of === 'ㄺ' && a.f === 'ㄹ');
-        const endings = /^(게요|걸|수록)/.test(w.spelled.slice(k + 1)) && a.f === 'ㄹ';
+        const endings = a.of === 'ㄹ' && afterLEnding(w, k);
         if (OBSTRUENT.has(a.f) || (verbStemFinal && !nextIsGwa) || has(w, k, 'tense') || endings) {
           b.i = TENSE[b.i];
         }

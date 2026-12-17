@@ -9,6 +9,7 @@ import Lookup from './Lookup';
 import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
+import Lyrics from './Lyrics';
 import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
@@ -37,6 +38,8 @@ function render(path: string) {
           <Route path=":lang/vocab" element={<Vocab />} />
           <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
+          <Route path=":lang/lyrics" element={<Lyrics />} />
+          <Route path=":lang/lyrics/:id" element={<Lyrics />} />
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
@@ -54,12 +57,14 @@ describe('pages render without crashing', () => {
     '/ko/lookup', '/ko/lookup?q=읽는다', '/ko/rules', '/ko/rules/liquidization', '/ko/grammar',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/vocab', '/ko/vocab/is-it-sino', '/ko/vocab/vowels',
     '/ko/vocab/finals', '/ko/vocab/consonants', '/ko/vocab/initial-law', '/ko/vocab/families',
-    '/ko/vocab/false-friends', '/ko/vocab/practice',
+    '/ko/vocab/false-friends', '/ko/vocab/practice', '/ja/vocab', '/ja/vocab/is-it-on', '/ja/vocab/vowels',
+    '/ja/vocab/finals', '/ja/vocab/consonants', '/ja/vocab/sound-changes', '/ja/vocab/families',
+    '/ja/vocab/false-friends', '/ja/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
-    '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -125,6 +130,7 @@ describe('pages render without crashing', () => {
     for (const token of [
       '경상도', '전라도', '충청도', '강원도', '제주어',
       '억수로', '거시기', '폭싹 속았수다', '괜찮아유', '어디 가노',
+      '南韓六大方言區互動地圖', 'aria-pressed="true"', 'map-region-group r-gyeongsang on',
     ]) {
       expect(html).toContain(token);
     }
