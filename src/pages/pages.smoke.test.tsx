@@ -13,6 +13,7 @@ import Lyrics from './Lyrics';
 import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
+import Review from './Review';
 import Notebook from './Notebook';
 import Guide from './Guide';
 
@@ -44,6 +45,7 @@ function render(path: string) {
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
+          <Route path=":lang/cards/review" element={<Review />} />
           <Route path="notebook" element={<Notebook />} />
           <Route path="notebook/:id" element={<Notebook />} />
           <Route path="guide" element={<Guide />} />
@@ -68,7 +70,7 @@ describe('pages render without crashing', () => {
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms', '/ja/topics/dialects',
     '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/lookup?q=はし', '/ja/rules', '/ja/rules/hatsuon', '/ja/rules/accent',
-    '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/ko/cards/review', '/ja/cards/review', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
     '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));

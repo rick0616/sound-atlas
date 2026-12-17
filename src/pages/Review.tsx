@@ -1,0 +1,190 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
+import { getNewPerDay, reviewCard, setProgress, useCards, type Card } from '../core/cards';
+import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
+import { speakIfVoice, stopSpeaking } from '../core/tts';
+import { SpeakButton } from '../components/Speak';
+import { useLang } from './useLang';
+
+const SPEAK_KEY = 'sound-atlas:review-speak';
+const GRADES: Grade[] = [1, 2, 3, 4];
+
+/** The clicked form bolded inside its sentence. */
+function Sentence({ card }: { card: Card }) {
+  if (!card.sentence) return null;
+  const parts = card.word ? card.sentence.split(card.word) : [card.sentence];
+  return (
+    <p className="review-sentence">
+      {parts.map((p, i) => (
+        <span key={i}>{i ? <b>{card.word}</b> : null}{p}</span>
+      ))}
+    </p>
+  );
+}
+
+/** Study the language's cards in the browser: front, 顯示答案, then 重來 / 困難 / 良好 / 簡單. */
+export default function Review() {
+  const lang = useLang();
+  const cards = useCards(lang?.code);
+  const [now, setNow] = useState(() => Date.now());
+  const [shown, setShown] = useState(false);
+  // Extra new cards asked for today (「今天多學 10 張」), reset when the study day changes.
+  const [extra, setExtra] = useState({ day: dayStart(Date.now()), n: 0 });
+  const [undo, setUndo] = useState<{ id: string; srs?: Srs }[]>([]);
+  // A card brought back by undo is shown before the queue.
+  const [pinned, setPinned] = useState<string>();
+  const [autoSpeak, setAutoSpeak] = useState(() => localStorage.getItem(SPEAK_KEY) === '1');
+
+  const limit = (lang ? getNewPerDay(lang.code) : 20) + (extra.day === dayStart(now) ? extra.n : 0);
+  const q = queue(cards, now, limit);
+  const card = cards.find((c) => c.id === pinned) ?? q.next;
+  const fresh = cards.filter((c) => !c.srs).length;
+
+  // Nothing to show: look again every 10 s, so a learning card comes back by itself.
+  // While a card is up, time only moves on an answer, so the card never swaps under the reader.
+  useEffect(() => {
+    if (card) return;
+    const t = window.setInterval(() => setNow(Date.now()), 10_000);
+    return () => window.clearInterval(t);
+  }, [card]);
+
+  useEffect(() => {
+    if (card && autoSpeak && lang) speakIfVoice(card.lemma, lang.ttsLang);
+    return () => stopSpeaking();
+  }, [card?.id, undo.length, autoSpeak, lang]);
+
+  const grade = (g: Grade) => {
+    if (!card) return;
+    const t = Date.now();
+    const prev = reviewCard(card, g, t);
+    setUndo((u) => [...u.slice(-49), { id: card.id, srs: prev }]);
+    setPinned(undefined);
+    setShown(false);
+    setNow(t);
+  };
+  const back = () => {
+    const last = undo[undo.length - 1];
+    if (!last) return;
+    setProgress(last.id, last.srs);
+    setUndo((u) => u.slice(0, -1));
+    setPinned(last.id);
+    setShown(false);
+  };
+
+  // Keys as in Anki: Space / Enter shows the answer, then 1–4 answer (Space / Enter = 良好); Ctrl+Z or U undoes.
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {});
+  keys.current = (e) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('input, textarea, select, [contenteditable]') || e.altKey) return;
+    if ((e.key === 'z' && (e.ctrlKey || e.metaKey)) || (e.key === 'u' && !e.ctrlKey && !e.metaKey)) {
+      e.preventDefault();
+      back();
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || !card) return;
+    // A focused button handles its own Space / Enter.
+    if ((e.key === ' ' || e.key === 'Enter') && el.closest('button, a')) return;
+    if (!shown) {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        setShown(true);
+      }
+      return;
+    }
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      grade(3);
+    } else if (/^[1-4]$/.test(e.key)) {
+      grade(Number(e.key) as Grade);
+    }
+  };
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => keys.current(e);
+    window.addEventListener('keydown', on);
+    return () => window.removeEventListener('keydown', on);
+  }, []);
+
+  if (!lang) return <Navigate to="/" replace />;
+  const cardsPage = `/${lang.code}/cards`;
+
+  const counts = (
+    <p className="review-counts" aria-label="今天剩下">
+      <span className="n-new" title="新卡">新 {q.newCount}</span>
+      <span className="n-learn" title="學習中">學習 {q.learningCount}</span>
+      <span className="n-review" title="待複習">複習 {q.reviewCount}</span>
+    </p>
+  );
+
+  return (
+    <section className="review">
+      <div className="review-head">
+        <Link to={cardsPage}>← 單字卡</Link>
+        {counts}
+        <span className="review-tools">
+          <label className="small muted">
+            <input type="checkbox" checked={autoSpeak} onChange={(e) => { setAutoSpeak(e.target.checked); localStorage.setItem(SPEAK_KEY, e.target.checked ? '1' : '0'); }} /> 自動發音
+          </label>
+          <button className="link-btn small" disabled={!undo.length} onClick={back} title="Ctrl+Z 或 U">↶ 復原</button>
+        </span>
+      </div>
+
+      {!cards.length ? (
+        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>發音查詢</Link> 查一個字，按「＋ 加入單字卡」。</p>
+      ) : card ? (
+        <div className="review-card" key={`${card.id}:${undo.length}`}>
+          <div className="review-front">
+            <div className="review-word">
+              {card.lemma}
+              <SpeakButton text={card.lemma} lang={lang.ttsLang} />
+            </div>
+            <Sentence card={card} />
+          </div>
+
+          {shown ? (
+            <div className="review-back">
+              <div className="row">
+                {card.pron ? <span className="chip-pron">[{card.pron}]</span> : null}
+                {card.roman && card.roman !== card.pron ? <span className="muted">{card.roman}</span> : null}
+                {card.writing ? <span className="hj">{card.writing}</span> : null}
+              </div>
+              <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
+              {card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null}
+              {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
+              {card.translation ? <div className="small">{card.translation}</div> : null}
+              {card.source ? <div className="muted small">🎬 {card.source}</div> : null}
+              <Link className="small" to={`/${lang.code}/lookup?${new URLSearchParams({ q: card.word, lemma: card.lemma, ...(card.sentence ? { ctx: card.sentence } : {}), ...(card.translation ? { tr: card.translation } : {}) })}`}>查詢這個字 →</Link>
+            </div>
+          ) : null}
+
+          <div className="review-answer">
+            {shown ? (
+              GRADES.map((g) => (
+                <button key={g} className={`btn grade g${g}`} onClick={() => grade(g)}>
+                  <small>{previews(card.srs, now)[g]}</small>
+                  {GRADE_LABEL[g]}
+                </button>
+              ))
+            ) : (
+              <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
+            )}
+          </div>
+          <p className="muted small review-keys">{shown ? '鍵盤：1 重來・2 困難・3 良好（空白鍵）・4 簡單' : '鍵盤：空白鍵或 Enter 顯示答案'}</p>
+        </div>
+      ) : (
+        <div className="review-done">
+          <h2>今天的卡片複習完了 🎉</h2>
+          {q.nextDue ? (
+            <p>還有 {q.learningCount} 張學習中的卡片，下一張約 {formatWait(q.nextDue - now)}後（{new Date(q.nextDue).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}）回來；留在這頁會自動出現。</p>
+          ) : null}
+          {fresh ? (
+            <p>
+              還有 {fresh} 張新卡沒學（每日上限 {limit} 張）。{' '}
+              <button className="btn" onClick={() => setExtra((x) => ({ day: dayStart(Date.now()), n: (x.day === dayStart(Date.now()) ? x.n : 0) + 10 }))}>今天多學 10 張</button>
+            </p>
+          ) : null}
+          <p><Link to={cardsPage}>回單字卡</Link>（可調每日新卡數、匯出到 Anki）</p>
+        </div>
+      )}
+    </section>
+  );
+}

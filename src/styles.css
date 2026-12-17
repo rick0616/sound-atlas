@@ -743,3 +743,43 @@ tr.row-on td { background: var(--accent-soft); }
 }
 .script-alt { color: var(--muted); font-size: 0.92rem; }
 
+/* ---------- card review */
+.review-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin: 0.5rem 0 1rem; }
+.review-tools { margin-left: auto; display: flex; gap: 0.8rem; align-items: center; }
+.review-counts { display: flex; gap: 0.8rem; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.n-new { color: var(--accent); }
+.n-learn { color: var(--warm); }
+.n-review { color: #23784a; }
+:root[data-theme='dark'] { .n-review { color: #7fd1a0; } }
+.review-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1.6rem 1.4rem 1.1rem; max-width: 40rem; margin: 0 auto; text-align: center;
+}
+.review-word { font-size: 2.6rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; }
+.review-sentence { font-size: 1.15rem; line-height: 1.8; margin: 0.6rem 0 0; }
+.review-sentence b { color: var(--warm); }
+.review-back { border-top: 1px dashed var(--line); margin-top: 1.1rem; padding-top: 1rem; display: grid; gap: 0.35rem; justify-items: center; }
+.review-meaning { font-size: 1.3rem; margin: 0.2rem 0; }
+.review-answer { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.3rem; }
+.show-answer { min-width: 12rem; justify-content: center; padding: 0.65rem 1rem; }
+.grade { flex-direction: column; min-width: 5.5rem; padding: 0.4rem 0.9rem; gap: 0.1rem; }
+.grade small { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.grade.g1 { color: var(--warm); }
+.grade.g3 { color: #23784a; }
+.grade.g4 { color: var(--accent); }
+:root[data-theme='dark'] { .grade.g3 { color: #7fd1a0; } }
+.review-keys { margin: 0.8rem 0 0; }
+.review-done { max-width: 40rem; margin: 0 auto; text-align: center; }
+.study-panel {
+  display: flex; align-items: center; gap: 0.8rem 1.2rem; flex-wrap: wrap;
+  background: var(--accent-soft); border-radius: var(--radius); padding: 0.8rem 1.1rem; margin: 1rem 0;
+}
+.study-panel .review-counts { font-weight: 500; }
+.study-panel input[type='number'] { width: 4.2rem; font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.card-status { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.5rem; white-space: nowrap; }
+.card-status.due { color: var(--warm); border-color: var(--warm); }
+@media (max-width: 600px) {
+  .review-card { padding: 1.2rem 0.8rem 0.9rem; }
+  .review-word { font-size: 2.1rem; }
+  .grade { min-width: 0; flex: 1 1 0; padding: 0.4rem 0.3rem; }
+}

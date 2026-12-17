@@ -1,7 +1,9 @@
 /**
- * Personal word cards, kept in localStorage, exported to Anki as TSV or sent
- * straight to a running Anki through the AnkiConnect add-on.
+ * Personal word cards, kept in localStorage and reviewed on the site with
+ * spaced repetition (srs.ts); still exportable to Anki as TSV or sent straight
+ * to a running Anki through the AnkiConnect add-on.
  */
+import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
 import type { Analysis, LanguageModule } from './types';
 
@@ -20,6 +22,8 @@ export interface Card extends Stored {
   sentence?: string;
   translation?: string;
   source?: string;
+  /** Review progress; absent on a card never studied. */
+  srs?: Srs;
 }
 
 const store = createStore<Card>('cards', 'sound-atlas:cards', '單字卡');
@@ -55,6 +59,24 @@ export function analyzeWithReading(lang: LanguageModule, text: string, reading?:
 
 export const updateCard = (id: string, patch: Partial<Card>) => store.update(id, patch);
 export const removeCards = (ids: string[]) => store.remove(ids);
+
+/** Record an answer in review; returns the card's previous progress, for undo. */
+export function reviewCard(card: Card, grade: Grade, now = Date.now()): Srs | undefined {
+  updateCard(card.id, { srs: answer(card.srs, grade, now) });
+  return card.srs;
+}
+
+/** Put review progress back (undo), or clear it so the card is new again. */
+export const setProgress = (id: string, srs: Srs | undefined) => updateCard(id, { srs });
+
+/** How many never-studied cards review introduces per day, per language (Anki's default is 20). */
+const newPerDayKey = (lang: string) => `sound-atlas:new-per-day:${lang}`;
+export function getNewPerDay(lang: string): number {
+  const v = localStorage.getItem(newPerDayKey(lang));
+  const n = v ? Number(v) : NaN;
+  return Number.isFinite(n) ? Math.max(0, Math.round(n)) : 20;
+}
+export const setNewPerDay = (lang: string, n: number) => localStorage.setItem(newPerDayKey(lang), String(Math.max(0, Math.round(n))));
 
 export function useCards(lang?: string): Card[] {
   const cards = store.useItems();

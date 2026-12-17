@@ -17,6 +17,7 @@ import Tools from './pages/Tools';
 import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
+import Review from './pages/Review';
 import Notebook from './pages/Notebook';
 import Sync, { useSyncStatus } from './pages/Sync';
 import Guide, { NewDot } from './pages/Guide';
@@ -185,6 +186,7 @@ export default function App() {
             <Route path=":lang/topics" element={<Topics />} />
             <Route path=":lang/topics/:id" element={<Topics />} />
             <Route path=":lang/cards" element={<Cards />} />
+            <Route path=":lang/cards/review" element={<Review />} />
             <Route path="*" element={<p className="empty">找不到這一頁。<Link to="/">回首頁</Link></p>} />
           </Route>
         </Routes>
