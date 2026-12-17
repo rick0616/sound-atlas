@@ -1,8 +1,7 @@
 /**
- * Japanese module — scaffold only. It already renders in the UI (kana grid,
- * TTS, external links) so the plug-in contract is exercised. To build it out,
- * mirror src/languages/ko: words.ts, rules.ts (連濁・促音・撥音同化・長音・
- * 母音無聲化・アクセント), grammar.ts and an analyzer (kana → surface reading).
+ * Japanese module (preview). The analyser (pronounce.ts) reads kana only;
+ * see docs/japanese-plan.md for what is still to come (pitch accent,
+ * tokenizer and dictionary, lyrics, cards).
  */
 import type { LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
@@ -11,6 +10,9 @@ import Dialects from './topics/DialectsTopic';
 import { LETTER_GROUPS, examplesForLetter } from './letters';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
+import { analyzeJapanese } from './pronounce';
+import { RULES_JA } from './rules';
+import { GRAMMAR_JA } from './grammar';
 
 const enc = encodeURIComponent;
 
@@ -20,12 +22,15 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'preview',
-  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語、日本方言地圖。發音規則規劃中。',
+  tagline: '預覽：發音查詢（長音、促音、ん 的同化、母音無聲化）、五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語、日本方言地圖。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
-  rules: [],
-  grammar: [],
+  analyze: analyzeJapanese,
+  lookupSamples: ['がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
+  lookupPlaceholder: '輸入假名，例如 とうきょう、わたしは がくせいです（漢字請改輸入讀音）',
+  rules: RULES_JA,
+  grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,
   tools: [],
   articles: [
