@@ -1,6 +1,6 @@
 import type { LanguageModule } from '../../core/types';
 import { analyzeKorean } from './pronounce';
-import { explainKorean, grammarInKorean } from './morph';
+import { explainKorean, grammarInKorean, setHanjaLookup } from './morph';
 import { LETTER_GROUPS, examplesForLetter } from './jamo';
 import { WORDS } from './words';
 import { RULES } from './rules';
@@ -15,7 +15,7 @@ import SpeechLevels from './topics/SpeechLevels';
 import Reduplicated from './topics/Reduplicated';
 import Dialects from './topics/Dialects';
 import Idioms from '../shared/Idioms';
-import { koreanDictionary } from './dictionary';
+import { koreanDictionary, loadHanja } from './dictionary';
 
 const enc = encodeURIComponent;
 
@@ -33,6 +33,7 @@ export const korean: LanguageModule = {
   explain: explainKorean,
   grammarIn: grammarInKorean,
   dictionary: koreanDictionary,
+  loadExplainData: () => loadHanja().then((h) => setHanjaLookup((w) => h.words.get(w)?.[0])),
   rules: RULES,
   grammar: GRAMMAR,
   vocab: VOCAB,
