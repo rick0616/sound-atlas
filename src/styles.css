@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #faf8f5;
   --panel: #ffffff;
   --ink: #1d1d1f;
@@ -17,8 +18,9 @@
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme='dark'] {
+  & {
+    color-scheme: dark;
     --bg: #141416;
     --panel: #1d1d20;
     --ink: #ececef;
@@ -308,7 +310,7 @@ button.pair:hover { border-color: var(--accent); background: var(--accent-soft);
 .quiz-answer b { font-size: 1.8rem; color: var(--warm); }
 .quiz-answer.good span { color: #2f7d4a; font-weight: 600; }
 .small { font-size: 0.85rem; }
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
   .sino-list .good span, .verdict.good, .quiz-answer.good span { color: #7fcf98; }
 }
 /* ---------- topics (專題) */
@@ -396,7 +398,7 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .o-loan { background: var(--warm-soft); color: var(--warm); }
 .o-native { background: #e5f3ea; color: #23784a; }
 .o-unknown { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-@media (prefers-color-scheme: dark) { .o-native { background: #1d3427; color: #7fd1a0; } }
+:root[data-theme='dark'] { .o-native { background: #1d3427; color: #7fd1a0; } }
 .hanja-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 0.8rem 0; }
 .hanja {
   border: 1px solid var(--line); border-radius: 12px; padding: 0.5rem 0.8rem; text-align: center; min-width: 5.5rem;
@@ -445,7 +447,7 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .k-form { background: var(--accent-soft); color: var(--accent); }
 .k-sense { background: var(--warm-soft); color: var(--warm); }
 .k-local { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-@media (prefers-color-scheme: dark) { .k-same { background: #1d3427; color: #7fd1a0; } }
+:root[data-theme='dark'] { .k-same { background: #1d3427; color: #7fd1a0; } }
 table.align { width: auto; margin: 0.6rem 0 0; font-size: 0.9rem; background: transparent; }
 table.align td { text-align: center; padding: 0.1rem 0.6rem; border-bottom: 0; }
 table.align tr:first-child td { border-bottom: 1px solid var(--line); }
@@ -496,7 +498,7 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .fc-add_wrap { background: #e5f3ea; color: #23784a; }
 .fc-hedge { background: #fbf2dc; color: #8f6200; }
 .fc-react { background: #e6f4f4; color: #1b6f72; }
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
   .fc-pause { background: #2c233d; color: #c3a8f5; }
   .fc-add_wrap { background: #1d3427; color: #7fd1a0; }
   .fc-hedge { background: #362c16; color: #ecc56b; }
@@ -526,7 +528,7 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
   display: inline-block; font-size: 0.76rem; padding: 0.05rem 0.5rem; border-radius: 999px;
   background: var(--bg); border: 1px solid var(--line); color: var(--muted); margin-bottom: 0.2rem;
 }
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
   .pitfall-good { background: #1d3427; color: #7fd1a0; }
 }
 
@@ -544,7 +546,7 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .rc-texture { background: #e5f3ea; color: #23784a; }
 .rc-visual { background: var(--accent-soft); color: var(--accent); }
 .rc-feeling { background: #f1ecfa; color: #5e3ea1; }
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
   .rc-food { background: #362c16; color: #ecc56b; }
   .rc-texture { background: #1d3427; color: #7fd1a0; }
   .rc-feeling { background: #2c233d; color: #c3a8f5; }
@@ -573,7 +575,7 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .map-region-group.on .map-label { fill: #ffffff; }
 .map-ridge { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 3 3; opacity: 0.75; pointer-events: none; }
 .map-sea { font-size: 9.5px; fill: var(--muted); opacity: 0.65; pointer-events: none; user-select: none; }
-@media (prefers-color-scheme: dark) {
+:root[data-theme='dark'] {
   .r-seoul .map-region { fill: #253449; }
   .r-gangwon .map-region { fill: #22382c; }
   .r-chungcheong .map-region { fill: #3c331e; }
@@ -595,3 +597,7 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .sync-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem 1rem; margin: 1rem 0; }
 .sync-form input { font-size: 1rem; padding: 0.45rem 0.7rem; }
 .banner.ok { background: var(--accent-soft); color: var(--accent); }
+
+/* ---------- theme toggle */
+.theme-toggle { background: none; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0.3rem 0.55rem; }
+.theme-toggle:hover { border-color: var(--accent); }

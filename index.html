@@ -6,6 +6,13 @@
     <meta name="description" content="Sound Atlas：韓文字母、收音、音變規則、發音查詢與文法。" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>한</text></svg>" />
     <title>Sound Atlas</title>
+    <script>
+      try {
+        var t = localStorage.getItem('sound-atlas:theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
