@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { getLanguage } from './registry';
+import { markDirty, recordDeleted } from './tombstones';
 
 export interface NoteVocab {
   term: string;
@@ -55,6 +56,7 @@ export interface NotebookEntry {
   /** Where it came from (page origin), shown before saving. */
   from?: string;
   savedAt: number;
+  updatedAt?: number;
 }
 
 const KEY = 'sound-atlas:notebook';
@@ -73,14 +75,16 @@ export function loadNotebook(): NotebookEntry[] {
   }
 }
 
-function save(list: NotebookEntry[]) {
+export function saveNotebook(list: NotebookEntry[]) {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
   } catch {
     throw new Error('瀏覽器儲存空間滿了：先匯出 Markdown 或備份，再刪掉舊筆記。');
   }
+  markDirty();
   window.dispatchEvent(new Event(EVENT));
 }
+const save = saveNotebook;
 
 export function useNotebook(): NotebookEntry[] {
   const [list, set] = useState(loadNotebook);
@@ -173,16 +177,17 @@ export function fromStudy(data: unknown, from?: string): NotebookEntry {
 export function saveEntry(e: NotebookEntry): NotebookEntry {
   const list = loadNotebook();
   const old = e.sourceId ? list.find((x) => x.sourceId === e.sourceId) : undefined;
-  const entry = old ? { ...e, id: old.id, tags: [...new Set([...old.tags, ...e.tags])] } : e;
+  const entry = { ...(old ? { ...e, id: old.id, tags: [...new Set([...old.tags, ...e.tags])] } : e), updatedAt: Date.now() };
   save([entry, ...list.filter((x) => x.id !== entry.id)]);
   return entry;
 }
 
 export function updateEntry(id: string, patch: Partial<NotebookEntry>) {
-  save(loadNotebook().map((x) => (x.id === id ? { ...x, ...patch } : x)));
+  save(loadNotebook().map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x)));
 }
 
 export function removeEntry(id: string) {
+  recordDeleted('notebook', [id]);
   save(loadNotebook().filter((x) => x.id !== id));
 }
 
