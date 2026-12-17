@@ -62,6 +62,13 @@ export interface Analysis {
   /** Surface pronunciation, written in the language's own script. */
   output: string;
   romanization?: string;
+  /**
+   * IPA, for scripts that cannot show every sound change: Japanese kana
+   * write ん the same before p and k, but it is [m] in さんぽ and [ŋ] in てんき.
+   */
+  phonetic?: string;
+  /** Characters the analyser cannot read (漢字 typed into the Japanese analyser). */
+  unread?: string;
   steps: RuleStep[];
   /** Extra remarks (allowed variants, limits of the analyser). */
   notes: string[];
@@ -268,6 +275,9 @@ export interface LanguageModule {
   examplesForLetter(letterId: string): LetterExampleSet[];
   words: WordEntry[];
   analyze?: (text: string) => Analysis;
+  /** Words offered on the empty lookup page, and its input placeholder. */
+  lookupSamples?: string[];
+  lookupPlaceholder?: string;
   /** Split a word from real text (lyrics) into stem + particles/endings, best guess first. */
   explain?: (word: string) => WordExplanation[];
   /** Grammar points used in a sentence (lyrics line). */
