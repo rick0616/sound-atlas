@@ -110,6 +110,7 @@ describe('Japanese–Korean false friends topic data', () => {
       expect(article, `${mod.code} missing false-friends article`).toBeDefined();
       expect(article?.title).toBe('日韓同形異義漢字詞');
       expect(article?.native).toBe('동형이의어 · 同形異義語');
+      expect(article?.summary, `${mod.code} summary count`).toContain(`收錄 ${FALSE_FRIENDS.length} 組`);
 
       const html = renderToString(
         h(
