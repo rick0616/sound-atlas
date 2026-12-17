@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeWithReading, cardFields, collectsCards, toAnkiTSV, type Card } from './cards';
+import { analyzeWithReading, cardFields, collectsCards, explainedPos, toAnkiTSV, type Card } from './cards';
+import { posOf } from '../languages/ko/dict';
 import { getLanguage } from './registry';
 
 const card: Card = {
@@ -13,6 +14,8 @@ describe('anki export', () => {
     const f = cardFields(card);
     expect(f.Sentence).toBe('<b>학교에서</b> 공부해요\t&lt;b&gt;');
     expect(f.Pronunciation).toContain('[학꾜]');
+    expect(f.Meaning).toBe('學校');
+    expect(cardFields({ ...card, pos: '名詞' }).Meaning).toBe('〔名詞〕學校');
   });
   it('writes Anki file headers and one tab-separated row per card', () => {
     const tsv = toAnkiTSV([card], 'Sound Atlas::韓文');
@@ -46,5 +49,22 @@ describe('cards without a dictionary', () => {
   it('ignores the reading when the word itself can be read', () => {
     expect(analyzeWithReading(ja, 'はし', 'ハシ')?.input).toBe('はし');
     expect(analyzeWithReading(ko, '학교', 'hakgyo')?.input).toBe('학교');
+  });
+});
+
+describe('part of speech', () => {
+  it('keeps a confident part of speech from a word explanation, not guesses or origins', () => {
+    expect(explainedPos({ pos: '動詞', confidence: 'dict' })).toBe('動詞');
+    expect(explainedPos({ pos: '動詞／形容詞？', confidence: 'guess' })).toBeUndefined();
+    expect(explainedPos({ pos: '漢字詞', confidence: 'dict' })).toBeUndefined();
+    expect(explainedPos(undefined)).toBeUndefined();
+  });
+  it('the Korean word list labels numbers, answers and polite phrases right', () => {
+    expect(posOf('하나')).toEqual(['數詞']);
+    expect(posOf('네')).toEqual(['感嘆詞']);
+    expect(posOf('학교')).toEqual(['名詞']);
+    expect(posOf('괜찮아요')).toEqual([]);
+    expect(posOf('괜찮다')).toEqual(['形容詞']);
+    expect(posOf('안녕하세요')).toEqual(['感嘆詞']);
   });
 });

@@ -204,7 +204,7 @@ function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: N
             <button
               type="button" className="link-btn small"
               onClick={() => addCard({
-                lang, word: v.surface || v.term, lemma: v.term, pron, roman: pron ? analysis?.romanization ?? '' : '',
+                lang, word: v.surface || v.term, lemma: v.term, pron, ...(v.pos ? { pos: v.pos } : {}), roman: pron ? analysis?.romanization ?? '' : '',
                 meaning: v.meaning_zh || v.meaning_en || '', related: [], sentence: v.sentence, translation: v.sentence_zh, source: src,
               })}
             >＋ 單字卡</button>

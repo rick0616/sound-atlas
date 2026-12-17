@@ -268,6 +268,8 @@ export interface DictEntry {
   sensesLabel?: string;
   /** Short meaning from the site's own word list, if any. */
   gloss?: string;
+  /** Parts of speech of `lemma` in Chinese (名詞, 動詞, な形容詞…), most likely first. */
+  pos?: string[];
   related: RelatedGroup[];
   /** Pages of this site in another language: the Korean 漢字語 for a Japanese 漢語. */
   see?: { label: string; text: string; to: string }[];
@@ -329,6 +331,8 @@ export interface LanguageModule {
   externalLinks(text: string): ExternalLink[];
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
+  /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */
+  partsOfSpeech?: (lemma: string, reading?: string) => Promise<string[]>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */
   loadExplainData?: () => Promise<void>;
   /**

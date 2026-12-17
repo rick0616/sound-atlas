@@ -38,6 +38,11 @@ export const korean: LanguageModule = {
   explain: explainKorean,
   grammarIn: grammarInKorean,
   dictionary: koreanDictionary,
+  partsOfSpeech: async (lemma) => {
+    const e = await koreanDictionary(lemma, lemma);
+    if (!e.pos && e.warnings.some((w) => /連不上 Wiktionary|Wiktionary 讀取失敗/.test(w))) throw new Error('offline'); // try again later
+    return e.pos ?? [];
+  },
   loadExplainData: () => loadHanja().then((h) => setHanjaLookup((w) => h.words.get(w)?.[0])),
   rules: RULES,
   grammar: GRAMMAR,

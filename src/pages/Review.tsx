@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { getNewPerDay, reviewCard, setProgress, useCards, type Card } from '../core/cards';
+import { getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { PosTags } from '../components/DictionaryPanel';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
@@ -34,6 +35,7 @@ export default function Review() {
   // A card brought back by undo is shown before the queue.
   const [pinned, setPinned] = useState<string>();
   const [autoSpeak, setAutoSpeak] = useState(() => localStorage.getItem(SPEAK_KEY) === '1');
+  useCardPos(lang, cards);
 
   const limit = (lang ? getNewPerDay(lang.code) : 20) + (extra.day === dayStart(now) ? extra.n : 0);
   const q = queue(cards, now, limit);
@@ -137,6 +139,7 @@ export default function Review() {
               {card.lemma}
               <SpeakButton text={card.lemma} lang={lang.ttsLang} />
             </div>
+            {card.pos ? <div><PosTags pos={card.pos} /></div> : null}
             <Sentence card={card} />
           </div>
 

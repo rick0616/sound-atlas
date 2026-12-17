@@ -7,6 +7,7 @@ import type { CharGloss, DictEntry, RelatedGroup, WordEntry } from '../../core/t
 import { dictionaryForm } from '../../core/explain';
 import { existingTitles, fetchSection, langName, parseSection, type WiktParsed } from '../../core/wiktionary';
 import { cleanWord, lemmaCandidates } from './lemma';
+import { posOf } from './dict';
 import { explainKorean } from './morph';
 import { WORDS } from './words';
 
@@ -79,6 +80,13 @@ export function relatedByHanja(h: HanjaData, writing: string, exclude: string): 
 
 const known = new Map(WORDS.map((w) => [w.text, w.gloss]));
 
+/** Wiktionary's parts of speech (in its order), else the built-in word list's. */
+function partsOfSpeech(wiki: WiktParsed | null | undefined, lemma: string): string[] | undefined {
+  const fromWiki = [...new Set((wiki?.senses ?? []).flatMap((s) => (s.pos ? [s.pos] : [])))];
+  const list = fromWiki.length ? fromWiki : posOf(lemma);
+  return list.length ? list : undefined;
+}
+
 export async function koreanDictionary(query: string, lemma?: string): Promise<DictEntry> {
   const warnings: string[] = [];
   const word = cleanWord(query);
@@ -147,6 +155,7 @@ export async function koreanDictionary(query: string, lemma?: string): Promise<D
   return {
     query: word, lemma: chosen, alternatives, origin, originLabel, writings, chars,
     loan: wiki?.loan, etymology: wiki?.etymology, senses: wiki?.senses ?? [], gloss: known.get(chosen),
+    pos: partsOfSpeech(wiki, chosen),
     related, sources, warnings,
   };
 }

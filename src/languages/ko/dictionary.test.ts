@@ -66,6 +66,7 @@ other`;
     expect(p.hanja).toEqual(['學校']);
     expect(p.sinoChars.map((c) => c.char)).toEqual(['學', '校']);
     expect(p.senses.map((s) => s.text)).toEqual(['school', '(dated) an academy']);
+    expect(p.senses[0].pos).toBe('名詞');
     expect(p.related[0]).toEqual({ title: '衍生詞', words: ['학교생활', '초등학교'] });
   });
   it('reads loanword origins', () => {

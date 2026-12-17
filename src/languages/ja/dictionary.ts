@@ -203,9 +203,16 @@ export async function japaneseDictionary(query: string, lemmaIn?: string): Promi
     senses: (entry?.senses ?? []).map((text, k) => ({ pos: k === 0 ? entry?.pos || undefined : undefined, text })),
     sensesLabel: '釋義（英文 JMdict）',
     gloss: known.get(lemma),
+    pos: entry?.pos ? [entry.pos] : hintPos ? [hintPos] : undefined,
     related: writing ? related(d, writing, entry) : [],
     see,
     sources,
     warnings,
   };
+}
+
+/** The part of speech JMdict gives the word (名詞, 動詞, な形容詞…). */
+export async function japanesePartsOfSpeech(lemma: string, reading?: string): Promise<string[]> {
+  const pos = entryFor(await loadJaDict(), lemma, reading ? toHiragana(reading) : undefined)?.pos;
+  return pos ? [pos] : [];
 }

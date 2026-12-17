@@ -25,7 +25,7 @@ import { pitchJapanese } from './accent';
 import { loadTokenizer, readingOf } from './tokenizer';
 import { loadJaDict } from './dict';
 import { explainJapanese, grammarInJapanese, segmentJapanese } from './explain';
-import { japaneseDictionary } from './dictionary';
+import { japaneseDictionary, japanesePartsOfSpeech } from './dictionary';
 import { RULES_JA } from './rules';
 import { GRAMMAR_JA } from './grammar';
 import ConjugationTool from './tools/ConjugationTool';
@@ -48,6 +48,7 @@ export const japanese: LanguageModule = {
   explain: explainJapanese,
   grammarIn: grammarInJapanese,
   dictionary: japaneseDictionary,
+  partsOfSpeech: japanesePartsOfSpeech,
   loadExplainData: () => Promise.all([loadTokenizer(), loadJaDict()]).then(() => undefined),
   readingOf,
   segment: segmentJapanese,

@@ -4,13 +4,13 @@
  * light imagery, motion verbs) plus everything in words.ts.
  *
  * Format: lemma|繁中釋義|詞性[|不規則]
- *   詞性  n 名詞、pron 代名詞、adv 副詞、det 冠形詞、intj 感嘆詞、v 動詞、a 形容詞
+ *   詞性  n 名詞、pron 代名詞、num 數詞、adv 副詞、det 冠形詞、intj 感嘆詞、v 動詞、a 形容詞
  *   不規則 b ㅂ、d ㄷ、s ㅅ、r 르、h ㅎ（規則變化不用標；ㄹ 脫落、ㅡ 脫落、하다 自動處理）
  * Add lines freely; morph.test.ts checks that every line parses.
  */
 import { WORDS } from './words';
 
-export type Pos = 'n' | 'pron' | 'adv' | 'det' | 'intj' | 'v' | 'a';
+export type Pos = 'n' | 'pron' | 'num' | 'adv' | 'det' | 'intj' | 'v' | 'a';
 export type Irregular = 'b' | 'd' | 's' | 'r' | 'h';
 
 export interface DictWord {
@@ -21,7 +21,7 @@ export interface DictWord {
 }
 
 export const POS_LABEL: Record<Pos, string> = {
-  n: '名詞', pron: '代名詞', adv: '副詞', det: '冠形詞', intj: '感嘆詞', v: '動詞', a: '形容詞',
+  n: '名詞', pron: '代名詞', num: '數詞', adv: '副詞', det: '冠形詞', intj: '感嘆詞', v: '動詞', a: '形容詞',
 };
 
 const RAW = `
@@ -580,16 +580,19 @@ export const LYRIC_DICT: DictWord[] = parse(RAW);
 
 /** Irregular stems among words.ts verbs (everything else there is regular). */
 const WORD_IRREGULAR: Record<string, Irregular> = { 춥다: 'b' };
+/** words.ts entries that are not nouns (the rest without -다 are). */
+const WORD_POS: Record<string, Pos> = { 네: 'intj', 예: 'intj', 안녕하세요: 'intj', 몇: 'det', 하나: 'num', 삼: 'num', 여덟: 'num', 천: 'num' };
 const ADJECTIVES = new Set(['깨끗하다', '넓다', '늦다', '따뜻하다', '똑똑하다', '많다', '맛있다', '밝다', '싫다', '싸다', '예쁘다', '없다', '젊다', '좋다', '짜다', '짧다', '춥다', '크다']);
 
 /** words.ts entries folded in, so the two lists never disagree. */
 function fromWords(): DictWord[] {
-  return WORDS.filter((w) => !w.text.includes(' ') && !w.text.endsWith('니다')).map((w) => {
+  // Conjugated forms (괜찮아요 → 괜찮다) are not dictionary words; greetings (안녕하세요) are.
+  return WORDS.filter((w) => !w.text.includes(' ') && !w.text.endsWith('니다') && (!w.text.endsWith('요') || WORD_POS[w.text])).map((w) => {
     if (w.text.length > 1 && w.text.endsWith('다') && w.text !== '바다') {
       const irr = WORD_IRREGULAR[w.text];
       return { lemma: w.text, gloss: w.gloss, pos: ADJECTIVES.has(w.text) ? 'a' : 'v', ...(irr ? { irr } : {}) };
     }
-    return { lemma: w.text, gloss: w.gloss, pos: 'n' as Pos };
+    return { lemma: w.text, gloss: w.gloss, pos: WORD_POS[w.text] ?? 'n' };
   });
 }
 
@@ -604,3 +607,8 @@ export const DICT: DictWord[] = (() => {
   }
   return out;
 })();
+
+/** Parts of speech of a dictionary form in the built-in list (사랑 名詞, 사랑하다 動詞). */
+export function posOf(lemma: string): string[] {
+  return [...new Set(DICT.filter((e) => e.lemma === lemma).map((e) => POS_LABEL[e.pos]))];
+}
