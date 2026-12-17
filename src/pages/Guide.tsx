@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { getLanguage } from '../core/registry';
-import { changelog, markChangesSeen, seenChangeId, useHasNewChanges } from '../core/changelog';
+import { changeDateTime, changelog, markChangesSeen, seenChangeId, useHasNewChanges } from '../core/changelog';
 import { WordChip } from '../components/WordChip';
 
 const TABS = [
@@ -43,7 +43,7 @@ function Start() {
   const ko = getLanguage('ko')!;
   return (
     <>
-      <p>Sound Atlas 是給會中文的人學韓文（日文預覽中）發音的網站：不只告訴你一個字怎麼唸，還告訴你<b>為什麼</b>這樣唸。</p>
+      <p>Sound Atlas 是給會中文的人學韓文、日文發音的網站：不只告訴你一個字怎麼唸，還告訴你<b>為什麼</b>這樣唸。</p>
 
       <h2>三分鐘上手</h2>
       <ol className="guide-steps">
@@ -71,7 +71,7 @@ function Start() {
 
       <h2>頁首的按鈕</h2>
       <dl className="guide-dl">
-        <dt>한국어／日本語</dt><dd>切換語言。日文目前是預覽：有發音查詢（只吃假名）、音變規則、五十音、背單字和專題，還沒有歌詞和單字卡。</dd>
+        <dt>한국어／日本語</dt><dd>切換語言。日文有字母、發音查詢（只吃假名）、音變規則、背單字、文法、工具和專題，還沒有歌詞、單字卡和音調。</dd>
         <dt>📒 筆記本</dt><dd>vid-translate 存過來的教材（單字、文法、摘要）。</dd>
         <dt>☁︎ 同步</dt><dd>用自己的私人 GitHub repo 在各裝置間同步。設定好後會顯示 ✓（成功）或 ⚠（有問題，滑過去看原因）。</dd>
         <dt>☾／☀︎</dt><dd>切換深淺色。雙擊恢復「跟隨系統」。</dd>
@@ -186,7 +186,7 @@ function Pages() {
           {p.tips?.length ? <ul>{p.tips.map((t, i) => <li key={i}>{t}</li>)}</ul> : null}
         </article>
       ))}
-      <p className="muted">日文目前有：發音查詢（輸入假名，看長音、促音、ん 的實際讀音與母音無聲化；漢字請改輸入讀音）、音變規則、文法（N5～N3，附韓語對照）、字母（五十音）、背單字（用中文猜音讀）、專題（漢字音讀、中日韓成語、日本方言地圖）。<Link to="/ja">去日文 →</Link></p>
+      <p className="muted">日文目前有：字母（清音、濁音、拗音、外來音、特殊拍，點了看例字與對比組）、發音查詢（輸入假名，看長音、促音、ん 的實際讀音與母音無聲化；漢字請改輸入讀音）、音變規則、文法（N5～N3，附韓語對照）、工具（動詞・形容詞活用表、は／が 選擇器）、背單字（用中文猜音讀）、專題（敬語、擬聲擬態語、口語填充詞、漢字音讀、中日韓成語、日本方言地圖）。<Link to="/ja">去日文 →</Link></p>
     </div>
   );
 }
@@ -235,21 +235,24 @@ function Changelog() {
   const [seen] = useState(seenChangeId);
   useEffect(() => markChangesSeen(), []);
   return (
-    <ol className="changelog">
-      {changelog.map((c) => (
-        <li key={c.id}>
-          <div className="changelog-head">
-            <time dateTime={c.date}>{c.date}</time>
-            <b>{c.title}</b>
-            {c.id > seen ? <span className="badge-new">新</span> : null}
-          </div>
-          <ul>
-            {c.items.map((it, i) => (
-              <li key={i}>{it.to ? <Link to={it.to}>{it.text}</Link> : it.text}</li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ol>
+    <>
+      <p className="muted">時間是更新上線的台灣時間（UTC+8）。</p>
+      <ol className="changelog">
+        {changelog.map((c) => (
+          <li key={c.id}>
+            <div className="changelog-head">
+              <time dateTime={changeDateTime(c.date)}>{c.date}</time>
+              <b>{c.title}</b>
+              {c.id > seen ? <span className="badge-new">新</span> : null}
+            </div>
+            <ul>
+              {c.items.map((it, i) => (
+                <li key={i}>{it.to ? <Link to={it.to}>{it.text}</Link> : it.text}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
