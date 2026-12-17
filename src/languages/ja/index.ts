@@ -10,6 +10,7 @@ import Dialects from './topics/DialectsTopic';
 import Keigo from './topics/KeigoTopic';
 import { LETTER_GROUPS, examplesForLetter } from './letters';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
+import Fillers from './topics/FillersTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -85,6 +86,13 @@ export const japanese: LanguageModule = {
       native: 'オノマトペ',
       summary: '56 個高頻日語擬聲語、擬態語與擬情語：清濁對比（ころころ／ごろごろ、さらさら／ざらざら）、構詞篩選、日韓強弱表達對照與句型用法。',
       Component: Onomatopoeia,
+    },
+    {
+      id: 'fillers',
+      title: '口語填充詞與附和',
+      native: 'フィラー・相槌',
+      summary: '日劇和綜藝天天聽到的語氣詞、緩衝詞、連接詞與相槌：えっと、なんか、やっぱ、ていうか、じゃん、とりあえず、なるほど、まじで…附口語縮約、韓語對照、對上司能不能用的相槌指南與「そ-」家族表。',
+      Component: Fillers,
     },
   ],
   externalLinks: (text) => [
