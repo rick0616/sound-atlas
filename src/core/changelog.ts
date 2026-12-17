@@ -21,6 +21,15 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 8,
+    date: '2026-12-17',
+    title: '查詢頁的原形與點字一致',
+    items: [
+      { text: '查詢頁判斷的原形改成和點字抽屜、單字卡相同（사랑했어 → 사랑하다，不再是 사랑）。', to: '/ko/lookup?q=사랑했어' },
+      { text: '方言頁慶尚道 -나／-노 問句的例句也能「看發音」。', to: '/ko/topics/dialects' },
+    ],
+  },
+  {
     id: 7,
     date: '2026-12-17',
     title: '使用說明與更新紀錄',
