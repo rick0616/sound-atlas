@@ -3,6 +3,7 @@
  * straight to a running Anki through the AnkiConnect add-on.
  */
 import { createStore, newId, type Stored } from './store';
+import type { Analysis, LanguageModule } from './types';
 
 export interface Card extends Stored {
   lang: string;
@@ -32,6 +33,21 @@ export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
   const card: Card = { ...c, id: newId(), createdAt: now, updatedAt: now };
   saveCards([card, ...cards]);
   return card;
+}
+
+/**
+ * Cards need only a pronunciation, so any language with an analyser can collect
+ * them; the dictionary (etymology, related words) is a bonus, not a requirement.
+ */
+export const collectsCards = (lang?: LanguageModule): boolean => !!(lang?.dictionary || lang?.analyze);
+
+/**
+ * Analyse `text`, or `reading` when the analyser cannot read `text` (a Japanese
+ * word written in 漢字: 学校 is read from がっこう).
+ */
+export function analyzeWithReading(lang: LanguageModule, text: string, reading?: string): Analysis | undefined {
+  const a = lang.analyze?.(text);
+  return a?.unread && reading?.trim() ? lang.analyze?.(reading.trim()) : a;
 }
 
 export const updateCard = (id: string, patch: Partial<Card>) => store.update(id, patch);

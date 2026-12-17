@@ -14,6 +14,10 @@ import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import Fillers from './topics/FillersTopic';
 import Loanwords from './topics/LoanwordsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
+import KanaMemo from './topics/KanaMemoTopic';
+import Scripts from './topics/ScriptsTopic';
+import GrammarCompare from '../shared/GrammarCompareTopic';
+import SoundCompare from '../shared/SoundCompareTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -31,7 +35,7 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'ready',
-  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）與單詞的東京式音調、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、外來語、日韓同形異義詞、漢字音讀、方言等專題。歌詞與單字卡規劃中。',
+  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）與單詞的東京式音調、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、外來語、日韓同形異義詞、漢字音讀、方言等專題，可收集單字卡匯出到 Anki。歌詞規劃中。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
@@ -112,6 +116,34 @@ export const japanese: LanguageModule = {
       native: '동형이의어 · 同形異義語',
       summary: '收錄 56 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
       Component: FalseFriends,
+    },
+    {
+      id: 'kana-memo',
+      title: '假名怎麼記',
+      native: '仮名の覚え方',
+      summary: '用台灣人熟悉的漢字學五十音：46 個清音平片假名字源對照（可篩選同源／異源）、15 組易混淆字形分辨法，以及從清音、濁音、拗音到片假名的 5 步學習順序。',
+      Component: KanaMemo,
+    },
+    {
+      id: 'scripts',
+      title: '平假名・片假名・漢字的使用時機',
+      native: '表記の使い分け',
+      summary: '一句日文為什麼同時混用三種文字？整理 22 條漢字、平假名、片假名的選字時機，對比「慣用寫法 vs 另一種寫法」，並收錄 14 個日本國字（和製漢字）與 14 個和製漢語（附韓語對照）。',
+      Component: Scripts,
+    },
+    {
+      id: 'grammar-compare',
+      title: '日韓文法比較',
+      native: '문법 비교 · 文法比較',
+      summary: '收錄 32 組日韓文法結構總覽：可以直接套用（SOV 語序、後置助詞、〜たい／-고 싶다、〜てもいい／-아도 되다）、形似但會套錯（は／が、〜ている、に、で、から、條件四分）、日文獨有（謙讓語、授受三分、な形容詞、自他動詞）與韓文獨有（多層語體、-(으)시-、陰陽母音縮約、不規則活用），每筆直連兩邊文法點。',
+      Component: GrammarCompare,
+    },
+    {
+      id: 'sound-compare',
+      title: '日韓發音比較',
+      native: '발음 비교 · 発音比較',
+      summary: '24 個日韓發音系統對照（可以通用、只有日文要注意、只有韓文要注意、方言例外）與 56 個漢字音收音對應（ㄱ↔く・き、ㄹ↔つ・ち、ㅂ↔う、ㅇ↔う・い、ㄴ／ㅁ↔ん），附四選一猜音讀練習。',
+      Component: SoundCompare,
     },
   ],
   externalLinks: (text) => [

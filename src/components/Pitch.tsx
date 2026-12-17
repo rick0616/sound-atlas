@@ -66,7 +66,12 @@ function homophones(list: PitchCandidate[]): boolean {
 const SHOW = 8;
 
 /** The 「音調（東京）」 section of the lookup page. */
-export function PitchSection({ lang, text }: { lang: LanguageModule; text: string }) {
+export function PitchSection({ lang, text, readingHref }: {
+  lang: LanguageModule;
+  text: string;
+  /** Where a reading of a 漢字 word links to; default: look the reading up on its own. */
+  readingHref?: (reading: string) => string;
+}) {
   const { list, error } = usePitch(lang, text);
   const [all, setAll] = useState(false);
   useEffect(() => setAll(false), [text]);
@@ -91,7 +96,7 @@ export function PitchSection({ lang, text }: { lang: LanguageModule; text: strin
         {hasHan ? (
           <p className="muted small">
             讀音：{readings.map((r, k) => (
-              <span key={r}>{k ? '、' : ''}<Link to={`/${lang.code}/lookup?q=${encodeURIComponent(r)}`}>{r}</Link></span>
+              <span key={r}>{k ? '、' : ''}<Link to={readingHref ? readingHref(r) : `/${lang.code}/lookup?q=${encodeURIComponent(r)}`}>{r}</Link></span>
             ))}
             （點讀音看實際發音與音變）
           </p>

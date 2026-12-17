@@ -23,7 +23,7 @@ import Guide, { NewDot } from './pages/Guide';
 import { useAutoSync } from './core/useAutoSync';
 import { getConfig } from './core/sync';
 import { useTheme } from './core/theme';
-import { useCards } from './core/cards';
+import { collectsCards, useCards } from './core/cards';
 
 function RateControl() {
   const [rate, set] = useState(getRate());
@@ -109,7 +109,7 @@ function Layout() {
         ...(mod.analyze && mod.explain ? [['lyrics', '歌詞']] : []),
         ...(mod.tools.length ? [['tools', '工具']] : []),
         ...(mod.articles.length ? [['topics', '專題']] : []),
-        ...(mod.dictionary ? [['cards', `單字卡${cardCount ? ` ${cardCount}` : ''}`]] : []),
+        ...(collectsCards(mod) ? [['cards', `單字卡${cardCount ? ` ${cardCount}` : ''}`]] : []),
       ]
     : [];
   return (

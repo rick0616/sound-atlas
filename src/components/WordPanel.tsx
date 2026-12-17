@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, collectsCards, useCards } from '../core/cards';
 import { dictionaryForm } from '../core/explain';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
@@ -24,16 +24,17 @@ function QuickAdd({ lang, word }: Open) {
   const x = readings[0];
   const lemma = dictionaryForm(readings) ?? word.text;
   const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
-  if (!lang.dictionary) return null;
+  if (!collectsCards(lang)) return null;
   if (saved) return <span className="muted small">已在單字卡 ✓</span>;
   return (
     <button
       type="button"
       className="link-btn"
       onClick={() => {
-        const a = lang.analyze?.(lemma);
+        // Japanese words keep their kana reading in `pron` (学校 → がっこう).
+        const a = analyzeWithReading(lang, lemma, word.pron);
         addCard({
-          lang: lang.code, word: word.text, lemma, pron: a?.output ?? '', roman: a?.romanization ?? '',
+          lang: lang.code, word: word.text, lemma, pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
           meaning: word.gloss || x?.gloss || '', related: [],
           ...(word.context ? { sentence: word.context } : {}),
           ...(word.source ? { source: word.source } : {}),
