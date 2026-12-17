@@ -6,8 +6,6 @@ import { DictionaryPanel } from '../components/DictionaryPanel';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
-const SAMPLES = ['읽는다', '신라', '같이', '좋아요', '국물', '할 수 있다', '색연필', '감사합니다', '없어요', '맛있어요'];
-
 export default function Lookup() {
   const lang = useLang();
   const [params, setParams] = useSearchParams();
@@ -45,8 +43,8 @@ export default function Lookup() {
           autoFocus
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="輸入韓文單字或句子，例如 읽는다、할 수 있어요"
-          lang="ko"
+          placeholder={lang.lookupPlaceholder ?? `輸入${lang.name}單字或句子`}
+          lang={lang.code}
         />
         <button type="submit">分析</button>
       </form>
@@ -54,7 +52,7 @@ export default function Lookup() {
       {ctx ? (
         <div className="context">
           {src ? <div className="muted small">🎬 {src}</div> : null}
-          <div className="ctx-sentence" lang="ko">
+          <div className="ctx-sentence" lang={lang.code}>
             {ctx.split(/(\s+)/).map((tok, k) =>
               /\S/.test(tok) ? (
                 <button key={k} type="button" className={`ctx-word ${tok.includes(q) && q ? 'on' : ''}`} onClick={() => go({ q: tok.replace(/[.,!?…"“”'‘’()「」]/g, '') })}>
@@ -94,7 +92,7 @@ export default function Lookup() {
         <div className="empty">
           <p>試試看：</p>
           <div className="chips">
-            {SAMPLES.map((s) => (
+            {(lang.lookupSamples ?? []).map((s) => (
               <button key={s} className="chip" onClick={() => setParams({ q: s })}><b>{s}</b></button>
             ))}
           </div>

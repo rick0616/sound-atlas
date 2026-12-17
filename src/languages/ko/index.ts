@@ -30,6 +30,8 @@ export const korean: LanguageModule = {
   examplesForLetter,
   words: WORDS,
   analyze: analyzeKorean,
+  lookupSamples: ['읽는다', '신라', '같이', '좋아요', '국물', '할 수 있다', '색연필', '감사합니다', '없어요', '맛있어요'],
+  lookupPlaceholder: '輸入韓文單字或句子，例如 읽는다、할 수 있어요',
   explain: explainKorean,
   grammarIn: grammarInKorean,
   dictionary: koreanDictionary,

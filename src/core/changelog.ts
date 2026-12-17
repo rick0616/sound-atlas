@@ -21,6 +21,15 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 10,
+    date: '2026-12-17',
+    title: '日文發音查詢',
+    items: [
+      { text: '日文有發音查詢了：輸入假名，看實際讀音、國際音標、羅馬字與每一步音變（助詞 は→わ、長音、ん 的同化、促音、母音無聲化）。', to: '/ja/lookup?q=わたしは がくせいです' },
+      { text: '日文音變規則 7 條：ん 在 さんぽ／てんき／ほんや 為什麼唸法不同、です 為什麼聽起來像 des。', to: '/ja/rules/hatsuon' },
+    ],
+  },
+  {
     id: 9,
     date: '2026-12-17',
     title: '查詢頁的原形與點字一致',
