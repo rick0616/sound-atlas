@@ -2,9 +2,8 @@
  * Notebook: study sheets saved from vid-translate (vocabulary, grammar notes,
  * summary, chapters), kept in localStorage, sorted by #tags, exportable as Markdown.
  */
-import { useEffect, useState } from 'react';
 import { getLanguage } from './registry';
-import { markDirty, recordDeleted } from './tombstones';
+import { createStore, newId, type Stored } from './store';
 
 export interface NoteVocab {
   term: string;
@@ -42,8 +41,7 @@ export interface NoteSection {
   notes: NoteGrammar[];
 }
 
-export interface NotebookEntry {
-  id: string;
+export interface NotebookEntry extends Stored {
   /** vid-translate job id, to update instead of duplicating. */
   sourceId?: string;
   title: string;
@@ -55,50 +53,14 @@ export interface NotebookEntry {
   tags: string[];
   /** Where it came from (page origin), shown before saving. */
   from?: string;
-  savedAt: number;
-  updatedAt?: number;
 }
-
-const KEY = 'sound-atlas:notebook';
-const EVENT = 'sound-atlas:notebook-changed';
 
 export const LANG_TAG: Record<string, string> = {
   ko: '韓文', ja: '日文', zh: '中文', en: '英文', de: '德文', fr: '法文', es: '西班牙文', it: '義大利文',
 };
 
-export function loadNotebook(): NotebookEntry[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveNotebook(list: NotebookEntry[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    throw new Error('瀏覽器儲存空間滿了：先匯出 Markdown 或備份，再刪掉舊筆記。');
-  }
-  markDirty();
-  window.dispatchEvent(new Event(EVENT));
-}
-const save = saveNotebook;
-
-export function useNotebook(): NotebookEntry[] {
-  const [list, set] = useState(loadNotebook);
-  useEffect(() => {
-    const on = () => set(loadNotebook());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
-  return list;
-}
+const store = createStore<NotebookEntry>('notebook', 'sound-atlas:notebook', '筆記');
+export const { load: loadNotebook, save: saveNotebook, useItems: useNotebook } = store;
 
 /** Tags are single words: spaces and # removed (TOPIK 2–3 → TOPIK2–3). */
 export const normTag = (t: string) => t.replace(/^#+/, '').replace(/\s+/g, '').trim();
@@ -153,7 +115,7 @@ export function fromStudy(data: unknown, from?: string): NotebookEntry {
   });
   const ov = obj(d.overview);
   const entry: NotebookEntry = {
-    id: crypto.randomUUID(),
+    id: newId(),
     sourceId: str(d.id) || undefined,
     title: str(d.title) || '（未命名影片）',
     url: /^https?:\/\//.test(str(d.url)) ? str(d.url) : undefined,
@@ -167,7 +129,7 @@ export function fromStudy(data: unknown, from?: string): NotebookEntry {
     sections,
     tags: [],
     from,
-    savedAt: Date.now(),
+    createdAt: Date.now(),
   };
   entry.tags = autoTags(entry);
   return entry;
@@ -178,26 +140,15 @@ export function saveEntry(e: NotebookEntry): NotebookEntry {
   const list = loadNotebook();
   const old = e.sourceId ? list.find((x) => x.sourceId === e.sourceId) : undefined;
   const entry = { ...(old ? { ...e, id: old.id, tags: [...new Set([...old.tags, ...e.tags])] } : e), updatedAt: Date.now() };
-  save([entry, ...list.filter((x) => x.id !== entry.id)]);
+  saveNotebook([entry, ...list.filter((x) => x.id !== entry.id)]);
   return entry;
 }
 
-export function updateEntry(id: string, patch: Partial<NotebookEntry>) {
-  save(loadNotebook().map((x) => (x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x)));
-}
-
-export function removeEntry(id: string) {
-  recordDeleted('notebook', [id]);
-  save(loadNotebook().filter((x) => x.id !== id));
-}
+export const updateEntry = (id: string, patch: Partial<NotebookEntry>) => store.update(id, patch);
+export const removeEntry = (id: string) => store.remove([id]);
 
 export function importBackup(data: unknown): number {
-  const incoming = arr(data).filter((x): x is NotebookEntry => !!obj(x).id && Array.isArray(obj(x).sections));
-  const list = loadNotebook();
-  const have = new Set(list.map((x) => x.id));
-  const fresh = incoming.filter((x) => !have.has(x.id));
-  save([...fresh, ...list]);
-  return fresh.length;
+  return store.importItems(arr(data).filter((x): x is NotebookEntry => !!obj(x).id && Array.isArray(obj(x).sections)));
 }
 
 // ------------------------------------------------------------------ filters
@@ -247,7 +198,7 @@ export function toMarkdown(e: NotebookEntry): string {
     `language: ${e.language || e.sections[0]?.language || ''}`,
     `levels: [${e.sections.map((s) => yaml(s.level)).join(', ')}]`,
     `tags: [${e.tags.map((t) => yaml(normTag(t))).join(', ')}]`,
-    `saved: ${new Date(e.savedAt).toISOString().slice(0, 10)}`,
+    `saved: ${new Date(e.createdAt).toISOString().slice(0, 10)}`,
     '---',
     '',
     `# ${md(e.title)}`,

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { saveCards, ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, loadCards, removeCards, sendToAnki, toAnkiTSV, updateCard, useCards, type Card } from '../core/cards';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, importCards, loadCards, removeCards, sendToAnki, toAnkiTSV, updateCard, useCards, type Card } from '../core/cards';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
@@ -37,12 +37,10 @@ export default function Cards() {
   const importJson = async (f: File) => {
     try {
       const incoming: Card[] = JSON.parse(await f.text());
-      const have = new Set(loadCards().map((c) => c.id));
-      const merged = [...incoming.filter((c) => c.id && c.lemma && !have.has(c.id)), ...loadCards()];
-      saveCards(merged);
-      setMsg(`匯入 ${merged.length - have.size} 張。`);
-    } catch {
-      setMsg('這個檔案不是 Sound Atlas 的備份。');
+      if (!Array.isArray(incoming)) throw new Error();
+      setMsg(`匯入 ${importCards(incoming.filter((c) => c?.id && c.lemma))} 張。`);
+    } catch (e) {
+      setMsg((e as Error).message || '這個檔案不是 Sound Atlas 的備份。');
     }
   };
 

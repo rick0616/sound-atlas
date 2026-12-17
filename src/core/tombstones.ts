@@ -54,5 +54,4 @@ export const isDirty = () => localStorage.getItem('sound-atlas:dirty') === '1';
 export const clearDirty = () => localStorage.removeItem('sound-atlas:dirty');
 
 /** Last-change time of an item, whatever its kind. */
-export const stamp = (x: { updatedAt?: number; savedAt?: number; createdAt?: number; addedAt?: number }) =>
-  x.updatedAt ?? x.savedAt ?? x.createdAt ?? x.addedAt ?? 0;
+export const stamp = (x: { updatedAt?: number; createdAt?: number }) => x.updatedAt ?? x.createdAt ?? 0;

@@ -6,7 +6,7 @@
  * with CORS enabled) or the visitor pastes them. Songs are kept in
  * localStorage, and synced through GitHub when sync is set up (core/sync.ts).
  */
-import { markDirty, recordDeleted } from './tombstones';
+import { createStore, newId, type Stored } from './store';
 
 export interface LyricsResult {
   id: number;
@@ -19,15 +19,12 @@ export interface LyricsResult {
   syncedLyrics?: string | null;
 }
 
-export interface Song {
-  id: string;
+export interface Song extends Stored {
   title: string;
   artist: string;
   lyrics: string;
   source: 'lrclib' | 'paste';
   sourceId?: number;
-  addedAt: number;
-  updatedAt?: number;
   /** line index → the learner's own translation / note */
   notes: Record<number, string>;
 }
@@ -103,66 +100,20 @@ export function parseLyrics(lyrics: string): LyricLine[] {
 
 // ---------------------------------------------------------------- storage
 
-const KEY = 'sound-atlas:songs:v1';
+const store = createStore<Song>('songs', 'sound-atlas:songs:v1', '歌詞');
+export const { load: loadSongs, save: writeSongs, update: updateSong, useItems: useSongs } = store;
 
-function storage(): Storage | null {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
-  }
-}
+export const deleteSong = (id: string) => store.remove([id]);
 
-export function loadSongs(): Song[] {
-  try {
-    const raw = storage()?.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Song[]) : [];
-  } catch {
-    return [];
-  }
-}
-
-export const SONGS_EVENT = 'sound-atlas:songs-changed';
-
-export function writeSongs(songs: Song[]) {
-  const st = storage();
-  if (!st) return;
-  st.setItem(KEY, JSON.stringify(songs));
-  markDirty();
-  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SONGS_EVENT));
-}
-
-export function getSong(id: string): Song | undefined {
-  return loadSongs().find((s) => s.id === id);
-}
-
-export function saveSong(song: Omit<Song, 'id' | 'addedAt' | 'notes'> & Partial<Pick<Song, 'notes'>>): Song {
+/** Save a song; the same LRCLIB track saved again returns the copy already kept. */
+export function saveSong(song: Omit<Song, 'id' | 'createdAt' | 'updatedAt' | 'notes'> & Partial<Pick<Song, 'notes'>>): Song {
   const songs = loadSongs();
   const existing = song.sourceId != null ? songs.find((s) => s.source === song.source && s.sourceId === song.sourceId) : undefined;
   if (existing) return existing;
-  const full: Song = {
-    ...song,
-    id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
-    addedAt: Date.now(),
-    updatedAt: Date.now(),
-    notes: song.notes ?? {},
-  };
+  const now = Date.now();
+  const full: Song = { ...song, id: newId(), createdAt: now, updatedAt: now, notes: song.notes ?? {} };
   writeSongs([full, ...songs]);
   return full;
-}
-
-export function updateSong(id: string, patch: Partial<Omit<Song, 'id'>>): Song | undefined {
-  const songs = loadSongs();
-  const k = songs.findIndex((s) => s.id === id);
-  if (k < 0) return undefined;
-  songs[k] = { ...songs[k], ...patch, updatedAt: Date.now() };
-  writeSongs(songs);
-  return songs[k];
-}
-
-export function deleteSong(id: string) {
-  recordDeleted('songs', [id]);
-  writeSongs(loadSongs().filter((s) => s.id !== id));
 }
 
 export function formatDuration(sec?: number | null): string {

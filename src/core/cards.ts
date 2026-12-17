@@ -2,11 +2,9 @@
  * Personal word cards, kept in localStorage, exported to Anki as TSV or sent
  * straight to a running Anki through the AnkiConnect add-on.
  */
-import { useEffect, useState } from 'react';
-import { markDirty, recordDeleted } from './tombstones';
+import { createStore, newId, type Stored } from './store';
 
-export interface Card {
-  id: string;
+export interface Card extends Stored {
   lang: string;
   /** As clicked / typed (may be inflected). */
   word: string;
@@ -21,64 +19,26 @@ export interface Card {
   sentence?: string;
   translation?: string;
   source?: string;
-  createdAt: number;
-  updatedAt?: number;
 }
 
-const KEY = 'sound-atlas:cards';
-const EVENT = 'sound-atlas:cards-changed';
+const store = createStore<Card>('cards', 'sound-atlas:cards', '單字卡');
+export const { load: loadCards, save: saveCards, importItems: importCards } = store;
 
-export function loadCards(): Card[] {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]');
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveCards(cards: Card[]) {
-  localStorage.setItem(KEY, JSON.stringify(cards));
-  markDirty();
-  window.dispatchEvent(new Event(EVENT));
-}
-const save = saveCards;
-
-export function addCard(c: Omit<Card, 'id' | 'createdAt'>): Card {
+export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
   const cards = loadCards();
   const dup = cards.find((x) => x.lang === c.lang && x.lemma === c.lemma && (x.sentence ?? '') === (c.sentence ?? ''));
   if (dup) return dup;
   const now = Date.now();
-  const card: Card = { ...c, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
-  save([card, ...cards]);
+  const card: Card = { ...c, id: newId(), createdAt: now, updatedAt: now };
+  saveCards([card, ...cards]);
   return card;
 }
 
-export function updateCard(id: string, patch: Partial<Card>) {
-  save(loadCards().map((c) => (c.id === id ? { ...c, ...patch, updatedAt: Date.now() } : c)));
-}
-
-export function removeCards(ids: string[]) {
-  const drop = new Set(ids);
-  recordDeleted('cards', ids);
-  save(loadCards().filter((c) => !drop.has(c.id)));
-}
-
-export function hasCard(lang: string, lemma: string): boolean {
-  return loadCards().some((c) => c.lang === lang && c.lemma === lemma);
-}
+export const updateCard = (id: string, patch: Partial<Card>) => store.update(id, patch);
+export const removeCards = (ids: string[]) => store.remove(ids);
 
 export function useCards(lang?: string): Card[] {
-  const [cards, set] = useState(loadCards);
-  useEffect(() => {
-    const on = () => set(loadCards());
-    window.addEventListener(EVENT, on);
-    window.addEventListener('storage', on);
-    return () => {
-      window.removeEventListener(EVENT, on);
-      window.removeEventListener('storage', on);
-    };
-  }, []);
+  const cards = store.useItems();
   return lang ? cards.filter((c) => c.lang === lang) : cards;
 }
 

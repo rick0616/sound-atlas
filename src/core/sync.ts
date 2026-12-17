@@ -14,7 +14,8 @@
 import { loadCards, saveCards, type Card } from './cards';
 import { loadSongs, writeSongs, type Song } from './lyrics';
 import { fileName, LANG_TAG, loadNotebook, saveNotebook, toMarkdown, type NotebookEntry } from './notebook';
-import { clearDirty, loadDeleted, saveDeleted, stamp, withoutDirty, type Deleted, type Kind } from './tombstones';
+import { upgrade, type Stored } from './store';
+import { clearDirty, loadDeleted, saveDeleted, stamp, withoutDirty, type Deleted } from './tombstones';
 
 export interface SyncConfig {
   owner: string;
@@ -75,7 +76,7 @@ export function mergeDeleted(a: Deleted, b: Deleted): Deleted {
   return out;
 }
 
-export function mergeItems<T extends { id: string; updatedAt?: number; savedAt?: number; createdAt?: number }>(local: T[], remote: T[], deleted: Deleted): T[] {
+export function mergeItems<T extends { id: string; updatedAt?: number; createdAt?: number }>(local: T[], remote: T[], deleted: Deleted): T[] {
   const byId = new Map<string, T>();
   for (const x of [...remote, ...local]) {
     const cur = byId.get(x.id);
@@ -85,49 +86,37 @@ export function mergeItems<T extends { id: string; updatedAt?: number; savedAt?:
 }
 
 /**
- * The same vid-translate job saved in two browsers gets two ids: keep the
- * newest, carry over the other's tags, and delete the other everywhere.
+ * One item saved separately in two browsers gets two ids: keep the newest,
+ * fold the others into it, and delete them everywhere. Newest first.
  */
-export function collapseNotebook(list: NotebookEntry[], deleted: Deleted): { items: NotebookEntry[]; deleted: Deleted } {
-  const out = new Map<string, NotebookEntry>();
+function collapse<T extends Stored>(
+  list: T[], deleted: Deleted, key: (x: T) => string, fold: (kept: T, other: T) => T = (kept) => kept,
+): { items: T[]; deleted: Deleted } {
+  const out = new Map<string, T>();
   const gone: Deleted = { ...deleted };
-  for (const e of [...list].sort((a, b) => stamp(b) - stamp(a))) {
-    const key = e.sourceId ? `job:${e.sourceId}` : e.id;
-    const kept = out.get(key);
-    if (!kept) out.set(key, e);
+  for (const x of [...list].sort((a, b) => stamp(b) - stamp(a))) {
+    const k = key(x);
+    const kept = out.get(k);
+    if (!kept) out.set(k, x);
     else {
-      out.set(key, { ...kept, tags: [...new Set([...kept.tags, ...e.tags])] });
-      gone[e.id] = Math.max(gone[e.id] ?? 0, stamp(e));
+      out.set(k, fold(kept, x));
+      gone[x.id] = Math.max(gone[x.id] ?? 0, stamp(x));
     }
-  }
-  return { items: [...out.values()].sort((a, b) => b.savedAt - a.savedAt), deleted: gone };
-}
-
-export function collapseCards(list: Card[], deleted: Deleted): { items: Card[]; deleted: Deleted } {
-  const out = new Map<string, Card>();
-  const gone: Deleted = { ...deleted };
-  for (const c of [...list].sort((a, b) => stamp(b) - stamp(a))) {
-    const key = `${c.lang}|${c.lemma}|${c.sentence ?? ''}`;
-    if (!out.has(key)) out.set(key, c);
-    else gone[c.id] = Math.max(gone[c.id] ?? 0, stamp(c));
   }
   return { items: [...out.values()].sort((a, b) => b.createdAt - a.createdAt), deleted: gone };
 }
 
-export function collapseSongs(list: Song[], deleted: Deleted): { items: Song[]; deleted: Deleted } {
-  const out = new Map<string, Song>();
-  const gone: Deleted = { ...deleted };
-  for (const s of [...list].sort((a, b) => stamp(b) - stamp(a))) {
-    const key = s.sourceId != null ? `${s.source}:${s.sourceId}` : s.id;
-    const kept = out.get(key);
-    if (!kept) out.set(key, s);
-    else {
-      out.set(key, { ...kept, notes: { ...s.notes, ...kept.notes } });
-      gone[s.id] = Math.max(gone[s.id] ?? 0, stamp(s));
-    }
-  }
-  return { items: [...out.values()].sort((a, b) => b.addedAt - a.addedAt), deleted: gone };
-}
+/** The same vid-translate job: carry over the other copy's tags. */
+export const collapseNotebook = (list: NotebookEntry[], deleted: Deleted) =>
+  collapse(list, deleted, (e) => (e.sourceId ? `job:${e.sourceId}` : e.id), (kept, e) => ({ ...kept, tags: [...new Set([...kept.tags, ...e.tags])] }));
+
+/** The same word with the same example sentence. */
+export const collapseCards = (list: Card[], deleted: Deleted) =>
+  collapse(list, deleted, (c) => `${c.lang}|${c.lemma}|${c.sentence ?? ''}`);
+
+/** The same LRCLIB song: keep both copies' line notes, the newer one's where they clash. */
+export const collapseSongs = (list: Song[], deleted: Deleted) =>
+  collapse(list, deleted, (s) => (s.sourceId != null ? `${s.source}:${s.sourceId}` : s.id), (kept, s) => ({ ...kept, notes: { ...s.notes, ...kept.notes } }));
 
 export function songPath(s: Song): string {
   return `notes/歌詞/${fileName(`${s.artist} - ${s.title}`)} (${s.id.slice(0, 6)}).md`;
@@ -191,11 +180,11 @@ function explain(e: unknown): string {
   return e instanceof TypeError ? '連不上 GitHub（離線？）' : String((e as Error).message ?? e);
 }
 
-async function readRemote<T>(cfg: SyncConfig, commit: string, path: string): Promise<Remote<T>> {
+async function readRemote<T extends Stored>(cfg: SyncConfig, commit: string, path: string): Promise<Remote<T>> {
   try {
     const text: string = await gh(cfg, `/contents/${path}?ref=${commit}`, { raw: true });
     const data = JSON.parse(text);
-    return { version: 1, items: Array.isArray(data.items) ? data.items : [], deleted: data.deleted ?? {} };
+    return { version: 1, items: Array.isArray(data.items) ? data.items.map(upgrade) : [], deleted: data.deleted ?? {} };
   } catch (e) {
     if (e instanceof GitHubError && e.status === 404) return { version: 1, items: [], deleted: {} };
     throw e;
@@ -263,8 +252,8 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   withoutDirty(() => {
     saveNotebook(nb.items);
     saveCards(cards.items);
-    saveDeleted('notebook' as Kind, nb.deleted);
-    saveDeleted('cards' as Kind, cards.deleted);
+    saveDeleted('notebook', nb.deleted);
+    saveDeleted('cards', cards.deleted);
     writeSongs(songs.items);
     saveDeleted('songs', songs.deleted);
   });
