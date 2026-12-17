@@ -58,7 +58,7 @@ export default function Rules() {
         ) : (
           <>
             <h1>音變規則</h1>
-            <p className="lead">韓文「怎麼寫」和「怎麼唸」常常不同。下面的規則決定了實際發音；建議依「入門 → 進階 → 高階」的順序學。</p>
+            <p className="lead">{lang.name}「怎麼寫」和「怎麼唸」常常不同。下面的規則決定了實際發音；建議依「入門 → 進階 → 高階」的順序學。</p>
             <div className="cards">
               {lang.rules.map((r) => (
                 <Link key={r.id} to={`/${lang.code}/rules/${r.id}`} className="card">

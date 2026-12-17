@@ -986,9 +986,14 @@ describe('Japanese conjugation engine', () => {
     expect(guessClass('かえる')).toContain('ichidan');
     expect(guessClass('かえる')[0]).toBe('godan');
 
-    for (const r of ['かえる', 'はいる', 'しる', 'きる', 'はしる', 'いる']) {
+    for (const r of ['かえる', 'はいる', 'しる', 'はしる']) {
       expect(GODAN_RU.has(r)).toBe(true);
       expect(guessClass(r)[0], `${r} guess`).toBe('godan');
+    }
+    // いる (居る) and きる (着る) are the ichidan verbs learners mean; 要る／切る stay as the alternative.
+    for (const r of ['いる', 'きる']) {
+      expect(GODAN_RU.has(r)).toBe(true);
+      expect(guessClass(r), `${r} guess`).toEqual(['ichidan', 'godan']);
     }
 
     expect(guessClass('する')[0]).toBe('suru');

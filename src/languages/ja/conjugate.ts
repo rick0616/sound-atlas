@@ -431,6 +431,12 @@ export function conjugate(dict: string, cls: WordClass, form: FormId): string | 
 }
 
 /** 從字形猜類別，可能有多個（かえる：帰る godan／変える ichidan），最可能的在前。 */
+/**
+ * In GODAN_RU but the ichidan verb is the one learners mean far more often:
+ * いる (居る, to be) over 要る, きる (着る, to wear) over 切る.
+ */
+const ICHIDAN_FIRST: ReadonlySet<string> = new Set(['いる', 'きる']);
+
 export function guessClass(dict: string): WordClass[] {
   const w = dict.trim();
   if (!w || w.length < 2 || !HIRAGANA.test(w)) return [];
@@ -442,6 +448,7 @@ export function guessClass(dict: string): WordClass[] {
   if (NA_ADJ_VERB_END.has(w)) return ['na-adj', 'godan'];
 
   if (w.endsWith('る')) {
+    if (ICHIDAN_FIRST.has(w)) return ['ichidan', 'godan'];
     if (GODAN_RU.has(w)) return ['godan', 'ichidan'];
     if (I_OR_E_ROW.includes(w.slice(-2, -1))) return ['ichidan', 'godan'];
     return ['godan'];

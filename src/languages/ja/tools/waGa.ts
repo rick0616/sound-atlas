@@ -272,7 +272,7 @@ export const WA_GA_QUESTIONS: WaGaQuestion[] = [
     after: '来ましたよ。',
     gloss: '你看，電車來了。',
     reason: '看到「電車來了」的當下現場描述，不把電車當舊主題，主語用「が」。',
-    ko: '봐요, 지하철이 왔어요.',
+    ko: '봐요, 전철이 왔어요.',
     koMatch: true,
     koNote: '韓語看到車子進站等眼前情景同樣用主格 -이（지하철이 왔어요）。',
   },
