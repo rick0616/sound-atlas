@@ -87,7 +87,7 @@ function Start() {
         <li><b>Windows</b>：設定 → 時間與語言 → 語音，新增韓文語音。</li>
         <li>Chrome 通常自帶 Google 韓文語音；Safari 用系統語音。換完重新整理頁面。</li>
       </ul>
-      <p className="muted">專題裡的台語、中古漢語等讀音，系統沒有語音時會改用教育部台語音檔或 eSpeak-NG 模擬。</p>
+      <p className="muted">專題裡的中古漢語使用預錄 AI 人聲擬音（漢火擬音），台語優先用教育部辭典真人音檔；系統沒有語音或缺檔時再改用 eSpeak-NG 模擬。</p>
     </>
   );
 }

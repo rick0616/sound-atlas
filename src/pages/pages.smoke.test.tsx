@@ -150,6 +150,8 @@ describe('pages render without crashing', () => {
     const html = render('/ko/topics/sino-korean');
     expect(html).toContain('音標速查表');
     expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('AI 人聲擬音');
+    expect(html).toContain('漢火擬音');
     expect(html).toContain('教育部真人音檔');
     expect(html).toContain('粵語「學」hok6');
   });
@@ -157,6 +159,7 @@ describe('pages render without crashing', () => {
   it('kanji-on renders clickable Middle Chinese readings and collapsible guide', () => {
     const html = render('/ja/topics/kanji-on');
     expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('AI 人聲擬音');
     expect(html).toContain('展開音標表');
   });
 });
