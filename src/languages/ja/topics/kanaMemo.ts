@@ -89,7 +89,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '江',
     part: '右邊（工）',
-    note: '初期片假名原表ヤ行「エ」（取「江」訓讀 え）；後來ア行與ヤ行合并，沿用為ア行「エ」。',
+    note: '「江」訓讀 え（入り江）。平安初期 ア行 e 和 ヤ行 ye 還分開時，「江」用來寫 ye；兩音合併後成為現在的「エ」。',
   },
   { kana: 'お', script: 'hira', source: '於' },
   {
@@ -194,7 +194,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '千',
     part: '全字變形',
-    note: '取「千」訓讀（ち）全字，末筆左彎以區別於漢字「千」。',
+    note: '取「千」的訓讀 ち（千代 ちよ），字形就是「千」。',
   },
   {
     kana: 'つ',
@@ -258,7 +258,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '奴',
     part: '右邊（又）',
-    note: '取「奴」右旁「又」，末筆由捺改頓點以別於漢字「又」。',
+    note: '取「奴」右旁「又」。',
   },
   {
     kana: 'ね',
@@ -284,7 +284,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '八',
     part: '全字',
-    note: '取「八」（はち）首音，右筆頓收。',
+    note: '取「八」（はち）的第一個音。',
   },
   { kana: 'ひ', script: 'hira', source: '比' },
   { kana: 'ヒ', script: 'kata', source: '比', part: '右邊（匕）' },
@@ -301,7 +301,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '部',
     part: '右邊（阝）',
-    note: '取「部」右旁「阝」簡化；早期曾有「邊」或「皿」等說，現已否定。',
+    note: '取「部」右旁「阝」簡化，所以和平假名「へ」幾乎同形。',
   },
   { kana: 'ほ', script: 'hira', source: '保' },
   {
@@ -309,7 +309,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '保',
     part: '右下（木）',
-    note: '通說取「保」右下「木」（末四畫，台灣國字標準字體亦寫作兩點）；古訓點另曾有源自「甫」之異體，學界亦有不同說法。',
+    note: '通說取「保」右下的「木」；另有其他說法。',
     hasAltTheory: true,
   },
 
@@ -380,7 +380,7 @@ export const ORIGINS: KanaOrigin[] = [
     kana: 'れ',
     script: 'hira',
     source: '礼',
-    note: '「禮」的古略體草書化（同源結構也見於 わ、ね 等字）。',
+    note: '「礼」是「禮」的古略體，れ 是它的草書。',
   },
   {
     kana: 'レ',
@@ -399,7 +399,7 @@ export const ORIGINS: KanaOrigin[] = [
     script: 'kata',
     source: '和',
     part: '右邊（口）省底橫',
-    note: '通說取「和」右旁「口」草體省去底橫；另有源自表示「輪（わ）」之圓圈符號「○」分兩筆寫成之說。',
+    note: '通說取「和」右旁「口」省去底橫；另有其他說法。',
     hasAltTheory: true,
   },
   {
@@ -524,7 +524,7 @@ export const PAIRS: ConfusablePair[] = [
     id: 'ko-yu',
     script: 'kata',
     kana: ['コ', 'ユ'],
-    tip: '看底橫有沒有往右伸出頭：「コ」只向右折下來封齊底橫（2 畫，來自「己」）；「ユ」的底橫在右邊大幅往兩側延伸突出（來自「由」末兩畫），像往右伸出的橫槓。',
+    tip: '看底橫有沒有伸出頭：「コ」（己）的底橫剛好接到右邊的豎，開口朝左；「ユ」（由）上面短、底橫長，往右突出到豎的外面。',
     words: [
       w('コーヒー', '咖啡'),
       w('ユーロ', '歐元'),
@@ -646,7 +646,7 @@ export const PAIRS: ConfusablePair[] = [
     id: 'a-o',
     script: 'hira',
     kana: ['あ', 'お'],
-    tip: '「あ」（安）是先橫豎再繞「の」字形大圈，結尾不另加點；「お」（於）的豎畫往下繞圈後不斷筆直接橫跨，右上方還有一點。',
+    tip: '看右上有沒有一點：「お」（於）是一橫、一豎往下繞一個圈，右上多一點；「あ」（安）沒有點，中間那一筆是斜的，下面繞成一個大圈。',
     words: [
       w('あき', '秋天'),
       w('おと', '聲音'),

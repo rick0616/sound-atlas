@@ -179,16 +179,17 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
                   gap: '0.3rem',
                   marginTop: '0.45rem',
                 }}
               >
-                <span className="hj" style={{ fontSize: '1.15rem', fontWeight: 600 }}>
+                <span className="hj" style={{ fontSize: '1.15rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
                   {pair.sameSource
                     ? pair.hira.source
                     : `${pair.hira.source}／${pair.kata.source}`}
                 </span>
-                <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center', whiteSpace: 'nowrap' }}>
                   {hasAlt ? (
                     <span className="badge" title="此字源學界另有不同說法，見下方詳解" style={{ marginLeft: 0 }}>
                       異說

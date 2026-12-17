@@ -236,7 +236,7 @@ export const CONTRASTS: SoundContrast[] = [
     ],
     ko: [
       { text: '제로', gloss: 'zero，韓語以 ㅈ 轉寫 z' },
-      { text: '주스', gloss: 'juice，同樣用 ㅈ' },
+      { text: '지그재그', gloss: 'zigzag，z 同樣寫成 ㅈ' },
     ],
   },
   {
@@ -437,7 +437,7 @@ export const CONTRASTS: SoundContrast[] = [
     title: '慶尚道方言保留高低音調（和日語一樣用高低辨義）',
     body: '南韓標準語雖無字詞聲調，但慶尚道（釜山、大邱等）與江原道嶺東方言承襲中世韓語的高低音調，拼寫相同的詞靠音高分意思，這點和日語的高低音調系統相通。詳見韓文方言專題。',
     ko: [
-      { text: '이의 이승', gloss: '2的2次方／e的2次方，慶尚道靠高低區分' },
+      { text: '이의 이승', gloss: '2的2次方、2的e次方、e的2次方⋯，慶尚道靠高低區分' },
       { text: '가가 가가', gloss: '那孩子是那孩子嗎，慶尚方言' },
     ],
     ja: [
@@ -692,7 +692,7 @@ export const INITIAL_HINTS: InitialHint[] = [
     id: 'bp-to-h',
     koInitial: 'ㅂ／ㅍ',
     jaRow: 'は・ば行',
-    note: '古代日語 は行原本唸雙唇塞音 [p]，所以中文與韓文的 ㅂ／ㅍ（幫滂並非敷奉母）對應日語 は行（或濁音 ば行）。',
+    note: '古代日語 は行原本唸雙唇塞音 [p]，所以中古漢語的唇音（韓語讀 ㅂ／ㅍ）借進日語都落在 は行（或濁音 ば行）。',
     examples: [
       { hanja: '法', ko: '법', ja: 'ほう' },
       { hanja: '發', jaKanji: '発', ko: '발', ja: 'はつ' },
@@ -719,8 +719,8 @@ export const INITIAL_HINTS: InitialHint[] = [
   {
     id: 'ny-to-jn',
     koInitial: 'ㅇ（中古日母 ny-）',
-    jaRow: 'じ／に行',
-    note: '中古日母在韓語經 ㅿ 脫落成零聲母 ㅇ（與日母讀音幾乎已無鼻音），日語則依時代保留為吳音 な／に行 或漢音 ざ行（に／じ）。',
+    jaRow: 'な行（吳音）／ざ行（漢音）',
+    note: '中古日母在韓語經 ㅿ 脫落成零聲母 ㅇ，日語則依借入時代分成吳音 な行（にん、にち）與漢音 ざ行（じん、じつ）兩層。',
     examples: [
       { hanja: '人', ko: '인', ja: 'じん' },
       { hanja: '日', ko: '일', ja: 'にち' },

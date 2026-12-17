@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 15,
+    date: '2026-12-18 00:55',
+    title: '假名字源、三種文字分工、日韓文法與發音比較',
+    items: [
+      { text: '日文專題〈假名怎麼記〉：46 組平片假名的字源（安→あ、阿→ア），標出同源／異源，15 組易混淆字形（シ／ツ、ソ／ン…）與 5 步學習順序。', to: '/ja/topics/kana-memo' },
+      { text: '日文專題〈平假名・片假名・漢字的使用時機〉：一句話看三種文字分工，22 條選字時機、日本國字（働、峠、込）與和製漢語附韓語對照。', to: '/ja/topics/scripts' },
+      { text: '新共用專題〈日韓文法比較〉：32 組，分可以直接套用、形似但會套錯、各自獨有，每組連到兩邊的文法點。', to: '/ja/topics/grammar-compare' },
+      { text: '新共用專題〈日韓發音比較〉：24 個發音對照點（促音 vs 緊音化、清濁 vs 平激緊…），加上韓文收音 → 日文音讀的對應表（ㄱ↔く・き、ㄹ↔つ・ち、ㅂ↔う）與猜讀練習。', to: '/ko/topics/sound-compare' },
+    ],
+  },
+  {
     id: 14,
     date: '2026-12-18 00:34',
     title: '日文單字卡、漢字音清單',

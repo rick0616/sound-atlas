@@ -44,4 +44,4 @@
 | [AG-11](AG-11-grammar-compare.md) | 共用專題：日韓文法比較 | `shared/grammarCompare*`、`ja/index.ts`、`ko/index.ts` | 無 |
 | [AG-12](AG-12-sound-compare.md) | 共用專題：日韓發音比較與漢字音對應 | `shared/soundCompare*`、`ja/index.ts`、`ko/index.ts` | 無 |
 
-AG-1～8 已完成。AG-9～12 可以同時開工；彼此只會在 `ja/index.ts`（AG-11、12 還有 `ko/index.ts`）的 `articles` 陣列碰到，合併時由 Claude 處理衝突（或依序疊分支：AG-10 建在 AG-9 上，依此類推）。
+AG-1～12 已完成。AG-9～12 當時可以同時開工；彼此只會在 `ja/index.ts`（AG-11、12 還有 `ko/index.ts`）的 `articles` 陣列碰到，合併時由 Claude 處理衝突（或依序疊分支：AG-10 建在 AG-9 上，依此類推）。
