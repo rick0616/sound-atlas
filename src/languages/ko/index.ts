@@ -17,6 +17,7 @@ import Dialects from './topics/DialectsTopic';
 import Idioms from '../shared/IdiomsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
 import GrammarCompare from '../shared/GrammarCompareTopic';
+import SoundCompare from '../shared/SoundCompareTopic';
 import { koreanDictionary, loadHanja } from './dictionary';
 
 const enc = encodeURIComponent;
@@ -119,6 +120,13 @@ export const korean: LanguageModule = {
       native: '문법 비교 · 文法比較',
       summary: '收錄 32 組日韓文法結構總覽：可以直接套用（SOV 語序、後置助詞、〜たい／-고 싶다、〜てもいい／-아도 되다）、形似但會套錯（は／が、〜ている、に、で、から、條件四分）、日文獨有（謙讓語、授受三分、な形容詞、自他動詞）與韓文獨有（多層語體、-(으)시-、陰陽母音縮約、不規則活用），每筆直連兩邊文法點。',
       Component: GrammarCompare,
+    },
+    {
+      id: 'sound-compare',
+      title: '日韓發音比較',
+      native: '발음 비교 · 発音比較',
+      summary: '24 個日韓發音系統對照（可以通用、只有日文要注意、只有韓文要注意、方言例外）與 56 個漢字音收音對應（ㄱ↔く・き、ㄹ↔つ・ち、ㅂ↔う、ㅇ↔う・い、ㄴ／ㅁ↔ん），附四選一猜音讀練習。',
+      Component: SoundCompare,
     },
   ],
   externalLinks: (text) => [
