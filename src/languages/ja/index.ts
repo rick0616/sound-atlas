@@ -7,6 +7,7 @@ import type { LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
+import Keigo from './topics/KeigoTopic';
 import { LETTER_GROUPS, examplesForLetter } from './letters';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import { VOCAB_JA } from './vocab';
@@ -70,6 +71,13 @@ export const japanese: LanguageModule = {
       native: '方言・〜弁',
       summary: '可點擊的九區互動地圖：北海道到沖繩的音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。',
       Component: Dialects,
+    },
+    {
+      id: 'keigo',
+      title: '敬語：尊敬語・謙讓語・丁寧語',
+      native: '敬語',
+      summary: '對照韓文〈半語與敬語〉：拆解尊敬語、謙讓語、丁寧語與美化語，整理特殊敬語動詞、一般公式、同句四級對照、內外（ウチ・ソト）情境判斷器與常見錯誤。',
+      Component: Keigo,
     },
     {
       id: 'onomatopoeia',
