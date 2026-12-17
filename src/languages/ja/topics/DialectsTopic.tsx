@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { SpeakButton } from '../../../components/Speak';
+import { Chip, SentenceRow, SpokenLine } from '../../../components/TopicKit';
 import {
   EAST_WEST,
   JA_DIALECT_REGIONS,
@@ -64,15 +64,7 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
           <div className="dialect-detail">
             <div className="chips">
               {JA_DIALECT_REGIONS.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`chip ${r.id === region.id ? 'on' : ''}`}
-                  onClick={() => setRegionId(r.id)}
-                >
-                  <b>{r.short}</b>
-                  <small>{r.cities.split('・')[0]}</small>
-                </button>
+                <Chip key={r.id} on={r.id === region.id} onClick={() => setRegionId(r.id)} label={r.short} sub={r.cities.split('・')[0]} />
               ))}
             </div>
 
@@ -103,15 +95,11 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
             <h4 style={{ marginBottom: 0 }}>代表句</h4>
             <ul className="sentences filler-examples">
               {region.examples.map((ex) => (
-                <li key={ex.dialect}>
-                  <SpeakButton text={ex.dialect} lang={lang.ttsLang} />
-                  <div>
-                    <div lang={lang.code} className="sentence">{ex.dialect}</div>
-                    <div className="dialect-std" lang={lang.code}>共通語：{ex.standard}</div>
-                    <div className="muted">{ex.gloss}</div>
-                    {ex.note ? <div className="muted small">{ex.note}</div> : null}
-                  </div>
-                </li>
+                <SentenceRow key={ex.dialect} lang={lang} text={ex.dialect}>
+                  <div className="dialect-std" lang={lang.code}>共通語：{ex.standard}</div>
+                  <div className="muted">{ex.gloss}</div>
+                  {ex.note ? <div className="muted small">{ex.note}</div> : null}
+                </SentenceRow>
               ))}
             </ul>
 
@@ -242,13 +230,7 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
                 <td>{ff.standardSense}</td>
                 <td>{ff.dialectSense}</td>
                 <td>
-                  <div className="row" style={{ alignItems: 'flex-start' }}>
-                    <SpeakButton text={ff.example} lang={lang.ttsLang} />
-                    <div>
-                      <div lang={lang.code}>{ff.example}</div>
-                      <div className="muted small">{ff.gloss}</div>
-                    </div>
-                  </div>
+                  <SpokenLine lang={lang} text={ff.example} gloss={ff.gloss} />
                 </td>
               </tr>
             ))}
