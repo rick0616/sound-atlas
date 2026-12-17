@@ -60,7 +60,7 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
         <div className="card">
           <div className="card-title">對外人提到自己部長：日語降格 vs 韓語照尊</div>
           <p>
-            日語把自家部長劃為「內（己方）」，對客戶不能用尊敬語、不加さん；現代韓語職場則不用舊式壓尊法（압존법），照樣加 -님 與 -(으)시-：
+            日語把自家部長劃為「內（己方）」，對客戶不能用尊敬語、不加さん；現代韓語職場則不用舊式壓尊法（압존법），一般照樣加 -님 與 -(으)시-：
           </p>
           <ul className="sentences filler-examples">
             <SentenceRow lang={lang} text="部長の田中はただいま席を外しております。" gloss="日：我們部長田中現在不在位子上。（不加尊敬語）">
@@ -268,7 +268,7 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
       <h2>一般敬語公式</h2>
       <p>
         沒有特殊替換詞的動詞，就依詞類（和語動詞 vs 漢語「名詞＋する」）套用下面五條規則。對比韓語幾乎全靠一個詞尾{' '}
-        {ko ? <Link to="/ko/grammar/honorific-seyo">-(으)시-</Link> : '-(으)시-'} 處理，日語則把尊敬和謙讓分成兩套前綴框。
+        {ko ? <Link to="/ko/grammar/honorific-seyo">-(으)시-</Link> : '-(으)시-'} 處理，日語則把尊敬和謙讓分成兩套公式。
       </p>
       <div className="pitfall-list">
         {KEIGO_FORMULAS.map((f) => (
@@ -368,7 +368,7 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
           <Link to="/ko/topics/speech-levels">韓文：半語與敬語使用時機</Link>：對照韓語四種語體、말 놓기 換半語時機，以及「咖啡出來了」的物件敬語地雷
         </li>
         <li>
-          <Link to={`/${lang.code}/topics/dialects`}>日本方言</Link>：關西方言「おる」只是普通形「いる」，不是謙讓語
+          <Link to={`/${lang.code}/topics/dialects`}>日本方言</Link>：西日本方言的「おる」只是普通形「いる」，不是謙讓語
         </li>
         <li>
           <Link to={`/${lang.code}/topics/kanji-on`}>漢字音讀：吳音・漢音・唐音</Link>：看「ご＋漢語」敬語詞的讀音來源
