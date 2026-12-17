@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
+import { Pitch } from '../../../components/Pitch';
 import { Chip, SentenceRow, SpokenLine } from '../../../components/TopicKit';
 import {
   EAST_WEST,
@@ -13,21 +14,6 @@ import {
   type JaDialectRegionId,
 } from './dialects';
 import JapanDialectMap from './JapanDialectMap';
-
-/** Mora-by-mora pitch: high morae sit higher, the particle が is greyed out. */
-function Pitch({ kana, pattern }: { kana: string; pattern: string }) {
-  const morae = [...kana, 'が'];
-  return (
-    <span className="pitch" aria-label={pattern}>
-      {morae.map((m, i) => (
-        <span key={i} className={`${pattern[i] === 'H' ? 'p-hi' : 'p-lo'}${i === morae.length - 1 ? ' p-particle' : ''}`}>
-          {m}
-        </span>
-      ))}
-      <small className="muted mono">{pattern}</small>
-    </span>
-  );
-}
 
 export default function JaDialects({ lang }: { lang: LanguageModule }) {
   const [regionId, setRegionId] = useState<JaDialectRegionId>('kansai');

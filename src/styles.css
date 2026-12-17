@@ -699,3 +699,11 @@ tr.row-on td { background: var(--accent-soft); }
   .top { flex-wrap: wrap; gap: 0.5rem 0.8rem; padding: 0.6rem 1rem; }
   .langs { flex-wrap: wrap; order: 3; flex-basis: 100%; }
 }
+
+/* ---------- pitch accent (lookup, drawer, rules) */
+.pitch-table td { vertical-align: middle; }
+.pitch-table td .pitch { padding: 0.35em 0 0.15em; }
+.pitch-section { margin: 1rem 0; }
+.pitch-section .callout { margin: 0.4rem 0; }
+.pitch-brief { margin: 0.6rem 0; display: grid; gap: 0.15rem; }
+.pitch-brief .pitch { font-size: 1rem; padding: 0.3em 0 0.1em; margin: 0 0.3rem; }

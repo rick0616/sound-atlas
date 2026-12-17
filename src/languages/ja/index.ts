@@ -1,7 +1,8 @@
 /**
- * Japanese module (preview). The analyser (pronounce.ts) reads kana only;
- * see docs/japanese-plan.md for what is still to come (pitch accent,
- * tokenizer and dictionary, lyrics, cards).
+ * Japanese module. The analyser (pronounce.ts) reads kana only; pitch accent
+ * (accent.ts) comes from UniDic and also finds words by their written form.
+ * See docs/japanese-plan.md for what is still to come (tokenizer and
+ * dictionary, lyrics, cards).
  */
 import type { LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
@@ -16,6 +17,7 @@ import FalseFriends from '../shared/FalseFriendsTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
+import { pitchJapanese } from './accent';
 import { RULES_JA } from './rules';
 import { GRAMMAR_JA } from './grammar';
 import ConjugationTool from './tools/ConjugationTool';
@@ -29,13 +31,14 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'ready',
-  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、漢字音讀、方言等專題。歌詞、單字卡與音調規劃中。',
+  tagline: '假名與例字、發音查詢（長音、促音、ん 的同化、母音無聲化）與單詞的東京式音調、N5～N3 文法與活用表（附韓語對照）、用中文猜音讀，以及敬語、擬聲擬態語、口語填充詞、外來語、日韓同形異義詞、漢字音讀、方言等專題。歌詞與單字卡規劃中。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
   analyze: analyzeJapanese,
-  lookupSamples: ['がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
-  lookupPlaceholder: '輸入假名，例如 とうきょう、わたしは がくせいです（漢字請改輸入讀音）',
+  pitch: pitchJapanese,
+  lookupSamples: ['はし', 'がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
+  lookupPlaceholder: '輸入假名，例如 とうきょう、はし、わたしは がくせいです（漢字只查得到單詞的音調）',
   rules: RULES_JA,
   grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,

@@ -96,6 +96,8 @@ export interface Rule {
   /** True when the analyser applies this rule automatically. */
   automatic: boolean;
   related?: string[];
+  /** Extra illustration shown under the body (e.g. pitch drawings). */
+  Component?: ComponentType<{ lang: LanguageModule }>;
 }
 
 export interface GrammarForm {
@@ -262,6 +264,29 @@ export interface DictEntry {
   warnings: string[];
 }
 
+/**
+ * Pitch accent of one dictionary word (Japanese 箸 はし [1]). `patterns` has one
+ * H/L per mora of `reading` plus one for a following particle (箸が HLL).
+ */
+export interface PitchCandidate {
+  /** Most common spelling, e.g. 箸. */
+  written: string;
+  /** All spellings, most common first. */
+  spellings: string[];
+  /** Reading in the language's phonetic script (hiragana). */
+  reading: string;
+  /** `reading` split into morae (きょ・う). */
+  morae: string[];
+  /** Accent numbers, most common first: the mora after which the pitch falls, 0 = no fall. */
+  accents: number[];
+  /** H/L per mora + particle, one per accent. */
+  patterns: string[];
+  /** 平板 / 頭高 / 中高 / 尾高, one per accent. */
+  types: string[];
+  /** Part of speech in Chinese (名詞, 動詞, な形容詞…). */
+  pos?: string;
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -294,4 +319,6 @@ export interface LanguageModule {
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */
   loadExplainData?: () => Promise<void>;
+  /** Pitch accent of a single word (kana or written form); loads its data lazily. */
+  pitch?: (text: string) => Promise<PitchCandidate[]>;
 }

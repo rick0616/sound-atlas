@@ -3,6 +3,8 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { AnalysisView, ExternalLinks } from '../components/AnalysisView';
 import { WordChip } from '../components/WordChip';
 import { DictionaryPanel } from '../components/DictionaryPanel';
+import { PitchSection } from '../components/Pitch';
+import { isSingleWord } from '../components/WordPanel';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
@@ -70,6 +72,7 @@ export default function Lookup() {
       {analysis ? (
         <>
           <AnalysisView lang={lang} analysis={analysis} />
+          {lang.pitch && isSingleWord(q) ? <PitchSection lang={lang} text={q.trim()} /> : null}
           {lang.dictionary && q.trim() && !/\s/.test(q.trim()) ? (
             <DictionaryPanel
               lang={lang}

@@ -31,6 +31,7 @@ export default function Rules() {
             <p className="lead">{rule.summary}</p>
             {!rule.automatic ? <p className="banner">這條是教學用說明，引擎不會自動套用（輸出以標準發音為準）。</p> : null}
             {rule.body.map((p, k) => <p key={k}>{p}</p>)}
+            {rule.Component ? <rule.Component lang={lang} /> : null}
             {rule.table ? (
               <table>
                 <thead><tr>{rule.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
