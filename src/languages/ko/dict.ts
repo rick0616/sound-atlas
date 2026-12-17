@@ -13,7 +13,7 @@ import { WORDS } from './words';
 export type Pos = 'n' | 'pron' | 'adv' | 'det' | 'intj' | 'v' | 'a';
 export type Irregular = 'b' | 'd' | 's' | 'r' | 'h';
 
-export interface DictEntry {
+export interface DictWord {
   lemma: string;
   gloss: string;
   pos: Pos;
@@ -566,7 +566,7 @@ const RAW = `
 머리카락|頭髮|n
 `;
 
-function parse(raw: string): DictEntry[] {
+function parse(raw: string): DictWord[] {
   return raw
     .trim()
     .split('\n')
@@ -576,14 +576,14 @@ function parse(raw: string): DictEntry[] {
     });
 }
 
-export const LYRIC_DICT: DictEntry[] = parse(RAW);
+export const LYRIC_DICT: DictWord[] = parse(RAW);
 
 /** Irregular stems among words.ts verbs (everything else there is regular). */
 const WORD_IRREGULAR: Record<string, Irregular> = { 춥다: 'b' };
 const ADJECTIVES = new Set(['깨끗하다', '넓다', '늦다', '따뜻하다', '똑똑하다', '많다', '맛있다', '밝다', '싫다', '싸다', '예쁘다', '없다', '젊다', '좋다', '짜다', '짧다', '춥다', '크다']);
 
 /** words.ts entries folded in, so the two lists never disagree. */
-function fromWords(): DictEntry[] {
+function fromWords(): DictWord[] {
   return WORDS.filter((w) => !w.text.includes(' ') && !w.text.endsWith('니다')).map((w) => {
     if (w.text.length > 1 && w.text.endsWith('다') && w.text !== '바다') {
       const irr = WORD_IRREGULAR[w.text];
@@ -593,9 +593,9 @@ function fromWords(): DictEntry[] {
   });
 }
 
-export const DICT: DictEntry[] = (() => {
+export const DICT: DictWord[] = (() => {
   const seen = new Set<string>();
-  const out: DictEntry[] = [];
+  const out: DictWord[] = [];
   for (const e of [...LYRIC_DICT, ...fromWords()]) {
     const key = `${e.lemma}|${e.pos === 'v' || e.pos === 'a' ? 'verb' : 'other'}`;
     if (seen.has(key)) continue;

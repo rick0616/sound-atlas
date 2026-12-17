@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
 import { addCard, useCards } from '../core/cards';
+import { dictionaryForm } from '../core/explain';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
@@ -18,8 +19,9 @@ export const useWordPanel = () => useContext(Ctx);
 
 function QuickAdd({ lang, word }: Open) {
   // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
-  const x = lang.explain?.(word.text)[0];
-  const lemma = x && x.confidence === 'dict' && !x.segments ? x.lemma : word.text;
+  const readings = lang.explain?.(word.text) ?? [];
+  const x = readings[0];
+  const lemma = dictionaryForm(readings) ?? word.text;
   const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
   if (!lang.dictionary) return null;
   if (saved) return <span className="muted small">已在單字卡 ✓</span>;

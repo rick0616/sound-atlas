@@ -9,7 +9,7 @@
  */
 import type { GrammarHit, MorphPart, WordExplanation } from '../../core/types';
 import { compose, decompose, isSyllable, type Syllable } from './hangul';
-import { DICT, POS_LABEL, type DictEntry, type Irregular } from './dict';
+import { DICT, POS_LABEL, type DictWord, type Irregular } from './dict';
 import { lemmaCandidates } from './lemma';
 
 // ---------------------------------------------------------------- syllables
@@ -182,9 +182,9 @@ const ENDINGS: Ending[] = [
   },
 ];
 
-const behavesAsVerb = (e: DictEntry) => e.pos === 'v' || e.lemma.endsWith('있다') || e.lemma.endsWith('없다');
+const behavesAsVerb = (e: DictWord) => e.pos === 'v' || e.lemma.endsWith('있다') || e.lemma.endsWith('없다');
 
-interface VerbHit { entry: DictEntry; ending: Ending }
+interface VerbHit { entry: DictWord; ending: Ending }
 
 let surfaceIndex: Map<string, VerbHit[]> | null = null;
 
@@ -207,7 +207,7 @@ function verbIndex(): Map<string, VerbHit[]> {
     }
   }
   // 말다 "don't" is mostly seen in its colloquial forms: 하지 마, 가지 마요
-  const malda: DictEntry = { lemma: '말다', gloss: '不要（-지 말다）', pos: 'v' };
+  const malda: DictWord = { lemma: '말다', gloss: '不要（-지 말다）', pos: 'v' };
   for (const [surface, form, label] of [['마', '-아', '半語命令（말아 的口語）'], ['마요', '-아요', '禮貌命令'], ['말아', '-아', '半語命令'], ['말아요', '-아요', '禮貌命令'], ['마세요', '-(으)세요', '請不要…']]) {
     map.set(surface, [...(map.get(surface) ?? []), { entry: malda, ending: { form, label, build: () => surface } }]);
   }
@@ -323,13 +323,13 @@ const particlePart = ({ written, p }: { written: string; p: Particle }): MorphPa
   text: written, role: 'particle', label: `${p.form}：${p.label}`, ...(p.grammarId ? { grammarId: p.grammarId } : {}),
 });
 
-const NON_VERB = new Map<string, DictEntry[]>();
+const NON_VERB = new Map<string, DictWord[]>();
 for (const e of DICT) {
   if (e.pos === 'v' || e.pos === 'a') continue;
   NON_VERB.set(e.lemma, [...(NON_VERB.get(e.lemma) ?? []), e]);
 }
 
-const nounExplanation = (surface: string, e: DictEntry, extra: MorphPart[] = []): WordExplanation => ({
+const nounExplanation = (surface: string, e: DictWord, extra: MorphPart[] = []): WordExplanation => ({
   surface, lemma: e.lemma, gloss: e.gloss, pos: POS_LABEL[e.pos],
   parts: [{ text: e.lemma, role: 'stem', label: e.gloss }, ...extra], confidence: 'dict',
 });

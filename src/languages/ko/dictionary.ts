@@ -4,8 +4,10 @@
  * related words from English Wiktionary (fetched live).
  */
 import type { CharGloss, DictEntry, RelatedGroup, WordEntry } from '../../core/types';
+import { dictionaryForm } from '../../core/explain';
 import { existingTitles, fetchSection, langName, parseSection, type WiktParsed } from '../../core/wiktionary';
 import { cleanWord, lemmaCandidates } from './lemma';
+import { explainKorean } from './morph';
 import { WORDS } from './words';
 
 export interface HanjaData {
@@ -80,7 +82,9 @@ const known = new Map(WORDS.map((w) => [w.text, w.gloss]));
 export async function koreanDictionary(query: string, lemma?: string): Promise<DictEntry> {
   const warnings: string[] = [];
   const word = cleanWord(query);
-  const cands = lemma ? [lemma, ...lemmaCandidates(word).filter((c) => c !== lemma)] : lemmaCandidates(word);
+  // Same dictionary form as the word drawer and word cards; lemma.ts guesses are only the fallback and the alternatives.
+  const best = lemma ?? dictionaryForm(explainKorean(word));
+  const cands = [...new Set([...(best ? [best] : []), ...lemmaCandidates(word)])];
 
   const [hanjaRes, wikiRes] = await Promise.allSettled([loadHanja(), existingTitles(cands)]);
   const hanja = hanjaRes.status === 'fulfilled' ? hanjaRes.value : null;
@@ -89,7 +93,7 @@ export async function koreanDictionary(query: string, lemma?: string): Promise<D
   if (wikiRes.status === 'rejected') warnings.push('連不上 Wiktionary，外來語來源與英文釋義暫時無法顯示。');
 
   const exists = (c: string) => onWiki.has(c) || known.has(c) || !!(hanja && hanja.words.has(c));
-  const chosen = lemma ?? cands.find(exists) ?? cands[0] ?? word;
+  const chosen = best ?? cands.find(exists) ?? cands[0] ?? word;
   const alternatives = cands.filter((c) => c !== chosen && exists(c)).slice(0, 6);
 
   let wiki: WiktParsed | null = null;
