@@ -282,4 +282,6 @@ export interface LanguageModule {
   externalLinks(text: string): ExternalLink[];
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
+  /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */
+  loadExplainData?: () => Promise<void>;
 }

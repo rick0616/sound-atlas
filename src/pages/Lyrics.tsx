@@ -187,6 +187,13 @@ function SongView({ lang, initial, onChange }: { lang: LanguageModule; initial: 
   const [song, setSong] = useState(initial);
   const [view, setView] = useState<View>(loadView);
   const [openLine, setOpenLine] = useState<number | null>(null);
+  // Extra explainer data (the 漢字 word list) arrives asynchronously; re-explain once it is in.
+  const [dataVersion, setDataVersion] = useState(0);
+  useEffect(() => {
+    let live = true;
+    lang.loadExplainData?.().then(() => live && setDataVersion((v) => v + 1)).catch(() => {});
+    return () => { live = false; };
+  }, [lang]);
   const lines = useMemo(() => parseLyrics(song.lyrics), [song.lyrics]);
   const source = `${song.artist} – ${song.title}`;
   const explainCache = useMemo(() => {
@@ -195,7 +202,7 @@ function SongView({ lang, initial, onChange }: { lang: LanguageModule; initial: 
       if (!cache.has(w)) cache.set(w, lang.explain?.(w)[0]);
       return cache.get(w);
     };
-  }, [lang]);
+  }, [lang, dataVersion]); // dataVersion: re-explain once the 漢字 list has loaded
 
   const toggle = (k: keyof View) => {
     const next = { ...view, [k]: !view[k] };
@@ -228,7 +235,7 @@ function SongView({ lang, initial, onChange }: { lang: LanguageModule; initial: 
       if (l.kind !== 'line') continue;
       for (const tok of l.text.split(/\s+/)) {
         const w = core(tok);
-        if (hasHangul(w) && !explainCache(w)) set.add(w);
+        if (hasHangul(w) && !explainCache(w)?.gloss) set.add(w);
       }
     }
     return [...set];
@@ -333,12 +340,12 @@ function LyricRow(props: {
               return (
                 <button
                   key={k}
-                  className={`lyric-word${x ? '' : ' unknown'}`}
+                  className={`lyric-word${x?.gloss ? '' : ' unknown'}`}
                   onClick={() => show(lang, { text: w, gloss: x?.gloss ?? '', context: text, source })}
-                  title={x ? `${x.lemma}：${x.gloss ?? ''}` : '點一下：播放＋發音分析'}
+                  title={x ? `${x.lemma}：${x.gloss ?? '字典未收錄（原形是推測的）'}` : '點一下：播放＋發音分析'}
                 >
                   <span className="w">{tok}</span>
-                  {view.gloss ? <small className="g">{short(x?.gloss) ?? '\u00a0'}</small> : null}
+                  {view.gloss ? <small className="g">{short(x?.gloss) ?? (x ? `${x.lemma}?` : '\u00a0')}</small> : null}
                 </button>
               );
             })}

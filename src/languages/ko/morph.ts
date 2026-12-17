@@ -10,6 +10,7 @@
 import type { GrammarHit, MorphPart, WordExplanation } from '../../core/types';
 import { compose, decompose, isSyllable, type Syllable } from './hangul';
 import { DICT, POS_LABEL, type DictEntry, type Irregular } from './dict';
+import { lemmaCandidates } from './lemma';
 
 // ---------------------------------------------------------------- syllables
 
@@ -286,6 +287,7 @@ const PARTICLES: Particle[] = [
   inv('하고', '和'),
   inv('만큼', '像…那樣'),
   inv('대로', '按照'),
+  inv('들', '們（複數）'),
   inv('서', '在；從（에서 的縮略）'),
   inv('엔', '在…（에는 的縮略）'),
 ];
@@ -387,6 +389,53 @@ function clean(word: string): string {
   return s.slice(a, b);
 }
 
+let hanjaOf: ((word: string) => string | undefined) | null = null;
+
+/**
+ * Plug in the Sino-Korean word list (loaded asynchronously). Nouns missing
+ * from dict.ts are then shown with their 漢字, which a Chinese reader
+ * understands directly: 배경 → 背景, 우주 → 宇宙.
+ */
+export function setHanjaLookup(fn: ((word: string) => string | undefined) | null) {
+  hanjaOf = fn;
+}
+
+const hanjaNoun = (word: string) => (word.length >= 2 ? hanjaOf?.(word) : undefined);
+
+function hanjaExplanation(surface: string, base: string, hanja: string, extra: MorphPart[] = []): WordExplanation {
+  return {
+    surface, lemma: base, gloss: hanja, pos: '漢字詞', confidence: 'dict',
+    parts: [{ text: base, role: 'stem', label: `漢字 ${hanja}` }, ...extra],
+  };
+}
+
+const IRREGULARS: (Irregular | undefined)[] = [undefined, 'b', 'd', 's', 'r', 'h'];
+
+/** A verb/adjective missing from the dictionary: find the stem + ending that produce `word` (사라지는 → 사라지다 + -는). */
+function guessVerb(word: string): WordExplanation | undefined {
+  // Prefer stems spelled out unchanged in the word (놀지 → 놀다 + -지, not 노다 + -(으)ㄹ지).
+  const cands = lemmaCandidates(word);
+  const ordered = [...cands.filter((l) => word.startsWith(l.slice(0, -1))), ...cands.filter((l) => !word.startsWith(l.slice(0, -1)))];
+  for (const lemma of ordered) {
+    if (!lemma.endsWith('다') || lemma.length < 2 || lemma === word) continue;
+    const stem = lemma.slice(0, -1);
+    for (const irr of IRREGULARS) {
+      for (const ending of ENDINGS) {
+        let built: string;
+        try {
+          built = ending.build(stem, irr);
+        } catch {
+          continue;
+        }
+        if (built !== word || ending.form === '-다') continue;
+        const x = verbExplanation(word, { entry: { lemma, gloss: '', pos: 'v', ...(irr ? { irr } : {}) }, ending });
+        return { ...x, gloss: undefined, pos: '動詞／形容詞？', confidence: 'guess', parts: [{ ...x.parts[0], label: '字典未收錄' }, ...x.parts.slice(1)] };
+      }
+    }
+  }
+  return undefined;
+}
+
 function explainOne(word: string, allowGuess: boolean): WordExplanation[] {
   const out: WordExplanation[] = [];
   const con = CONTRACTIONS[word];
@@ -413,6 +462,18 @@ function explainOne(word: string, allowGuess: boolean): WordExplanation[] {
     }
   }
 
+  // Sino-Korean nouns outside dict.ts, read through their 漢字: 배경 → 背景, 배경을 → 背景 + 을
+  if (!out.length) {
+    const h = hanjaNoun(word);
+    if (h) out.push(hanjaExplanation(word, word, h));
+    else {
+      for (const s of stripParticles(word)) {
+        const hb = hanjaNoun(s.base);
+        if (hb) out.push(hanjaExplanation(word, s.base, hb, s.particles.map(particlePart)));
+      }
+    }
+  }
+
   // X하다 verbs not in the dictionary: 고백했어 → 고백하다
   hadaForms ??= HADA_FORMS();
   for (const f of hadaForms) {
@@ -423,16 +484,23 @@ function explainOne(word: string, allowGuess: boolean): WordExplanation[] {
     const hit = verbIndex().get(f)?.find((h) => h.entry.lemma === '하다');
     if (!hit) continue;
     const n = NON_VERB.get(noun)?.[0];
-    if (!n && !allowGuess) continue;
+    const nh = n ? undefined : hanjaNoun(noun);
+    if (!n && !nh && !allowGuess) continue;
+    const nounGloss = n?.gloss ?? (nh ? `漢字 ${nh}` : undefined);
     out.push({
-      surface: word, lemma, gloss: n ? `${n.gloss}（動詞化）` : undefined, pos: '動詞',
+      surface: word, lemma, gloss: n ? `${n.gloss}（動詞化）` : nh ? `${nh}＋하다` : undefined, pos: '動詞',
       parts: [
-        { text: noun, role: 'stem', label: n ? n.gloss : '名詞（字典未收錄）' },
+        { text: noun, role: 'stem', label: nounGloss ?? '名詞（字典未收錄）' },
         { text: '하-', role: 'stem', label: '做；把名詞變成動詞' },
         ...verbExplanation(f, hit).parts.slice(1),
       ],
-      confidence: n ? 'dict' : 'guess',
+      confidence: n || nh ? 'dict' : 'guess',
     });
+  }
+
+  if (!out.length && allowGuess) {
+    const v = guessVerb(word);
+    if (v) return [v];
   }
 
   if (!out.length && allowGuess) {
@@ -515,7 +583,8 @@ const lastEnding = (x: WordExplanation) => x.parts.filter((p) => p.role === 'end
 export function isLEndingBeforeGeJi(word: string): boolean {
   const w = clean(word);
   if (w.length < 2) return false;
-  const readings = explainKorean(w).filter((x) => lastEnding(x));
+  // Guessed readings (unknown stems) are not evidence either way; let the spelling heuristic below decide.
+  const readings = explainKorean(w).filter((x) => x.confidence === 'dict' && lastEnding(x));
   const best = readings[0];
   if (best) {
     if (!L_ENDINGS.has(lastEnding(best)!)) return false;

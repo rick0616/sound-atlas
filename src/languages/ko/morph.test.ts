@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aForm, euForm, explainKorean, grammarInKorean } from './morph';
+import { afterEach, beforeEach } from 'vitest';
+import { aForm, euForm, explainKorean, grammarInKorean, setHanjaLookup } from './morph';
 import { DICT, LYRIC_DICT } from './dict';
 
 const best = (w: string) => explainKorean(w)[0];
@@ -70,6 +71,36 @@ describe('explainKorean', () => {
     expect(best('서툴러도').lemma).toBe('서투르다');
     expect(explainKorean('Heavy')).toEqual([]);
     expect(best('"널,').lemma).toBe('너');
+  });
+});
+
+describe('words missing from dict.ts', () => {
+  beforeEach(() => setHanjaLookup((w) => ({ 배경: '背景', 고백: '告白' } as Record<string, string>)[w]));
+  afterEach(() => setHanjaLookup(null));
+
+  it('reads Sino-Korean nouns through their 漢字', () => {
+    expect(best('배경').gloss).toBe('背景');
+    expect(best('배경을').parts.map((p) => p.text)).toEqual(['배경', '을']);
+    expect(best('고백했어').gloss).toBe('告白＋하다');
+  });
+
+  it('guesses the dictionary form of an unknown verb instead of calling it a noun', () => {
+    const x = best('흥얼거리는');
+    expect(x.lemma).toBe('흥얼거리다');
+    expect(x.confidence).toBe('guess');
+    expect(x.parts.map((p) => p.text)).toEqual(['흥얼거리-', '-는']);
+  });
+
+  it('knows common lyric verbs and adverbs', () => {
+    expect(best('사라지는').lemma).toBe('사라지다');
+    expect(best('짙은').lemma).toBe('짙다');
+    expect(best('잠겨').lemma).toBe('잠기다');
+    expect(best('괴롭히던').lemma).toBe('괴롭히다');
+    expect(best('잊어버려').parts.map((p) => p.text)).toEqual(['잊-', '-아/어 버려']);
+    expect(best('놀지').lemma).toBe('놀다');
+    expect(best('어느새').gloss).toBe('不知不覺間');
+    expect(best('단둘인').lemma).toBe('단둘');
+    expect(best('말들이').parts.map((p) => p.text)).toEqual(['말', '들', '이']);
   });
 });
 
