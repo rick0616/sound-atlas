@@ -11,6 +11,7 @@ import Keigo from './topics/KeigoTopic';
 import { LETTER_GROUPS, examplesForLetter } from './letters';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import Fillers from './topics/FillersTopic';
+import Loanwords from './topics/LoanwordsTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -93,6 +94,13 @@ export const japanese: LanguageModule = {
       native: 'フィラー・相槌',
       summary: '日劇和綜藝天天聽到的語氣詞、緩衝詞、連接詞與相槌：えっと、なんか、やっぱ、ていうか、じゃん、とりあえず、なるほど、まじで…附口語縮約、韓語對照、對上司能不能用的相槌指南與「そ-」家族表。',
       Component: Fillers,
+    },
+    {
+      id: 'loanwords',
+      title: '外來語與和製英語',
+      native: 'カタカナ語・和製英語',
+      summary: '12 條英語 → 片假名轉寫規則、10 個常見縮略詞與 30 個和製英語（附英語原說法與韓語對照），加上看片假名猜英文小練習。',
+      Component: Loanwords,
     },
   ],
   externalLinks: (text) => [
