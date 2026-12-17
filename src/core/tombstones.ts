@@ -2,7 +2,7 @@
  * Shared bits for syncing: deletion records (so a delete on one browser
  * removes the item everywhere) and a "dirty" flag set by local edits.
  */
-export type Kind = 'notebook' | 'cards';
+export type Kind = 'notebook' | 'cards' | 'songs';
 
 const KEY = 'sound-atlas:deleted';
 export const DIRTY_EVENT = 'sound-atlas:dirty';
@@ -45,7 +45,7 @@ export function withoutDirty(fn: () => void) {
 }
 
 export function markDirty() {
-  if (quiet) return;
+  if (quiet || typeof window === 'undefined') return;
   localStorage.setItem('sound-atlas:dirty', '1');
   window.dispatchEvent(new Event(DIRTY_EVENT));
 }
@@ -54,5 +54,5 @@ export const isDirty = () => localStorage.getItem('sound-atlas:dirty') === '1';
 export const clearDirty = () => localStorage.removeItem('sound-atlas:dirty');
 
 /** Last-change time of an item, whatever its kind. */
-export const stamp = (x: { updatedAt?: number; savedAt?: number; createdAt?: number }) =>
-  x.updatedAt ?? x.savedAt ?? x.createdAt ?? 0;
+export const stamp = (x: { updatedAt?: number; savedAt?: number; createdAt?: number; addedAt?: number }) =>
+  x.updatedAt ?? x.savedAt ?? x.createdAt ?? x.addedAt ?? 0;

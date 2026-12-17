@@ -119,7 +119,7 @@ export const SOUND_SYMBOL_GROUPS: SoundSymbolGroup[] = [
         text: '번쩍번쩍하다',
         nuance: '大片強光閃耀（閃電、霓虹燈、金光閃閃）',
         example: '번개가 번쩍번쩍 치고 있어요.',
-        gloss: '閃電一直在轟然閃爍。',
+        gloss: '閃電一道道閃個不停。',
       },
     ],
   },
@@ -149,7 +149,7 @@ export const SOUND_SYMBOL_GROUPS: SoundSymbolGroup[] = [
     id: 'vowel-pattern',
     kind: 'vowel',
     title: '五彩 vs 斑駁（ㅏ/ㅗ vs ㅓ/ㅜ）',
-    concept: '聲母結構完全相同，只換陰陽母音，語氣就從「繽紛好看」翻成「雜亂髒汙」。',
+    concept: '子音完全相同，只換陰陽母音，就從「繽紛好看」變成「斑駁髒污」。',
     forms: [
       {
         label: '陽性 ㅏ/ㅗ',
@@ -193,7 +193,7 @@ export const SOUND_SYMBOL_GROUPS: SoundSymbolGroup[] = [
     id: 'cons-firm',
     kind: 'consonant',
     title: '結實・穩固三階（ㄷ → ㄸ → ㅌ）',
-    concept: '平音（ㄷ）是基本程度；緊音（ㄸ）把力道壓緊；送氣音（ㅌ）氣流更強，常見於基礎紮實。',
+    concept: '平音（ㄷ）是基本程度；緊音（ㄸ）更緊更硬；送氣音（ㅌ）多用於抽象的「紮實、穩固」。',
     forms: [
       {
         label: '平音 ㄷ',
@@ -250,22 +250,22 @@ export const SOUND_SYMBOL_GROUPS: SoundSymbolGroup[] = [
   {
     id: 'cons-sticky',
     kind: 'consonant',
-    title: '黏答答升級（끈적 → 찐득）',
-    concept: '緊音 ㅉ 搭配前收音重音，把「黏呼呼」的不適感拉到最高。',
+    title: '黏答答（끈적 vs 찐득）',
+    concept: '끈적끈적 是表面黏膩；찐득찐득（진득진득 的緊音版）是又濃又稠、會牽絲的黏。',
     forms: [
       {
-        label: '一般黏濕',
+        label: '表面黏膩',
         text: '끈적끈적하다',
         nuance: '黏答答、黏糊糊（流汗後的皮膚、沾到糖漿的桌面）',
         example: '습도가 높아서 피부가 끈적끈적해요.',
         gloss: '濕度很高，皮膚黏答答的。',
       },
       {
-        label: '緊音升級 ㅉ',
+        label: '濃稠牽絲',
         text: '찐득찐득하다',
         nuance: '又濃又黏、甩都甩不掉的超黏稠感（麥芽糖、膠水）',
         example: '꿀이 손에 묻어서 찐득찐득해요.',
-        gloss: '蜂蜜沾到手上，變得超黏糊糊的。',
+        gloss: '蜂蜜沾到手上，黏糊糊的。',
       },
     ],
   },
@@ -281,7 +281,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '酥脆、卡滋卡滋（炸雞、餅乾、煎餅邊緣）',
     example: { text: '이 집 치킨은 식어도 바삭바삭해요.', gloss: '這家店的炸雞就算冷掉還是很酥脆。' },
-    note: '日常吃播常直接簡稱「바삭하다」；發生緊音化與激音化唸 [바삭빠사카다]。',
+    note: '也常只說 바삭하다。緊音化加激音化，唸 [바삭빠사카다]。',
   },
   {
     id: 'jjolgitjjolgit',
@@ -291,7 +291,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: 'Q彈有嚼勁（年糕、烏龍麵、魷魚、珍珠）',
     example: { text: '떡볶이 떡이 정말 쫄깃쫄깃하네요.', gloss: '辣炒年糕的年糕真的好Q彈呢。' },
-    note: '吃播必學詞！常省一半說「쫄깃하다」或「쫀득쫀득하다」（偏軟糯黏牙的Q，像麻糬或布朗尼）。',
+    note: '也常只說 쫄깃하다。相近的 쫀득쫀득하다 偏軟糯黏牙（麻糬、布朗尼）。',
   },
   {
     id: 'mallangmallang',
@@ -310,8 +310,8 @@ export const REDUPLICATED: RedupItem[] = [
     category: 'food',
     pattern: 'aa',
     meaning: '濕潤多汁、水潤保濕（蛋糕、肉汁、敷完面膜的皮膚）',
-    example: { text: '겉은 바삭하고 속은 촉촉해요.', gloss: '外皮酥脆，裡面多汁濕潤。（外酥內嫩）' },
-    note: '韓國人超愛說「겉바속촉」（겉은 바삭하고 속은 촉촉하다 的縮寫）。保養品廣告也天天出現。',
+    example: { text: '겉은 바삭하고 속은 촉촉해요.', gloss: '外皮酥脆，裡面濕潤。' },
+    note: '常見縮語「겉바속촉」＝겉은 바삭하고 속은 촉촉하다（外酥內軟）。保養品廣告也很常用。',
   },
   {
     id: 'ttakkeunttakkeun',
@@ -321,7 +321,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '熱騰騰、剛出爐暖呼呼（熱湯、剛烤好的麵包、最新消息）',
     example: { text: '겨울에는 따끈따끈한 국물이 최고예요.', gloss: '冬天還是熱騰騰的湯最棒了。' },
-    note: '比喻用法超常見：「따끈따끈한 신곡 / 뉴스」（剛出爐熱騰騰的新歌／最新消息）。',
+    note: '也比喻「剛出爐」：따끈따끈한 신곡 / 뉴스（最新的歌／消息）。',
   },
   {
     id: 'noreutnoreut',
@@ -332,7 +332,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '烤／煎得金黃焦香（烤肉、煎餅、吐司）',
     example: { text: '전을 앞뒤로 노릇노릇하게 부쳤어요.', gloss: '把煎餅兩面煎得金黃酥香。' },
-    note: '注意收音變化：ㅅ 先鼻音化成 ㄴ，後面 ㅅ+ㅎ 激音化成 ㅌ，唸 [노른노르타다]。',
+    note: '收音 ㅅ 先變 ㄷ，在 ㄴ 前鼻音化成 ㄴ；在 ㅎ 前激音化成 ㅌ，唸 [노른노르타다]。',
   },
   {
     id: 'taenggeultaenggeul',
@@ -342,7 +342,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '飽滿彈牙、水嫩緊實（果凍、鮮蝦、魚蛋、水煮蛋蛋白）',
     example: { text: '새우 살이 탱글탱글해서 씹는 맛이 좋아요.', gloss: '蝦肉好彈牙，口感很棒。' },
-    note: '跟 탱탱하다 同源，疊成 ABAB 後多了圓潤彈跳的可愛感，常用於生鮮海產與果凍。',
+    note: '和 탱탱하다 意思相近，多了圓潤彈跳的可愛感，常形容海鮮與果凍。',
   },
   {
     id: 'kkudeokkkudeok',
@@ -352,7 +352,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '濃稠綿密、微微收乾的濃郁感（希臘優格、濃起司、布朗尼）',
     example: { text: '요즘 꾸덕꾸덕한 그릭요거트가 인기예요.', gloss: '最近濃郁綿密的希臘優格很受歡迎。' },
-    note: '這幾年韓國甜點與咖啡廳打卡超高頻詞（常簡說 꾸덕하다），形容「濃到用湯匙挖不會滴下來」的口感。',
+    note: '近年甜點、咖啡廳的高頻詞（常說 꾸덕하다），形容濃到挖起來不會滴的口感。',
   },
   {
     id: 'sagaksagak',
@@ -372,7 +372,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'aa',
     meaning: '受潮軟掉、悶濕不脆（放久的洋芋片、梅雨季的棉被）',
     example: { text: '봉지를 안 닫았더니 과자가 눅눅해졌어요.', gloss: '沒把袋子封起來，餅乾受潮軟掉了。' },
-    note: '是 바삭바삭하다 的反義詞。因為 ㄱ+ㄴ 鼻音化與 ㄱ+ㅎ 激音化，唸作 [눙누카다]。',
+    note: '바삭바삭하다 的反義詞。ㄱ+ㄴ 鼻音化、ㄱ+ㅎ 激音化，唸 [눙누카다]。',
   },
   {
     id: 'singsing',
@@ -381,7 +381,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'aa',
     meaning: '新鮮生猛、水靈靈（剛摘的蔬菜、現撈海鮮）',
     example: { text: '시장에서 싱싱한 야채를 사 왔어요.', gloss: '從市場買了新鮮的蔬菜回來。' },
-    note: '比漢字詞 신선하다 更口語生動，買菜、挑水果或看生魚片時最常講。',
+    note: '比漢字詞 신선하다 更口語，買菜、挑水果、看海鮮時最常講。',
   },
 
   // ---- texture (觸感・材質, 10)
@@ -403,7 +403,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '蓬鬆柔軟、踩／躺下去有彈性（羽絨枕、鬆餅、雪地）',
     example: { text: '호텔 침대가 폭신폭신해서 잠이 잘 와요.', gloss: '飯店的床好蓬鬆柔軟，很好睡。' },
-    note: '發生緊音化，唸 [폭씬폭씬하다]。',
+    note: 'ㄱ+ㅅ 緊音化，唸 [폭씬폭씬하다]。',
   },
   {
     id: 'pposongpposong',
@@ -413,7 +413,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '乾爽蓬鬆、不油不濕（曬過太陽的棉被、控油蜜粉後的臉）',
     example: { text: '빨래를 햇볕에 말렸더니 뽀송뽀송해요.', gloss: '衣服在太陽下曬乾後，變得很乾爽蓬鬆。' },
-    note: '韓國美妝品與洗衣精廣告愛用詞，跟 끈적끈적하다（黏濕）剛好相反。',
+    note: '美妝、洗衣精廣告愛用詞，和 끈적끈적하다（黏膩）相反。',
   },
   {
     id: 'maekkeunmaekkeun',
@@ -442,7 +442,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '粗糙刺刺的；脾氣急躁愛挑剔（鬍渣、乾燥皮膚、人很難搞）',
     example: { text: '면도를 안 해서 턱이 까칠까칠해요.', gloss: '沒刮鬍子，下巴摸起來刺刺粗粗的。' },
-    note: '形容人「오늘 왜 이렇게 까칠해?」（今天幹嘛那麼機車／脾氣那麼刺？）在韓劇裡極常見！',
+    note: '形容人的「오늘 왜 이렇게 까칠해?」（今天怎麼這麼機車？）在韓劇裡很常見。',
   },
   {
     id: 'kkeunjeokkkeunjeok',
@@ -469,8 +469,8 @@ export const REDUPLICATED: RedupItem[] = [
     category: 'texture',
     pattern: 'aa',
     meaning: '濕濕冷冷、令人不舒服的潮濕（濕襪子、被雨淋濕的衣服）',
-    example: { text: '비가 들어가서 양말이 축축해요.', gloss: '雨水滲進來，襪子濕濕黏黏的。' },
-    note: '촉촉하다 是舒服的「水潤」，換成陰性母音 ㅜ 的 축축하다 就變成討厭的「潮濕」！',
+    example: { text: '비가 들어가서 양말이 축축해요.', gloss: '雨水滲進來，襪子濕答答的。' },
+    note: '촉촉하다 是舒服的「水潤」，換成陰性母音 ㅜ 的 축축하다 就成了討厭的「潮濕」。',
   },
   {
     id: 'taengtaeng',
@@ -511,7 +511,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '坑坑巴巴、凹凸不平（碎石路、粗糙樹皮、不平的牆面）',
     example: { text: '시골길이 울퉁불퉁해서 차가 많이 흔들려요.', gloss: '鄉間小路坑坑巴巴的，車子晃得好厲害。' },
-    note: 'ABCB 變調疊字的代表！從 ㅗ/ㅜ 母音對比可以明顯看出「大的坑洞 vs 小的起伏」。',
+    note: 'ABCB 型的代表。對比 올록볼록（ㅗ）：ㅜ 是大坑大洞，ㅗ 是小巧的起伏。',
   },
   {
     id: 'allokdallok',
@@ -540,7 +540,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abab',
     meaning: '彎彎曲曲、九彎十八拐（山路、河流、自然捲頭髮）',
     example: { text: '산길이 구불구불해서 운전할 때 조심해야 돼요.', gloss: '山路彎彎曲曲的，開車的時候要小心。' },
-    note: '如果是比較小巧可愛的彎曲（例如捲麵、小卷髮），也可以用陽性母音 꼬불꼬불하다 / 고불고불하다。',
+    note: '小巧的彎曲（泡麵、小捲髮）用陽性母音 꼬불꼬불하다 / 고불고불하다。',
   },
   {
     id: 'deulssuknalssuk',
@@ -550,7 +550,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '參差不齊、高低起伏不定（牙齒不整齊、成績或氣溫忽高忽低）',
     example: { text: '요즘 날씨가 들쑥날쑥해서 감기 걸리기 쉬워요.', gloss: '最近天氣忽冷忽熱不穩定，很容易感冒。' },
-    note: '來自 들다（進）＋ 날다（出）的韻律變形！受鼻音化與激音化影響唸 [들쑹날쑤카다]。',
+    note: '由 들다（進）和 나다（出）構成。鼻音化加激音化，唸 [들쑹날쑤카다]。',
   },
   {
     id: 'agijagi',
@@ -559,7 +559,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '小巧精緻、溫馨可愛（選物店、咖啡廳擺設、小村莊）',
     example: { text: '이 동네는 아기자기한 카페가 많아요.', gloss: '這一帶有好多小巧精緻的咖啡廳。' },
-    note: '韓國人稱讚小店「很有佈置感、很可愛」最常用這個詞，很少只講單純的 예쁘다。',
+    note: '稱讚小店佈置可愛時最常用，比單說 예쁘다 更具體。',
   },
   {
     id: 'omiljomil',
@@ -586,7 +586,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'aa',
     meaning: '黑漆漆、烏漆抹黑；一點也不懂（完全沒概念）',
     example: { text: '아직 새벽 5시라 밖이 깜깜해요.', gloss: '現在才清晨五點，外面黑漆漆的。' },
-    note: '「그쪽은 제가 완전 깜깜해요」（那方面我完全一竅不通）也是常見口語。',
+    note: '也指完全不懂：그쪽으로는 제가 완전 깜깜해요（那方面我一竅不通）。',
   },
   {
     id: 'ppangppang',
@@ -595,7 +595,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'aa',
     meaning: '鼓鼓飽滿的；陣容／條件超強（鼓鼓的錢包、冷氣超強、卡司超豪華）',
     example: { text: '가게 안이 에어컨이 빵빵해서 시원해요.', gloss: '店裡冷氣開超強，好涼快。' },
-    note: '台灣人聽了一定超有親切感：不僅指氣球「鼓鼓的」，還能指冷氣、Wi-Fi、電池、音響、演員陣容「超給力」！',
+    note: '不只形容氣球、錢包鼓鼓的，也能說冷氣、音響、演員陣容「超強」。',
   },
 
   // ---- feeling (情緒・狀態, 12)
@@ -615,7 +615,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '心神不寧、心思浮動定不下來（換季、要離職／畢業／戀愛前）',
     example: { text: '봄바람이 부니까 마음이 싱숭생숭해요.', gloss: '春風一吹，心裡就浮躁定不下來。' },
-    note: '很難以單一中文翻譯的韓文情緒代表詞：既有期待又有點不安、坐立難安的微妙心境。',
+    note: '很難用單一中文詞翻譯：既期待又不安、靜不下來的心情。',
   },
   {
     id: 'jjipjjip',
@@ -623,8 +623,8 @@ export const REDUPLICATED: RedupItem[] = [
     category: 'feeling',
     pattern: 'aa',
     meaning: '心裡毛毛的、疙瘩不痛快；身體悶悶黏黏不乾爽',
-    example: { text: '사과를 못 받아서 기분이 좀 찝찝해요.', gloss: '沒得到道歉，心裡覺得怪疙瘩不爽快的。' },
-    note: '韓國人每天都會用到的神詞！沒洗澡躺床、事情沒收尾、被敷衍都能說「아, 찝찝해」。',
+    example: { text: '사과를 못 받아서 기분이 좀 찝찝해요.', gloss: '沒等到道歉，心裡總覺得不太舒坦。' },
+    note: '日常超高頻：沒洗澡就躺床、事情沒收尾、被敷衍，都能說「아, 찝찝해」。',
   },
   {
     id: 'aseulaseul',
@@ -650,7 +650,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '熱鬧吵雜、人聲鼎沸（聚餐、市場、過節慶祝）',
     example: { text: '오랜만에 가족들이 다 모여서 집이 시끌벅적해요.', gloss: '難得家人都聚在一起，家裡熱鬧滾滾。' },
-    note: '比單純嫌吵的 시끄럽다 多了「熱鬧喧騰、聚在一起」的畫面感。',
+    note: '比單純嫌吵的 시끄럽다 多了「人多熱鬧」的畫面。',
   },
   {
     id: 'singgeulbeonggeul',
@@ -678,7 +678,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'aa',
     meaning: '胸悶憋屈；受不了對方反應慢、溝通不順（急死人）',
     example: { text: '창문을 안 열어서 방이 너무 답답해요.', gloss: '沒開窗戶，房間裡好悶。' },
-    note: '看劇看到主角一直不告白或聽不懂人話時，韓國觀眾常喊「아 진짜 답답해!」（真是急死人了／好憋屈！）。',
+    note: '看劇看到主角遲遲不告白，觀眾常喊「아 진짜 답답해!」（急死人了！）。',
   },
   {
     id: 'seopseop',
@@ -686,8 +686,8 @@ export const REDUPLICATED: RedupItem[] = [
     category: 'feeling',
     pattern: 'aa',
     meaning: '失落、有點遺憾／小失望（被忘記、離別依依不捨、沒收到期待的回應）',
-    example: { text: '같이 못 가게 돼서 정말 섭섭해요.', gloss: '不能一起去真是太遺憾失落了。' },
-    note: '比「生氣」柔和很多，偏向對親近的人表達「有點小失落、小傷心」；也常講「시원섭섭하다」（又鬆一口氣又有點捨不得，如畢業或離職）。',
+    example: { text: '같이 못 가게 돼서 정말 섭섭해요.', gloss: '不能一起去，真的好失落。' },
+    note: '比生氣柔和，多對親近的人表達小失落；也常說 시원섭섭하다（鬆一口氣又有點捨不得，如畢業、離職）。',
   },
   {
     id: 'tigyeoktaegyeok',
@@ -697,7 +697,7 @@ export const REDUPLICATED: RedupItem[] = [
     pattern: 'abcb',
     meaning: '拌嘴鬥嘴、小打小鬧（情侶或兄妹常鬥嘴）',
     example: { text: '둘이 매일 티격태격해도 사이는 좋아요.', gloss: '那兩個人雖然每天拌嘴，感情卻很好。' },
-    note: '注意不是真的大吵架（싸우다），而是像歡喜冤家那樣拌嘴。',
+    note: '不是真的吵架（싸우다），而是歡喜冤家式的拌嘴。',
   },
   {
     id: 'umuljjumul',
@@ -735,9 +735,9 @@ export const COLOR_REDUPS: ColorRedupRow[] = [
   {
     base: '까맣다',
     bright: '까뭇까뭇하다',
-    dark: '거뭇거뭇하다',
+    dark: '꺼뭇꺼뭇하다',
     meaning: '黑色 → 點點小黑 / 大片黑灰斑',
-    note: '小雀斑或細小黑點用 까뭇까뭇；臉色暗沉、鬍渣或牆壁大塊黑斑用 거뭇거뭇。',
+    note: '細小黑點用 까뭇까뭇；鬍渣、大塊黑斑用 꺼뭇꺼뭇（平音版 거뭇거뭇 更常見）。',
   },
   {
     base: '하얗다',

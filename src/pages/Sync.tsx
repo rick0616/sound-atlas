@@ -29,7 +29,7 @@ export default function Sync() {
   return (
     <section className="rule">
       <h1>GitHub 同步</h1>
-      <p className="lead">把筆記本和單字卡存進你自己的私人 GitHub repo，Safari、Chrome、iPhone 之間就能共用。每則筆記也會存成 Markdown（<code>notes/</code>），可以用 Obsidian 的 Git 外掛當筆記庫。</p>
+      <p className="lead">把筆記本、單字卡和歌詞存進你自己的私人 GitHub repo，Safari、Chrome、iPhone 之間就能共用。每則筆記和每首歌（含你的逐行筆記）也會存成 Markdown（<code>notes/</code>），可以用 Obsidian 的 Git 外掛當筆記庫。</p>
 
       {status ? (
         <p className={status.ok ? 'banner ok' : 'banner'}>

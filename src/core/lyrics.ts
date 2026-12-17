@@ -4,8 +4,9 @@
  * Lyrics are never bundled with the site: the visitor's browser fetches them
  * from LRCLIB (https://lrclib.net, a free, open, community lyrics database
  * with CORS enabled) or the visitor pastes them. Songs are kept in
- * localStorage on that device only.
+ * localStorage, and synced through GitHub when sync is set up (core/sync.ts).
  */
+import { markDirty, recordDeleted } from './tombstones';
 
 export interface LyricsResult {
   id: number;
@@ -26,6 +27,7 @@ export interface Song {
   source: 'lrclib' | 'paste';
   sourceId?: number;
   addedAt: number;
+  updatedAt?: number;
   /** line index → the learner's own translation / note */
   notes: Record<number, string>;
 }
@@ -120,8 +122,14 @@ export function loadSongs(): Song[] {
   }
 }
 
-function writeSongs(songs: Song[]) {
-  storage()?.setItem(KEY, JSON.stringify(songs));
+export const SONGS_EVENT = 'sound-atlas:songs-changed';
+
+export function writeSongs(songs: Song[]) {
+  const st = storage();
+  if (!st) return;
+  st.setItem(KEY, JSON.stringify(songs));
+  markDirty();
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SONGS_EVENT));
 }
 
 export function getSong(id: string): Song | undefined {
@@ -136,6 +144,7 @@ export function saveSong(song: Omit<Song, 'id' | 'addedAt' | 'notes'> & Partial<
     ...song,
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     addedAt: Date.now(),
+    updatedAt: Date.now(),
     notes: song.notes ?? {},
   };
   writeSongs([full, ...songs]);
@@ -146,12 +155,13 @@ export function updateSong(id: string, patch: Partial<Omit<Song, 'id'>>): Song |
   const songs = loadSongs();
   const k = songs.findIndex((s) => s.id === id);
   if (k < 0) return undefined;
-  songs[k] = { ...songs[k], ...patch };
+  songs[k] = { ...songs[k], ...patch, updatedAt: Date.now() };
   writeSongs(songs);
   return songs[k];
 }
 
 export function deleteSong(id: string) {
+  recordDeleted('songs', [id]);
   writeSongs(loadSongs().filter((s) => s.id !== id));
 }
 

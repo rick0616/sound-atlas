@@ -37,7 +37,7 @@ const YUE_NAME = /cantonese|sin-?ji|hiugaai|hiumaan|wanlung|tracy|danny|香港|�
 const NAN_LANG = /^(?:nan|zh-min-nan)(?:-|$)/;
 const NAN_NAME = /hokkien|taiwanese|taigi|min-?nan|台語|臺語|閩南/i;
 const MANDARIN_LANG = /^(?:zh-(?:tw|cn|sg|hans|hant)|cmn)(?:-|$)/;
-const MANDARIN_NAME = /mandarin|putonghua|國語|普通話|國語|華語/i;
+const MANDARIN_NAME = /mandarin|putonghua|國語|普通話|華語/i;
 
 function isCantoneseVoice(v: SpeechSynthesisVoice): boolean {
   const vl = normLang(v.lang);
