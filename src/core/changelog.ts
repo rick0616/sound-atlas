@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 14,
+    date: '2026-12-18 00:34',
+    title: '日文單字卡、漢字音清單',
+    items: [
+      { text: '日文也有單字卡了：發音查詢頁、單字抽屜、筆記本的日文單字都能「＋ 加入單字卡」，一樣可以匯出到 Anki。', to: '/ja/cards' },
+      { text: '漢字詞先點音調區的讀音（学校 → がっこう），卡片就會帶讀音；從 vid-translate 點過來的句子與出處也會一起存。', to: '/ja/lookup?q=学校' },
+      { text: '韓文「是不是漢字詞」檢查器改用完整的漢字音清單（489 個音節）比對，能抓到 메다、뭐 這類舊規則漏掉的固有語；可以展開看全部清單。', to: '/ko/vocab/is-it-sino' },
+      { text: '背單字〈先判斷：是不是漢字詞？〉補上 ㅢ ㅖ ㅙ ㅞ ㅔ 只有哪幾個漢字音，以及寫漢字詞時怎麼用這些規律避免拼錯（ㅐ／ㅔ、ㅔ／ㅖ、의／으、사이시옷 六個詞）。', to: '/ko/vocab/is-it-sino' },
+    ],
+  },
+  {
     id: 13,
     date: '2026-12-17 19:27',
     title: '日文音調（アクセント）',
