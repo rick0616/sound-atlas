@@ -8,10 +8,13 @@ import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
 import Keigo from './topics/KeigoTopic';
+import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import { VOCAB_JA } from './vocab';
 import { analyzeJapanese } from './pronounce';
 import { RULES_JA } from './rules';
 import { GRAMMAR_JA } from './grammar';
+import ConjugationTool from './tools/ConjugationTool';
+import WaGaTool from './tools/WaGaTool';
 
 const ROWS: [string, string][] = [
   ['あいうえお', 'a i u e o'],
@@ -59,7 +62,20 @@ export const japanese: LanguageModule = {
   rules: RULES_JA,
   grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,
-  tools: [],
+  tools: [
+    {
+      id: 'conjugation',
+      title: '動詞・形容詞活用表',
+      description: '輸入平假名辭書形，自動判斷詞類並列出ます形、て形、た形、ない形、可能、被動、使役等常用活用形與韓語對應。',
+      Component: ConjugationTool,
+    },
+    {
+      id: 'wa-ga',
+      title: 'は／が 選擇器',
+      description: '用 21 個情境題練習區分主題「は」與主語「が」，依規則分類並附韓語 은/는・이/가 對照。',
+      Component: WaGaTool,
+    },
+  ],
   articles: [
     {
       id: 'kanji-on',
@@ -88,6 +104,13 @@ export const japanese: LanguageModule = {
       native: '敬語',
       summary: '對照韓文〈半語與敬語〉：拆解尊敬語、謙讓語、丁寧語與美化語，整理特殊敬語動詞、一般公式、同句四級對照、內外（ウチ・ソト）情境判斷器與常見錯誤。',
       Component: Keigo,
+    },
+    {
+      id: 'onomatopoeia',
+      title: '擬聲擬態語',
+      native: 'オノマトペ',
+      summary: '56 個高頻日語擬聲語、擬態語與擬情語：清濁對比（ころころ／ごろごろ、さらさら／ざらざら）、構詞篩選、日韓強弱表達對照與句型用法。',
+      Component: Onomatopoeia,
     },
   ],
   externalLinks: (text) => [
