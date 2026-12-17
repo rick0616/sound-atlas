@@ -1,5 +1,6 @@
 import type { LanguageModule } from '../../core/types';
 import { analyzeKorean } from './pronounce';
+import { explainKorean, grammarInKorean } from './morph';
 import { LETTER_GROUPS, examplesForLetter } from './jamo';
 import { WORDS } from './words';
 import { RULES } from './rules';
@@ -24,11 +25,13 @@ export const korean: LanguageModule = {
   nativeName: '한국어',
   ttsLang: 'ko-KR',
   status: 'ready',
-  tagline: '40 個字母、收音與雙收音、音變規則、發音查詢、漢字詞速記與文法。',
+  tagline: '40 個字母、收音與雙收音、音變規則、發音查詢、漢字詞速記、文法，以及逐字解釋的 K-pop 歌詞。',
   letterGroups: LETTER_GROUPS,
   examplesForLetter,
   words: WORDS,
   analyze: analyzeKorean,
+  explain: explainKorean,
+  grammarIn: grammarInKorean,
   dictionary: koreanDictionary,
   rules: RULES,
   grammar: GRAMMAR,

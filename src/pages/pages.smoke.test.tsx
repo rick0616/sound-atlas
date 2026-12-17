@@ -9,6 +9,7 @@ import Lookup from './Lookup';
 import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
+import Lyrics from './Lyrics';
 import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
@@ -37,6 +38,8 @@ function render(path: string) {
           <Route path=":lang/vocab" element={<Vocab />} />
           <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
+          <Route path=":lang/lyrics" element={<Lyrics />} />
+          <Route path=":lang/lyrics/:id" element={<Lyrics />} />
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
@@ -59,7 +62,7 @@ describe('pages render without crashing', () => {
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
-    '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
