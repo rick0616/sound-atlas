@@ -15,6 +15,7 @@ import Fillers from './topics/FillersTopic';
 import Loanwords from './topics/LoanwordsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
 import KanaMemo from './topics/KanaMemoTopic';
+import Scripts from './topics/ScriptsTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -120,6 +121,13 @@ export const japanese: LanguageModule = {
       native: '仮名の覚え方',
       summary: '用台灣人熟悉的漢字學五十音：46 個清音平片假名字源對照（可篩選同源／異源）、15 組易混淆字形分辨法，以及從清音、濁音、拗音到片假名的 5 步學習順序。',
       Component: KanaMemo,
+    },
+    {
+      id: 'scripts',
+      title: '平假名・片假名・漢字的使用時機',
+      native: '表記の使い分け',
+      summary: '一句日文為什麼同時混用三種文字？整理 22 條漢字、平假名、片假名的選字時機，對比「慣用寫法 vs 另一種寫法」，並收錄 14 個日本國字（和製漢字）與 14 個和製漢語（附韓語對照）。',
+      Component: Scripts,
     },
   ],
   externalLinks: (text) => [
