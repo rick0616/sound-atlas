@@ -21,6 +21,7 @@ import Notebook from './pages/Notebook';
 import Sync, { useSyncStatus } from './pages/Sync';
 import { useAutoSync } from './core/useAutoSync';
 import { getConfig } from './core/sync';
+import { useTheme } from './core/theme';
 import { useCards } from './core/cards';
 
 function RateControl() {
@@ -61,6 +62,23 @@ function VoiceControl({ lang }: { lang: string }) {
         <option key={v.name} value={v.name}>{v.name}</option>
       ))}
     </select>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useTheme();
+  const next = theme === 'dark' ? 'light' : 'dark';
+  return (
+    <button
+      type="button"
+      className="theme-toggle"
+      onClick={() => setTheme(next)}
+      onDoubleClick={() => setTheme(null)}
+      title={`切換到${next === 'dark' ? '深色' : '淺色'}模式（雙擊：跟隨系統）`}
+      aria-label={`切換到${next === 'dark' ? '深色' : '淺色'}模式`}
+    >
+      {theme === 'dark' ? '☀︎' : '☾'}
+    </button>
   );
 }
 
@@ -106,6 +124,7 @@ function Layout() {
           ))}
           <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
           <SyncBadge />
+          <ThemeToggle />
         </nav>
         {mod ? <VoiceControl lang={mod.ttsLang} /> : null}
         <RateControl />
