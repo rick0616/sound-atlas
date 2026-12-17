@@ -63,7 +63,7 @@ describe('pages render without crashing', () => {
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
     '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
-    '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
+    '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms', '/ja/topics/dialects',
     '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
