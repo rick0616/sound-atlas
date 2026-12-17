@@ -14,7 +14,7 @@
 | 工具（`tools`） | 助詞選擇器 | 無 |
 | 歌詞（需 `analyze`＋`explain`） | 有 | 無 |
 | 單字卡、詞源（`dictionary`） | 有 | 無 |
-| 專題 | 9 個 | 漢字音讀、四字成語、**日本方言**（本次新增） |
+| 專題 | 9 個 | 漢字音讀、四字成語、日本方言 |
 
 ## 階段
 
@@ -94,6 +94,48 @@
 - 外部資料只放授權明確的；授權、來源寫進 README〈資料來源〉。
 - 模組 `status` 在第 1 階段完成後可從 `preview` 改為正式。
 
+## 分工
+
+原則：**引擎、介面、跨檔案的架構由 Claude 做；內容量大、各自獨立、可以用測試把關的資料與專題交給 Antigravity**。Antigravity 的每個工作只新增自己的檔案，對共用檔只加一兩行註冊，所以可以全部同時開工、各自開 PR。
+
+每份 Antigravity 工作說明在 [docs/antigravity/](antigravity/README.md)，整份貼給它即可；共通規則（不改套件、不碰更新紀錄、可點的詞要乾淨、繁中台灣用語、一定要有測試）寫在該資料夾的 README。
+
+| 代號 | 誰 | 工作 | 階段 | 依賴 |
+|---|---|---|---|---|
+| C0 | Claude | 共用測試工具 `ja/testKit.ts`、工作說明、日文資料慣例（`text`＋平假名 `kana`） | — | ✅ 本次完成 |
+| C1 | Claude | 發音引擎 `ja/pronounce.ts`＋規則頁 `ja/rules.ts`＋測試，開啟「發音查詢」 | 1 | C0 |
+| AG-1 | Antigravity | 字母頁：例字表 `ja/words.ts`、濁音・拗音・外來音・特殊拍、`examplesForLetter` | 2 | C0 |
+| AG-2 | Antigravity | 文法 30 點（N5～N3），每點附韓語對照 | 4 | C0 |
+| AG-3 | Antigravity | 工具：動詞・形容詞活用（`conjugate.ts`，介面由本計畫指定）、は／が 選擇器 | 4 | C0 |
+| AG-4 | Antigravity | 專題：敬語 | 6 | C0 |
+| AG-5 | Antigravity | 專題：擬聲擬態語 | 6 | C0 |
+| AG-6 | Antigravity | 專題：口語填充詞與附和 | 6 | C0 |
+| AG-7 | Antigravity | 專題：外來語與和製英語 | 6 | C0 |
+| AG-8 | Antigravity | 共用專題：日韓同形異義漢字詞（`shared/`） | 6 | C0 |
+| C2 | Claude | 審查並合併 AG PR；補更新紀錄、說明頁、README；C1 合併後，讓 AG 資料的測試也檢查發音引擎讀得出 `kana` | — | 各 AG |
+| C3 | Claude | 音調：`Pitch` 抽到 `components/`、確認音調詞典授權、查詢頁顯示東京式音調 | 3 | C1 |
+| C4 | Claude | 斷詞與字典：kuromoji 延遲載入、JMdict 子集、`explain`（用 AG-3 的 `conjugate` 反推原形）、`dictionary`、歌詞與單字卡 | 5 | C1、AG-3 |
+| C5 | Claude | `status` 從 `preview` 改為 `ready`，更新 tagline 與首頁說明 | — | C1、AG-1 |
+
+為什麼這樣分：
+
+- **C1、C3、C4 不外包**：發音引擎的規則順序、斷詞的架構、字典資料的授權與延遲載入，錯了會影響所有頁面，而且需要改 `core/` 與 `pages/`。
+- **AG 工作都是「資料＋一個頁面」**：格式有韓文版可以照抄，正確性靠測試（乾淨的詞、分類齊全、例句含該詞）與 Claude 審 PR 把關。AG-3 的活用邏輯雖然是程式，但介面已寫死、可以用表格測試完整驗證，之後 C4 直接重用。
+- **衝突只在 `ja/index.ts`**：每個 AG 只在 `articles`／`tools`／`grammar`／`letterGroups` 加自己的一項，合併時由 Claude 解。`changelog.ts`、`README.md`、`Guide.tsx` 一律合併時統一改，AG 不碰。
+
+### 執行順序
+
+1. 現在：Claude 做 C1；同時把 AG-1～AG-8 交給 Antigravity（可以一次全開，或先開 AG-1、AG-2、AG-3 這三個基本功能，再開專題）。
+2. AG 的 PR 進來：Claude 逐一審查（內容正確性、測試是否真的有檢查、有沒有動到不該動的檔），合併並寫更新紀錄（C2）。
+3. C1 合併後：C5 把日文改成正式；接著 C3 音調。
+4. AG-3 合併後：C4 斷詞與字典，日文歌詞、單字卡、詞源自動出現。
+
+### 日文資料慣例
+
+- 每個可點的詞存兩個字串：`text`（寫法，漢字かな交じり，給畫面與 TTS）與 `kana`（讀音，**一律平假名**，片假名外來語也轉平假名），給發音引擎。`text` 有漢字就一定要有 `kana`。
+- 用 `ja/testKit.ts` 檢查：`expectHeadword(text, kana, 說明)`、`isCleanSentence`、`isKana`、`isKatakana`、`expectUniqueIds`。
+- 轉成 `WordEntry` 時暫時把 `kana` 放進 `pron`（抽屜會顯示讀音）；C1 會改成用 `kana` 跑發音引擎後顯示實際讀音。
+
 ## 建議的下一步
 
-先做第 1 階段的 `pronounce.ts`（撥音、促音、長音、無聲化），再做第 2 階段的例字表。這兩步做完，日文就有「發音查詢」和完整的字母頁，和韓文區的基本功能對齊。
+Claude 開始 C1（`pronounce.ts`：助詞、長音、撥音同化、促音、母音無聲化），同時把 AG-1～AG-3 交給 Antigravity。這三項加上 C1 合併後，日文就有發音查詢、完整字母頁、文法與工具，和韓文區的基本功能對齊。
