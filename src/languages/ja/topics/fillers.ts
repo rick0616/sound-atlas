@@ -110,17 +110,15 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'eeto',
     text: 'ええと',
-    spoken: ['うーん'],
-    spokenLabel: '沉吟思考',
     category: 'pause',
     register: 'daily',
     meaning: '這個嘛…／嗯…（邊想答案邊發出思考音）',
     ko: '글쎄・음',
     examples: [
       { text: 'ええと、名前は確か佐藤さんだったと思います。', gloss: '嗯…名字我記得好像是佐藤先生。' },
-      { text: 'うーん、それはちょっと難しいですね。', gloss: '嗯…那個好像有點難呢。' },
+      { text: 'ええと、駅までは歩いて十分ぐらいです。', gloss: '嗯…到車站走路大概十分鐘左右。' },
     ],
-    note: '「ええと」比「えっと」稍微緩和、文雅；「うーん」常帶出猶豫、考量或不太同意的保留態度。',
+    note: '「えっと」就是「ええと」的縮短形；「ええと」聽起來稍慢、稍穩一點。想表達猶豫或不太同意時，則常用沉吟的「うーん」。',
   },
   {
     id: 'nantoiuka',
@@ -141,8 +139,6 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'are',
     text: 'あれ',
-    spoken: ['あれだ'],
-    spokenLabel: '想起來時',
     category: 'pause',
     register: 'daily',
     meaning: '那個啦…／叫什麼來著…（一時想不起名詞時替代）',
@@ -160,7 +156,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     spoken: ['ちょまって', 'まって'],
     spokenLabel: '極簡口語',
     category: 'pause',
-    register: 'casual',
+    register: 'daily',
     meaning: '等一下！／先等一下！（不只叫人等，想到急事或傻眼時也會喊）',
     ko: '잠깐만',
     examples: [
@@ -225,7 +221,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     ko: '그런데・그건 그렇고',
     examples: [
       { text: 'ところで、来月の旅行の計画は決まりましたか？', gloss: '對了，下個月的旅行計畫決定好了嗎？' },
-      { text: '話は変わりますが、ところで最近お元気ですか？', gloss: '換個話題，話說您最近好嗎？' },
+      { text: 'ところで、田中さんは最近お元気ですか？', gloss: '對了，田中先生最近好嗎？' },
     ],
     note: '口語與書面（信件、報告）都適用，用來把話題明確切換到與前面無關的新主題。',
   },
@@ -262,15 +258,13 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'sate',
     text: 'さて',
-    spoken: ['さあ'],
-    spokenLabel: '帶動氣氛',
     category: 'shift',
     register: 'formal_ok',
     meaning: '好了！／那麼…（結束寒暄、準備切入正題或開始行動）',
     ko: '자',
     examples: [
       { text: 'さて、そろそろ会議を始めましょうか。', gloss: '那麼，我們差不多開始開會吧。' },
-      { text: 'さあ、今日はどこへ遊びに行こうか。', gloss: '好啦，今天要去哪裡玩呢？' },
+      { text: 'さて、そろそろ帰りましょうか。', gloss: '好了，我們差不多該回去了吧。' },
     ],
     note: '老師上課、主持會議或自己準備起身做事時常用。寫信時也常用「さて、…」從問候轉入正題。',
   },
@@ -278,7 +272,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     id: 'tonikaku',
     text: 'とにかく',
     spoken: ['ともかく'],
-    spokenLabel: '較書面',
+    spokenLabel: '相近說法',
     category: 'shift',
     register: 'formal_ok',
     meaning: '總之／不管怎樣（先把細節擱一邊，集中到當前最重要的結論）',
@@ -326,7 +320,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     spoken: ['うんうん'],
     spokenLabel: '連續點頭',
     category: 'aizuchi',
-    register: 'casual',
+    register: 'daily',
     meaning: '嗯／嗯嗯（對平輩或晚輩最基本的附和與點頭同意）',
     ko: '응・어',
     examples: [
@@ -358,7 +352,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     category: 'aizuchi',
     register: 'daily',
     meaning: '原來如此／難怪（聽懂對方邏輯或原因時的領悟）',
-    ko: '그렇구나・과연',
+    ko: '아하・그렇구나',
     examples: [
       { text: 'なるほど、だから今日は道が空いているんですね。', gloss: '原來如此，難怪今天路上沒什麼車呢。' },
       { text: 'なるほどね、そういう考え方もあるんだ。', gloss: '原來如此啊，還有那種思考方式。' },
@@ -414,8 +408,8 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'sou-nanda',
     text: 'そうなんだ',
-    spoken: ['そっか', 'そうなんですね'],
-    spokenLabel: '縮約／禮貌',
+    spoken: ['そうなんですね', 'そっか'],
+    spokenLabel: '禮貌／相近說法',
     category: 'aizuchi',
     register: 'daily',
     meaning: '是這樣啊／原來是這樣（溫和承接對方提供的資訊）',
@@ -424,7 +418,7 @@ export const JA_FILLERS: JaFillerItem[] = [
       { text: 'そうなんだ、だからさっき慌てていたんだね。', gloss: '原來是這樣啊，難怪你剛才那麼慌張。' },
       { text: 'そうなんですね。教えていただきありがとうございます。', gloss: '原來如此呢，謝謝您告訴我。' },
     ],
-    note: '比「へえ」更自然穩定。禮貌版「そうなんですね」對上司與客戶也很常用；朋友間常縮成「そっか」。',
+    note: '比「へえ」更自然穩定。禮貌版「そうなんですね」對上司與客戶也很常用；朋友間也常用更短的「そっか」（「そうか」的口語形）。',
   },
   {
     id: 'sou-dayone',
@@ -483,7 +477,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     meaning: '果然／還是…（結果跟預想一致，或繞了一圈還是決定選原方案）',
     ko: '역시',
     examples: [
-      { text: 'いろいろ迷ったけど、やっぱりこれにします。', gloss: '猶豫了半天，果然還是選這個吧。' },
+      { text: 'いろいろ迷ったけど、やっぱりこれにします。', gloss: '猶豫了半天，最後還是決定選這個。' },
       { text: 'やっぱ冬は温かいおでんが一番だよね。', gloss: '冬天果然還是熱呼呼的關東煮最棒了呢。' },
     ],
     note: '有兩種重要語感：一是「果然不出所料」，二是「思考後還是覺得…」。更書面正式的說法是「やはり」。',
@@ -517,7 +511,7 @@ export const JA_FILLERS: JaFillerItem[] = [
       { text: 'ほら、ここに書いてあるじゃん。', gloss: '你看，這裡不是有寫嘛。' },
       { text: '今日の髪型、すごく似合ってるじゃん！', gloss: '今天的髮型超適合你的嘛！' },
     ],
-    note: '從「〜ではないか → 〜じゃない」縮約而來，和韓語「-잖아」用法極像，只對親近的人使用，關西對應說法是「〜やん」。',
+    note: '一般認為由「〜じゃないか → 〜じゃんか → 〜じゃん」縮約而來，和韓語「-잖아」用法極像，只對親近的人使用，關西對應說法是「〜やん」。',
   },
   {
     id: 'meccha',
@@ -532,7 +526,7 @@ export const JA_FILLERS: JaFillerItem[] = [
       { text: 'このケーキ、めっちゃ美味しいから食べてみて！', gloss: '這個蛋糕超級好吃，你吃吃看！' },
       { text: '昨日めちゃくちゃ寒かったよね。', gloss: '昨天冷得要命對吧。' },
     ],
-    note: '原本寫成「滅茶苦茶」，意思為「亂七八糟」，演變成「超…」。日常口語極常用，但職場與正式書寫宜改用「とても／非常に」。',
+    note: '來自「めちゃくちゃ（滅茶苦茶，原意是亂七八糟）」，演變成「超…」。日常口語極常用，但職場與正式書寫宜改用「とても／非常に」。',
   },
   {
     id: 'chou',
@@ -552,7 +546,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     id: 'yabai',
     text: 'やばい',
     spoken: ['やば'],
-    spokenLabel: '瞬間脱口',
+    spokenLabel: '瞬間脫口',
     category: 'emphasis',
     register: 'casual',
     meaning: '糟了／太扯了／超讚（好壞兩極都能用的萬能驚嘆詞）',
@@ -597,11 +591,9 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'nanka',
     text: 'なんか',
-    spoken: ['なんだか'],
-    spokenLabel: '原形',
     category: 'hedge',
     register: 'daily',
-    meaning: '總覺得…／好像有點…／那個…（日劇出現率最高的萬用緩衝詞）',
+    meaning: '總覺得…／好像有點…／那個…（日劇裡出現率極高的萬用緩衝詞）',
     ko: '뭔가・막',
     examples: [
       { text: '今日はなんか気分が乗らないなあ。', gloss: '今天總覺得有點提不起勁啊。' },
@@ -636,7 +628,7 @@ export const JA_FILLERS: JaFillerItem[] = [
       { text: '雨が降るかもしれないから、一応傘を持っていこう。', gloss: '可能會下雨，姑且還是帶把傘出門吧。' },
       { text: '資料は一応完成しましたが、確認をお願いできますか？', gloss: '資料大致上完成了，可以麻煩您確認一下嗎？' },
     ],
-    note: '日語極具文化特色的字：說自己完成工作時加「一応」可避免顯得自滿；但對成果本身用「一応」有時會給人「只做到勉強及格」的印象，對上司報告慎用。',
+    note: '很有日語特色的詞：說自己完成工作時加「一応」可避免顯得自滿；但對成果本身用「一応」有時會給人「只做到勉強及格」的印象，對上司報告慎用。',
   },
   {
     id: 'chotto',
@@ -660,7 +652,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     category: 'hedge',
     register: 'daily',
     meaning: '也沒什麼特別…／倒也不是…（搭配否定，表示「並不是、還好」）',
-    ko: '별로',
+    ko: '딱히・별로',
     examples: [
       { text: '嫌いなわけじゃなくて、別に普通だよ。', gloss: '也不是討厭，就覺得還好滿普通的。' },
       { text: '別に急いでないから、ゆっくりで大丈夫ですよ。', gloss: '並不是很趕，慢慢來沒關係喔。' },
@@ -679,9 +671,9 @@ export const JA_FILLERS: JaFillerItem[] = [
     ko: '솔직히',
     examples: [
       { text: '正直、今の仕事はちょっときついです。', gloss: '老實說，現在的工作稍微有點吃力。' },
-      { text: 'しょうじきにいうと、まだ決心ができていません。', gloss: '說實話，我還沒有下定決心。' },
+      { text: '正直に言うと、まだ決心ができていません。', gloss: '說實話，我還沒有下定決心。' },
     ],
-    note: '和韓語「솔직히」同漢字同義，比「ぶっちゃけ」禮貌許多；對長輩加上「〜申し上げると」即可用於正式場合。',
+    note: '意思接近韓語「솔직히」（但漢字是「率直」；韓語的「정직」才是「正直」），比「ぶっちゃけ」禮貌許多；對長輩加上「〜申し上げると」即可用於正式場合。',
   },
   {
     id: 'kamo',
@@ -707,7 +699,7 @@ export const JA_FILLERS: JaFillerItem[] = [
     ko: '약간 이런 느낌',
     examples: [
       { text: '頑張ろうね、みたいな雰囲気で終わったよ。', gloss: '最後就在「大家一起加油吧」那種氣氛下結束了。' },
-      { text: '毎日が夏休みみたいな生活だね。', gloss: '每天都像在放暑假一樣的生活呢。' },
+      { text: 'で、結局また明日やろう、みたいな。', gloss: '然後最後就變成「明天再做吧」那樣。' },
     ],
     note: '年輕世代常把「〜みたいな」接在整句引述或形容後面模糊收尾，用來避免語氣太絕對；正式場合不建議使用。',
   },
@@ -731,17 +723,17 @@ export const JA_FILLERS: JaFillerItem[] = [
   {
     id: 'demo',
     text: 'でも',
-    spoken: ['だって'],
-    spokenLabel: '辯解・撒嬌',
+    spoken: ['でもさ'],
+    spokenLabel: '加語氣',
     category: 'connector',
     register: 'daily',
     meaning: '可是／但是（口語最常用的反轉起頭）',
     ko: '근데・하지만',
     examples: [
       { text: '高いね。でも品質はすごくよさそう。', gloss: '好貴喔。不過品質看起來很不錯。' },
-      { text: 'だって、昨日は本当に時間がなかったんだよ。', gloss: '可是人家昨天真的沒有時間嘛。' },
+      { text: 'でもさ、それって本当に必要かな？', gloss: '可是啊，那個真的有必要嗎？' },
     ],
-    note: '「でも」是日常對話最標準的轉折，正式寫作常改用「しかし」；「だって」則是帶點辯解、委屈或撒嬌感的「可是人家…」。',
+    note: '「でも」是日常對話最標準的轉折，正式寫作常改用「しかし」；另一個常聽到的「だって」則是帶點辯解、委屈或撒嬌感的「可是人家…」。',
   },
   {
     id: 'dakedo',
@@ -864,7 +856,7 @@ export const AIZUCHI_LIST: AizuchiItem[] = [
   },
   {
     text: 'さようでございますか',
-    meaning: '原來如此嗎／是這樣嗎（最高敬意的確認）',
+    meaning: '是這樣啊／原來是這樣（最高敬意的確認）',
     boss: 'ok',
     bossNote: '飯店、客服或面對重要客戶與高階長官時常用的極正式相槌。',
     ko: '그러십니까・그렇습니까',
@@ -881,7 +873,7 @@ export const AIZUCHI_LIST: AizuchiItem[] = [
     meaning: '原來如此／難怪（表示自己聽懂了邏輯）',
     boss: 'caution',
     bossNote: '職場常見地雷！帶有「我評斷你講得有道理」的微上對下感，對上司或客戶宜改用「勉強になります」或「おっしゃる通りです」。',
-    ko: '그렇구나・과연',
+    ko: '아하・그렇구나',
   },
   {
     text: '確かに',
@@ -947,7 +939,7 @@ export const JA_STACKED_EXAMPLES: StackedExample[] = [
   },
   {
     text: 'うんうん、たしかに、まあ一応確認しておいたほうがいいかもね。',
-    gloss: '嗯嗯，確實啦，嘛以防萬一還是先確認一下比較好說不定呢。',
+    gloss: '嗯嗯，確實，嘛，保險起見還是先確認一下比較好吧。',
     breakdown: 'うんうん（附和）＋ たしかに（認同）＋ まあ（緩和）＋ 一応（降風險）＋ かも（不把話說死）',
   },
   {
@@ -961,8 +953,8 @@ export const JA_STACKED_EXAMPLES: StackedExample[] = [
     breakdown: 'うそ（反射驚呼）＋ まじで（追問確認）＋ へえ（感到新奇）＋ そうだったんだ（接納消化）',
   },
   {
-    text: 'とりあえず、なんか困ったら、じゃまた連絡してね。',
-    gloss: '總之，要是遇到什麼困難的話，那就再聯絡我喔。',
-    breakdown: 'とりあえず（總之先定調）＋ なんか（泛指什麼）＋ じゃ（收尾道別）',
+    text: 'じゃ、とりあえずなんか困ったらまた連絡してね。',
+    gloss: '那，總之要是遇到什麼困難，再聯絡我喔。',
+    breakdown: 'じゃ（收尾起頭）＋ とりあえず（總之先這樣）＋ なんか（泛指什麼）',
   },
 ];

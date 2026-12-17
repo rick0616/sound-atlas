@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { japanese } from '../index';
+import { analyzeJapanese } from '../pronounce';
 import { expectHeadword, expectUniqueIds, isCleanSentence, isKana } from '../testKit';
 import {
   AIZUCHI_LIST,
@@ -124,6 +125,16 @@ describe('Japanese fillers & aizuchi topic data', () => {
       seen.add(ex.text);
       expect(ex.gloss.trim().length).toBeGreaterThan(0);
       expect(ex.breakdown.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('every reading passed to the pronunciation engine is fully read (no unread characters)', () => {
+    const readings: string[] = [];
+    for (const item of JA_FILLERS) readings.push(item.kana ?? item.text, ...(item.spoken ?? []));
+    for (const a of AIZUCHI_LIST) readings.push(a.kana ?? a.text);
+    for (const row of SO_FAMILY) readings.push(row.kana ?? row.written, ...(row.spoken ?? []));
+    for (const r of readings) {
+      expect(analyzeJapanese(r).unread, `unread characters in ${r}`).toBeFalsy();
     }
   });
 
