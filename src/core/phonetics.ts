@@ -125,6 +125,16 @@ export function baxterToIpa(mc: string): string {
   return `${iniIpa}${ipaBody}${ipaCoda}${ipaTone}`;
 }
 
+/** Deterministic ASCII filename slug for a Baxter Middle Chinese reading (distinguishes ' / X / H). */
+export function mcAudioSlug(baxter: string): string {
+  return baxter
+    .trim()
+    .replace(/^'/, 'q_')
+    .replace(/X$/, '_x')
+    .replace(/H$/, '_h')
+    .toLowerCase();
+}
+
 const ESPEAK_TONE: Record<BaxterTone, [voiceless: string, voiced: string]> = {
   ping: ['44', '22'],
   shang: ['35', '214'],

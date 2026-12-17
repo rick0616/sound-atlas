@@ -65,7 +65,7 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
       </p>
 
       <h2>吳音 vs 漢音 vs 唐音</h2>
-      <p className="muted">點一個規律，表格只留下相關的字；點例詞、中古擬音、華語或韓語都可以聽發音（中古漢語為瀏覽器語音模擬）。</p>
+      <p className="muted">點一個規律，表格只留下相關的字；點例詞、中古擬音、華語或韓語都可以聽發音（中古漢語為 AI 人聲擬音）。</p>
       <div className="chips">
         <button type="button" className={`chip ${tag === null ? 'on' : ''}`} onClick={() => setTag(null)}><b>全部</b></button>
         {ON_FEATURES.map((f) => (
@@ -84,7 +84,7 @@ export default function KanjiOn({ lang }: { lang: LanguageModule }) {
         <table>
           <thead>
             <tr>
-              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・模擬</small></th>
+              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・擬音</small></th>
               <th>吳音</th><th>漢音</th><th>唐音</th><th>韓</th><th>華語</th><th>查</th>
             </tr>
           </thead>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { hasMcAudio } from '../core/mcAudio';
 import { baxterToIpa } from '../core/phonetics';
 import {
   speakCantonese,
@@ -14,8 +15,8 @@ export interface AudioWordProps {
 }
 
 /**
- * Clickable inline reading button that triggers native TTS, MOE audio, or
- * lazy-loaded eSpeak-NG synthesis with a subtle busy state on first WASM load.
+ * Clickable inline reading button that triggers native TTS, pre-rendered neural/MOE audio,
+ * or lazy-loaded eSpeak-NG synthesis with a subtle busy state on first WASM load.
  */
 export function AudioWord({ children, onPlay, title = '點一下聽發音', className }: AudioWordProps) {
   const [busy, setBusy] = useState(false);
@@ -50,7 +51,7 @@ export function AudioWord({ children, onPlay, title = '點一下聽發音', clas
   );
 }
 
-/** Clickable Baxter Middle Chinese token with IPA tooltip and eSpeak-NG simulation. */
+/** Clickable Baxter Middle Chinese token with IPA tooltip and neural audio / eSpeak-NG fallback. */
 export function McWord({
   mc,
   label,
@@ -61,10 +62,11 @@ export function McWord({
   className?: string;
 }) {
   const ipa = baxterToIpa(mc);
+  const srcNote = hasMcAudio(mc) ? 'AI 人聲擬音・漢火擬音' : '瀏覽器語音模擬';
   return (
     <AudioWord
       onPlay={() => speakMiddleChinese(mc)}
-      title={`中古漢語擬音 [${ipa}]（瀏覽器語音模擬，非真人錄音）`}
+      title={`中古漢語擬音 [${ipa}]（${srcNote}）`}
       className={className}
     >
       {label ?? mc}
@@ -327,7 +329,7 @@ export function PhoneticGuide({
         <div>
           <h3 style={{ margin: 0 }}>音標速查表</h3>
           <p className="muted small" style={{ margin: '0.2rem 0 0' }}>
-            點例字可以聽（中古漢語為 eSpeak-NG 模擬，台語優先用教育部真人音檔）。
+            點例字可以聽（中古漢語為 AI 人聲擬音，台語優先用教育部真人音檔）。
           </p>
         </div>
         {collapsible ? (
@@ -353,7 +355,7 @@ export function PhoneticGuide({
               onClick={() => setTab('mc')}
             >
               <b>中古漢語（Baxter）</b>
-              <small>切韻轉寫・含模擬音</small>
+              <small>切韻轉寫・AI 人聲</small>
             </button>
             <button
               type="button"
@@ -390,7 +392,7 @@ export function PhoneticGuide({
               <h4>聲母（開頭子音）</h4>
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽模擬</th></tr></thead>
+                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
                   <tbody>
                     {MC_INITIAL_ROWS.map((r) => (
                       <tr key={r.sym}>
@@ -405,7 +407,7 @@ export function PhoneticGuide({
               <h4>介音、韻尾與四聲</h4>
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽模擬</th></tr></thead>
+                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
                   <tbody>
                     {MC_RIME_ROWS.map((r) => (
                       <tr key={r.sym}>
@@ -418,7 +420,9 @@ export function PhoneticGuide({
                 </table>
               </div>
               <p className="muted small">
-                <b>想聽整句朗讀？</b>{' '}
+                <b>中古音模型與延伸工具：</b>{' '}
+                <a href="https://github.com/hanhuo-org/niyin" target="_blank" rel="noreferrer">漢火擬音（Hanfire Niyin，Apache-2.0）</a>
+                {' · '}
                 <a href="https://middle-chinese-tts.vercel.app/" target="_blank" rel="noreferrer">Middle Chinese Voice（唐詩中古音朗讀）</a>
                 {' · '}
                 <a href="https://nk2028.shn.hk/tshet-uinh-deriver/" target="_blank" rel="noreferrer">切韻音系自動推導器（切換各家擬音）</a>

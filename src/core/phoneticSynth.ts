@@ -1,9 +1,10 @@
 import type { Espeak } from '@spelling-creator/spellophone/browser';
 import espeakWasmUrl from '@spelling-creator/spellophone/wasm/espeak-ng.wasm?url';
+import { mcAudioUrl } from './mcAudio';
 import { baxterToEspeak, jyutpingToEspeak, tailoToEspeak } from './phonetics';
 import { getRate, hasVoiceFor, speak, speakIfVoice, stopSpeaking, ttsAvailable } from './tts';
 
-export type AudioSource = 'tts' | 'moe' | 'espeak' | 'none';
+export type AudioSource = 'tts' | 'neural' | 'moe' | 'espeak' | 'none';
 
 export const MOE_TAIGI_AUDIO_BASE =
   'https://chhoetaigi.github.io/KipSutianDataMirror/public/20261019-0109/imtong/sutiau/';
@@ -129,9 +130,12 @@ async function playEspeak(
   }
 }
 
-function playMoeAudio(moeAudioId: string, seq: number): Promise<'played' | 'cancelled' | 'failed'> {
+function playAudioUrl(
+  url: string,
+  seq: number,
+  timeoutMs = 5000,
+): Promise<'played' | 'cancelled' | 'failed'> {
   if (typeof Audio === 'undefined') return Promise.resolve('failed');
-  const url = `${MOE_TAIGI_AUDIO_BASE}${encodeURIComponent(moeAudioId)}.mp3`;
 
   return new Promise((resolve) => {
     const audio = new Audio(url);
@@ -144,10 +148,10 @@ function playMoeAudio(moeAudioId: string, seq: number): Promise<'played' | 'canc
       if (done) return;
       done = true;
       clearTimeout(timer);
-      audio.onended = null;
       audio.onerror = null;
-      if (outcome !== 'played' && activeAudio === audio) {
-        activeAudio = null;
+      if (outcome !== 'played') {
+        audio.onended = null;
+        if (activeAudio === audio) activeAudio = null;
       }
       resolve(outcome);
     };
@@ -159,7 +163,7 @@ function playMoeAudio(moeAudioId: string, seq: number): Promise<'played' | 'canc
         // ignore
       }
       finish(seq !== playSeq ? 'cancelled' : 'failed');
-    }, 5000);
+    }, timeoutMs);
 
     audio.onerror = () => finish(seq !== playSeq ? 'cancelled' : 'failed');
     audio.onended = () => {
@@ -188,6 +192,14 @@ export async function speakMiddleChinese(baxter: string): Promise<AudioSource> {
   stopAllAudio();
   const seq = playSeq;
   getOrResumeAudioContext();
+
+  const url = mcAudioUrl(baxter);
+  if (url) {
+    const res = await playAudioUrl(url, seq);
+    if (res === 'played') return 'neural';
+    if (res === 'cancelled') return 'none';
+  }
+
   return playEspeak(baxterToEspeak(baxter), 'cmn', true, seq);
 }
 
@@ -203,7 +215,10 @@ export async function speakTaiwanese(
   if (speakIfVoice(ch, 'nan-TW')) return 'tts';
 
   if (moeAudioId) {
-    const res = await playMoeAudio(moeAudioId, seq);
+    const res = await playAudioUrl(
+      `${MOE_TAIGI_AUDIO_BASE}${encodeURIComponent(moeAudioId)}.mp3`,
+      seq,
+    );
     if (res === 'played') return 'moe';
     if (res === 'cancelled') return 'none';
   }

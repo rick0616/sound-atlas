@@ -1,10 +1,14 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createEspeak, type Espeak } from '@spelling-creator/spellophone/node';
+import { MC_AUDIO_SLUGS, hasMcAudio, mcAudioUrl } from './mcAudio';
 import {
   baxterToEspeak,
   baxterToIpa,
   jaRomajiToKana,
   jyutpingToEspeak,
+  mcAudioSlug,
   tailoToEspeak,
 } from './phonetics';
 import { MULTI_READINGS, SINO_ROWS } from '../languages/ko/topics/sino';
@@ -129,6 +133,43 @@ describe('phonetic conversions and eSpeak-NG synthesis', () => {
       const out = synthPhonemes(baxterToEspeak(row.mc), 'cmn');
       expect(out.duration, `${row.ch} (${row.mc})`).toBeGreaterThan(0.05);
       expect(out.samples).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('Middle Chinese pre-rendered neural audio', () => {
+  it('maps every MC reading to a unique lowercase slug and has complete manifest coverage', () => {
+    const seen = new Map<string, string>();
+    const allMc: string[] = [
+      ...SINO_ROWS.map((r) => r.mc),
+      ...MULTI_READINGS.flatMap((m) => m.readings.map(([, mc]) => mc)),
+      ...ON_ROWS.map((r) => r.mc),
+    ];
+
+    for (const mc of allMc) {
+      const slug = mcAudioSlug(mc);
+      expect(slug).toMatch(/^[a-z0-9_]+$/);
+      if (seen.has(mc)) {
+        expect(slug).toBe(seen.get(mc));
+      } else {
+        expect([...seen.values()]).not.toContain(slug);
+        seen.set(mc, slug);
+      }
+      expect(hasMcAudio(mc), `${mc} (${slug}) in MC_AUDIO_SLUGS`).toBe(true);
+      expect(mcAudioUrl(mc)).toContain(`/audio/mc/${slug}.mp3`);
+    }
+
+    expect(MC_AUDIO_SLUGS.size).toBe(60);
+    expect(hasMcAudio('unlisted_reading')).toBe(false);
+    expect(mcAudioUrl('unlisted_reading')).toBeNull();
+  });
+
+  it('has a valid MP3 file under public/audio/mc for every manifest slug', () => {
+    const audioDir = path.resolve(process.cwd(), 'public/audio/mc');
+    for (const slug of MC_AUDIO_SLUGS) {
+      const filePath = path.join(audioDir, `${slug}.mp3`);
+      expect(fs.existsSync(filePath), `missing ${filePath}`).toBe(true);
+      expect(fs.statSync(filePath).size, `${slug}.mp3 too small`).toBeGreaterThan(1024);
     }
   });
 });

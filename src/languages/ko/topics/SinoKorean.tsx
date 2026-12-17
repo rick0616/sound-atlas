@@ -174,7 +174,7 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
       <div className="audio-legend">
         <p className="muted">
           <b>點表格任一欄都能聽：</b>
-          中古漢語為瀏覽器語音模擬（初次點擊需載入引擎約 1 秒）；
+          中古漢語為 AI 人聲擬音（漢火擬音，即時播放）；
           台語優先用教育部辭典真人音檔（缺檔改模擬）；
           粵語{hasYue ? '使用系統粵語語音' : '使用瀏覽器粵語模擬'}；
           華語{hasCmn ? '使用系統中文語音' : '使用瀏覽器模擬'}。
@@ -197,7 +197,7 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         <table>
           <thead>
             <tr>
-              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・模擬</small></th><th>韓</th>
+              <th>字</th><th>中古漢語<br /><small className="muted">Baxter・擬音</small></th><th>韓</th>
               <th>日 音讀<br /><small className="muted">吳／漢</small></th><th>台語 文讀</th><th>華語</th><th>粵語</th><th>查</th>
             </tr>
           </thead>
@@ -326,7 +326,8 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
           擬音是學術推測，各家（高本漢、王力、鄭張尚芳、潘悟雲、Baxter）不同；Wiktionary 與韻典網可對照多家擬音與《廣韻》反切。
         </li>
         <li>
-          台語真人發音取自教育部《臺灣台語常用詞辭典》（CC BY-ND 3.0 TW）；缺檔詞目及中古漢語、無內建系統語音的方言由 eSpeak-NG（WebAssembly）模擬發音。
+          中古漢語 AI 人聲擬音使用開源模型{' '}
+          <a href="https://github.com/hanhuo-org/niyin" target="_blank" rel="noreferrer">漢火擬音（Hanfire Niyin v1.0）</a>（Apache-2.0）依《廣韻》切韻音系離線產生；台語真人發音取自教育部《臺灣台語常用詞辭典》（CC BY-ND 3.0 TW）；無系統語音或詞目缺檔時由 eSpeak-NG（WebAssembly）備援模擬。
         </li>
       </ul>
 
