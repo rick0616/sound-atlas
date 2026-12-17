@@ -593,6 +593,44 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .dialect-std { font-size: 0.86rem; color: var(--accent); }
 .dialect-vocab { margin-top: 0.3rem; }
 
+/* Japanese dialect map: nine regions, Okinawa inset */
+.dialect-layout.ja-layout { grid-template-columns: 270px minmax(0, 1fr); }
+@media (max-width: 720px) { .dialect-layout.ja-layout { grid-template-columns: 1fr; } }
+.ja-map { max-width: 280px; }
+.ja-map .map-region { stroke-width: 1.2; }
+.ja-map .map-label { font-size: 10.5px; }
+.ja-map .jr-okinawa .map-region { stroke-width: 0.5; }
+.ja-map .map-region-group.on .map-label-out,
+:root[data-theme='dark'] .ja-map .map-region-group.on .map-label-out { fill: var(--accent); }
+.map-inset { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 4 3; }
+.jr-hokkaido .map-region { fill: #dce6f5; }
+.jr-tohoku .map-region { fill: #dceee3; }
+.jr-kanto .map-region { fill: #f5ebd2; }
+.jr-chubu .map-region { fill: #eadff5; }
+.jr-kansai .map-region { fill: #f5dfd8; }
+.jr-chugoku .map-region { fill: #d8eeee; }
+.jr-shikoku .map-region { fill: #f2e0ea; }
+.jr-kyushu .map-region { fill: #e6efcf; }
+.jr-okinawa .map-region { fill: #d6ecf3; }
+:root[data-theme='dark'] {
+  .jr-hokkaido .map-region { fill: #253449; }
+  .jr-tohoku .map-region { fill: #22382c; }
+  .jr-kanto .map-region { fill: #3c331e; }
+  .jr-chubu .map-region { fill: #322640; }
+  .jr-kansai .map-region { fill: #402721; }
+  .jr-chugoku .map-region { fill: #1f3939; }
+  .jr-shikoku .map-region { fill: #3a2433; }
+  .jr-kyushu .map-region { fill: #2e3720; }
+  .jr-okinawa .map-region { fill: #1d3640; }
+}
+tr.row-on td { background: var(--accent-soft); }
+.pitch { display: inline-flex; align-items: center; gap: 0.1rem; font-size: 1.1rem; }
+.pitch > span { display: inline-block; padding: 0 0.1rem; line-height: 1.2; }
+.pitch .p-hi { transform: translateY(-0.35em); border-top: 2px solid var(--accent); }
+.pitch .p-lo { transform: translateY(0.25em); }
+.pitch .p-particle { color: var(--muted); }
+.pitch small { margin-left: 0.5rem; font-size: 0.75rem; }
+
 /* ---------- sync */
 .sync-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.6rem 1rem; margin: 1rem 0; }
 .sync-form input { font-size: 1rem; padding: 0.45rem 0.7rem; }

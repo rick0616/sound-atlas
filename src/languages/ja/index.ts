@@ -7,6 +7,7 @@
 import type { Letter, LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
+import Dialects from './topics/DialectsTopic';
 import { VOCAB_JA } from './vocab';
 
 const ROWS: [string, string][] = [
@@ -42,7 +43,7 @@ export const japanese: LanguageModule = {
   nativeName: '日本語',
   ttsLang: 'ja-JP',
   status: 'preview',
-  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語。發音規則規劃中。',
+  tagline: '預覽：五十音、漢字音讀（吳音・漢音・唐音）、用中文猜音讀的背單字規則、中日韓四字成語、日本方言地圖。發音規則規劃中。',
   letterGroups: [
     { id: 'hiragana', title: '平假名（清音）', subtitle: '46 個', letters: kana(false) },
     { id: 'katakana', title: '片假名（清音）', subtitle: '46 個', letters: kana(true) },
@@ -67,6 +68,13 @@ export const japanese: LanguageModule = {
       native: '四字熟語',
       summary: '同一個成語在中、韓、日怎麼說：三國通用、字面不同、意思不同的「假朋友」、某國特有。附逐字讀音對照。',
       Component: Idioms,
+    },
+    {
+      id: 'dialects',
+      title: '日本方言',
+      native: '方言・〜弁',
+      summary: '可點擊的九區互動地圖：北海道到沖繩的音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。',
+      Component: Dialects,
     },
   ],
   externalLinks: (text) => [

@@ -21,6 +21,14 @@ export interface ChangeEntry {
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 8,
+    date: '2026-12-17',
+    title: '日本方言',
+    items: [
+      { text: '日文專題：日本方言，附可點的九區互動地圖（北海道到沖繩），東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。', to: '/ja/topics/dialects' },
+    ],
+  },
+  {
     id: 7,
     date: '2026-12-17',
     title: '使用說明與更新紀錄',
