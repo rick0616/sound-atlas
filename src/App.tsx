@@ -19,6 +19,7 @@ import Topics from './pages/Topics';
 import Cards from './pages/Cards';
 import Notebook from './pages/Notebook';
 import Sync, { useSyncStatus } from './pages/Sync';
+import Guide, { NewDot } from './pages/Guide';
 import { useAutoSync } from './core/useAutoSync';
 import { getConfig } from './core/sync';
 import { useTheme } from './core/theme';
@@ -123,6 +124,9 @@ function Layout() {
             </NavLink>
           ))}
           <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
+          <NavLink to="/guide" className={({ isActive }) => `guide-link ${isActive ? 'on' : ''}`} title="使用說明與更新紀錄">
+            ？說明<NewDot />
+          </NavLink>
           <SyncBadge />
           <ThemeToggle />
         </nav>
@@ -160,6 +164,8 @@ export default function App() {
             <Route index element={<Home />} />
             <Route path="notebook" element={<Notebook />} />
             <Route path="sync" element={<Sync />} />
+            <Route path="guide" element={<Guide />} />
+            <Route path="guide/:tab" element={<Guide />} />
             <Route path="notebook/:id" element={<Notebook />} />
             <Route path=":lang" element={<LangHome />} />
             <Route path=":lang/letters" element={<Letters />} />

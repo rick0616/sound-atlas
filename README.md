@@ -25,6 +25,7 @@
 - **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
 - **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本、單字卡與歌詞就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`、`data/songs.json`，每則筆記另存 `notes/<語言>/*.md`，每首歌（含逐行筆記）另存 `notes/歌詞/*.md`。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
+- **使用說明與更新紀錄**：頁首「？說明」（`#/guide`）分四頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。有新的更新時「？說明」旁會出現小點，看過更新紀錄就消失。
 - **與 vid-translate 連動**：vid-translate 的韓文原文字幕可以直接點詞，跳到這裡的查詢頁（帶著整句、翻譯、影片時間）。網址格式：`#/ko/lookup?q=<詞>&ctx=<原句>&tr=<翻譯>&src=<出處>`，其他工具也能用。
 
 ## 開發
@@ -35,6 +36,8 @@ npm run dev      # http://localhost:5173
 npm test         # 發音引擎測試（vitest）
 npm run build    # 輸出到 dist/
 ```
+
+加了使用者看得到的新功能時，在 `src/core/changelog.ts` 最上面加一筆（`id` 遞增，一行一個功能，可附站內連結）；只是重構或內部修正就不用加。若操作方式有變，也順手改 `src/pages/Guide.tsx`。
 
 推到 `main` 後 GitHub Actions 會跑測試、build，並部署到 GitHub Pages（repo Settings → Pages → Source 選「GitHub Actions」）。
 

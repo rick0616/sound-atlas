@@ -14,6 +14,7 @@ import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
 import Notebook from './Notebook';
+import Guide from './Guide';
 
 const store = new Map<string, string>();
 Object.assign(globalThis, {
@@ -45,6 +46,8 @@ function render(path: string) {
           <Route path=":lang/cards" element={<Cards />} />
           <Route path="notebook" element={<Notebook />} />
           <Route path="notebook/:id" element={<Notebook />} />
+          <Route path="guide" element={<Guide />} />
+          <Route path="guide/:tab" element={<Guide />} />
         </Routes>
       </WordPanelProvider>
     </MemoryRouter>,
@@ -65,6 +68,7 @@ describe('pages render without crashing', () => {
     '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
     '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
