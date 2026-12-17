@@ -7,6 +7,7 @@ import type { Letter, LanguageModule } from '../../core/types';
 import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
+import Fillers from './topics/FillersTopic';
 import { VOCAB_JA } from './vocab';
 import { analyzeJapanese } from './pronounce';
 import { RULES_JA } from './rules';
@@ -80,6 +81,13 @@ export const japanese: LanguageModule = {
       native: '方言・〜弁',
       summary: '可點擊的九區互動地圖：北海道到沖繩的音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。',
       Component: Dialects,
+    },
+    {
+      id: 'fillers',
+      title: '口語填充詞與附和',
+      native: 'フィラー・相槌',
+      summary: '日劇和綜藝天天聽到的語氣詞、緩衝詞、連接詞與相槌：えっと、なんか、やっぱ、ていうか、じゃん、とりあえず、なるほど、まじで…附口語縮約、韓語對照、對上司能不能用的相槌指南與「そ-」家族表。',
+      Component: Fillers,
     },
   ],
   externalLinks: (text) => [
