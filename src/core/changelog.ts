@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
  * One line per thing a learner would notice; leave out refactors and fixes
  * nobody would see. `id` must be unique and only ever grow: the header shows
  * a dot until the visitor has opened the change log after the newest id.
+ * `date` is when the update went live on the site, Taiwan time (UTC+8):
+ * 'YYYY-MM-DD HH:mm'. Entries 1–6 were written afterwards and only have a day.
  */
 export interface ChangeItem {
   text: string;
@@ -14,15 +16,32 @@ export interface ChangeItem {
 
 export interface ChangeEntry {
   id: number;
+  /** 'YYYY-MM-DD HH:mm', Taiwan time (UTC+8); entries 1–6 have only 'YYYY-MM-DD'. */
   date: string;
   title: string;
   items: ChangeItem[];
 }
 
+/** `date` as an ISO timestamp for <time dateTime>, e.g. 2026-12-17T18:36+08:00. */
+export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.replace(' ', 'T')}+08:00` : date);
+
 export const changelog: ChangeEntry[] = [
   {
+    id: 11,
+    date: '2026-12-17 19:00',
+    title: '日文字母例字、工具與三個專題',
+    items: [
+      { text: '日文字母頁補完：濁音・半濁音、拗音、片假名外來音、特殊拍（っ ん ー），點一個假名就列出詞首／詞中例字與清濁、長短音、促音的對比組；ん 依實際讀音 [m] [n] [ŋ] [ɴ] 分組。', to: '/ja/letters/ん' },
+      { text: '日文工具：動詞・形容詞活用表（18 種活用形，附韓語對應）與 は／が 選擇器（21 題情境題）。', to: '/ja/tools' },
+      { text: '日文專題〈敬語〉：尊敬語・謙讓語・丁寧語、特殊敬語動詞表、內外（ウチ・ソト）情境判斷器，對照韓文的敬語。', to: '/ja/topics/keigo' },
+      { text: '日文專題〈擬聲擬態語〉：56 個高頻詞，清濁對比（ころころ／ごろごろ）與韓語陰陽母音對照。', to: '/ja/topics/onomatopoeia' },
+      { text: '日文專題〈口語填充詞與附和〉：えっと、なんか、やっぱ、ていうか、相槌與「そ-」連接詞家族。', to: '/ja/topics/fillers' },
+      { text: '更新紀錄加上時間（台灣時間）。', to: '/guide/changelog' },
+    ],
+  },
+  {
     id: 10,
-    date: '2026-12-17',
+    date: '2026-12-17 18:36',
     title: '日文發音查詢與文法',
     items: [
       { text: '日文文法 35 點（N5～N3），每點附韓語對照：は／が ↔ 은/는・이/가、〜ている ↔ -고 있다／-아 있다、授受動詞、四種條件句。', to: '/ja/grammar' },
@@ -32,7 +51,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 9,
-    date: '2026-12-17',
+    date: '2026-12-17 17:54',
     title: '查詢頁的原形與點字一致',
     items: [
       { text: '查詢頁判斷的原形改成和點字抽屜、單字卡相同（사랑했어 → 사랑하다，不再是 사랑）。', to: '/ko/lookup?q=사랑했어' },
@@ -41,7 +60,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 8,
-    date: '2026-12-17',
+    date: '2026-12-17 17:49',
     title: '日本方言',
     items: [
       { text: '日文專題：日本方言，附可點的九區互動地圖（北海道到沖繩），東西對立、東京 vs 關西音調、同句九區對照與方言假朋友。', to: '/ja/topics/dialects' },
@@ -49,7 +68,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 7,
-    date: '2026-12-17',
+    date: '2026-12-17 08:43',
     title: '使用說明與更新紀錄',
     items: [
       { text: '新增這一頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。', to: '/guide' },
