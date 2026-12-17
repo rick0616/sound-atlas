@@ -8,6 +8,7 @@ import KanjiOn from './topics/KanjiOnTopic';
 import Idioms from '../shared/IdiomsTopic';
 import Dialects from './topics/DialectsTopic';
 import Onomatopoeia from './topics/OnomatopoeiaTopic';
+import FalseFriends from '../shared/FalseFriendsTopic';
 import { VOCAB_JA } from './vocab';
 import { analyzeJapanese } from './pronounce';
 import { RULES_JA } from './rules';
@@ -103,6 +104,13 @@ export const japanese: LanguageModule = {
       native: 'オノマトペ',
       summary: '56 個高頻日語擬聲語、擬態語與擬情語：清濁對比（ころころ／ごろごろ、さらさら／ざらざら）、構詞篩選、日韓強弱表達對照與句型用法。',
       Component: Onomatopoeia,
+    },
+    {
+      id: 'false-friends',
+      title: '日韓同形異義漢字詞',
+      native: '동형이의어 · 同形異義語',
+      summary: '收錄 58 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
+      Component: FalseFriends,
     },
   ],
   externalLinks: (text) => [

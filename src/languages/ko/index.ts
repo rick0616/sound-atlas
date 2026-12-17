@@ -15,6 +15,7 @@ import SpeechLevels from './topics/SpeechLevelsTopic';
 import Reduplicated from './topics/ReduplicatedTopic';
 import Dialects from './topics/DialectsTopic';
 import Idioms from '../shared/IdiomsTopic';
+import FalseFriends from '../shared/FalseFriendsTopic';
 import { koreanDictionary, loadHanja } from './dictionary';
 
 const enc = encodeURIComponent;
@@ -103,6 +104,13 @@ export const korean: LanguageModule = {
       native: '사투리 · 지역 방언',
       summary: '首爾、慶尚（釜山・大邱）、全羅、忠清、江原與濟州語六大方言區：中世聲調、-나/-노 疑問分工、招牌語尾（-유、-잉、-드래요、-마씸）、同句六區對照與方言假朋友。',
       Component: Dialects,
+    },
+    {
+      id: 'false-friends',
+      title: '日韓同形異義漢字詞',
+      native: '동형이의어 · 同形異義語',
+      summary: '收錄 58 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
+      Component: FalseFriends,
     },
   ],
   externalLinks: (text) => [
