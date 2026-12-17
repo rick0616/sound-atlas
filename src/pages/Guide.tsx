@@ -1,0 +1,254 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Link, NavLink, useParams } from 'react-router-dom';
+import { getLanguage } from '../core/registry';
+import { changelog, markChangesSeen, seenChangeId, useHasNewChanges } from '../core/changelog';
+import { WordChip } from '../components/WordChip';
+
+const TABS = [
+  ['start', '快速開始'],
+  ['pages', '各頁怎麼用'],
+  ['data', '資料與同步'],
+  ['changelog', '更新紀錄'],
+] as const;
+
+type TabId = (typeof TABS)[number][0];
+
+export default function Guide() {
+  const { tab } = useParams();
+  const current: TabId = TABS.some(([id]) => id === tab) ? (tab as TabId) : 'start';
+  return (
+    <section className="rule guide">
+      <h1>使用說明</h1>
+      <p className="lead">第一次來先看「快速開始」；想知道某一頁能做什麼看「各頁怎麼用」；換裝置、備份看「資料與同步」。</p>
+      <nav className="guide-tabs" aria-label="說明分頁">
+        {TABS.map(([id, label]) => (
+          <NavLink key={id} to={id === 'start' ? '/guide' : `/guide/${id}`} className={id === current ? 'on' : ''} end>
+            {label}
+            {id === 'changelog' ? <NewDot /> : null}
+          </NavLink>
+        ))}
+      </nav>
+      {current === 'start' ? <Start /> : current === 'pages' ? <Pages /> : current === 'data' ? <Data /> : <Changelog />}
+    </section>
+  );
+}
+
+export function NewDot() {
+  return useHasNewChanges() ? <span className="new-dot" aria-label="有新的更新" /> : null;
+}
+
+/* ------------------------------------------------------------------ 快速開始 */
+
+function Start() {
+  const ko = getLanguage('ko')!;
+  return (
+    <>
+      <p>Sound Atlas 是給會中文的人學韓文（日文預覽中）發音的網站：不只告訴你一個字怎麼唸，還告訴你<b>為什麼</b>這樣唸。</p>
+
+      <h2>三分鐘上手</h2>
+      <ol className="guide-steps">
+        <li>
+          <b>點任何韓文字。</b>網站上幾乎每個韓文詞都能點：會播放發音，右邊打開「單字抽屜」，顯示實際發音、每一步音變、詞源，以及 YouGlish／Naver／Forvo 連結。試試看：
+          <div className="guide-try">
+            <WordChip lang={ko} word={{ text: '읽는다', gloss: '讀' }} />
+            <WordChip lang={ko} word={{ text: '같이', gloss: '一起' }} />
+            <WordChip lang={ko} word={{ text: '좋아요', gloss: '好' }} />
+          </div>
+        </li>
+        <li>
+          <b>查任何詞或句子。</b>到 <Link to="/ko/lookup">發音查詢</Link> 輸入，就看到 <code>[實際發音]</code>、依發音的羅馬字和推導過程，例如 읽는다 → 익는다 → 잉는다。
+        </li>
+        <li>
+          <b>看懂規則。</b>推導裡每一步都連到 <Link to="/ko/rules">音變規則</Link>。建議從左邊「入門」那幾條（連音、收音代表音）開始。
+        </li>
+        <li>
+          <b>從自己喜歡的內容學。</b>到 <Link to="/ko/lyrics">歌詞</Link> 搜一首歌，逐字看原形、詞尾和文法；或到 <Link to="/ko/vocab">背單字</Link> 用中文猜漢字詞。
+        </li>
+        <li>
+          <b>存下來。</b>抽屜裡按「＋ 加入單字卡」，之後在 <Link to="/ko/cards">單字卡</Link> 匯出到 Anki。
+        </li>
+      </ol>
+
+      <h2>頁首的按鈕</h2>
+      <dl className="guide-dl">
+        <dt>한국어／日本語</dt><dd>切換語言。日文目前是預覽：有五十音、背單字和專題，還沒有發音查詢。</dd>
+        <dt>📒 筆記本</dt><dd>vid-translate 存過來的教材（單字、文法、摘要）。</dd>
+        <dt>☁︎ 同步</dt><dd>用自己的私人 GitHub repo 在各裝置間同步。設定好後會顯示 ✓（成功）或 ⚠（有問題，滑過去看原因）。</dd>
+        <dt>☾／☀︎</dt><dd>切換深淺色。雙擊恢復「跟隨系統」。</dd>
+        <dt>語音選單</dt><dd>有兩個以上的韓文／日文語音時才會出現；換了會先唸一句範例。</dd>
+        <dt>🐢 ━ 🐇</dt><dd>語音速度，所有播放都適用。學新字時調慢一點很有用。</dd>
+      </dl>
+
+      <h2>聽不到聲音？</h2>
+      <p>發音用的是瀏覽器內建語音（TTS），要系統裡有韓文語音。沒有的話頁面上方會出現提醒。</p>
+      <ul>
+        <li><b>macOS</b>：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入韓文（Yuna）或日文語音。</li>
+        <li><b>iPhone／iPad</b>：設定 → 輔助使用 → 朗讀內容 → 聲音，下載韓文語音。</li>
+        <li><b>Windows</b>：設定 → 時間與語言 → 語音，新增韓文語音。</li>
+        <li>Chrome 通常自帶 Google 韓文語音；Safari 用系統語音。換完重新整理頁面。</li>
+      </ul>
+      <p className="muted">專題裡的台語、中古漢語等讀音，系統沒有語音時會改用教育部台語音檔或 eSpeak-NG 模擬。</p>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ 各頁怎麼用 */
+
+interface PageHelp {
+  to: string;
+  title: string;
+  what: ReactNode;
+  tips?: ReactNode[];
+}
+
+const PAGES: PageHelp[] = [
+  {
+    to: '/ko/letters',
+    title: '字母',
+    what: '40 個字母（基本子音、雙子音、基本母音、複合母音）加 11 個雙收音。點一個字母，列出它在詞首、詞中、收音、雙收音的例字。',
+    tips: ['ㄱ ㄲ ㅋ 這類平音／緊音／送氣音會並排，方便對比著聽。'],
+  },
+  {
+    to: '/ko/lookup',
+    title: '發音查詢',
+    what: '輸入詞或句子 → 實際發音、羅馬字、每一步音變。下方有詞源（漢字、外來語原文）、聯想詞，以及「＋ 加入單字卡」。',
+    tips: [
+      '會猜字典形：학교에서 → 학교、먹었어요 → 먹다。',
+      '結果下方的灰字提示（例如「可能發生 ㄴ 添加」「若是漢字詞，ㄹ 後會變緊音」）代表光看拼寫推不出來，要查字典確認。',
+      '跨詞只處理常見連讀：못 해 [모태]、못 먹어 [몬머거]、할 수 [할쑤]。',
+    ],
+  },
+  {
+    to: '/ko/rules',
+    title: '音變規則',
+    what: '連音、鼻音化、流音化、緊音化、顎化、ㄴ 添加…每條附說明、表格與可點的例字。',
+    tips: ['左邊分成入門／進階／高階，就是建議的學習順序。', '標著「教學用說明」的規則，發音查詢不會自動套用；其他的都會。'],
+  },
+  {
+    to: '/ko/vocab',
+    title: '背單字（漢字詞速記）',
+    what: '用中文猜韓文：注音韻母 → 韓文母音、收音、聲母的對應，附 ★ 可靠度、例外、字族與假朋友。',
+    tips: ['先用「是不是漢字詞」檢查器判斷一個詞值不值得用這招。', '最後的「練習」：看漢字猜韓文。'],
+  },
+  {
+    to: '/ko/grammar',
+    title: '文法',
+    what: 'TOPIK I～II 的文法點，依類別整理，例句可播放、一鍵看整句發音。',
+  },
+  {
+    to: '/ko/lyrics',
+    title: '歌詞',
+    what: '搜尋 LRCLIB 歌詞庫，或直接貼上歌詞。每個詞都能點：原形＋詞尾／助詞拆解、發音，並把那一行當例句帶進抽屜。',
+    tips: [
+      '按每行左邊的 ▸ 展開：整行的實際發音、羅馬拼音、用到的文法、翻譯連結，還能寫自己的翻譯筆記。',
+      '頁尾「這首歌的單字」可以一次看完；「字典沒收錄的詞形」一樣能點來聽和查 Naver。',
+      '歌詞只存在你的瀏覽器（或你自己的同步 repo），不會公開。',
+    ],
+  },
+  {
+    to: '/ko/tools',
+    title: '工具',
+    what: '助詞選擇器：輸入名詞，列出它該接 은/는、이/가、을/를、(으)로、이에요/예요… 的哪一個。',
+  },
+  {
+    to: '/ko/topics',
+    title: '專題',
+    what: '南北韓差異、發音史、漢字音與中古漢語、中日韓成語、填充詞、敬語、疊字、方言（附互動地圖）。',
+    tips: ['漢字音表格裡每種讀音都能點聽，含台語與擬音的中古漢語。'],
+  },
+  {
+    to: '/ko/cards',
+    title: '單字卡',
+    what: '從抽屜或查詢頁加進來的單字，含發音、意思、詞源、例句。分頁標題上的數字是目前的卡片數。',
+    tips: [
+      '「下載 Anki TSV」：在 Anki 用「匯入檔案」匯入。',
+      '「送到 Anki」：要先開著 Anki、裝 AnkiConnect，並把這個網站加進它的 webCorsOriginList。',
+    ],
+  },
+  {
+    to: '/notebook',
+    title: '📒 筆記本',
+    what: 'vid-translate 的教材按「存到 Sound Atlas」就存進來，自動加 #語言 #程度 #來源 標籤。',
+    tips: [
+      '點多個標籤會篩出「全部符合」的筆記，也能再加文字搜尋。',
+      '單字可點去看發音和詞源；可匯出 Markdown（含 YAML tags，Obsidian 可用）。',
+    ],
+  },
+];
+
+function Pages() {
+  return (
+    <div className="guide-pages">
+      {PAGES.map((p) => (
+        <article key={p.to} className="guide-page">
+          <h3><Link to={p.to}>{p.title} →</Link></h3>
+          <p>{p.what}</p>
+          {p.tips?.length ? <ul>{p.tips.map((t, i) => <li key={i}>{t}</li>)}</ul> : null}
+        </article>
+      ))}
+      <p className="muted">日文目前有：字母（五十音）、背單字（用中文猜音讀）、專題（漢字音讀、中日韓成語）。<Link to="/ja">去日文 →</Link></p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ 資料與同步 */
+
+function Data() {
+  return (
+    <>
+      <h2>資料存在哪裡</h2>
+      <p>單字卡、筆記本、歌詞和你的逐行筆記都只存在<b>這個瀏覽器</b>（localStorage），沒有伺服器、不用登入。換瀏覽器、清除網站資料、用無痕模式，資料就看不到了。所以：</p>
+      <ul>
+        <li><b>定期備份</b>：單字卡和筆記本頁都有「備份」（下載 JSON）與「匯入」。</li>
+        <li><b>或設定同步</b>：見下方，設定一次之後就不用手動備份。</li>
+      </ul>
+
+      <h2>GitHub 同步（跨裝置）</h2>
+      <ol className="guide-steps">
+        <li>在 GitHub 建一個<b>私人</b> repo（例如 <code>sound-atlas-data</code>）。</li>
+        <li>
+          到 GitHub → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> 產生一個 token：
+          Repository access 只選剛剛那個 repo，權限只給 <b>Contents: Read and write</b>。
+        </li>
+        <li>到 <Link to="/sync">☁︎ 同步</Link> 填帳號、repo 名稱和 token，按「儲存並開始同步」。</li>
+        <li>其他裝置重複第 3 步（同一個 token 或另產一個都可以）。</li>
+      </ol>
+      <p>之後會在打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。兩邊都改過時，<b>較新的修改優先</b>；刪除也會同步。</p>
+      <p>repo 裡的內容：<code>data/*.json</code> 是給網站讀的；<code>notes/</code> 底下每則筆記、每首歌各一個 Markdown 檔，可以直接用 Obsidian 的 Git 外掛當筆記庫。</p>
+      <p className="muted">token 只存在這個瀏覽器，只會送到 api.github.com。停用同步會移除 token，但不會刪資料。</p>
+
+      <h2>從其他工具連過來</h2>
+      <p>vid-translate 的韓文字幕可以直接點詞跳到這裡。其他工具也能用同樣的網址格式：</p>
+      <pre className="guide-code">#/ko/lookup?q=&lt;詞&gt;&amp;ctx=&lt;原句&gt;&amp;tr=&lt;翻譯&gt;&amp;src=&lt;出處&gt;</pre>
+      <p>原句、翻譯、出處會一起帶進查詢頁，加成單字卡時就是例句。</p>
+
+      <h2>準確度</h2>
+      <p>發音依《표준 발음법》由規則推導。需要知道詞的內部構造的規則（ㄴ 添加、漢字詞緊音化、複合詞緊音化）靠內建詞彙表，沒收錄的詞可能有誤；查詢結果下方出現灰字提示時，建議用 YouGlish 或 Naver 聽真人確認。</p>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ 更新紀錄 */
+
+function Changelog() {
+  const [seen] = useState(seenChangeId);
+  useEffect(() => markChangesSeen(), []);
+  return (
+    <ol className="changelog">
+      {changelog.map((c) => (
+        <li key={c.id}>
+          <div className="changelog-head">
+            <time dateTime={c.date}>{c.date}</time>
+            <b>{c.title}</b>
+            {c.id > seen ? <span className="badge-new">新</span> : null}
+          </div>
+          <ul>
+            {c.items.map((it, i) => (
+              <li key={i}>{it.to ? <Link to={it.to}>{it.text}</Link> : it.text}</li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}

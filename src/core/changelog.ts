@@ -1,0 +1,128 @@
+import { useEffect, useState } from 'react';
+
+/**
+ * User-facing change log shown on #/guide/changelog. Newest first.
+ * One line per thing a learner would notice; leave out refactors and fixes
+ * nobody would see. `id` must be unique and only ever grow: the header shows
+ * a dot until the visitor has opened the change log after the newest id.
+ */
+export interface ChangeItem {
+  text: string;
+  /** In-site link, without the leading '#', e.g. '/ko/topics/dialects'. */
+  to?: string;
+}
+
+export interface ChangeEntry {
+  id: number;
+  date: string;
+  title: string;
+  items: ChangeItem[];
+}
+
+export const changelog: ChangeEntry[] = [
+  {
+    id: 7,
+    date: '2026-12-17',
+    title: '使用說明與更新紀錄',
+    items: [
+      { text: '新增這一頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。', to: '/guide' },
+      { text: '有新的更新時，頁首「？說明」旁會出現一個小點，看過更新紀錄就消失。' },
+    ],
+  },
+  {
+    id: 6,
+    date: '2026-12-17',
+    title: '同步、深色模式、歌詞解釋',
+    items: [
+      { text: '☁︎ 同步：筆記本、單字卡、歌詞（含逐行筆記）存進自己的私人 GitHub repo，各裝置共用。', to: '/sync' },
+      { text: '頁首 ☾／☀︎ 切換深淺色；雙擊恢復跟隨系統。' },
+      { text: '歌詞裡字典沒收的詞：名詞改顯示漢字（배경 → 背景），動詞用詞尾反推原形並標為推測。', to: '/ko/lyrics' },
+      { text: '-(으)ㄹ 後的 게／지／까 緊音化（할게 [할께]、올지 [올찌]）。', to: '/ko/lookup?q=할게' },
+      { text: '日文背單字：用中文猜音讀（ㄠ ㄤ ㄨㄥ → おう、-k → く／き…）。', to: '/ja/vocab' },
+    ],
+  },
+  {
+    id: 5,
+    date: '2026-12-16',
+    title: '專題：方言、敬語、填充詞、疊字',
+    items: [
+      { text: '南韓方言，附可點的六區互動地圖。', to: '/ko/topics/dialects' },
+      { text: '半語與敬語使用時機：情境判斷器、四種語體對照。', to: '/ko/topics/speech-levels' },
+      { text: '口語填充詞與連接詞（근데、그니까、막、약간…）。', to: '/ko/topics/fillers' },
+      { text: '疊字形容詞與擬態詞（바삭바삭하다、쫄깃쫄깃하다…）。', to: '/ko/topics/reduplicated' },
+      { text: '漢字音表格每格都能點聽：台語用教育部真人音檔，中古音用 eSpeak-NG 模擬；附音標速查表。', to: '/ko/topics/sino-korean' },
+    ],
+  },
+  {
+    id: 4,
+    date: '2026-12-16',
+    title: '日文預覽與中日韓成語',
+    items: [
+      { text: '日文專題：漢字音讀（吳音・漢音・唐音）。', to: '/ja/topics/kanji-on' },
+      { text: '中日韓四字成語：46 個，分通用／字面不同／意思不同／某國特有。', to: '/ko/topics/idioms' },
+    ],
+  },
+  {
+    id: 3,
+    date: '2026-12-16',
+    title: '歌詞、背單字、筆記本',
+    items: [
+      { text: '歌詞：搜尋 LRCLIB 或貼上歌詞，每個詞都能點，看原形、詞尾、發音與文法。', to: '/ko/lyrics' },
+      { text: '背單字（漢字詞速記）：注音 → 韓文的對應規則、字族、假朋友、練習。', to: '/ko/vocab' },
+      { text: '📒 筆記本：收 vid-translate 存過來的教材，可用標籤篩選、匯出 Markdown。', to: '/notebook' },
+    ],
+  },
+  {
+    id: 2,
+    date: '2026-12-16',
+    title: '專題、詞源、單字卡、語音選擇',
+    items: [
+      { text: '專題：南北韓差異、韓語發音史、漢字音與中古漢語。', to: '/ko/topics' },
+      { text: '查詢頁顯示詞源與聯想詞（漢字、外來語原文、含同一個漢字的詞）。', to: '/ko/lookup?q=학교' },
+      { text: 'Anki 單字卡：下載 TSV 或透過 AnkiConnect 一鍵送進 Anki。', to: '/ko/cards' },
+      { text: '頁首可選語音，並自動挑比較自然的系統語音。' },
+    ],
+  },
+  {
+    id: 1,
+    date: '2026-12-16',
+    title: 'Sound Atlas 上線',
+    items: [
+      { text: '韓文：40 個字母＋雙收音、音變規則、發音查詢（附推導過程）、文法、助詞選擇器。', to: '/ko' },
+    ],
+  },
+];
+
+export const latestChangeId = Math.max(...changelog.map((c) => c.id));
+
+const SEEN_KEY = 'sound-atlas:changelog-seen';
+export const SEEN_EVENT = 'sound-atlas:changelog-seen';
+
+export function seenChangeId(): number {
+  try {
+    return Number(localStorage.getItem(SEEN_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function markChangesSeen() {
+  try {
+    if (seenChangeId() >= latestChangeId) return;
+    localStorage.setItem(SEEN_KEY, String(latestChangeId));
+    window.dispatchEvent(new Event(SEEN_EVENT));
+  } catch {
+    /* storage unavailable: the dot just stays */
+  }
+}
+
+/** True until the visitor opens the change log after the newest entry. */
+export function useHasNewChanges() {
+  const [seen, set] = useState(seenChangeId);
+  useEffect(() => {
+    const on = () => set(seenChangeId());
+    window.addEventListener(SEEN_EVENT, on);
+    return () => window.removeEventListener(SEEN_EVENT, on);
+  }, []);
+  return seen < latestChangeId;
+}
