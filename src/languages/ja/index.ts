@@ -16,6 +16,7 @@ import Loanwords from './topics/LoanwordsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
 import KanaMemo from './topics/KanaMemoTopic';
 import Scripts from './topics/ScriptsTopic';
+import GrammarCompare from '../shared/GrammarCompareTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -128,6 +129,13 @@ export const japanese: LanguageModule = {
       native: '表記の使い分け',
       summary: '一句日文為什麼同時混用三種文字？整理 22 條漢字、平假名、片假名的選字時機，對比「慣用寫法 vs 另一種寫法」，並收錄 14 個日本國字（和製漢字）與 14 個和製漢語（附韓語對照）。',
       Component: Scripts,
+    },
+    {
+      id: 'grammar-compare',
+      title: '日韓文法比較',
+      native: '문법 비교 · 文法比較',
+      summary: '收錄 32 組日韓文法結構總覽：可以直接套用（SOV 語序、後置助詞、〜たい／-고 싶다、〜てもいい／-아도 되다）、形似但會套錯（は／が、〜ている、に、で、から、條件四分）、日文獨有（謙讓語、授受三分、な形容詞、自他動詞）與韓文獨有（多層語體、-(으)시-、陰陽母音縮約、不規則活用），每筆直連兩邊文法點。',
+      Component: GrammarCompare,
     },
   ],
   externalLinks: (text) => [

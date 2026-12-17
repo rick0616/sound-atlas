@@ -16,6 +16,7 @@ import Reduplicated from './topics/ReduplicatedTopic';
 import Dialects from './topics/DialectsTopic';
 import Idioms from '../shared/IdiomsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
+import GrammarCompare from '../shared/GrammarCompareTopic';
 import { koreanDictionary, loadHanja } from './dictionary';
 
 const enc = encodeURIComponent;
@@ -111,6 +112,13 @@ export const korean: LanguageModule = {
       native: '동형이의어 · 同形異義語',
       summary: '收錄 56 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
       Component: FalseFriends,
+    },
+    {
+      id: 'grammar-compare',
+      title: '日韓文法比較',
+      native: '문법 비교 · 文法比較',
+      summary: '收錄 32 組日韓文法結構總覽：可以直接套用（SOV 語序、後置助詞、〜たい／-고 싶다、〜てもいい／-아도 되다）、形似但會套錯（は／が、〜ている、に、で、から、條件四分）、日文獨有（謙讓語、授受三分、な形容詞、自他動詞）與韓文獨有（多層語體、-(으)시-、陰陽母音縮約、不規則活用），每筆直連兩邊文法點。',
+      Component: GrammarCompare,
     },
   ],
   externalLinks: (text) => [
