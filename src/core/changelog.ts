@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 18,
+    date: '2026-12-18 06:40',
+    title: '單字卡直接在網站上複習',
+    items: [
+      { text: '單字卡頁多了「開始複習」：用跟 Anki 一樣的間隔重複排程（重來／困難／良好／簡單），先看單字和例句，按空白鍵翻答案，再按 1–4 回答；按鈕上會標出下次什麼時候再出現。不用另外開 Anki。', to: '/ko/cards/review' },
+      { text: '每張卡片標出狀態（新卡、學習中、今天複習、哪天複習），可以設定每日新卡數、把選取的卡片重設成新卡。複習進度跟著卡片存，設定同步後換瀏覽器也接得上。', to: '/ko/cards' },
+      { text: '「送到 Anki」和「下載 Anki TSV」都還在，想用 Anki 的照舊匯出即可。', to: '/ko/cards' },
+    ],
+  },
+  {
     id: 17,
     date: '2026-12-18 06:25',
     title: '專題頁變短：收合詞條、分頁籤',

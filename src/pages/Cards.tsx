@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, importCards, loadCards, removeCards, sendToAnki, toAnkiTSV, updateCard, useCards, type Card } from '../core/cards';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCards, type Card } from '../core/cards';
+import { queue, statusLabel } from '../core/srs';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
@@ -14,7 +15,12 @@ export default function Cards() {
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
+  const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
   if (!lang) return <Navigate to="/" replace />;
+
+  const now = Date.now();
+  const q = queue(cards, now, perDay);
+  const toStudy = q.newCount + q.reviewCount + cards.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
 
   const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : cards;
   const scope = picked.size ? `選取的 ${picked.size} 張` : `全部 ${cards.length} 張`;
@@ -47,7 +53,22 @@ export default function Cards() {
   return (
     <section>
       <h1>單字卡 <small className="muted">{cards.length} 張</small></h1>
-      <p className="lead">在發音查詢頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），再匯出到 Anki。卡片存在這個瀏覽器裡。</p>
+      <p className="lead">在發音查詢頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
+
+      {cards.length ? (
+        <div className="study-panel">
+          <p className="review-counts" aria-label="今天要學">
+            <span className="n-new">新卡 {q.newCount}</span>
+            <span className="n-learn">學習中 {q.learningCount}</span>
+            <span className="n-review">待複習 {q.reviewCount}</span>
+          </p>
+          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
+          <label className="small muted">
+            每日新卡{' '}
+            <input type="number" min={0} max={999} value={perDay} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); setPerDay(n); setNewPerDay(lang.code, n); }} /> 張
+          </label>
+        </div>
+      ) : null}
 
       <div className="toolbar">
         <label className="field inline">
@@ -59,6 +80,9 @@ export default function Cards() {
         <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-cards-${stamp}.json`, JSON.stringify(loadCards(), null, 1), 'application/json')}>備份</button>
         <button className="btn" onClick={() => file.current?.click()}>匯入備份</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
+        {picked.size ? (
+          <button className="btn" onClick={() => { if (confirm(`把 ${picked.size} 張卡片的複習進度清掉，當成新卡重學？`)) { for (const id of picked) setProgress(id, undefined); setPicked(new Set()); } }}>重設進度</button>
+        ) : null}
         {picked.size ? (
           <button className="btn danger" onClick={() => { if (confirm(`刪除 ${picked.size} 張卡片？`)) { removeCards([...picked]); setPicked(new Set()); } }}>刪除選取</button>
         ) : null}
@@ -76,6 +100,7 @@ export default function Cards() {
                   {c.pron ? <span className="chip-pron">[{c.pron}]</span> : null}
                   {c.writing ? <span className="hj">{c.writing}</span> : null}
                   <SpeakButton text={c.lemma} lang={lang.ttsLang} />
+                  <span className={`card-status ${c.srs && c.srs.due <= now ? 'due' : ''}`} title={c.srs ? `已複習 ${c.srs.reps} 次${c.srs.lapses ? `，忘記 ${c.srs.lapses} 次` : ''}` : '還沒學過'}>{statusLabel(c.srs, now)}</span>
                 </div>
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
                 {c.etymology ? <div className="muted small">詞源：{c.etymology}</div> : null}
@@ -90,6 +115,11 @@ export default function Cards() {
         <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>發音查詢</Link> 查一個字，按「＋ 加入單字卡」。</p>
       )}
 
+      <details className="help">
+        <summary>複習怎麼排？</summary>
+        <p>跟 Anki 預設的排程一樣：新卡先在 1 分鐘、10 分鐘後各看一次，答「良好」就畢業，明天再見；之後每次答「良好」，間隔大約乘以 2.5（答「困難」間隔變短、「簡單」變長，「重來」則重新學習）。每天凌晨 4 點換日。</p>
+        <p>進度記在卡片上，所以匯出 Anki 時不會帶過去；在 Anki 會從新卡開始。</p>
+      </details>
       <details className="help">
         <summary>怎麼放進 Anki？</summary>
         <p><b>方法一：下載 TSV</b>。Anki → 檔案 → 匯入，選下載的 .txt。檔案已指定「Basic」筆記類型與牌組；若你的 Anki 是中文介面，筆記類型名稱可能是「基本型」，在匯入畫面改選即可。</p>

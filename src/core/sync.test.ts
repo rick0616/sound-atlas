@@ -49,7 +49,7 @@ function fakeGitHub(input: string, init: RequestInit = {}) {
   return json({ message: `unhandled ${init.method} ${path}` }, 500);
 }
 
-const { setConfig, syncNow, mergeItems, collapseNotebook } = await import('./sync');
+const { setConfig, syncNow, mergeItems, collapseNotebook, collapseCards } = await import('./sync');
 const { addCard, loadCards, removeCards } = await import('./cards');
 const { fromStudy, loadNotebook, saveEntry, updateEntry } = await import('./notebook');
 const { saveSong, loadSongs, updateSong, deleteSong } = await import('./lyrics');
@@ -88,6 +88,14 @@ describe('merge rules', () => {
     expect(r.items.map((e) => e.id)).toEqual(['y']);
     expect(r.items[0].tags).toContain('綜藝');
     expect(r.deleted.x).toBe(1);
+  });
+  it('keeps review progress when the same card was added in two browsers', () => {
+    const base = { lang: 'ko', word: '물', lemma: '물', pron: 'mul', roman: 'mul', meaning: '水', related: [], createdAt: 1 };
+    const srs = { state: 'review' as const, step: 0, interval: 3, ease: 2.5, due: 9, reps: 3, lapses: 0, first: 1 };
+    const studied = { ...base, id: 'a', updatedAt: 1, srs };
+    const edited = { ...base, id: 'b', updatedAt: 2, meaning: '水；液體' };
+    const r = collapseCards([studied, edited], {});
+    expect(r.items).toEqual([{ ...edited, srs }]);
   });
 });
 
