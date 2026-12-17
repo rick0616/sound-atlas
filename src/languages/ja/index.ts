@@ -10,6 +10,7 @@ import Dialects from './topics/DialectsTopic';
 import { VOCAB_JA } from './vocab';
 import { analyzeJapanese } from './pronounce';
 import { RULES_JA } from './rules';
+import { GRAMMAR_JA } from './grammar';
 
 const ROWS: [string, string][] = [
   ['あいうえお', 'a i u e o'],
@@ -55,7 +56,7 @@ export const japanese: LanguageModule = {
   lookupSamples: ['がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん'],
   lookupPlaceholder: '輸入假名，例如 とうきょう、わたしは がくせいです（漢字請改輸入讀音）',
   rules: RULES_JA,
-  grammar: [],
+  grammar: GRAMMAR_JA,
   vocab: VOCAB_JA,
   tools: [],
   articles: [

@@ -10,7 +10,7 @@
 | 發音查詢（`analyze`） | 規則引擎＋推導過程 | 假名 → 實際讀音＋IPA＋推導過程 ✅ |
 | 音變規則（`rules`） | 15 條，例字由測試檢查 | 7 條（5 條自動），例字由測試檢查 ✅ |
 | 背單字（`vocab`） | 漢字音速記 | 音讀速記（注音 → 音讀、韻尾、聲母、字族、假朋友、練習） ✅ |
-| 文法（`grammar`） | 24 點 | 無 |
+| 文法（`grammar`） | 24 點 | 35 點（N5～N3），附韓語對照 ✅ |
 | 工具（`tools`） | 助詞選擇器 | 無 |
 | 歌詞（需 `analyze`＋`explain`） | 有 | 無 |
 | 單字卡、詞源（`dictionary`） | 有 | 無 |
@@ -105,7 +105,7 @@
 | C0 | Claude | 共用測試工具 `ja/testKit.ts`、工作說明、日文資料慣例（`text`＋平假名 `kana`） | — | ✅ 本次完成 |
 | C1 | Claude | 發音引擎 `ja/pronounce.ts`＋規則頁 `ja/rules.ts`＋測試，開啟「發音查詢」 | 1 | ✅ 完成 |
 | AG-1 | Antigravity | 字母頁：例字表 `ja/words.ts`、濁音・拗音・外來音・特殊拍、`examplesForLetter` | 2 | C0 |
-| AG-2 | Antigravity | 文法 30 點（N5～N3），每點附韓語對照 | 4 | C0 |
+| AG-2 | Antigravity | 文法 30 點（N5～N3），每點附韓語對照 | 4 | ✅ 完成 |
 | AG-3 | Antigravity | 工具：動詞・形容詞活用（`conjugate.ts`，介面由本計畫指定）、は／が 選擇器 | 4 | C0 |
 | AG-4 | Antigravity | 專題：敬語 | 6 | C0 |
 | AG-5 | Antigravity | 專題：擬聲擬態語 | 6 | C0 |
