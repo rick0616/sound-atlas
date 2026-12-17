@@ -82,7 +82,7 @@ function List() {
                 {e.sections.map((s) => `${LANG_TAG[s.language] ?? s.language} ${s.vocab.length} 字・${s.notes.length} 則文法`).join('；') || '沒有單字'}
               </p>
               <div className="tag-row">{e.tags.map((t) => <span key={t} className="tag static">#{t}</span>)}</div>
-              <small className="muted">{new Date(e.savedAt).toLocaleDateString()}</small>
+              <small className="muted">{new Date(e.createdAt).toLocaleDateString()}</small>
             </Link>
           ))}
         </div>
@@ -234,7 +234,7 @@ function Entry({ id }: { id: string }) {
       <h1>{entry.title}</h1>
       <p className="muted small">
         {entry.url ? <><a href={entry.url} target="_blank" rel="noreferrer noopener">看影片 ↗</a>　</> : null}
-        存於 {new Date(entry.savedAt).toLocaleString()}
+        存於 {new Date(entry.createdAt).toLocaleString()}
       </p>
       <TagEditor entry={entry} />
       <div className="toolbar">

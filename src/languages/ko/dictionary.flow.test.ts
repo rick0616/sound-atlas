@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { dictionaryForm } from '../../core/explain';
 import { koreanDictionary } from './dictionary';
+import { explainKorean } from './morph';
 
 // Stub pages standing in for Wiktionary (written for the test, not copied).
 const WIKI: Record<string, string> = {
@@ -50,6 +52,13 @@ describe('dictionary flow', () => {
     const e = await koreanDictionary('공부했어요');
     expect(['공부하다', '공부']).toContain(e.lemma);
     expect(e.writings[0]).toBe('工夫');
+  });
+  it('picks the same dictionary form as the word drawer and word cards', async () => {
+    for (const q of ['사랑했어', '갈게요', '예뻐서', '들었어', '몰라', '해']) {
+      const drawer = dictionaryForm(explainKorean(q));
+      expect(drawer, q).toBeTruthy();
+      expect((await koreanDictionary(q)).lemma, q).toBe(drawer);
+    }
   });
   it('still answers from local data when Wiktionary is down', async () => {
     vi.stubGlobal('fetch', async (input: string) => {

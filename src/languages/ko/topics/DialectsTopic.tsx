@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { SpeakButton } from '../../../components/Speak';
+import { Chip, SentenceRow, SpokenLine } from '../../../components/TopicKit';
 import {
   DIALECT_FALSE_FRIENDS,
   DIALECT_REGIONS,
@@ -46,15 +46,10 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
           <div className="dialect-detail">
             <div className="chips">
               {DIALECT_REGIONS.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  className={`chip ${r.id === region.id ? 'on' : ''}`}
-                  onClick={() => setRegionId(r.id)}
-                >
-                  <b>{r.name}</b>
-                  <small>{r.native.split(' · ')[0]}・{r.cities.split('・')[0]}</small>
-                </button>
+                <Chip
+                  key={r.id} on={r.id === region.id} onClick={() => setRegionId(r.id)}
+                  label={r.name} sub={`${r.native.split(' · ')[0]}・${r.cities.split('・')[0]}`}
+                />
               ))}
             </div>
 
@@ -85,23 +80,11 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
             <h4 style={{ marginBottom: 0 }}>代表句</h4>
             <ul className="sentences filler-examples">
               {region.examples.map((ex) => (
-                <li key={ex.dialect}>
-                  <SpeakButton text={ex.dialect} lang={lang.ttsLang} />
-                  <div>
-                    <div lang={lang.code} className="sentence">{ex.dialect}</div>
-                    <div className="dialect-std">標準語：{ex.standard}</div>
-                    <div className="muted">{ex.gloss}</div>
-                    {ex.note ? <div className="muted small">{ex.note}</div> : null}
-                  </div>
-                  {lang.analyze ? (
-                    <Link
-                      className="small-link"
-                      to={`/${lang.code}/lookup?q=${encodeURIComponent(ex.dialect.replace(/[.?!…]/g, ''))}`}
-                    >
-                      看發音
-                    </Link>
-                  ) : null}
-                </li>
+                <SentenceRow key={ex.dialect} lang={lang} text={ex.dialect}>
+                  <div className="dialect-std">標準語：{ex.standard}</div>
+                  <div className="muted">{ex.gloss}</div>
+                  {ex.note ? <div className="muted small">{ex.note}</div> : null}
+                </SentenceRow>
               ))}
             </ul>
 
@@ -171,30 +154,14 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
           <div className="card-title">{GYEONGSANG_Q.yesNo.title}</div>
           <p>{GYEONGSANG_Q.yesNo.rule}</p>
           <ul className="sentences filler-examples">
-            {GYEONGSANG_Q.yesNo.items.map((it) => (
-              <li key={it.text}>
-                <SpeakButton text={it.text} lang={lang.ttsLang} />
-                <div>
-                  <div lang={lang.code} className="sentence">{it.text}</div>
-                  <div className="muted small">{it.gloss}</div>
-                </div>
-              </li>
-            ))}
+            {GYEONGSANG_Q.yesNo.items.map((it) => <SentenceRow key={it.text} lang={lang} text={it.text} gloss={it.gloss} />)}
           </ul>
         </div>
         <div className="card">
           <div className="card-title">{GYEONGSANG_Q.wh.title}</div>
           <p>{GYEONGSANG_Q.wh.rule}</p>
           <ul className="sentences filler-examples">
-            {GYEONGSANG_Q.wh.items.map((it) => (
-              <li key={it.text}>
-                <SpeakButton text={it.text} lang={lang.ttsLang} />
-                <div>
-                  <div lang={lang.code} className="sentence">{it.text}</div>
-                  <div className="muted small">{it.gloss}</div>
-                </div>
-              </li>
-            ))}
+            {GYEONGSANG_Q.wh.items.map((it) => <SentenceRow key={it.text} lang={lang} text={it.text} gloss={it.gloss} />)}
           </ul>
         </div>
       </div>
@@ -225,13 +192,7 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
                 <td>{ff.standardSense}</td>
                 <td>{ff.dialectSense}</td>
                 <td>
-                  <div className="row" style={{ alignItems: 'flex-start' }}>
-                    <SpeakButton text={ff.example} lang={lang.ttsLang} />
-                    <div>
-                      <div lang={lang.code}>{ff.example}</div>
-                      <div className="muted small">{ff.gloss}</div>
-                    </div>
-                  </div>
+                  <SpokenLine lang={lang} text={ff.example} gloss={ff.gloss} />
                 </td>
               </tr>
             ))}

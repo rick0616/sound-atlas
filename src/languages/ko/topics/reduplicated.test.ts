@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decompose } from '../hangul';
-import { analyzeKorean, pronounce } from '../pronounce';
+import { pronounce } from '../pronounce';
 import {
   CATEGORY_LABEL,
   COLOR_REDUPS,
@@ -8,8 +7,7 @@ import {
   REDUPLICATED,
   SOUND_SYMBOL_GROUPS,
 } from './reduplicated';
-
-const isPureHangul = (s: string) => s.length > 0 && [...s].every((ch) => !!decompose(ch));
+import { expectHeadword, isCleanKorean } from './testKit';
 
 describe('Korean reduplicated adjectives & ideophones data', () => {
   it('has unique ids, valid categories/patterns, and complete examples', () => {
@@ -39,29 +37,25 @@ describe('Korean reduplicated adjectives & ideophones data', () => {
 
   it('keeps all clickable headwords as pure Hangul without spaces or punctuation', () => {
     for (const item of REDUPLICATED) {
-      expect(isPureHangul(item.text), `non-pure text: ${item.text}`).toBe(true);
-      expect(analyzeKorean(item.text).output.length).toBeGreaterThan(0);
+      expectHeadword(item.text, 'text', false);
       if (item.adverbStem) {
-        expect(isPureHangul(item.adverbStem), `non-pure adverbStem: ${item.adverbStem}`).toBe(true);
-        expect(analyzeKorean(item.adverbStem).output.length).toBeGreaterThan(0);
+        expectHeadword(item.adverbStem, 'adverbStem', false);
       }
       if (item.pair) {
-        expect(isPureHangul(item.pair.text), `non-pure pair text: ${item.pair.text}`).toBe(true);
-        expect(analyzeKorean(item.pair.text).output.length).toBeGreaterThan(0);
+        expectHeadword(item.pair.text, 'pair text', false);
       }
     }
 
     for (const g of SOUND_SYMBOL_GROUPS) {
       for (const f of g.forms) {
-        expect(isPureHangul(f.text), `non-pure group form: ${f.text}`).toBe(true);
-        expect(analyzeKorean(f.text).output.length).toBeGreaterThan(0);
+        expectHeadword(f.text, 'group form', false);
       }
     }
 
     for (const row of COLOR_REDUPS) {
-      expect(isPureHangul(row.base), `non-pure base: ${row.base}`).toBe(true);
-      expect(isPureHangul(row.bright), `non-pure bright: ${row.bright}`).toBe(true);
-      if (row.dark) expect(isPureHangul(row.dark), `non-pure dark: ${row.dark}`).toBe(true);
+      expect(isCleanKorean(row.base, false), `non-pure base: ${row.base}`).toBe(true);
+      expect(isCleanKorean(row.bright, false), `non-pure bright: ${row.bright}`).toBe(true);
+      if (row.dark) expect(isCleanKorean(row.dark, false), `non-pure dark: ${row.dark}`).toBe(true);
     }
   });
 

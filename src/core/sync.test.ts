@@ -91,6 +91,22 @@ describe('merge rules', () => {
   });
 });
 
+describe('data saved before createdAt was the common field', () => {
+  it('reads savedAt / addedAt from localStorage and from the sync repo', async () => {
+    const { id: _, createdAt: __, ...rest } = fromStudy(study('job0', 'Old note'));
+    store.set('sound-atlas:notebook', JSON.stringify([{ ...rest, id: 'n1', savedAt: 111 }]));
+    expect(loadNotebook()[0]).toMatchObject({ id: 'n1', createdAt: 111 });
+    expect(loadNotebook()[0]).not.toHaveProperty('savedAt');
+
+    commits.old = { tree: { 'data/songs.json': JSON.stringify({ version: 1, deleted: {}, items: [{ id: 's1', title: '봄날', artist: 'BTS', lyrics: '', source: 'paste', notes: {}, addedAt: 222 }] }) } };
+    branchHead = 'old';
+    await syncNow();
+    expect(loadSongs()[0]).toMatchObject({ id: 's1', createdAt: 222 });
+    expect(commits[branchHead].tree['data/songs.json']).not.toContain('addedAt');
+    expect(commits[branchHead].tree['data/notebook.json']).toContain('"createdAt": 111');
+  });
+});
+
 describe('sync through GitHub', () => {
   it('Safari saves, Chrome pulls, Chrome deletes, Safari sees the deletion', async () => {
     // Safari

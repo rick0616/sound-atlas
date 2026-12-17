@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { SpeakButton } from '../../../components/Speak';
+import { CategoryChips, Chip, SentenceRow, SpokenLine, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   COLOR_REDUPS,
@@ -14,35 +14,10 @@ import {
   type RedupPattern,
 } from './reduplicated';
 
-const CATEGORIES = Object.keys(CATEGORY_LABEL) as RedupCategory[];
 const PATTERNS = Object.keys(PATTERN_LABEL) as RedupPattern[];
 
-function WordWithPron({ lang, text, gloss }: { lang: LanguageModule; text: string; gloss?: string }) {
-  const pron = lang.analyze?.(text).output;
-  return (
-    <span className="filler-term">
-      <InlineWord lang={lang} text={text} gloss={gloss} />
-      {pron && pron !== text ? <span className="chip-pron"> [{pron}]</span> : null}
-    </span>
-  );
-}
-
-function matchesQuery(item: RedupItem, query: string): boolean {
-  const q = query.toLowerCase();
-  const hay = [
-    item.text,
-    item.adverbStem ?? '',
-    item.pair?.text ?? '',
-    item.pair?.diff ?? '',
-    item.meaning,
-    item.note ?? '',
-    item.example.text,
-    item.example.gloss,
-  ]
-    .join('\n')
-    .toLowerCase();
-  return hay.includes(q);
-}
+const matches = (item: RedupItem, q: string) =>
+  textMatches(q, [item.text, item.adverbStem, item.pair?.text, item.pair?.diff, item.meaning, item.note, item.example.text, item.example.gloss]);
 
 function RedupCard({ lang, item }: { lang: LanguageModule; item: RedupItem }) {
   return (
@@ -76,21 +51,7 @@ function RedupCard({ lang, item }: { lang: LanguageModule; item: RedupItem }) {
       ) : null}
 
       <ul className="sentences filler-examples">
-        <li>
-          <SpeakButton text={item.example.text} lang={lang.ttsLang} />
-          <div>
-            <div lang={lang.code} className="sentence">{item.example.text}</div>
-            <div className="muted">{item.example.gloss}</div>
-          </div>
-          {lang.analyze ? (
-            <Link
-              className="small-link"
-              to={`/${lang.code}/lookup?q=${encodeURIComponent(item.example.text.replace(/[.?!…]/g, ''))}`}
-            >
-              看發音
-            </Link>
-          ) : null}
-        </li>
+        <SentenceRow lang={lang} text={item.example.text} gloss={item.example.gloss} />
       </ul>
 
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
@@ -105,12 +66,8 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
   const [q, setQ] = useState('');
 
   const group = SOUND_SYMBOL_GROUPS.find((g) => g.id === groupId) ?? SOUND_SYMBOL_GROUPS[0];
-  const query = q.trim();
   const list = REDUPLICATED.filter(
-    (item) =>
-      (!category || item.category === category) &&
-      (!pattern || item.pattern === pattern) &&
-      (!query || matchesQuery(item, query)),
+    (item) => (!category || item.category === category) && (!pattern || item.pattern === pattern) && matches(item, q),
   );
   const w = (text: string, gloss?: string) => <InlineWord lang={lang} text={text} gloss={gloss} />;
 
@@ -136,15 +93,7 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
       <div className="tool-card scenario-box">
         <div className="chips">
           {SOUND_SYMBOL_GROUPS.map((g) => (
-            <button
-              key={g.id}
-              type="button"
-              className={`chip ${g.id === group.id ? 'on' : ''}`}
-              onClick={() => setGroupId(g.id)}
-            >
-              <b>{g.title}</b>
-              <small>{g.kind === 'vowel' ? '母音對比' : '子音強弱'}</small>
-            </button>
+            <Chip key={g.id} on={g.id === group.id} onClick={() => setGroupId(g.id)} label={g.title} sub={g.kind === 'vowel' ? '母音對比' : '子音強弱'} />
           ))}
         </div>
         <p style={{ margin: 0 }}>{group.concept}</p>
@@ -156,13 +105,7 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
                 <WordWithPron lang={lang} text={f.text} gloss={f.nuance} />
               </div>
               <p className="small" style={{ margin: '0.25rem 0 0.5rem' }}>{f.nuance}</p>
-              <div className="row" style={{ alignItems: 'flex-start' }}>
-                <SpeakButton text={f.example} lang={lang.ttsLang} />
-                <div>
-                  <div lang={lang.code}>{f.example}</div>
-                  <div className="muted small">{f.gloss}</div>
-                </div>
-              </div>
+              <SpokenLine lang={lang} text={f.example} gloss={f.gloss} />
             </div>
           ))}
         </div>
@@ -170,24 +113,7 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
 
       <h2>{REDUPLICATED.length} 個高頻疊字形容詞速查</h2>
       <div className="toolbar">
-        <div className="chips">
-          <button type="button" className={`chip ${category === null ? 'on' : ''}`} onClick={() => setCategory(null)}>
-            <b>全部</b>
-            <small>{REDUPLICATED.length}</small>
-          </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`chip ${category === c ? 'on' : ''}`}
-              onClick={() => setCategory(c)}
-              title={CATEGORY_LABEL[c].desc}
-            >
-              <b>{CATEGORY_LABEL[c].title}</b>
-              <small>{REDUPLICATED.filter((item) => item.category === c).length}</small>
-            </button>
-          ))}
-        </div>
+        <CategoryChips items={REDUPLICATED} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
         <label className="field inline">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、意思、例句" />
         </label>

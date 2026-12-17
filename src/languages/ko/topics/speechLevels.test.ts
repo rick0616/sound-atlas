@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GRAMMAR } from '../grammar';
-import { decompose } from '../hangul';
-import { analyzeKorean, pronounce } from '../pronounce';
+import { pronounce } from '../pronounce';
 import {
   HONORIFIC_KIND_LABEL,
   HONORIFIC_PAIRS,
@@ -11,9 +10,7 @@ import {
   SPEECH_LEVELS,
   SWITCH_PHRASES,
 } from './speechLevels';
-
-const isCleanKorean = (s: string) =>
-  s.trim().length > 0 && [...s].every((ch) => ch === ' ' || !!decompose(ch));
+import { expectHeadword } from './testKit';
 
 describe('Korean speech levels & honorifics data', () => {
   it('has unique ids and complete scenarios/pitfalls', () => {
@@ -44,15 +41,13 @@ describe('Korean speech levels & honorifics data', () => {
   it('keeps LEVEL_COMPARE cells and HONORIFIC_PAIRS headwords as clean Hangul without punctuation', () => {
     for (const row of LEVEL_COMPARE) {
       for (const form of [row.hapsyo, row.haeyo, row.banmal, row.haera]) {
-        expect(isCleanKorean(form), `non-clean compare cell: ${form}`).toBe(true);
-        expect(analyzeKorean(form).output.length).toBeGreaterThan(0);
+        expectHeadword(form, 'compare cell');
       }
     }
     for (const pair of HONORIFIC_PAIRS) {
       expect(pair.kind in HONORIFIC_KIND_LABEL, `invalid kind: ${pair.kind}`).toBe(true);
       for (const word of [...pair.plain, ...pair.honorific]) {
-        expect(isCleanKorean(word), `non-clean honorific pair word: ${word}`).toBe(true);
-        expect(analyzeKorean(word).output.length).toBeGreaterThan(0);
+        expectHeadword(word, 'honorific pair word');
       }
     }
   });

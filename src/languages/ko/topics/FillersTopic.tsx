@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { SpeakButton } from '../../../components/Speak';
+import { CategoryChips, SentenceRow, textMatches, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   FILLERS,
@@ -13,31 +13,8 @@ import {
   type FillerItem,
 } from './fillers';
 
-const CATEGORIES = Object.keys(CATEGORY_LABEL) as FillerCategory[];
-
-function WordWithPron({ lang, text, gloss }: { lang: LanguageModule; text: string; gloss?: string }) {
-  const pron = lang.analyze?.(text).output;
-  return (
-    <span className="filler-term">
-      <InlineWord lang={lang} text={text} gloss={gloss} />
-      {pron && pron !== text ? <span className="chip-pron"> [{pron}]</span> : null}
-    </span>
-  );
-}
-
-function matchesQuery(item: FillerItem, query: string): boolean {
-  const q = query.toLowerCase();
-  const hay = [
-    item.text,
-    ...(item.spoken ?? []),
-    item.meaning,
-    item.note ?? '',
-    ...item.examples.flatMap((ex) => [ex.text, ex.gloss]),
-  ]
-    .join('\n')
-    .toLowerCase();
-  return hay.includes(q);
-}
+const matches = (item: FillerItem, q: string) =>
+  textMatches(q, [item.text, ...(item.spoken ?? []), item.meaning, item.note, ...item.examples.flatMap((ex) => [ex.text, ex.gloss])]);
 
 function FillerCard({ lang, item }: { lang: LanguageModule; item: FillerItem }) {
   return (
@@ -72,20 +49,7 @@ function FillerCard({ lang, item }: { lang: LanguageModule; item: FillerItem }) 
       <p className="filler-meaning">{item.meaning}</p>
 
       <ul className="sentences filler-examples">
-        {item.examples.map((ex) => (
-          <li key={ex.text}>
-            <SpeakButton text={ex.text} lang={lang.ttsLang} />
-            <div>
-              <div lang={lang.code} className="sentence">{ex.text}</div>
-              <div className="muted">{ex.gloss}</div>
-            </div>
-            {lang.analyze ? (
-              <Link className="small-link" to={`/${lang.code}/lookup?q=${encodeURIComponent(ex.text.replace(/[.?!…]/g, ''))}`}>
-                看發音
-              </Link>
-            ) : null}
-          </li>
-        ))}
+        {item.examples.map((ex) => <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss} />)}
       </ul>
 
       {item.note ? <p className="muted filler-note">{item.note}</p> : null}
@@ -96,10 +60,7 @@ function FillerCard({ lang, item }: { lang: LanguageModule; item: FillerItem }) 
 export default function Fillers({ lang }: { lang: LanguageModule }) {
   const [category, setCategory] = useState<FillerCategory | null>(null);
   const [q, setQ] = useState('');
-  const query = q.trim();
-  const list = FILLERS.filter(
-    (item) => (!category || item.category === category) && (!query || matchesQuery(item, query)),
-  );
+  const list = FILLERS.filter((item) => (!category || item.category === category) && matches(item, q));
   const w = (text: string, gloss?: string) => <InlineWord lang={lang} text={text} gloss={gloss} />;
 
   return (
@@ -119,24 +80,7 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
       </div>
 
       <div className="toolbar">
-        <div className="chips">
-          <button type="button" className={`chip ${category === null ? 'on' : ''}`} onClick={() => setCategory(null)}>
-            <b>全部</b>
-            <small>{FILLERS.length}</small>
-          </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={`chip ${category === c ? 'on' : ''}`}
-              onClick={() => setCategory(c)}
-              title={CATEGORY_LABEL[c].desc}
-            >
-              <b>{CATEGORY_LABEL[c].title}</b>
-              <small>{FILLERS.filter((item) => item.category === c).length}</small>
-            </button>
-          ))}
-        </div>
+        <CategoryChips items={FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
         <label className="field inline">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、中文意思、例句" />
         </label>
@@ -192,19 +136,9 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
       </p>
       <ul className="sentences">
         {STACKED_EXAMPLES.map((ex) => (
-          <li key={ex.text}>
-            <SpeakButton text={ex.text} lang={lang.ttsLang} />
-            <div>
-              <div lang={lang.code} className="sentence">{ex.text}</div>
-              <div className="muted">{ex.gloss}</div>
-              <div className="filler-breakdown">{ex.breakdown}</div>
-            </div>
-            {lang.analyze ? (
-              <Link className="small-link" to={`/${lang.code}/lookup?q=${encodeURIComponent(ex.text.replace(/[.?!…]/g, ''))}`}>
-                看發音
-              </Link>
-            ) : null}
-          </li>
+          <SentenceRow key={ex.text} lang={lang} text={ex.text} gloss={ex.gloss}>
+            <div className="filler-breakdown">{ex.breakdown}</div>
+          </SentenceRow>
         ))}
       </ul>
 

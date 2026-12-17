@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GRAMMAR } from '../grammar';
-import { decompose } from '../hangul';
-import { analyzeKorean, pronounce } from '../pronounce';
+import { pronounce } from '../pronounce';
 import { CATEGORY_LABEL, FILLERS, GEU_FAMILY, REGISTER_LABEL, STACKED_EXAMPLES } from './fillers';
-
-const isCleanKorean = (s: string) =>
-  s.trim().length > 0 && [...s].every((ch) => ch === ' ' || !!decompose(ch));
+import { expectHeadword, isCleanKorean } from './testKit';
 
 describe('Korean fillers & connectors data', () => {
   it('has unique ids and valid categories/registers', () => {
@@ -26,11 +23,9 @@ describe('Korean fillers & connectors data', () => {
 
   it('keeps headwords, spoken variants, and 그- family forms as clean Hangul without punctuation', () => {
     for (const item of FILLERS) {
-      expect(isCleanKorean(item.text), `non-clean text: ${item.text}`).toBe(true);
-      expect(analyzeKorean(item.text).output.length).toBeGreaterThan(0);
+      expectHeadword(item.text, 'text');
       for (const sp of item.spoken ?? []) {
-        expect(isCleanKorean(sp), `non-clean spoken variant: ${sp}`).toBe(true);
-        expect(analyzeKorean(sp).output.length).toBeGreaterThan(0);
+        expectHeadword(sp, 'spoken variant');
       }
     }
     for (const row of GEU_FAMILY) {

@@ -1,7 +1,9 @@
 /**
- * Guess dictionary forms for an inflected Korean word (어절), e.g. from a
- * subtitle: 학교에서 → 학교, 먹었어요 → 먹다, 더워요 → 덥다. It over-generates
- * on purpose; the caller keeps the first guess a dictionary actually has.
+ * Rough dictionary-form candidates for an inflected Korean word (어절):
+ * 학교에서 → 학교, 먹었어요 → 먹다, 더워요 → 덥다. It over-generates on
+ * purpose. This is only the fallback for words the explainer (morph.ts)
+ * cannot read: morph.ts uses it to guess verbs missing from dict.ts, and the
+ * lookup page uses it when the explainer has no dictionary-backed reading.
  */
 import { compose, decompose, isSyllable } from './hangul';
 
