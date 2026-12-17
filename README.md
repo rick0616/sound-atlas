@@ -48,8 +48,11 @@ src/
     tts.ts            Web Speech API 包裝
     phonetics.ts      Baxter／台羅／粵拼 → IPA 與 eSpeak 音素
     phoneticSynth.ts  點聽：系統語音 → 教育部台語音檔 → eSpeak-NG（WebAssembly）
-    lyrics.ts         LRCLIB 搜尋、LRC 時間軸清除、歌詞存取（localStorage）
-  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip）
+    lyrics.ts         LRCLIB 搜尋、LRC 時間軸清除、歌詞存取
+    store.ts          單字卡／筆記／歌詞共用的 localStorage 清單（存檔、跨分頁更新、刪除紀錄）
+    sync.ts           透過私人 GitHub repo 同步上面三種資料
+    explain.ts        「原形」的唯一判準：抽屜、查詢頁、單字卡都用它
+  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TopicKit 是專題頁共用的例句列與篩選標籤）
   pages/              語言無關的頁面，透過 /:lang/... 路由讀取模組
   languages/
     ko/
@@ -58,6 +61,7 @@ src/
       lexicon.ts      拼寫看不出來的例外（ㄴ 添加、漢字詞緊音化…）
       dict.ts         歌詞用小字典（詞性、不規則類型）；words.ts 自動併入
       morph.ts        詞形解釋：把字典裡的動詞用 ~60 個詞尾「正向」活用後查表，名詞剝助詞，外加 난/널/내가 等縮略
+      lemma.ts        反向剝詞尾的粗略候選，只在 morph.ts 讀不出來時備用
       morph.test.ts
       jamo.ts         字母資料＋「點字母給例字」邏輯
       words.ts        例字表（字母頁的例字由這裡自動掃描產生）

@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { SpeakButton } from '../components/Speak';
+import { SentenceRow } from '../components/TopicKit';
 import { useLang } from './useLang';
 
 export default function Grammar() {
@@ -39,18 +39,7 @@ export default function Grammar() {
             ) : null}
             <h3>例句</h3>
             <ul className="sentences">
-              {point.examples.map((e) => (
-                <li key={e.text}>
-                  <SpeakButton text={e.text} lang={lang.ttsLang} />
-                  <div>
-                    <div lang="ko" className="sentence">{e.text}</div>
-                    <div className="muted">{e.gloss}</div>
-                  </div>
-                  {lang.analyze ? (
-                    <Link className="small-link" to={`/${lang.code}/lookup?q=${encodeURIComponent(e.text.replace(/[.?!]/g, ''))}`}>看發音</Link>
-                  ) : null}
-                </li>
-              ))}
+              {point.examples.map((e) => <SentenceRow key={e.text} lang={lang} text={e.text} gloss={e.gloss} />)}
             </ul>
             {point.notes?.length ? (
               <>

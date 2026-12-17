@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decompose } from '../hangul';
-import { analyzeKorean, pronounce } from '../pronounce';
+import { pronounce } from '../pronounce';
 import {
   DIALECT_FALSE_FRIENDS,
   DIALECT_REGIONS,
@@ -8,10 +7,8 @@ import {
   SAME_SENTENCE,
   type DialectRegionId,
 } from './dialects';
+import { expectHeadword } from './testKit';
 import { MAP_REGIONS, MAP_VIEWBOX } from './KoreaDialectMap';
-
-const isCleanKorean = (s: string) =>
-  s.trim().length > 0 && [...s].every((ch) => ch === ' ' || !!decompose(ch));
 
 describe('Korean regional dialects data', () => {
   it('covers all 6 regions with unique ids, features, examples, and vocab', () => {
@@ -40,21 +37,18 @@ describe('Korean regional dialects data', () => {
   it('keeps clickable dialect headwords as clean Hangul without punctuation', () => {
     for (const r of DIALECT_REGIONS) {
       for (const v of r.vocab) {
-        expect(isCleanKorean(v.text), `non-clean vocab: ${v.text}`).toBe(true);
-        expect(analyzeKorean(v.text).output.length).toBeGreaterThan(0);
+        expectHeadword(v.text, 'vocab');
       }
     }
 
     for (const row of SAME_SENTENCE) {
       for (const cell of [row.seoul, row.gyeongsang, row.jeolla, row.chungcheong, row.gangwon, row.jeju]) {
-        expect(isCleanKorean(cell), `non-clean cell: ${cell}`).toBe(true);
-        expect(analyzeKorean(cell).output.length).toBeGreaterThan(0);
+        expectHeadword(cell, 'cell');
       }
     }
 
     for (const ff of DIALECT_FALSE_FRIENDS) {
-      expect(isCleanKorean(ff.word), `non-clean false-friend word: ${ff.word}`).toBe(true);
-      expect(analyzeKorean(ff.word).output.length).toBeGreaterThan(0);
+      expectHeadword(ff.word, 'false-friend word');
     }
   });
 

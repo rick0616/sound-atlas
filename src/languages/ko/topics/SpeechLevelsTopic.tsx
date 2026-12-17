@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { SpeakButton } from '../../../components/Speak';
+import { CategoryChips, Chip, SentenceRow, SpokenLine, WordWithPron } from '../../../components/TopicKit';
 import {
   HONORIFIC_KIND_LABEL,
   HONORIFIC_PAIRS,
@@ -13,46 +13,6 @@ import {
   SWITCH_PHRASES,
   type HonorificKind,
 } from './speechLevels';
-
-const HONORIFIC_KINDS = Object.keys(HONORIFIC_KIND_LABEL) as HonorificKind[];
-
-function WordWithPron({ lang, text, gloss }: { lang: LanguageModule; text: string; gloss?: string }) {
-  const pron = lang.analyze?.(text).output;
-  return (
-    <span className="filler-term">
-      <InlineWord lang={lang} text={text} gloss={gloss} />
-      {pron && pron !== text ? <span className="chip-pron"> [{pron}]</span> : null}
-    </span>
-  );
-}
-
-function SentenceRow({
-  lang,
-  text,
-  gloss,
-  tag,
-}: {
-  lang: LanguageModule;
-  text: string;
-  gloss: string;
-  tag?: string;
-}) {
-  return (
-    <li>
-      <SpeakButton text={text} lang={lang.ttsLang} />
-      <div>
-        {tag ? <span className="who-tag">{tag}</span> : null}
-        <div lang={lang.code} className="sentence">{text}</div>
-        <div className="muted">{gloss}</div>
-      </div>
-      {lang.analyze ? (
-        <Link className="small-link" to={`/${lang.code}/lookup?q=${encodeURIComponent(text.replace(/[.?!…]/g, ''))}`}>
-          看發音
-        </Link>
-      ) : null}
-    </li>
-  );
-}
 
 export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
   const [scenarioId, setScenarioId] = useState(SCENARIOS[0].id);
@@ -92,14 +52,7 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
       <div className="tool-card scenario-box">
         <div className="chips">
           {SCENARIOS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`chip ${s.id === scenario.id ? 'on' : ''}`}
-              onClick={() => setScenarioId(s.id)}
-            >
-              <b>{s.label}</b>
-            </button>
+            <Chip key={s.id} on={s.id === scenario.id} onClick={() => setScenarioId(s.id)} label={s.label} />
           ))}
         </div>
         <div className="scenario-head">
@@ -191,18 +144,10 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         <Link to={`/${lang.code}/grammar/honorific-seyo`}>-(으)시-</Link> 即可（가다 → 가시다），
         但有一批高頻動詞、名詞和助詞要<b>整個換成敬語詞</b>。
       </p>
-      <div className="chips" style={{ marginBottom: '0.6rem' }}>
-        <button type="button" className={`chip ${kind === null ? 'on' : ''}`} onClick={() => setKind(null)}>
-          <b>全部</b>
-          <small>{HONORIFIC_PAIRS.length}</small>
-        </button>
-        {HONORIFIC_KINDS.map((k) => (
-          <button key={k} type="button" className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)}>
-            <b>{HONORIFIC_KIND_LABEL[k]}</b>
-            <small>{HONORIFIC_PAIRS.filter((p) => p.kind === k).length}</small>
-          </button>
-        ))}
-      </div>
+      <CategoryChips
+        items={HONORIFIC_PAIRS} of={(p) => p.kind} labels={HONORIFIC_KIND_LABEL} value={kind} onChange={setKind}
+        style={{ marginBottom: '0.6rem' }}
+      />
       <div className="table-wrap">
         <table>
           <thead>
@@ -234,14 +179,9 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
                 </td>
                 <td>{p.meaning}</td>
                 <td>
-                  <div className="row" style={{ alignItems: 'flex-start' }}>
-                    <SpeakButton text={p.example} lang={lang.ttsLang} />
-                    <div>
-                      <div lang={lang.code}>{p.example}</div>
-                      <div className="muted small">{p.exampleGloss}</div>
-                      {p.note ? <div className="muted small">{p.note}</div> : null}
-                    </div>
-                  </div>
+                  <SpokenLine lang={lang} text={p.example} gloss={p.exampleGloss}>
+                    {p.note ? <div className="muted small">{p.note}</div> : null}
+                  </SpokenLine>
                 </td>
               </tr>
             ))}
