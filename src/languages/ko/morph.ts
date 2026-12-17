@@ -485,6 +485,51 @@ export function explainKorean(word: string): WordExplanation[] {
   return explainOne(w, true);
 }
 
+// ---------------------------------------------------------------- -(으)ㄹ게 / -(으)ㄹ지: for 緊音化
+
+/** -(으)ㄹX endings after which 게 / 지 / 까 are tensed (표준 발음법 제27항 붙임). */
+const L_ENDINGS = new Set(['-(으)ㄹ게', '-(으)ㄹ게요', '-(으)ㄹ까', '-(으)ㄹ까요', '-(으)ㄹ지']);
+/** The plain endings an ㄹ-final stem shares its spelling with: 알게 = 알- + -게 or 알- + -(으)ㄹ게. */
+const PLAIN_ENDINGS = new Set(['-게', '-지']);
+
+let verbLemmas: Set<string> | null = null;
+const isVerbLemma = (lemma: string) =>
+  (verbLemmas ??= new Set(DICT.filter((e) => e.pos === 'v' || e.pos === 'a').map((e) => e.lemma))).has(lemma);
+
+const lastEnding = (x: WordExplanation) => x.parts.filter((p) => p.role === 'ending').at(-1)?.text;
+
+/**
+ * Is `word`, which ends in an ㄹ syllable + 게 / 지 (할게, 올지, 알게, 놀지),
+ * the -(으)ㄹ게 / -(으)ㄹ지 ending, so that 게 / 지 are tensed?
+ *
+ * Spelling alone cannot tell: 할게 [할께] is 하- + -(으)ㄹ게, but 알게 [알게]
+ * is 알- + -게. Uses the explainer's readings:
+ *  - best reading ends in -(으)ㄹX → yes, unless another reading splits it as
+ *    stem + -게 / -지. That happens only for ㄹ-final stems (알게, 멀지, 살게),
+ *    where the plain ending is far more common; those stay untensed.
+ *  - best reading is something else (a noun, -았/었지 …) → no.
+ *  - no reading (stem not in the dictionary, or more follows: 할지도) → look at
+ *    the ㄹ syllable: tensed if it is a vowel stem the dictionary knows + ㄹ
+ *    (오 + ㄹ → 올, X하 + ㄹ → X할) or 을 after a consonant stem (먹을지).
+ */
+export function isLEndingBeforeGeJi(word: string): boolean {
+  const w = clean(word);
+  if (w.length < 2) return false;
+  const readings = explainKorean(w).filter((x) => lastEnding(x));
+  const best = readings[0];
+  if (best) {
+    if (!L_ENDINGS.has(lastEnding(best)!)) return false;
+    return !readings.some((x) => PLAIN_ENDINGS.has(lastEnding(x)!));
+  }
+  const head = w.slice(0, -2);
+  const syl = decompose(w[w.length - 2]);
+  if (!syl || syl.f !== 'ㄹ') return false;
+  if (isVerbLemma(head + w[w.length - 2] + '다')) return false; // 알지도: an ㄹ-final stem
+  const open = compose({ ...syl, f: '' });
+  if (open === '을') return head.length > 0;
+  return open === '하' || isVerbLemma(head + open + '다');
+}
+
 // ---------------------------------------------------------------- grammar in a sentence
 
 const hasPart = (x: WordExplanation | undefined, form: string) => !!x?.parts.some((p) => p.text === form);
