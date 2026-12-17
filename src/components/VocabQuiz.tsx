@@ -19,7 +19,7 @@ export function charReadings(lang: LanguageModule): Map<string, Set<string>> {
       for (const wd of g.words ?? []) {
         if (!wd.hanja || wd.mixed) continue;
         const hs = [...wd.hanja];
-        const ks = [...wd.text];
+        const ks = segments(wd);
         if (hs.length === ks.length) hs.forEach((h, k) => add(h, ks[k]));
       }
     }
@@ -27,13 +27,19 @@ export function charReadings(lang: LanguageModule): Map<string, Set<string>> {
   return map;
 }
 
+/** Per-漢字 readings: the ・-separated `reading`, else one syllable per character of `text`. */
+export const segments = (wd: VocabWord): string[] => (wd.reading ? wd.reading.split('・') : [...wd.text]);
+
+/** What the learner types: the kana reading if there is one, else the word itself. */
+export const answerOf = (wd: VocabWord): string => (wd.reading ? wd.reading.replace(/・/g, '') : wd.text);
+
 /** Pure 漢字詞 on the page (one 漢字 per syllable), deduplicated. */
 export function quizPool(lang: LanguageModule): VocabWord[] {
   const seen = new Map<string, VocabWord>();
   for (const s of lang.vocab) {
     for (const g of s.groups ?? []) {
       for (const wd of g.words ?? []) {
-        if (wd.hanja && !wd.mixed && [...wd.hanja].length === [...wd.text].length && !seen.has(wd.text)) {
+        if (wd.hanja && !wd.mixed && [...wd.hanja].length === segments(wd).length && !seen.has(wd.text)) {
           seen.set(wd.text, wd);
         }
       }
@@ -42,7 +48,9 @@ export function quizPool(lang: LanguageModule): VocabWord[] {
   return [...seen.values()];
 }
 
-const norm = (s: string) => s.replace(/\s+/g, '');
+/** Ignore spaces and ・, and treat katakana as hiragana. */
+const norm = (s: string) =>
+  s.replace(/[\s・]+/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 export function VocabQuiz({ lang }: { lang: LanguageModule }) {
   const pool = useMemo(() => quizPool(lang), [lang]);
@@ -58,7 +66,7 @@ export function VocabQuiz({ lang }: { lang: LanguageModule }) {
   const reveal = () => {
     if (shown) return;
     setShown(true);
-    const right = norm(guess) === q.text;
+    const right = norm(guess) === norm(answerOf(q));
     setScore((s) => ({ right: s.right + (right ? 1 : 0), total: s.total + 1 }));
     speak(q.text, lang.ttsLang);
   };
@@ -70,7 +78,7 @@ export function VocabQuiz({ lang }: { lang: LanguageModule }) {
     setShown(false);
     setHint(false);
   };
-  const correct = shown && norm(guess) === q.text;
+  const correct = shown && norm(guess) === norm(answerOf(q));
 
   return (
     <div className="tool-card quiz">
@@ -86,7 +94,7 @@ export function VocabQuiz({ lang }: { lang: LanguageModule }) {
           else reveal();
         }}
       >
-        <input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder="用韓文猜猜看（可以留空直接看答案）" disabled={shown} lang={lang.code} />
+        <input value={guess} onChange={(e) => setGuess(e.target.value)} placeholder={`用${lang.name}猜猜看${lang.code === 'ja' ? '（打平假名）' : ''}（可以留空直接看答案）`} disabled={shown} lang={lang.code} />
         <button type="submit">{shown ? '下一題' : '看答案'}</button>
       </form>
       {!shown ? (
@@ -108,6 +116,7 @@ export function VocabQuiz({ lang }: { lang: LanguageModule }) {
       {shown ? (
         <div className={`quiz-answer ${correct ? 'good' : guess ? 'bad' : ''}`}>
           <b lang={lang.code}>{q.text}</b>
+          {q.reading ? <span className="chip-pron">[{answerOf(q)}]</span> : null}
           <SpeakButton text={q.text} lang={lang.ttsLang} />
           <span>{correct ? '答對了！' : guess ? `你寫的是 ${guess}` : ''}</span>
         </div>
