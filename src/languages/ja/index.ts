@@ -14,6 +14,7 @@ import Onomatopoeia from './topics/OnomatopoeiaTopic';
 import Fillers from './topics/FillersTopic';
 import Loanwords from './topics/LoanwordsTopic';
 import FalseFriends from '../shared/FalseFriendsTopic';
+import Scripts from './topics/ScriptsTopic';
 import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
@@ -112,6 +113,13 @@ export const japanese: LanguageModule = {
       native: '동형이의어 · 同形異義語',
       summary: '收錄 56 組日韓漢字詞差異：同形異義（工夫、大丈夫、愛人、點心）、部分重疊（氣分、適當、自慢）、同義不同詞（勉強／공부、手紙／편지）與日韓相同但中文不同的常見地雷（新聞、汽車、暗算）。',
       Component: FalseFriends,
+    },
+    {
+      id: 'scripts',
+      title: '平假名・片假名・漢字的使用時機',
+      native: '表記の使い分け',
+      summary: '一句日文為什麼同時混用三種文字？整理 22 條漢字、平假名、片假名的選字時機，對比「慣用寫法 vs 另一種寫法」，並收錄 14 個日本國字（和製漢字）與 14 個和製漢語（附韓語對照）。',
+      Component: Scripts,
     },
   ],
   externalLinks: (text) => [

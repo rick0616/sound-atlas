@@ -707,3 +707,16 @@ tr.row-on td { background: var(--accent-soft); }
 .pitch-section .callout { margin: 0.4rem 0; }
 .pitch-brief { margin: 0.6rem 0; display: grid; gap: 0.15rem; }
 .pitch-brief .pitch { font-size: 1rem; padding: 0.3em 0 0.1em; margin: 0 0.3rem; }
+
+/* ---------- scripts topic (AG-10) */
+.script-demo { display: grid; gap: 0.7rem; margin: 1rem 0 1.4rem; }
+.sc-legend { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+.sc-sentence { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; font-size: 1.35rem; line-height: 1.9; }
+.sc-seg { display: inline-block; padding: 0.04em 0.22em; margin: 0 0.05em; border-radius: 6px; font-weight: 600; }
+.script-ex-list { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.55rem 0; }
+.script-ex {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.65rem;
+  padding: 0.35rem 0.65rem; border-radius: 8px; background: var(--bg); border: 1px solid var(--line);
+}
+.script-alt { color: var(--muted); font-size: 0.92rem; }
+
