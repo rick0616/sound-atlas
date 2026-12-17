@@ -106,7 +106,7 @@ function Layout() {
         ...(mod.rules.length ? [['rules', '音變規則']] : []),
         ...(mod.vocab.length ? [['vocab', '背單字']] : []),
         ...(mod.grammar.length ? [['grammar', '文法']] : []),
-        ...(mod.analyze ? [['lyrics', '歌詞']] : []),
+        ...(mod.analyze && mod.explain ? [['lyrics', '歌詞']] : []),
         ...(mod.tools.length ? [['tools', '工具']] : []),
         ...(mod.articles.length ? [['topics', '專題']] : []),
         ...(mod.dictionary ? [['cards', `單字卡${cardCount ? ` ${cardCount}` : ''}`]] : []),
@@ -149,7 +149,9 @@ function Layout() {
         <Outlet />
       </main>
       <footer className="foot">
-        發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS。
+        {mod?.code === 'ja'
+          ? '發音以東京標準語為準，由規則引擎從假名推導；音調（アクセント）與漢字讀音尚未支援。語音使用瀏覽器內建 TTS。'
+          : '發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS。'}
       </footer>
     </>
   );

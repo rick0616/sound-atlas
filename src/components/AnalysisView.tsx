@@ -8,13 +8,16 @@ export function AnalysisView({ lang, analysis, compact }: { lang: LanguageModule
     <div className="analysis">
       <div className="analysis-head">
         <div>
-          <div className="spelled">{analysis.input}</div>
-          <div className="pron">[{analysis.output}]</div>
+          <div className="spelled" lang={lang.code}>{analysis.input}</div>
+          {analysis.unread ? null : <div className="pron" lang={lang.code}>[{analysis.output}]</div>}
+          {analysis.phonetic ? <div className="roman" title="國際音標（IPA）">[{analysis.phonetic}]</div> : null}
           {analysis.romanization ? <div className="roman">{analysis.romanization}</div> : null}
         </div>
         <SpeakButton text={analysis.input} lang={lang.ttsLang} label="播放" />
       </div>
-      {analysis.steps.length ? (
+      {analysis.unread ? (
+        <p className="muted">看不出讀音：{analysis.unread}</p>
+      ) : analysis.steps.length ? (
         <ol className="steps">
           {analysis.steps.map((s, k) => (
             <li key={k}>

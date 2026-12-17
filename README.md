@@ -22,7 +22,8 @@
   - 南韓方言：可點擊的六區互動地圖，首爾、慶尚、全羅、忠清、江原、濟州的聲調、慶尚道 -나／-노 疑問分工、招牌語尾（-유、-잉、-마씸）、同句六區對照與方言假朋友。
 - **日文專題（預覽）**：漢字音讀（吳音・漢音・唐音），對照中古漢語與韓國漢字音、韻尾演變、韓語 → 日語猜讀規則。
   - 日本方言：可點擊的九區互動地圖（北海道到沖繩，沖繩放大框），各區音調類型、招牌語尾（〜べ、〜へん、〜じゃけえ、〜ばい）、代表句與常用詞；東西對立（だ／や・ない／ん・いる／おる）、東京 vs 關西音調（箸／橋）、同句九區對照與方言假朋友。地圖由 Natural Earth（公有領域）的縣界合併簡化而成。
-- **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)。
+- **日文發音查詢（預覽）**：輸入假名 → 實際讀音（助詞 は→わ、長音 とうきょう → とーきょー）、國際音標（ん 的同化 さんぽ [sampo]／てんき [teŋkʲi]／ほんや [hoɰ̃ja]、促音、母音無聲化 です [desɯ̥]）、依發音的平文式羅馬字與推導步驟；附 7 條音變規則頁。漢字請改輸入讀音。
+- **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)；交給 Antigravity 的工作說明在 [docs/antigravity/](docs/antigravity/README.md)。
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
 - **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
@@ -80,7 +81,10 @@ src/
     ja/
       vocab.ts        背單字：中文 → 音讀對應表（例字由 vocab.test.ts 用羅馬字檢查）
       kana.ts         假名 → 羅馬字、分拍、「可能是音讀嗎」判斷＋ OnCheck.tsx
-      index.ts        日文模組（假名表、外部連結、專題），尚無發音引擎
+      pronounce.ts    發音引擎：假名 → 實際讀音（助詞、長音、撥音同化、促音、無聲化）＋ IPA，每條規則一個 pass
+      rules.ts        規則教學內容（例字的 IPA 由 pronounce.test.ts 檢查）
+      testKit.ts      日文資料測試共用的檢查（乾淨的寫法、平假名讀音）
+      index.ts        日文模組（假名表、外部連結、專題）
       topics/         漢字音讀（吳音・漢音・唐音）、日本方言（含地圖）
     shared/           跨語言內容（中日韓四字成語），由 ko、ja 共同註冊
 ```
@@ -91,7 +95,7 @@ src/
 2. 在 `src/core/registry.ts` 加入。
 3. 有 `analyze` 就會自動出現「發音查詢」；`rules`／`vocab`／`grammar`／`tools` 非空就會出現對應頁面。
 
-日文的分階段規劃見 [docs/japanese-plan.md](docs/japanese-plan.md)：先做 kana → 實際讀音的 analyzer 與 `rules.ts`（促音、撥音同化 ん→[m/n/ŋ]、長音、母音無聲化），再補 `words.ts` 例字與アクセント。
+日文的分階段規劃與分工見 [docs/japanese-plan.md](docs/japanese-plan.md)。日文的 `analyze` 只讀假名，結果多一行 `phonetic`（IPA），因為假名寫不出 ん 的同化與無聲化；有 `explain` 的語言才會出現歌詞頁。
 
 ### 資料來源
 
