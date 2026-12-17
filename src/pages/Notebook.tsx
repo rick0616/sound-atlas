@@ -4,7 +4,7 @@ import {
   clock, fileName, filterEntries, fromStudy, importBackup, LANG_TAG, loadNotebook, normTag, removeEntry, saveEntry,
   tagCounts, timeLink, toMarkdown, updateEntry, useNotebook, type NotebookEntry, type NoteVocab,
 } from '../core/notebook';
-import { addCard, download, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, collectsCards, download, useCards } from '../core/cards';
 import { getLanguage } from '../core/registry';
 import { speak } from '../core/tts';
 
@@ -181,10 +181,12 @@ function TagEditor({ entry }: { entry: NotebookEntry }) {
 function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: NoteVocab }) {
   const mod = getLanguage(lang);
   const cards = useCards(lang);
-  const pron = useMemo(() => (mod?.analyze ? mod.analyze(v.term).output : ''), [mod, v.term]);
+  // A Japanese term in 漢字 is read from its kana reading (学校 → がっこう).
+  const analysis = useMemo(() => (mod ? analyzeWithReading(mod, v.term, v.reading) : undefined), [mod, v.term, v.reading]);
+  const pron = analysis && !analysis.unread ? analysis.output : '';
   const src = `${entry.title}${v.start != null ? ` ${clock(v.start)}` : ''}`;
   const lookup = mod?.analyze
-    ? `/${lang}/lookup?${new URLSearchParams({ q: v.surface || v.term, lemma: v.term, ...(v.sentence ? { ctx: v.sentence } : {}), ...(v.sentence_zh ? { tr: v.sentence_zh } : {}), src })}`
+    ? `/${lang}/lookup?${new URLSearchParams({ q: v.surface || v.term, lemma: v.term, ...(v.reading ? { r: v.reading } : {}), ...(v.sentence ? { ctx: v.sentence } : {}), ...(v.sentence_zh ? { tr: v.sentence_zh } : {}), src })}`
     : null;
   const saved = cards.some((c) => c.lemma === v.term && (c.sentence ?? '') === (v.sentence ?? ''));
   const at = timeLink(entry, v.start);
@@ -197,12 +199,12 @@ function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: N
         {TTS[lang] ? <button type="button" className="speak" aria-label={`播放 ${v.term}`} onClick={() => speak(v.term, TTS[lang])}>🔊</button> : null}
         {v.pos ? <small className="badge">{v.pos}</small> : null}
         {v.level ? <small className="badge">{v.level}</small> : null}
-        {mod?.dictionary ? (
+        {collectsCards(mod) ? (
           saved ? <small className="muted">已在單字卡 ✓</small> : (
             <button
               type="button" className="link-btn small"
               onClick={() => addCard({
-                lang, word: v.surface || v.term, lemma: v.term, pron, roman: mod.analyze?.(v.term).romanization ?? '',
+                lang, word: v.surface || v.term, lemma: v.term, pron, roman: pron ? analysis?.romanization ?? '' : '',
                 meaning: v.meaning_zh || v.meaning_en || '', related: [], sentence: v.sentence, translation: v.sentence_zh, source: src,
               })}
             >＋ 單字卡</button>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
-import { addCard, useCards } from '../core/cards';
+import { addCard, useCards, type Card } from '../core/cards';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -100,39 +100,42 @@ function defaultMeaning(e: DictEntry): string {
   return [e.origin === 'sino' || e.origin === 'hybrid' ? e.writings[0] : '', first].filter(Boolean).join(' ');
 }
 
-function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
-  const cards = useCards(lang.code);
-  const [meaning, setMeaning] = useState(defaultMeaning(entry));
-  useEffect(() => setMeaning(defaultMeaning(entry)), [entry]);
-  const saved = cards.some((c) => c.lemma === entry.lemma && (c.sentence ?? '') === (context?.sentence ?? ''));
+type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
 
-  const add = () => {
-    const a = lang.analyze?.(entry.lemma);
-    const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
-    addCard({
-      lang: lang.code,
-      word: entry.query,
-      lemma: entry.lemma,
-      pron: a?.output ?? '',
-      roman: a?.romanization ?? '',
-      meaning: meaning.trim(),
-      writing: sino ? entry.writings[0] : undefined,
-      etymology: entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
-        : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined,
-      related: entry.related.flatMap((g) => g.words.slice(0, 3).map((w) => w.text)).slice(0, 8),
-      sentence: context?.sentence,
-      translation: context?.translation,
-      source: context?.source,
-    });
+function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
+  const a = lang.analyze?.(entry.lemma);
+  const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
+  const card: CardDraft = {
+    lang: lang.code,
+    word: entry.query,
+    lemma: entry.lemma,
+    pron: a?.output ?? '',
+    roman: a?.romanization ?? '',
+    writing: sino ? entry.writings[0] : undefined,
+    etymology: entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
+      : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined,
+    related: entry.related.flatMap((g) => g.words.slice(0, 3).map((w) => w.text)).slice(0, 8),
+    sentence: context?.sentence,
+    translation: context?.translation,
+    source: context?.source,
   };
+  return <AddCardForm card={card} initialMeaning={defaultMeaning(entry)} />;
+}
+
+/** Meaning field + "add" button; used with or without a dictionary entry. */
+export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; initialMeaning?: string }) {
+  const cards = useCards(card.lang);
+  const [meaning, setMeaning] = useState(initialMeaning);
+  useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma]);
+  const saved = cards.some((c) => c.lemma === card.lemma && (c.sentence ?? '') === (card.sentence ?? ''));
 
   return (
     <div className="add-card">
       <input value={meaning} onChange={(e) => setMeaning(e.target.value)} placeholder="中文意思（卡片背面）" aria-label="卡片上的意思" />
       {saved ? (
-        <Link to={`/${lang.code}/cards`} className="btn ok">已加入 ✓ 看單字卡</Link>
+        <Link to={`/${card.lang}/cards`} className="btn ok">已加入 ✓ 看單字卡</Link>
       ) : (
-        <button type="button" className="btn primary" onClick={add}>＋ 加入單字卡</button>
+        <button type="button" className="btn primary" onClick={() => addCard({ ...card, meaning: meaning.trim() })}>＋ 加入單字卡</button>
       )}
     </div>
   );
