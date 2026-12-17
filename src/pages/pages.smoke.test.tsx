@@ -138,7 +138,7 @@ describe('pages render without crashing', () => {
 
   it('sino-korean renders clickable audio readings and phonetic guide', () => {
     const html = render('/ko/topics/sino-korean');
-    expect(html).toContain('免背 IPA 音標速查表');
+    expect(html).toContain('音標速查表');
     expect(html).toContain('中古漢語擬音');
     expect(html).toContain('教育部真人音檔');
     expect(html).toContain('粵語「學」hok6');

@@ -65,8 +65,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>
-        韓語常讓人卡關的不是不會變化，而是「現在到底該講 {w('반말', '半語')} 還是 {w('존댓말', '敬語')}？」
-        關鍵在於把韓語的敬語拆成<b>兩條獨立的軸</b>：一條看<b>「你跟誰說話」</b>（決定句尾用 습니다／해요／해），
+        難的往往不是變化，而是「現在該講 {w('반말', '半語')} 還是 {w('존댓말', '敬語')}？」
+        關鍵是把敬語拆成<b>兩條獨立的軸</b>：一條看<b>「你跟誰說話」</b>（決定句尾用 습니다／해요／해），
         另一條看<b>「句子裡做動作的人或對象是誰」</b>（決定動詞要不要加 -(으)시- 或換成敬語詞彙）。
       </p>
 
@@ -122,8 +122,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
 
       <h2>四種最常用語體與同句對照</h2>
       <p>
-        傳統文法把韓語語體分六七種，但現代日常會主動用到的其實只有下面四種
-        （{w('하게체')}、{w('하오체')} 多半只在古裝劇或少數年長者身上聽到，先認得即可）。
+        傳統文法把語體分成六種，現代日常主要用下面四種
+        （{w('하게체')}、{w('하오체')} 多半只在古裝劇或年長者口中聽到，認得即可）。
       </p>
       <div className="table-wrap">
         <table>
@@ -187,9 +187,9 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
 
       <h2>敬語不是只有句尾：詞彙與助詞替換</h2>
       <p>
-        當句子裡的主角或動作對象是長輩、老師、上司或客戶時，除了在一般動詞後加上{' '}
-        <Link to={`/${lang.code}/grammar/honorific-seyo`}>-(으)시-</Link>（例如 가다 → 가시다），
-        有一批高頻動詞、名詞和助詞必須<b>整組換成敬語專用字</b>。
+        句子的主角或動作對象是長輩、上司或客戶時，一般動詞加{' '}
+        <Link to={`/${lang.code}/grammar/honorific-seyo`}>-(으)시-</Link> 即可（가다 → 가시다），
+        但有一批高頻動詞、名詞和助詞要<b>整個換成敬語詞</b>。
       </p>
       <div className="chips" style={{ marginBottom: '0.6rem' }}>
         <button type="button" className={`chip ${kind === null ? 'on' : ''}`} onClick={() => setKind(null)}>
@@ -258,9 +258,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
       </ol>
       <div className="callout">
         <p>
-          <b>什麼是「반존대」（半敬語）？</b>跟學長姐、熟識的前輩或網友熟到某個程度時，常會看到「句尾還保留 요，
-          但語氣、詞彙和稱呼已經像朋友一樣親近」（例如「언니, 이거 진짜 맛있어<b>요</b>!」「그니까<b>요</b> ㅋㅋ」）。
-          介於完全敬語與純半語之間，是很舒服的緩衝帶。
+          <b>什麼是「반존대」（半敬語）？</b>跟學長姐、前輩熟到某個程度時，句尾保留 요，
+          語氣和用詞卻像朋友（「언니, 이거 진짜 맛있어<b>요</b>!」「그니까<b>요</b> ㅋㅋ」），介於敬語與半語之間。
         </p>
       </div>
       <ul className="sentences">
