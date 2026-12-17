@@ -39,5 +39,9 @@
 | [AG-6](AG-6-fillers.md) | 專題：口語填充詞與附和 | `ja/topics/fillers*`、`ja/index.ts` | 無 |
 | [AG-7](AG-7-loanwords.md) | 專題：外來語與和製英語 | `ja/topics/loanwords*`、`ja/index.ts` | 無 |
 | [AG-8](AG-8-false-friends.md) | 共用專題：日韓同形異義漢字詞 | `shared/falseFriends*`、`ja/index.ts`、`ko/index.ts` | 無 |
+| [AG-9](AG-9-kana.md) | 專題：假名怎麼記（字源、混淆組、學習順序） | `ja/topics/kanaMemo*`、`ja/index.ts` | 無 |
+| [AG-10](AG-10-scripts.md) | 專題：平假名・片假名・漢字的使用時機（含國字、和製漢語） | `ja/topics/scripts*`、`ja/index.ts` | 無 |
+| [AG-11](AG-11-grammar-compare.md) | 共用專題：日韓文法比較 | `shared/grammarCompare*`、`ja/index.ts`、`ko/index.ts` | 無 |
+| [AG-12](AG-12-sound-compare.md) | 共用專題：日韓發音比較與漢字音對應 | `shared/soundCompare*`、`ja/index.ts`、`ko/index.ts` | 無 |
 
-全部可以同時開工；彼此只會在 `ja/index.ts` 的 `articles`／`tools` 陣列碰到，合併時由 Claude 處理衝突。
+AG-1～8 已完成。AG-9～12 可以同時開工；彼此只會在 `ja/index.ts`（AG-11、12 還有 `ko/index.ts`）的 `articles` 陣列碰到，合併時由 Claude 處理衝突（或依序疊分支：AG-10 建在 AG-9 上，依此類推）。
