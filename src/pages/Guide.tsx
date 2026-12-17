@@ -186,7 +186,7 @@ function Pages() {
           {p.tips?.length ? <ul>{p.tips.map((t, i) => <li key={i}>{t}</li>)}</ul> : null}
         </article>
       ))}
-      <p className="muted">日文目前有：字母（五十音）、背單字（用中文猜音讀）、專題（漢字音讀、中日韓成語）。<Link to="/ja">去日文 →</Link></p>
+      <p className="muted">日文目前有：字母（五十音）、背單字（用中文猜音讀）、專題（漢字音讀、中日韓成語、日本方言地圖）。<Link to="/ja">去日文 →</Link></p>
     </div>
   );
 }
