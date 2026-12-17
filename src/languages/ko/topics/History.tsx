@@ -187,6 +187,7 @@ export default function History({ lang }: { lang: LanguageModule }) {
       <h2>延伸閱讀</h2>
       <ul>
         <li><Link to={`/${lang.code}/topics/sino-korean`}>漢字音與中古漢語</Link>：韓國漢字音、訓民正音與中古漢語聲母</li>
+        <li><Link to={`/${lang.code}/topics/dialects`}>南韓各地區方言與腔調</Link>：保留中世聲調的慶尚道與保留 ㆍ（아래아）的濟州語</li>
         <li><a href="https://en.wikipedia.org/wiki/Middle_Korean" target="_blank" rel="noreferrer">Wikipedia：Middle Korean</a></li>
         <li><a href="https://zh.wikipedia.org/wiki/%E8%A8%93%E6%B0%91%E6%AD%A3%E9%9F%B3" target="_blank" rel="noreferrer">維基百科：訓民正音</a></li>
         <li><a href="https://ko.wikipedia.org/wiki/%EC%A4%91%EC%84%B8_%ED%95%9C%EA%B5%AD%EC%96%B4" target="_blank" rel="noreferrer">위키백과：중세 한국어</a></li>

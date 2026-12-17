@@ -9,6 +9,7 @@ import Lookup from './Lookup';
 import Rules from './Rules';
 import Grammar from './Grammar';
 import Tools from './Tools';
+import Lyrics from './Lyrics';
 import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
@@ -37,6 +38,8 @@ function render(path: string) {
           <Route path=":lang/vocab" element={<Vocab />} />
           <Route path=":lang/vocab/:id" element={<Vocab />} />
           <Route path=":lang/tools" element={<Tools />} />
+          <Route path=":lang/lyrics" element={<Lyrics />} />
+          <Route path=":lang/lyrics/:id" element={<Lyrics />} />
           <Route path=":lang/topics" element={<Topics />} />
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
@@ -58,9 +61,10 @@ describe('pages render without crashing', () => {
     '/ja/vocab/finals', '/ja/vocab/consonants', '/ja/vocab/sound-changes', '/ja/vocab/families',
     '/ja/vocab/false-friends', '/ja/vocab/practice',
     '/ko/grammar/adnominal', '/ko/tools', '/ko/topics', '/ko/topics/north-south',
-    '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms',
+    '/ko/topics/history', '/ko/topics/sino-korean', '/ko/topics/idioms', '/ko/topics/fillers',
+    '/ko/topics/speech-levels', '/ko/topics/reduplicated', '/ko/topics/dialects',
     '/ja/topics', '/ja/topics/kanji-on', '/ja/topics/idioms',
-    '/ko/cards', '/notebook', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
+    '/ko/cards', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -95,9 +99,60 @@ describe('pages render without crashing', () => {
     expect(html).toContain('查詢詞源與聯想詞中');
   });
 
+  it('fillers topic renders daily spoken fillers and links from grammar', () => {
+    const html = render('/ko/topics/fillers');
+    for (const token of ['근데', '그니까', '있잖아요', '약간', '막', '어쨌든', '솔찌키', '일딴']) {
+      expect(html).toContain(token);
+    }
+    expect(render('/ko/grammar')).toContain('/ko/topics/fillers');
+  });
+
+  it('speech-levels topic renders honorific guide and links from grammar', () => {
+    const html = render('/ko/topics/speech-levels');
+    for (const token of ['합쇼체', '해요체', '반말', '말 놓기', '계시다', '있으시다', '당신', '노핌뻡', '존댄말']) {
+      expect(html).toContain(token);
+    }
+    expect(render('/ko/grammar')).toContain('/ko/topics/speech-levels');
+  });
+
+  it('reduplicated topic renders sound symbolism lab, catalog, and pronunciations', () => {
+    const html = render('/ko/topics/reduplicated');
+    for (const token of [
+      '바삭바삭하다', '쫄깃쫄깃하다', '울퉁불퉁하다', '알록달록하다',
+      '싱숭생숭하다', '동글동글하다', '둥글둥글하다', '바삭빠사카다', '들쑹날쑤카다',
+    ]) {
+      expect(html).toContain(token);
+    }
+  });
+
+  it('dialects topic renders all 6 dialect regions, comparison table, and false friends', () => {
+    const html = render('/ko/topics/dialects');
+    for (const token of [
+      '경상도', '전라도', '충청도', '강원도', '제주어',
+      '억수로', '거시기', '폭싹 속았수다', '괜찮아유', '어디 가노',
+      '南韓六大方言區互動地圖', 'aria-pressed="true"', 'map-region-group r-gyeongsang on',
+    ]) {
+      expect(html).toContain(token);
+    }
+  });
+
   it('notebook receive and missing pages', () => {
     expect(render('/notebook/receive')).toContain('等待 vid-translate');
     expect(render('/notebook/missing')).toContain('找不到這則筆記');
     expect(render('/notebook')).toContain('還沒有筆記');
+  });
+
+  it('sino-korean renders clickable audio readings and phonetic guide', () => {
+    const html = render('/ko/topics/sino-korean');
+    expect(html).toContain('免背 IPA 音標速查表');
+    expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('教育部真人音檔');
+    expect(html).toContain('粵語「學」hok6');
+  });
+
+  it('kanji-on renders clickable Middle Chinese readings and collapsible guide', () => {
+    const html = render('/ja/topics/kanji-on');
+    expect(html).toContain('中古漢語擬音');
+    expect(html).toContain('展開音標表');
   });
 });

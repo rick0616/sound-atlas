@@ -14,6 +14,7 @@ import Rules from './pages/Rules';
 import Grammar from './pages/Grammar';
 import Vocab from './pages/Vocab';
 import Tools from './pages/Tools';
+import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
 import Notebook from './pages/Notebook';
@@ -71,6 +72,7 @@ function Layout() {
         ...(mod.rules.length ? [['rules', '音變規則']] : []),
         ...(mod.vocab.length ? [['vocab', '背單字']] : []),
         ...(mod.grammar.length ? [['grammar', '文法']] : []),
+        ...(mod.analyze ? [['lyrics', '歌詞']] : []),
         ...(mod.tools.length ? [['tools', '工具']] : []),
         ...(mod.articles.length ? [['topics', '專題']] : []),
         ...(mod.dictionary ? [['cards', `單字卡${cardCount ? ` ${cardCount}` : ''}`]] : []),
@@ -131,6 +133,8 @@ export default function App() {
             <Route path=":lang/rules/:id" element={<Rules />} />
             <Route path=":lang/grammar" element={<Grammar />} />
             <Route path=":lang/grammar/:id" element={<Grammar />} />
+            <Route path=":lang/lyrics" element={<Lyrics />} />
+            <Route path=":lang/lyrics/:id" element={<Lyrics />} />
             <Route path=":lang/vocab" element={<Vocab />} />
             <Route path=":lang/vocab/:id" element={<Vocab />} />
             <Route path=":lang/tools" element={<Tools />} />
