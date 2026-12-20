@@ -27,6 +27,14 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 22,
+    date: '2026-12-20 22:45',
+    title: '德文區開始規劃',
+    items: [
+      { text: '語言選單加入德文（規劃中）：之後從 B2 最容易混的地方做起，包括 be-／er-／ver- 等前綴、同詞根的動詞家族、名詞的性與形容詞變格。', to: '/de' },
+    ],
+  },
+  {
     id: 21,
     date: '2026-12-20 22:01',
     title: '清音・濁音・半濁音差在哪',

@@ -100,10 +100,10 @@ export default function Vocab() {
           </>
         ) : (
           <>
-            <h1>背單字：用中文猜{lang.name}</h1>
-            <p className="lead">{lang.code === 'ja'
+            <h1>{lang.vocabIntro?.title ?? `背單字：用中文猜${lang.name}`}</h1>
+            <p className="lead">{lang.vocabIntro?.lead ?? (lang.code === 'ja'
               ? '日文的音讀是從中文借來的。只要掌握「中文怎麼唸 → 日文音讀怎麼唸」的對應，看到「電話」就能猜出 でんわ、看到 がっこう 就想到「學校」。建議照順序讀。'
-              : '韓文一大半的詞彙是漢字詞。只要掌握「中文怎麼唸 → 韓文怎麼唸」的對應，看到 학교 就想到「學校」、看到「電話」就能猜出 전화。建議照順序讀。'}
+              : '韓文一大半的詞彙是漢字詞。只要掌握「中文怎麼唸 → 韓文怎麼唸」的對應，看到 학교 就想到「學校」、看到「電話」就能猜出 전화。建議照順序讀。')}
             </p>
             {lang.articles.filter((a) => ['sino-korean', 'kanji-on'].includes(a.id)).map((a) => (
               <p key={a.id} className="muted">

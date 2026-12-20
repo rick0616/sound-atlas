@@ -55,7 +55,7 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const show = useCallback((lang: LanguageModule, word: WordEntry) => {
     setOpen({ lang, word });
-    speak(word.text, lang.ttsLang);
+    speak(word.say ?? word.text, lang.ttsLang);
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(null);

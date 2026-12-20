@@ -10,6 +10,9 @@ export default function Letters() {
   const lang = useLang();
   const { id } = useParams();
   if (!lang) return <Navigate to="/" replace />;
+  if (!lang.letterGroups.length) {
+    return <p className="empty">{lang.name}沒有字母頁，請從<Link to={`/${lang.code}`}>{lang.name}首頁</Link>開始。</p>;
+  }
   const all = lang.letterGroups.flatMap((g) => g.letters);
   const letter = id ? all.find((l) => l.id === id) : undefined;
   const sets = letter ? lang.examplesForLetter(letter.id) : [];
