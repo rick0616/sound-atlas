@@ -5,6 +5,7 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import TwoWayTopic from './topics/TwoWayTopic';
 
 const enc = encodeURIComponent;
 
@@ -27,7 +28,15 @@ export const german: LanguageModule = {
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
   tools: [],
-  articles: [],
+  articles: [
+    {
+      id: 'two-way',
+      title: '兩用前綴：重音決定可不可分',
+      native: 'trennbar oder untrennbar',
+      summary: 'über-、um-、durch-、unter- 等兩用前綴靠重音區分可分與不可分：17 組同拼法對照、只能一種用法的動詞，以及聽重音練習。',
+      Component: TwoWayTopic,
+    },
+  ],
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },
     { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(text)}` },
