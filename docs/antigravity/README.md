@@ -72,7 +72,7 @@ AG-1～12 已完成。AG-9～12 當時可以同時開工；彼此只會在 `ja/i
 
 ### 德文工作清單
 
-除了 AG-DE-6（要先有 AG-DE-2）和 AG-DE-8（要先有 AG-DE-7），都只依賴已完成的 D0（資料格式與測試工具）。它們都會在 `de/index.ts`、`de/allWords.ts` 加一行，所以**分支依序疊起來**：AG-DE-2 建在 AG-DE-1 上、AG-DE-3 建在 AG-DE-2 上，依此類推；或一次只開兩三個，合併後再開下一批。建議先開前三個（使用者最卡的是前綴）。各工作都可以在 `roots.ts` 加詞根的拼法（見上面〈德文的規則〉）。
+除了 AG-DE-6（要先有 AG-DE-2）和 AG-DE-12（要先有 AG-DE-7），都只依賴已完成的 D0（資料格式與測試工具）。它們都會在 `de/index.ts`、`de/allWords.ts` 加一行，所以**分支依序疊起來**：AG-DE-2 建在 AG-DE-1 上、AG-DE-3 建在 AG-DE-2 上，依此類推；或一次只開兩三個，合併後再開下一批。建議先開前三個（使用者最卡的是前綴），AG-DE-8（動詞＋介系詞）也是優先。各工作都可以在 `roots.ts` 加詞根的拼法（見上面〈德文的規則〉）。
 
 | 代號 | 工作 | 動到的檔案 |
 |---|---|---|
@@ -83,7 +83,8 @@ AG-1～12 已完成。AG-9～12 當時可以同時開工；彼此只會在 `ja/i
 | [AG-DE-5](AG-DE-5-suffixes.md) | 背單字：後綴 → 詞類與名詞的性、形容詞後綴辨析、動詞化 | `de/vocab/suffixes*`、`de/index.ts`、`de/allWords.ts` |
 | [AG-DE-6](AG-DE-6-ablaut.md) | 專題：母音交替名詞詞族（ziehen → Zug → Bezug）；接到詞根矩陣 | `de/topics/ablaut*`、`de/topics/RootMatrixTopic.tsx`、`de/index.ts`、`de/allWords.ts` |
 | [AG-DE-7](AG-DE-7-declension.md) | 變格引擎、變格表工具、變格文法頁 | `de/decline*`、`de/tools/Declension*`、`de/tools/declNouns*`、`de/grammar/declension*`、`de/index.ts`、`de/allWords.ts`、`src/styles.css`（最後加一個 class） |
-| [AG-DE-8](AG-DE-8-government.md) | 文法：格的支配；專題：動詞＋介系詞 | `de/grammar/government*`、`de/topics/verbPrep*`、`de/index.ts`、`de/allWords.ts` |
+| [AG-DE-8](AG-DE-8-verb-prep.md) | 專題：動詞＋介系詞（≥ 120 個，依介系詞的傾向分組、對照、da-／wo-、練習） | `de/topics/verbPrep*`、`de/index.ts`、`de/allWords.ts` |
 | [AG-DE-9](AG-DE-9-from-english.md) | 背單字：用英文猜德文、德英假朋友 | `de/vocab/english*`、`de/index.ts`、`de/allWords.ts` |
 | [AG-DE-10](AG-DE-10-prefix-tool.md) | 工具：前綴拆解器＋動詞三態（Stammformen） | `de/verbs*`、`de/tools/PrefixTool*`、`de/index.ts` |
 | [AG-DE-11](AG-DE-11-nvv.md) | 專題：Nomen-Verb-Verbindungen | `de/topics/nvv*`、`de/index.ts`、`de/allWords.ts` |
+| [AG-DE-12](AG-DE-12-case-government.md) | 文法：格的支配（Genitiv 介系詞、Dativ／Genitiv 動詞、兩格介系詞） | `de/grammar/government*`、`de/index.ts` |

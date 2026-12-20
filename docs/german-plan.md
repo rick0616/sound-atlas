@@ -210,7 +210,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 第 4 階段：B2 搭配
 
-**4a. 動詞＋介系詞**：辨析是重點，例如 sich freuen auf（還沒發生的事）／über（已經發生或眼前的事）；antworten auf etw.／etw. beantworten（把 1a 的 be- 及物化接回來）；sich interessieren für／interessiert sein an；名詞跟著動詞用同一個介系詞（die Antwort auf、die Freude über）；da-／wo- 複合詞（darauf、worauf）。
+**4a. 動詞＋介系詞**（和前綴一樣優先）：一個一個背記不住，所以依介系詞＋格的傾向分成模組一起背，例如 auf＋Akk 多是期待、等待、依靠（warten auf、sich verlassen auf），vor＋Dat 多是害怕、保護（Angst vor、warnen vor），um＋Akk 多是爭取、請求（sich bewerben um、bitten um），標 ★★ 並列出例外。辨析也是重點，例如 sich freuen auf（還沒發生的事）／über（已經發生或眼前的事）；antworten auf etw.／etw. beantworten（把 1a 的 be- 及物化接回來）；sich interessieren für／interessiert sein an；名詞跟著動詞用同一個介系詞（die Antwort auf、die Freude über）；da-／wo- 複合詞（darauf、worauf）。
 
 **4b. Nomen-Verb-Verbindungen**：zur Verfügung stellen、in Frage kommen、in Kauf nehmen、zum Ausdruck bringen、in Betracht ziehen、in Anspruch nehmen、Rücksicht nehmen auf、eine Rolle spielen。這裡的名詞很多是動詞詞幹名詞（Anspruch 屬於 2a 的 sprech 家族；Ausdruck、Betracht 不換母音），兩頁互相連結。
 
@@ -254,10 +254,11 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-6 | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
 | D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
 | AG-DE-7 | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
-| AG-DE-8 | Antigravity | 文法：格的支配（3e）；專題：動詞＋介系詞（4a） | 3、4 | AG-DE-7 |
+| AG-DE-8 | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |
 | AG-DE-9 | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
 | AG-DE-10 | Antigravity | 動詞引擎 `de/verbs.ts`（強變化表、Stammformen、Partizip II、zu 不定式、拆前綴）＋工具〈前綴拆解器〉（1f） | 1 | D0 |
 | AG-DE-11 | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
+| AG-DE-12 | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
 | D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D0 |
 | D5 | Claude | 單字卡依詞族分組、整組加入、辨析填空排進複習（改 `core/cards.ts`、`Review.tsx`） | 6 | D2 |
@@ -271,9 +272,9 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 執行順序
 
-1. D0 ✅。先開 AG-DE-1、AG-DE-2、AG-DE-3（前綴，使用者最卡的地方），分支依序疊起來。
+1. D0 ✅。先開 AG-DE-1、AG-DE-2、AG-DE-3（前綴，使用者最卡的地方）與 AG-DE-8（動詞＋介系詞），分支依序疊起來。
 2. 接著 AG-DE-4、AG-DE-10（兩用前綴、拆解器），再來 AG-DE-5、AG-DE-6（構詞與性；AG-DE-6 要等 AG-DE-2）。
-3. AG-DE-7 → AG-DE-8（變格與搭配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
+3. AG-DE-7 → AG-DE-12（變格與格的支配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
 4. 第一批 AG 合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
 5. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
 6. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`。
