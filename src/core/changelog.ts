@@ -27,8 +27,20 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 23,
+    date: '2026-12-20 23:20',
+    title: '德文：前綴、詞根、易混動詞、後綴',
+    items: [
+      { text: '背單字加入不可分前綴（be-／er-／ver-／ent-／zer-…）的意義地圖，以及可分前綴的意義延伸。', to: '/de/vocab/inseparable' },
+      { text: '背單字加入後綴：看字尾判斷詞類與名詞的性、形容詞後綴辨析（-lich／-isch／-ig…）、動詞化。', to: '/de/vocab/noun-gender' },
+      { text: '專題「詞根矩陣」：30 個常用詞根各配上不同前綴，一次看整個詞族。', to: '/de/topics/root-matrix' },
+      { text: '專題「易混淆動詞」：erhalten／behalten／enthalten 這類組別，附填空練習。', to: '/de/topics/confusables' },
+      { text: '專題「兩用前綴」：über-／um-／durch-／unter- 可分與不可分時意思和重音的差別。', to: '/de/topics/two-way' },
+    ],
+  },
+  {
     id: 22,
-    date: '2026-12-20 22:45',
+    date: '2026-12-20 22:53',
     title: '德文區開始規劃',
     items: [
       { text: '語言選單加入德文（規劃中）：之後從 B2 最容易混的地方做起，包括 be-／er-／ver- 等前綴、同詞根的動詞家族、名詞的性與形容詞變格。', to: '/de' },

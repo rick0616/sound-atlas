@@ -5,6 +5,12 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
+import RootMatrixTopic from './topics/RootMatrixTopic';
+import { CONFUSABLES } from './topics/confusables';
+import ConfusablesTopic from './topics/ConfusablesTopic';
+import TwoWayTopic from './topics/TwoWayTopic';
+import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 
 const enc = encodeURIComponent;
 
@@ -13,21 +19,63 @@ export const german: LanguageModule = {
   name: '德文',
   nativeName: 'Deutsch',
   ttsLang: 'de-DE',
-  status: 'planned',
+  status: 'preview',
   tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記。',
   letterGroups: [],
   examplesForLetter: () => [],
   words: [],
   rules: [],
   grammar: [],
-  vocab: [],
+  vocab: [
+    {
+      id: 'inseparable',
+      title: '不可分前綴：be-、er-、ver-、ent-、zer-…',
+      summary: '整理七個不可分前綴的常見用法與傾向，標出可靠度星等、原說法轉換與例外。',
+      Component: InseparableMap,
+    },
+    {
+      id: 'er-ver-be',
+      title: '對比：er- 和 ver-、be- 和介系詞',
+      summary: '把最容易搞混的前綴並排對照：做到／做錯、死法／缺什麼而死、及物化／介系詞與封閉／揭開。',
+      Component: ContrastMap,
+    },
+    {
+      id: 'separable',
+      title: '可分前綴：從空間到抽象',
+      summary: '用延伸鏈看懂 12 個常見可分前綴，怎麼從具體的空間方向演變成抽象動詞義。',
+      Component: SeparableMap,
+    },
+    ...SUFFIX_SECTIONS,
+  ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
   tools: [],
-  articles: [],
+  articles: [
+    {
+      id: 'root-matrix',
+      title: '詞根矩陣：一個詞根，一整排前綴動詞',
+      native: 'Wortfamilien',
+      summary: '30 個高頻德文詞根 × 前綴動詞，可依詞根看整個家族，也能依前綴跨詞根看出用法規律。',
+      Component: RootMatrixTopic,
+    },
+    {
+      id: 'confusables',
+      title: '易混淆動詞：一組一組分清楚',
+      native: 'Verwechslungsgefahr',
+      summary: `整理 ${CONFUSABLES.length} 組 B2 常混淆的前綴與近義動詞，抓住每組差別並附填空例句練習。`,
+      Component: ConfusablesTopic,
+    },
+    {
+      id: 'two-way',
+      title: '兩用前綴：重音決定可不可分',
+      native: 'trennbar oder untrennbar',
+      summary: 'über-、um-、durch-、unter- 等兩用前綴靠重音區分可分與不可分：17 組同拼法對照、只能一種用法的動詞，以及聽重音練習。',
+      Component: TwoWayTopic,
+    },
+  ],
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },
     { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(text)}` },
