@@ -7,6 +7,8 @@
 import type { LanguageModule } from '../../core/types';
 import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
 import RootMatrixTopic from './topics/RootMatrixTopic';
+import { CONFUSABLES } from './topics/confusables';
+import ConfusablesTopic from './topics/ConfusablesTopic';
 
 const enc = encodeURIComponent;
 
@@ -55,6 +57,13 @@ export const german: LanguageModule = {
       native: 'Wortfamilien',
       summary: '30 個高頻德文詞根 × 前綴動詞，可依詞根看整個家族，也能依前綴跨詞根看出用法規律。',
       Component: RootMatrixTopic,
+    },
+    {
+      id: 'confusables',
+      title: '易混淆動詞：一組一組分清楚',
+      native: 'Verwechslungsgefahr',
+      summary: `整理 ${CONFUSABLES.length} 組 B2 常混淆的前綴與近義動詞，抓住每組差別並附填空例句練習。`,
+      Component: ConfusablesTopic,
     },
   ],
   externalLinks: (text) => [
