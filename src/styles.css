@@ -106,6 +106,24 @@ main .banner { margin: 0.5rem 0 1rem; }
 .letter.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .letter .glyph { font-size: 1.7rem; line-height: 1.2; white-space: nowrap; }
 .letter small { color: inherit; opacity: 0.7; white-space: nowrap; }
+.letter small.irregular { color: var(--warm); opacity: 1; font-weight: 700; }
+.letter.on small.irregular { color: inherit; }
+.group-note { font-size: 0.88rem; margin: -0.2rem 0 0.7rem; max-width: 40em; }
+/* 五十音表：第一欄是「行」，其餘每欄一個「段」 */
+.letter-table {
+  display: grid; grid-template-columns: auto repeat(var(--cols), minmax(0, 1fr)); gap: 0.45rem;
+  max-width: calc(3.4rem + var(--cols) * 5.4rem);
+}
+.lt-head { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 0.85rem; line-height: 1.2; white-space: nowrap; }
+.lt-head small { font-size: 0.92em; font-family: ui-monospace, Menlo, monospace; opacity: 0.85; }
+.lt-col { padding-bottom: 0.1rem; }
+.lt-row { min-width: 2.6rem; padding-right: 0.15rem; }
+.letter-gap { border: 1px dashed var(--line); border-radius: 10px; min-height: 3rem; }
+@media (max-width: 480px) {
+  .letter-table { gap: 0.3rem; }
+  .letter-table .letter .glyph { font-size: 1.35rem; }
+  .lt-row { min-width: 2.2rem; font-size: 0.78rem; }
+}
 .letter-detail { position: sticky; top: 7rem; max-height: calc(100vh - 8rem); overflow: auto; padding-right: 0.3rem; }
 @media (max-width: 820px) { .letter-detail { position: static; max-height: none; } }
 .detail-head { display: flex; gap: 1.2rem; align-items: center; }

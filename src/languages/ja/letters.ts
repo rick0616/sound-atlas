@@ -1,4 +1,4 @@
-import type { Letter, LetterExampleSet, LetterGroup, WordEntry } from '../../core/types';
+import type { Letter, LetterExampleSet, LetterGroup, LetterTable, WordEntry } from '../../core/types';
 import { MINIMAL_SETS, WORDS, type JaWord, JA_WORDS } from './words';
 
 const toKatakana = (s: string) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
@@ -132,6 +132,9 @@ const DAKUON_SPECS: RowSpec[] = [
   ['ぶ', 'bu', 'bɯ', undefined, ['ふ', 'ぷ']],
   ['べ', 'be', 'be', undefined, ['へ', 'ぺ']],
   ['ぼ', 'bo', 'bo', undefined, ['ほ', 'ぽ']],
+];
+
+const HANDAKUON_SPECS: RowSpec[] = [
   ['ぱ', 'pa', 'pa', '半濁音，清音雙唇塞音 [p]；詞首略送氣，詞中接近不送氣的「ㄅ」。', ['は', 'ば']],
   ['ぴ', 'pi', 'pʲi', undefined, ['ひ', 'び']],
   ['ぷ', 'pu', 'pɯ', undefined, ['ふ', 'ぶ']],
@@ -140,6 +143,7 @@ const DAKUON_SPECS: RowSpec[] = [
 ];
 
 const DAKUON: Letter[] = DAKUON_SPECS.map((s) => mkKana(s, false));
+const HANDAKUON: Letter[] = HANDAKUON_SPECS.map((s) => mkKana(s, false));
 
 const YOON_SPECS: RowSpec[] = [
   ['きゃ', 'kya', 'kʲa', '兩個字合起來只佔一拍（和「きや」兩拍不同）。', ['ぎゃ'], ['き', 'ゃ']],
@@ -233,12 +237,134 @@ const SPECIAL: Letter[] = [
   },
 ];
 
+/* ---------- 五十音表：橫列是「行」（同一個子音），直欄是「段」（同一個母音） */
+
+type TableRow = [label: string, consonant: string | null, cells: (string | null)[]];
+
+/**
+ * A chart of rows (行) × columns (段). A row's consonant plus a column's vowel
+ * should give each kana's romaji; the ones that do not (し shi, ぢ ji) are
+ * flagged so the page can mark them. A null consonant skips the check (ん).
+ */
+function kanaTable(cols: [label: string, vowel: string][], rows: TableRow[], letters: Letter[]): LetterTable {
+  const byId = new Map(letters.map((l) => [l.id, l]));
+  const irregular: string[] = [];
+  for (const [, consonant, cells] of rows) {
+    cells.forEach((id, i) => {
+      if (!id) return;
+      const l = byId.get(id);
+      if (!l) throw new Error(`letter table: ${id} is not in the group`);
+      if (consonant !== null && l.roman !== consonant + cols[i][1]) irregular.push(id);
+    });
+  }
+  return {
+    cols: cols.map(([label, sub]) => ({ label, sub })),
+    rows: rows.map(([label, consonant, cells]) => ({ label, ...(consonant ? { sub: consonant } : {}), cells })),
+    ...(irregular.length ? { irregular } : {}),
+  };
+}
+
+const row = (label: string, consonant: string | null, kana: string): TableRow => [
+  label,
+  consonant,
+  [...kana].map((c) => (c === '・' ? null : c)),
+];
+
+const DAN: [string, string][] = [['あ段', 'a'], ['い段', 'i'], ['う段', 'u'], ['え段', 'e'], ['お段', 'o']];
+const DAN_KATA = DAN.map(([label, vowel]): [string, string] => [toKatakana(label), vowel]);
+
+/** 「・」is an empty slot: sounds modern Japanese no longer writes (や行 yi/ye, わ行 wi/wu/we). */
+const SEION_ROWS: TableRow[] = [
+  row('あ行', '', 'あいうえお'),
+  row('か行', 'k', 'かきくけこ'),
+  row('さ行', 's', 'さしすせそ'),
+  row('た行', 't', 'たちつてと'),
+  row('な行', 'n', 'なにぬねの'),
+  row('は行', 'h', 'はひふへほ'),
+  row('ま行', 'm', 'まみむめも'),
+  row('や行', 'y', 'や・ゆ・よ'),
+  row('ら行', 'r', 'らりるれろ'),
+  row('わ行', 'w', 'わ・・・を'),
+  row('撥音', null, 'ん・・・・'),
+];
+
+const toKataRow = ([label, consonant, cells]: TableRow): TableRow => [
+  toKatakana(label),
+  consonant,
+  cells.map((c) => (c ? toKatakana(c) : null)),
+];
+
+const YOON_ROWS: TableRow[] = [
+  ['き', 'ky'], ['し', 'sh'], ['ち', 'ch'], ['に', 'ny'], ['ひ', 'hy'], ['み', 'my'], ['り', 'ry'],
+  ['ぎ', 'gy'], ['じ', 'j'], ['び', 'by'], ['ぴ', 'py'],
+].map(([head, consonant]) => [head, consonant, [`${head}ゃ`, `${head}ゅ`, `${head}ょ`]]);
+
+const FOREIGN_ROWS: TableRow[] = [
+  ['フ', 'f', ['ファ', 'フィ', null, 'フェ', 'フォ']],
+  ['ヴ', 'v', ['ヴァ', 'ヴィ', 'ヴ', 'ヴェ', 'ヴォ']],
+  ['ウ', 'w', [null, 'ウィ', null, 'ウェ', 'ウォ']],
+  ['テ・ト', 't', [null, 'ティ', 'トゥ', null, null]],
+  ['デ・ド', 'd', [null, 'ディ', 'ドゥ', null, null]],
+  ['シ', 'sh', [null, null, null, 'シェ', null]],
+  ['ジ', 'j', [null, null, null, 'ジェ', null]],
+  ['チ', 'ch', [null, null, null, 'チェ', null]],
+  ['ツ', 'ts', ['ツァ', null, null, null, null]],
+];
+
 export const LETTER_GROUPS: LetterGroup[] = [
-  { id: 'hiragana', title: '平假名（清音）', subtitle: '46 個', letters: HIRAGANA },
-  { id: 'katakana', title: '片假名（清音）', subtitle: '46 個', letters: KATAKANA },
-  { id: 'dakuon', title: '濁音・半濁音', subtitle: '25 個', letters: DAKUON },
-  { id: 'yoon', title: '拗音', subtitle: '33 個', letters: YOON },
-  { id: 'foreign', title: '片假名外來音', subtitle: '20 個', letters: FOREIGN },
+  {
+    id: 'hiragana',
+    title: '平假名（清音）',
+    subtitle: '46 個',
+    note: '橫列是「行」（同一個子音），直欄是「段」（同一個母音）：か行 = k + a i u e o。標紅的羅馬字不照這個規則，要另外記：し shi、ち chi、つ tsu、ふ fu。や行、わ行的空格是現代日語已經不用的音。',
+    letters: HIRAGANA,
+    table: kanaTable(DAN, SEION_ROWS, HIRAGANA),
+  },
+  {
+    id: 'katakana',
+    title: '片假名（清音）',
+    subtitle: '46 個',
+    note: '和平假名同一張表、讀音完全相同，只有字形不同。標紅的一樣是 シ shi、チ chi、ツ tsu、フ fu。',
+    letters: KATAKANA,
+    table: kanaTable(DAN_KATA, SEION_ROWS.map(toKataRow), KATAKANA),
+  },
+  {
+    id: 'dakuon',
+    title: '濁音',
+    subtitle: '20 個',
+    note: '清音右上加兩點（゛）變濁音：か→が、さ→ざ、た→だ、は→ば（は行濁化成 b，不是 h 的濁音）。じ・ぢ 都唸 ji、ず・づ 都唸 zu；平常寫 じ・ず，ぢ・づ 只出現在連濁和疊字（鼻血 はなぢ、続く つづく）。',
+    letters: DAKUON,
+    table: kanaTable(DAN, [
+      row('が行', 'g', 'がぎぐげご'),
+      row('ざ行', 'z', 'ざじずぜぞ'),
+      row('だ行', 'd', 'だぢづでど'),
+      row('ば行', 'b', 'ばびぶべぼ'),
+    ], DAKUON),
+  },
+  {
+    id: 'handakuon',
+    title: '半濁音',
+    subtitle: '5 個',
+    note: '只有は行有半濁音：右上加小圈（゜）變成 p。同一個は行因此有三種音：は h、ば b、ぱ p。',
+    letters: HANDAKUON,
+    table: kanaTable(DAN, [row('ぱ行', 'p', 'ぱぴぷぺぽ')], HANDAKUON),
+  },
+  {
+    id: 'yoon',
+    title: '拗音',
+    subtitle: '33 個',
+    note: 'い段的假名後面接小寫的 ゃ ゅ ょ，兩個字合成一拍：き + ゃ → きゃ kya。寫成大字（きや）就變成兩拍。',
+    letters: YOON,
+    table: kanaTable([['ゃ', 'a'], ['ゅ', 'u'], ['ょ', 'o']], YOON_ROWS, YOON),
+  },
+  {
+    id: 'foreign',
+    title: '片假名外來音',
+    subtitle: '20 個',
+    note: '外來語才用的寫法：片假名 + 小寫的 ァ ィ ゥ ェ ォ，補上五十音沒有的音。例如 チ、ツ 已經唸成 chi、tsu，所以 ti、tu 寫成 ティ、トゥ。',
+    letters: FOREIGN,
+    table: kanaTable(DAN_KATA, FOREIGN_ROWS, FOREIGN),
+  },
   { id: 'special', title: '特殊拍', subtitle: '3 個，各佔一拍', letters: SPECIAL },
 ];
 

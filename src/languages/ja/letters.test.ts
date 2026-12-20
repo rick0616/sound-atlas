@@ -6,11 +6,12 @@ import { expectUniqueIds } from './testKit';
 import { JA_WORDS, WORDS } from './words';
 
 describe('Japanese letter groups', () => {
-  it('defines all 6 groups with expected counts and unique ids', () => {
+  it('defines all 7 groups with expected counts and unique ids', () => {
     expect(LETTER_GROUPS.map((g) => [g.id, g.letters.length])).toEqual([
       ['hiragana', 46],
       ['katakana', 46],
-      ['dakuon', 25],
+      ['dakuon', 20],
+      ['handakuon', 5],
       ['yoon', 33],
       ['foreign', 20],
       ['special', 3],
@@ -22,7 +23,7 @@ describe('Japanese letter groups', () => {
     }
 
     const hiraN = LETTER_GROUPS[0].letters.find((l) => l.id === 'ん');
-    const specialN = LETTER_GROUPS[5].letters.find((l) => l.id === 'ん');
+    const specialN = LETTER_GROUPS.find((g) => g.id === 'special')!.letters.find((l) => l.id === 'ん');
     expect(hiraN).toBeDefined();
     expect(specialN).toBe(hiraN);
 
@@ -48,7 +49,7 @@ describe('Japanese letter groups', () => {
       }
     }
 
-    for (const l of LETTER_GROUPS.find((g) => g.id === 'dakuon')!.letters) {
+    for (const l of ['dakuon', 'handakuon'].flatMap((gid) => LETTER_GROUPS.find((g) => g.id === gid)!.letters)) {
       expect(l.related?.some((r) => seionHiraIds.has(r)), `${l.id} should relate to seion`).toBe(true);
     }
 
@@ -61,6 +62,34 @@ describe('Japanese letter groups', () => {
         expect(l.note?.length ?? 0, `${l.id} note`).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('lays every group but the special morae out as a 行 × 段 chart holding each kana once', () => {
+    for (const g of LETTER_GROUPS) {
+      if (g.id === 'special') {
+        expect(g.table).toBeUndefined();
+        continue;
+      }
+      const t = g.table!;
+      expect(t, g.id).toBeDefined();
+      for (const r of t.rows) expect(r.cells.length, `${g.id} ${r.label}`).toBe(t.cols.length);
+      const placed = t.rows.flatMap((r) => r.cells).filter((id): id is string => id !== null);
+      expect([...placed].sort(), g.id).toEqual(g.letters.map((l) => l.id).sort());
+    }
+    const chart = (gid: string) => LETTER_GROUPS.find((g) => g.id === gid)!.table!;
+    expect(chart('hiragana').rows.map((r) => r.cells.join(''))).toEqual([
+      'あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ',
+      'まみむめも', 'やゆよ', 'らりるれろ', 'わを', 'ん',
+    ]);
+    expect(chart('hiragana').rows.find((r) => r.label === 'や行')!.cells).toEqual(['や', null, 'ゆ', null, 'よ']);
+  });
+
+  it('marks the kana whose romaji breaks the row × column pattern', () => {
+    const odd = (gid: string) => LETTER_GROUPS.find((g) => g.id === gid)!.table!.irregular ?? [];
+    expect(odd('hiragana')).toEqual(['し', 'ち', 'つ', 'ふ']);
+    expect(odd('katakana')).toEqual(['シ', 'チ', 'ツ', 'フ']);
+    expect(odd('dakuon')).toEqual(['じ', 'ぢ', 'づ']);
+    for (const gid of ['handakuon', 'yoon', 'foreign']) expect(odd(gid), gid).toEqual([]);
   });
 
   it('wires letterGroups, examplesForLetter and words on the module', () => {
