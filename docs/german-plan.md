@@ -20,14 +20,18 @@ B2 之後，生詞大多是「已知詞根＋前綴／後綴」，難的不是�
 每個詞記下前綴、詞根、後綴、詞類、性。前綴意義表、詞根矩陣、辨析練習、性別規則、單字卡分組，都**從同一份資料產生**，由測試保證彼此一致。這和韓文〈背單字〉「表格和例字互相檢查」是同一個做法。
 
 ```ts
-// de/lexicon.ts（D0 定格式）
+// src/languages/de/lexicon.ts（D0，已完成；這裡只列主要欄位）
 export interface DeWord {
   text: string;      // 字典形，乾淨：verstehen、Erfahrung
   morph: string;     // 構詞：ver+stehen、an|kommen、Er+fahr+ung、an|er+kennen
                      //   + 不可分邊界（含後綴），| 可分前綴；去掉 + | 要等於 text
   pos: 'V' | 'N' | 'A' | 'Adv';
   gender?: 'm' | 'f' | 'n';   // 名詞必填
-  plural?: string;            // 名詞：'-e' '¨-e' '-er' '¨-er' '-n' '-en' '-s' '-' '¨-'，或整個複數形
+  plural?: string;            // 名詞：'-e' '¨-e' '-er' '¨-er' '-n' '-en' '-s' '-' '¨-'，'ohne'，或整個複數形
+  hom?: number;      // 同拼法不同詞：der Band 1／das Band 2
+  refl?: boolean;    // sich verlaufen
+  gov?: string;      // '+Dat'、'auf +Akk'
+  aux?: 'haben' | 'sein' | 'haben/sein';  // 完成式助動詞
   root: string;      // 詞族 id：steh、fahr、zieh（同族共用）
   gloss: string;     // 中文
   en?: string;       // 英文對照，只當記憶提示
@@ -44,14 +48,14 @@ export interface DeWord {
 | 區塊 | 開啟條件 | 德文要做的 |
 |---|---|---|
 | 背單字 | `vocab` 非空 | 前綴意義、後綴 → 詞類與性、用英文猜德文 |
-| 專題 | `articles` 非空 | 詞根矩陣、易混淆動詞、兩用前綴與重音、母音交替名詞 |
+| 專題 | `articles` 非空 | 詞根矩陣、易混淆動詞、兩用前綴與重音、母音交替名詞、動詞＋介系詞、Nomen-Verb-Verbindungen |
 | 工具 | `tools` 非空 | 前綴拆解器、名詞性別預測、變格表 |
 | 文法 | `grammar` 非空 | 變格規則、格的支配、B2 文法點 |
 | 單字卡 | `dictionary` 或 `analyze` | 有字典（D2）就開 |
 | 發音查詢 | `analyze` | 發音引擎（D4） |
 | 歌詞 | `analyze`＋`explain` | 詞形還原＋可分動詞重組（D6） |
 
-要改的共用檔：`LangHome.tsx` 的「背單字」說明目前只寫了 ko／ja，要補德文；`Vocab.tsx` 的 `pairs` 是「一個漢字＋讀音」的格式，德文改用 `words`；字母頁目前一定會出現，德文可以給一組小的拼寫表（ä ö ü ß、ch、sch、ei／ie、eu／äu），或讓 `letterGroups` 為空時隱藏分頁。
+D0 已改的共用檔：模組可以用 `vocabIntro` 自訂背單字頁的標題與說明（`LangHome`、`Vocab`）；`letterGroups` 為空時不顯示字母分頁；`WordEntry.say` 讓播放的文字和顯示的詞不同（名詞連冠詞念、反身動詞連 sich 念）。德文的背單字小節都用 `Component` 自己畫，不用 `pairs`。
 
 ## 階段
 
@@ -105,7 +109,7 @@ er- 和 ver- 有兩組對比特別適合背：er- 是做到、ver- 是做錯（e
 **1d. 可分、不可分、兩用前綴與重音**（專題頁，接到發音）
 
 - 可分前綴重讀，ge- 插在中間：ANkommen → angekommen。
-- 不可分前綴不重讀、沒有 ge-：verSTEhen → verstanden。
+- 不可分前綴不重讀、沒有 ge-：verSTEHen → verstanden。
 - 兩用前綴（durch-、über-、um-、unter-、hinter-、voll-、wider-、wieder-）靠重音分辨，整理成對照表：
 
 | 可分（具體、空間） | 不可分（抽象、轉義） |
@@ -120,7 +124,7 @@ er- 和 ver- 有兩組對比特別適合背：er- 是做到、ver- 是做錯（e
 
 **1e. 可分前綴的意義延伸**：an-、auf-、aus-、ab-、ein-、mit-、nach-、vor-、zu-、weg-、zurück-、her-／hin-，各自從空間義延伸到抽象義（aus-：出去 → 結束、完成 austrinken、ausverkauft → 挑選 aussuchen → 熄滅 ausmachen）。
 
-**1f. 工具：前綴拆解器**：輸入動詞（也可以是變化形，例如 übergesetzt），顯示前綴＋詞根、可分或不可分、重音、Partizip II、主句語序、這個前綴的用法（連到 1a），以及同詞根的其他前綴動詞（連到 1b）。
+**1f. 工具：前綴拆解器**：輸入動詞原形，顯示前綴＋詞根、可分或不可分、重音、三態（kommt an – kam an – angekommen）與 zu 不定式、這個前綴的用法（連到 1a），以及同詞根的其他前綴動詞（連到 1b）。輸入變化形（übergesetzt）要等 D6 的詞形還原。
 
 ### 第 2 階段：詞族與構詞（詞性）
 
@@ -208,7 +212,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 **4a. 動詞＋介系詞**：辨析是重點，例如 sich freuen auf（還沒發生的事）／über（已經發生或眼前的事）；antworten auf etw.／etw. beantworten（把 1a 的 be- 及物化接回來）；sich interessieren für／interessiert sein an；名詞跟著動詞用同一個介系詞（die Antwort auf、die Freude über）；da-／wo- 複合詞（darauf、worauf）。
 
-**4b. Nomen-Verb-Verbindungen**：zur Verfügung stellen、in Frage kommen、in Kauf nehmen、zum Ausdruck bringen、in Betracht ziehen、in Anspruch nehmen、Rücksicht nehmen auf、eine Rolle spielen。這裡大量用到 2a 的母音交替名詞（Anspruch、Betracht、Ausdruck），兩頁互相連結。
+**4b. Nomen-Verb-Verbindungen**：zur Verfügung stellen、in Frage kommen、in Kauf nehmen、zum Ausdruck bringen、in Betracht ziehen、in Anspruch nehmen、Rücksicht nehmen auf、eine Rolle spielen。這裡的名詞很多是動詞詞幹名詞（Anspruch 屬於 2a 的 sprech 家族；Ausdruck、Betracht 不換母音），兩頁互相連結。
 
 ### 第 5 階段：用英文猜德文（背單字頁）
 
@@ -237,40 +241,42 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ## 分工
 
-原則同日文區：**引擎、介面、跨檔案的架構由 Claude 做；內容量大、各自獨立、可以用測試把關的資料與專題交給 Antigravity**。德文的 AG 工作說明（`docs/antigravity/AG-DE-*.md`）還沒寫，D0 完成後再寫，因為資料格式要先定下來。
+原則同日文區：**引擎、介面、跨檔案的架構由 Claude 做；內容量大、各自獨立、可以用測試把關的資料與專題交給 Antigravity**。德文的 AG 工作說明見 [docs/antigravity/README.md](antigravity/README.md)〈德文〉。
 
 | 代號 | 誰 | 工作 | 階段 | 依賴 |
 |---|---|---|---|---|
-| D0 | Claude | 模組骨架 `de/index.ts`（`status: 'preview'`、`ttsLang: 'de-DE'`、外部連結 DWDS／Duden／Wiktionary／YouGlish／Forvo）、`de/lexicon.ts` 資料格式、`de/testKit.ts`（乾淨的詞、`morph` 拼回 `text`、名詞有性與複數）、`LangHome`／`Vocab` 的德文分支、AG-DE 工作說明 | — | 無 |
-| D1 | Claude | 前綴拆解 `de/morph.ts`：前綴表（不可分／可分／兩用＋重音）、詞根歸族（含母音交替變體）、Partizip II、主句語序；工具〈前綴拆解器〉 | 1 | D0 |
+| D0 ✅ | Claude | 模組骨架 `de/index.ts`（`status: 'planned'`，有內容後改 `preview`；`ttsLang: 'de-DE'`；外部連結 DWDS／Duden／Wiktionary／YouGlish／Verbformen／Forvo）、`de/lexicon.ts` 資料格式、`de/prefixes.ts` 前綴表（不可分／可分／兩用＋重音）、`de/roots.ts` 詞根的母音交替拼法、`de/testKit.ts`（乾淨的詞、`morph` 拼回 `text`、前綴合法、詞根對得上、名詞有性與複數、例句裡找得到動詞）、`de/allWords.ts`（跨檔案一致性）、顯示元件 `DeWordChip`／`DeGroups`、共用頁面的德文分支、AG-DE 工作說明 | — | 無 |
 | AG-DE-1 | Antigravity | 背單字：不可分前綴意義地圖（1a）＋可分前綴的意義延伸（1e） | 1 | D0 |
-| AG-DE-2 | Antigravity | 專題：詞根矩陣 30 個詞根（1b），每格由 D1 的拆解器檢查 | 1 | D0、D1 |
+| AG-DE-2 | Antigravity | 專題：詞根矩陣 30 個詞根（1b） | 1 | D0 |
 | AG-DE-3 | Antigravity | 專題：易混淆動詞 40 組＋填空例句（1c） | 1 | D0 |
-| AG-DE-4 | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0、D1 |
+| AG-DE-4 | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0 |
 | AG-DE-5 | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
 | AG-DE-6 | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
 | D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
 | AG-DE-7 | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
-| AG-DE-8 | Antigravity | 文法：格的支配（3e）、動詞＋介系詞（4a）、Nomen-Verb-Verbindungen（4b） | 3、4 | D0 |
+| AG-DE-8 | Antigravity | 文法：格的支配（3e）；專題：動詞＋介系詞（4a） | 3、4 | AG-DE-7 |
 | AG-DE-9 | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
+| AG-DE-10 | Antigravity | 動詞引擎 `de/verbs.ts`（強變化表、Stammformen、Partizip II、zu 不定式、拆前綴）＋工具〈前綴拆解器〉（1f） | 1 | D0 |
+| AG-DE-11 | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
-| D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D1 |
+| D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D0 |
 | D5 | Claude | 單字卡依詞族分組、整組加入、辨析填空排進複習（改 `core/cards.ts`、`Review.tsx`） | 6 | D2 |
-| D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4 |
+| D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：
 
-- **D1 不外包**：前綴表與拆解規則是所有 AG 資料的檢查工具，錯了全部的測試都跟著錯。
+- **檢查工具放在 D0**：前綴表、詞根拼法與 `testKit` 是所有 AG 資料的檢查工具，錯了全部的測試都跟著錯，所以和資料格式一起由 Claude 先做好。原本的 D1（拆解器與 Partizip II）因此只剩可以用表格測試把關的部分，改成 AG-DE-10。
 - **AG-DE-7 外包**：變格是封閉的表格，介面寫死後可以用完整的變格表測試，和日文 AG-3 的活用表同一個情況。
 - **衝突只在 `de/index.ts`**：每個 AG 只在 `vocab`／`articles`／`tools`／`grammar` 加自己的一項。照日文的經驗，同時開的 AG 分支依序疊起來（AG-DE-2 建在 AG-DE-1 上，依此類推），合併時就不會衝突。
 
 ### 執行順序
 
-1. D0 → D1（Claude）。D0 完成就同時開 AG-DE-1、AG-DE-3、AG-DE-5（只需要資料格式）。
-2. D1 完成：開 AG-DE-2、AG-DE-4；AG-DE-2 合併後開 AG-DE-6。
-3. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等。
-4. AG-DE-7、AG-DE-8（變格與搭配）、AG-DE-9 隨時可開，看想先背什麼。
-5. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後，模組 `status` 從 `preview` 改為 `ready`。
+1. D0 ✅。先開 AG-DE-1、AG-DE-2、AG-DE-3（前綴，使用者最卡的地方），分支依序疊起來。
+2. 接著 AG-DE-4、AG-DE-10（兩用前綴、拆解器），再來 AG-DE-5、AG-DE-6（構詞與性；AG-DE-6 要等 AG-DE-2）。
+3. AG-DE-7 → AG-DE-8（變格與搭配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
+4. 第一批 AG 合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
+5. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
+6. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`。
 
 ## 待決定
 

@@ -1,0 +1,139 @@
+/**
+ * German word data shared by every German page (prefix map, root matrix,
+ * confusable sets, suffix → gender…). `morph` records how a word is built, so
+ * pages can group words into families and tests can check every table against
+ * its words. Format and conventions: docs/german-plan.md〈核心設計〉.
+ */
+import type { WordEntry } from '../../core/types';
+
+export type Gender = 'm' | 'f' | 'n';
+export type DePos = 'V' | 'N' | 'A' | 'Adv';
+
+export interface DeWord {
+  /** Dictionary form, clean: verstehen, Erfahrung (no article, no sich). */
+  text: string;
+  /**
+   * How the word is built: `+` joins inseparable parts (prefixes and suffixes),
+   * `|` follows a separable prefix. Removing `+` and `|` gives `text`.
+   * ver+stehen, an|kommen, an|er+kennen, Er+fahr+ung, über|setzen / über+setzen.
+   * Verbs mark prefixes only: the last segment is the base verb.
+   */
+  morph: string;
+  pos: DePos;
+  /** Nouns: required. */
+  gender?: Gender;
+  /**
+   * Nouns: plural as a code ('-e' '¨-e' '-er' '¨-er' '-n' '-en' '-s' '-' '¨-' '-nen' '-se'),
+   * 'ohne' when there is none, or the whole plural when it is irregular (Kaufleute).
+   */
+  plural?: string;
+  /**
+   * Homonym number when the same spelling is a different word: der Band 1 (冊),
+   * das Band 2 (帶子). Lets lists in different files agree on which one they mean.
+   */
+  hom?: number;
+  /** Reflexive verb: shown and spoken as "sich verlaufen". */
+  refl?: boolean;
+  /** What the verb governs, shown after the meaning: '+Akk', '+Dat', 'auf +Akk'. */
+  gov?: string;
+  /** Verbs: perfect auxiliary. Fill it whenever it is sein, or differs from the base verb (kommen sein, bekommen haben). */
+  aux?: 'haben' | 'sein' | 'haben/sein';
+  /**
+   * Family id: the base verb's stem without -(e)n (stehen → steh, tun → tu), or,
+   * for words built on an adjective or noun, that word in lowercase (größer → groß).
+   * `text` contains it or one of its forms in roots.ts (Verstand → stand).
+   */
+  root: string;
+  /** Meaning in Traditional Chinese. */
+  gloss: string;
+  /** English, as a memory hint. */
+  en?: string;
+  /** Our own estimate, for reference only (not an official list). */
+  level?: 'B1' | 'B2' | 'C1';
+}
+
+export const ARTICLE: Record<Gender, string> = { m: 'der', f: 'die', n: 'das' };
+export const POS_LABEL: Record<DePos, string> = { V: '動詞', N: '名詞', A: '形容詞', Adv: '副詞' };
+
+export type Join = '+' | '|';
+
+/** an|er+kennen → segments [an, er, kennen], joins [|, +]. */
+export function parseMorph(morph: string): { segments: string[]; joins: Join[] } {
+  const segments: string[] = [];
+  const joins: Join[] = [];
+  let cur = '';
+  for (const ch of morph) {
+    if (ch === '+' || ch === '|') {
+      segments.push(cur);
+      joins.push(ch);
+      cur = '';
+    } else cur += ch;
+  }
+  segments.push(cur);
+  return { segments, joins };
+}
+
+/** The word `morph` spells: ver+stehen → verstehen. */
+export const unmorph = (morph: string) => morph.replace(/[+|]/g, '');
+
+/** A verb's prefixes in order and its base verb: an|er+kennen → an (separable), er; kennen. */
+export function verbParts(morph: string): { prefixes: { text: string; sep: boolean }[]; base: string } {
+  const { segments, joins } = parseMorph(morph);
+  return {
+    prefixes: segments.slice(0, -1).map((text, k) => ({ text, sep: joins[k] === '|' })),
+    base: segments[segments.length - 1],
+  };
+}
+
+/** Separable: the first prefix is followed by `|` (an|kommen, über|setzen, an|er+kennen). */
+export const isSeparable = (w: DeWord) => w.pos === 'V' && parseMorph(w.morph).joins[0] === '|';
+
+/** How a word is shown and spoken: die Erfahrung, sich verlaufen, verstehen. */
+export function headword(w: DeWord): string {
+  if (w.pos === 'N' && w.gender) return `${ARTICLE[w.gender]} ${w.text}`;
+  if (w.refl) return `sich ${w.text}`;
+  return w.text;
+}
+
+const UMLAUT: Record<string, string> = { a: 'ä', o: 'ö', u: 'ü', A: 'Ä', O: 'Ö', U: 'Ü' };
+
+/** Umlaut the last a, o, u or au of a word: Haus → Häus, Vater → Väter, Ausgang → Ausgäng. */
+export function umlaut(word: string): string {
+  const k = Math.max(...['a', 'o', 'u', 'A', 'O', 'U'].map((v) => word.lastIndexOf(v)));
+  if (k < 0) return word;
+  if ((word[k] === 'u') && (word[k - 1] === 'a' || word[k - 1] === 'A')) {
+    return word.slice(0, k - 1) + UMLAUT[word[k - 1]] + 'u' + word.slice(k + 1);
+  }
+  return word.slice(0, k) + UMLAUT[word[k]] + word.slice(k + 1);
+}
+
+/** A plural code or a whole plural form, as `DeWord.plural` takes it. */
+export const PLURAL_CODE = /^¨?-[a-zäöüß]*$/;
+
+/** The plural of a noun, or null when it has none ('ohne'); undefined for non-nouns. */
+export function pluralOf(w: Pick<DeWord, 'text' | 'plural'>): string | null | undefined {
+  const p = w.plural;
+  if (p === undefined) return undefined;
+  if (p === 'ohne') return null;
+  if (!PLURAL_CODE.test(p)) return p;
+  const stem = p.startsWith('¨') ? umlaut(w.text) : w.text;
+  return stem + p.replace(/^¨?-/, '');
+}
+
+/** The short line shown under a word: 經驗｜複數 Erfahrungen, 回答｜auf +Akk. */
+export function glossLine(w: DeWord): string {
+  const bits = [w.gloss];
+  if (w.pos === 'N') {
+    const pl = pluralOf(w);
+    bits.push(pl === null ? '無複數' : `複數 ${pl}`);
+  }
+  if (w.gov) bits.push(w.gov);
+  if (w.aux && w.aux !== 'haben') bits.push(`完成式 ${w.aux}`);
+  return bits.join('｜');
+}
+
+/** The word as the drawer and cards take it; it speaks the article or sich along. */
+export function toEntry(w: DeWord): WordEntry {
+  const say = headword(w);
+  return { text: w.text, gloss: glossLine(w), ...(say !== w.text ? { say } : {}) };
+}

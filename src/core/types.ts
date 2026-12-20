@@ -14,6 +14,8 @@ export interface WordEntry {
   gloss: string;
   /** Optional hand-written pronunciation (overrides the analyser in lists). */
   pron?: string;
+  /** What to speak when it differs from `text`: German nouns with their article (die Erfahrung). */
+  say?: string;
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
@@ -343,6 +345,8 @@ export interface LanguageModule {
   grammar: GrammarPoint[];
   /** Vocabulary shortcuts (e.g. 漢字音 correspondences). */
   vocab: VocabSection[];
+  /** Heading and intro of the 背單字 page, and its line on the language home; default: guess from Chinese. */
+  vocabIntro?: { title: string; lead: string; summary: string };
   tools: LanguageTool[];
   /** Topic pages (專題): history, North/South differences… */
   articles: Article[];

@@ -820,3 +820,11 @@ tr.row-on td { background: var(--accent-soft); }
 .dict-head .pos-tags { margin: 0.15rem 0 0.2rem; }
 .review-front .pos-tags { margin-top: 0.2rem; }
 .review-front .pos-tag { font-size: 0.85rem; }
+
+/* ---------- German: article colours by gender (der / die / das) */
+.de-art { font-weight: 600; }
+.g-m { color: #1d5fbf; }
+.g-f { color: #c0392b; }
+.g-n { color: #22875a; }
+.de-except { margin-top: 0.4rem; align-items: center; }
+:root[data-theme='dark'] { .g-m { color: #8db4ec; } .g-f { color: #ef8f86; } .g-n { color: #7fd1a0; } }
