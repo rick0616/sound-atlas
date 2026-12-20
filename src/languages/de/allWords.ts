@@ -4,7 +4,10 @@
  * genders, plurals or families in two files. Later: family grouping for cards.
  */
 import type { DeWord } from './lexicon';
+import { ROOT_ROWS } from './topics/rootMatrix';
 
-export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [];
+export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
+  { source: 'topics/rootMatrix', words: ROOT_ROWS.flatMap((r) => [r.verb, ...r.verbs]) },
+];
 
 export const allWords = (): DeWord[] => WORD_SOURCES.flatMap((s) => s.words);
