@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 20,
+    date: '2026-12-20 09:50',
+    title: '日文字母改成五十音表',
+    items: [
+      { text: '假名照五十音表排：橫列是「行」（同一個子音）、直欄是「段」（同一個母音），や行、わ行留空格；濁音、半濁音、拗音、外來音也各自排成表。', to: '/ja/letters' },
+      { text: '不照「子音＋母音」規則唸的假名，羅馬字標紅（し shi、ち chi、つ tsu、ふ fu、じ・ぢ ji、づ zu），每張表上方附一兩句怎麼看。', to: '/ja/letters' },
+    ],
+  },
+  {
     id: 19,
     date: '2026-12-18 06:55',
     title: '查詢與單字卡標出詞性',

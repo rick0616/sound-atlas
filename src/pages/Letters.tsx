@@ -1,4 +1,6 @@
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import type { Letter, LetterTable, LetterTableHead } from '../core/types';
 import { SpeakButton } from '../components/Speak';
 import { WordChip } from '../components/WordChip';
 import { ExternalLinks } from '../components/AnalysisView';
@@ -15,23 +17,30 @@ export default function Letters() {
   return (
     <div className="split">
       <section className="letter-groups">
-        {lang.letterGroups.map((g) => (
-          <div key={g.id} className="group">
-            <h2>{g.title} <small className="muted">{g.subtitle}</small></h2>
-            <div className="letter-grid">
-              {g.letters.map((l) => (
-                <Link
-                  key={l.id}
-                  to={`/${lang.code}/letters/${encodeURIComponent(l.id)}`}
-                  className={`letter ${letter?.id === l.id ? 'on' : ''}`}
-                >
-                  <span className="glyph">{l.glyph}</span>
-                  <small>{l.roman || l.parts?.join('+')}</small>
-                </Link>
-              ))}
+        {lang.letterGroups.map((g) => {
+          const odd = new Set(g.table?.irregular);
+          const cell = (l: Letter) => (
+            <Link
+              key={l.id}
+              to={`/${lang.code}/letters/${encodeURIComponent(l.id)}`}
+              className={`letter ${letter?.id === l.id ? 'on' : ''}`}
+            >
+              <span className="glyph">{l.glyph}</span>
+              <small className={odd.has(l.id) ? 'irregular' : undefined}>{l.roman || l.parts?.join('+')}</small>
+            </Link>
+          );
+          return (
+            <div key={g.id} className="group">
+              <h2>{g.title} <small className="muted">{g.subtitle}</small></h2>
+              {g.note ? <p className="muted group-note">{g.note}</p> : null}
+              {g.table ? (
+                <LetterChart table={g.table} letters={g.letters} cell={cell} />
+              ) : (
+                <div className="letter-grid">{g.letters.map(cell)}</div>
+              )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
 
       <section className="letter-detail">
@@ -87,6 +96,32 @@ export default function Letters() {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/** 五十音-style chart: a header row of columns (段), then one row per 行 with its label in front. */
+function LetterChart({ table, letters, cell }: { table: LetterTable; letters: Letter[]; cell: (l: Letter) => ReactNode }) {
+  const byId = new Map(letters.map((l) => [l.id, l]));
+  const head = (h: LetterTableHead, cls: string) => (
+    <span className={`lt-head ${cls}`}>
+      {h.label}
+      {h.sub ? <small>{h.sub}</small> : null}
+    </span>
+  );
+  return (
+    <div className="letter-table" style={{ '--cols': table.cols.length } as CSSProperties}>
+      <span aria-hidden="true" />
+      {table.cols.map((c) => <Fragment key={c.label}>{head(c, 'lt-col')}</Fragment>)}
+      {table.rows.map((r) => (
+        <Fragment key={r.label}>
+          {head(r, 'lt-row')}
+          {r.cells.map((id, i) => {
+            const l = id ? byId.get(id) : undefined;
+            return l ? <Fragment key={l.id}>{cell(l)}</Fragment> : <span key={i} className="letter-gap" aria-hidden="true" />;
+          })}
+        </Fragment>
+      ))}
     </div>
   );
 }

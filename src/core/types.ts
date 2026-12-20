@@ -42,7 +42,25 @@ export interface LetterGroup {
   id: string;
   title: string;
   subtitle?: string;
+  /** One or two lines shown under the title: how to read the chart. */
+  note?: string;
   letters: Letter[];
+  /** Lay the letters out as a chart (五十音: rows 行 × columns 段) instead of a flowing grid. */
+  table?: LetterTable;
+}
+
+export interface LetterTableHead {
+  label: string;
+  /** Small line under the label, e.g. the consonant k for か行. */
+  sub?: string;
+}
+
+export interface LetterTable {
+  cols: LetterTableHead[];
+  /** `cells` holds letter ids from the group, one per column; null is an empty slot (や行 has no yi/ye). */
+  rows: (LetterTableHead & { cells: (string | null)[] })[];
+  /** Ids whose romanization breaks the row's consonant + column's vowel pattern (し shi, not si). */
+  irregular?: string[];
 }
 
 /** Examples for one letter in one position (as initial, as final, ...). */

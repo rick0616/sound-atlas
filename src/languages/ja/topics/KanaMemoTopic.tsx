@@ -469,7 +469,7 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
       <h2>延伸閱讀</h2>
       <ul>
         <li>
-          <Link to={`/${lang.code}/letters`}>日文字母頁</Link>：完整收錄清音、濁音・半濁音、拗音、片假名外來音與特殊拍（っ・ん・ー）及詞首／詞中例字
+          <Link to={`/${lang.code}/letters`}>日文字母頁</Link>：照五十音表收錄清音、濁音、半濁音、拗音、片假名外來音與特殊拍（っ・ん・ー）及詞首／詞中例字
         </li>
         <li>
           <Link to={`/${lang.code}/rules`}>日語發音規則</Link>：了解助詞 は・へ・を、長音、促音、撥音同化與母音無聲化
