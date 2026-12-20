@@ -246,11 +246,11 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | 代號 | 誰 | 工作 | 階段 | 依賴 |
 |---|---|---|---|---|
 | D0 ✅ | Claude | 模組骨架 `de/index.ts`（`status: 'planned'`，有內容後改 `preview`；`ttsLang: 'de-DE'`；外部連結 DWDS／Duden／Wiktionary／YouGlish／Verbformen／Forvo）、`de/lexicon.ts` 資料格式、`de/prefixes.ts` 前綴表（不可分／可分／兩用＋重音）、`de/roots.ts` 詞根的母音交替拼法、`de/testKit.ts`（乾淨的詞、`morph` 拼回 `text`、前綴合法、詞根對得上、名詞有性與複數、例句裡找得到動詞）、`de/allWords.ts`（跨檔案一致性）、顯示元件 `DeWordChip`／`DeGroups`、共用頁面的德文分支、AG-DE 工作說明 | — | 無 |
-| AG-DE-1 | Antigravity | 背單字：不可分前綴意義地圖（1a）＋可分前綴的意義延伸（1e） | 1 | D0 |
-| AG-DE-2 | Antigravity | 專題：詞根矩陣 30 個詞根（1b） | 1 | D0 |
-| AG-DE-3 | Antigravity | 專題：易混淆動詞 40 組＋填空例句（1c） | 1 | D0 |
-| AG-DE-4 | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0 |
-| AG-DE-5 | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
+| AG-DE-1 ✅ | Antigravity | 背單字：不可分前綴意義地圖（1a）＋可分前綴的意義延伸（1e） | 1 | D0 |
+| AG-DE-2 ✅ | Antigravity | 專題：詞根矩陣 30 個詞根（1b） | 1 | D0 |
+| AG-DE-3 ✅ | Antigravity | 專題：易混淆動詞 40 組＋填空例句（1c） | 1 | D0 |
+| AG-DE-4 ✅ | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0 |
+| AG-DE-5 ✅ | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
 | AG-DE-6 | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
 | D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
 | AG-DE-7 | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
@@ -268,14 +268,14 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 - **檢查工具放在 D0**：前綴表、詞根拼法與 `testKit` 是所有 AG 資料的檢查工具，錯了全部的測試都跟著錯，所以和資料格式一起由 Claude 先做好。原本的 D1（拆解器與 Partizip II）因此只剩可以用表格測試把關的部分，改成 AG-DE-10。
 - **AG-DE-7 外包**：變格是封閉的表格，介面寫死後可以用完整的變格表測試，和日文 AG-3 的活用表同一個情況。
-- **衝突只在 `de/index.ts`**：每個 AG 只在 `vocab`／`articles`／`tools`／`grammar` 加自己的一項。照日文的經驗，同時開的 AG 分支依序疊起來（AG-DE-2 建在 AG-DE-1 上，依此類推），合併時就不會衝突。
+- **衝突只在 `de/index.ts`**：每個 AG 只在 `vocab`／`articles`／`tools`／`grammar` 加自己的一項。照日文的經驗，同時開的 AG 分支依序疊起來（AG-DE-2 建在 AG-DE-1 上，依此類推），合併時就不會衝突。第一批 AG-DE-1～5 都從 main 開出，彼此在 `de/index.ts`、`de/allWords.ts`、`de/roots.ts` 衝突，由 Claude 另開整合分支合併。
 
 ### 執行順序
 
 1. D0 ✅。先開 AG-DE-1、AG-DE-2、AG-DE-3（前綴，使用者最卡的地方）與 AG-DE-8（動詞＋介系詞），分支依序疊起來。
 2. 接著 AG-DE-4、AG-DE-10（兩用前綴、拆解器），再來 AG-DE-5、AG-DE-6（構詞與性；AG-DE-6 要等 AG-DE-2）。
 3. AG-DE-7 → AG-DE-12（變格與格的支配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
-4. 第一批 AG 合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
+4. ✅ 第一批 AG（AG-DE-1～5）合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
 5. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
 6. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`。
 

@@ -19,7 +19,7 @@ export const german: LanguageModule = {
   name: '德文',
   nativeName: 'Deutsch',
   ttsLang: 'de-DE',
-  status: 'planned',
+  status: 'preview',
   tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記。',
   letterGroups: [],
   examplesForLetter: () => [],
