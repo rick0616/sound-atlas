@@ -27,6 +27,14 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 21,
+    date: '2026-12-20 22:01',
+    title: '清音・濁音・半濁音差在哪',
+    items: [
+      { text: '〈假名怎麼記〉新增「清音・濁音・半濁音」分頁：清濁差在聲帶振動、半濁音 ぱ 其實是清音、は行為什麼有 h b p 三種音（一本 いっぽん／二本 にほん／三本 さんぼん），以及台灣人怎麼分 ぱ 和 ば（附 パス／バス 等對比）。', to: '/ja/topics/kana-memo?tab=voicing' },
+    ],
+  },
+  {
     id: 20,
     date: '2026-12-20 21:50',
     title: '日文字母改成五十音表',

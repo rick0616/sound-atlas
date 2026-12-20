@@ -7,14 +7,20 @@ import { InlineWord, WordChip } from '../../../components/WordChip';
 import { CategoryChips, textMatches, TopicTabs } from '../../../components/TopicKit';
 import {
   CONTESTED_ORIGINS,
+  HANDAKU_PLACES,
+  HON_WORDS,
   KANA_PAIRS,
   ORIGIN_FILTER_LABEL,
   ORIGINS,
   PAIRS,
   SCRIPT_FILTER_LABEL,
+  PA_BA_PAIRS,
   STEPS,
+  VOICING_ROWS,
   type KanaOrigin,
   type KanaOriginPair,
+  type KanaWord,
+  type VoicingCell,
 } from './kanaMemo';
 
 type OriginKind = 'same' | 'diff';
@@ -75,7 +81,7 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
 
       <div className="callout">
         <p>
-          <b>怎麼用：</b>在下方 46 格表中點任一個平假名或片假名會立即播放讀音，並在表下顯示字源拆解；可用標籤切換「平片字源相同（{sameCount} 組）」或「字源不同（{diffCount} 組）」。「易混淆字形」與「學習順序」分頁裡的例字點一下都會開啟發音與音調抽屜。
+          <b>怎麼用：</b>在下方 46 格表中點任一個平假名或片假名會立即播放讀音，並在表下顯示字源拆解；可用標籤切換「平片字源相同（{sameCount} 組）」或「字源不同（{diffCount} 組）」。「易混淆字形」「學習順序」「清音・濁音・半濁音」分頁裡的例字點一下都會開啟發音與音調抽屜。
         </p>
       </div>
 
@@ -443,7 +449,7 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
                     {step.id === 'dakuon' ? (
                       <div className="callout" style={{ margin: '0.55rem 0 0.7rem', padding: '0.6rem 0.9rem' }}>
                         <p className="small">
-                          <b>特別注意清音／濁音差別：</b>中文注音的「ㄅ／ㄆ」「ㄉ／ㄊ」「ㄍ／ㄎ」比的是<b>送氣與否</b>（氣流強弱），兩個其實都是無聲子音；日文的清音／濁音（例如 <InlineWord lang={lang} text="かき" gloss="柿子；牡蠣" /> vs <InlineWord lang={lang} text="かぎ" gloss="鑰匙" />、<InlineWord lang={lang} text="たす" gloss="加上" /> vs <InlineWord lang={lang} text="だす" gloss="拿出" />）比的則是<b>聲帶有沒有振動</b>。發濁音時喉嚨先微微震動再送出音，聽起來就會自然。
+                          <b>特別注意清音／濁音差別：</b>中文注音的「ㄅ／ㄆ」「ㄉ／ㄊ」「ㄍ／ㄎ」比的是<b>送氣與否</b>（氣流強弱），兩個其實都是無聲子音；日文的清音／濁音（例如 <InlineWord lang={lang} text="かき" gloss="柿子；牡蠣" /> vs <InlineWord lang={lang} text="かぎ" gloss="鑰匙" />、<InlineWord lang={lang} text="たす" gloss="加上" /> vs <InlineWord lang={lang} text="だす" gloss="拿出" />）比的則是<b>聲帶有沒有振動</b>。發濁音時喉嚨先微微震動再送出音，聽起來就會自然。半濁音 ぱ 為什麼其實是清音，見「清音・濁音・半濁音」分頁。
                         </p>
                       </div>
                     ) : null}
@@ -463,6 +469,109 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
               </>
             ),
           },
+          {
+            id: 'voicing',
+            label: '清音・濁音・半濁音',
+            content: (
+              <>
+              <h2>4. 清音・濁音・半濁音差在哪</h2>
+              <p>
+                「清」「濁」兩個字借自中國聲韻學：<b>清音＝聲帶不振動（無聲）</b>，<b>濁音＝聲帶振動（有聲）</b>。日文的清音、濁音就是這樣分的：か k → が g、た t → だ d，發音部位不變，差別只在聲帶有沒有振動。
+              </p>
+              <p>
+                半濁音 ぱ 的名字容易讓人誤會。它唸 [p]，聲帶<b>不振動</b>，照發音其實是清音。「半濁」是傳統叫法：它是は行在清音 h、濁音 b 之外的第三種寫法，要加小圈 ゜，就叫「半」濁，並不是唸起來一半濁。
+              </p>
+
+              <div className="table-wrap">
+                <table className="voicing-table">
+                  <thead>
+                    <tr>
+                      <th>清音<br /><small className="muted">不加記號・聲帶不振動</small></th>
+                      <th>濁音<br /><small className="muted">加 ゛・聲帶振動</small></th>
+                      <th>半濁音<br /><small className="muted">加 ゜・聲帶不振動</small></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {VOICING_ROWS.map((r) => (
+                      <tr key={r.seion[0]}>
+                        <td><VoicingRowCell lang={lang} cell={r.seion} /></td>
+                        <td><VoicingRowCell lang={lang} cell={r.dakuon} /></td>
+                        <td>{r.handakuon ? <VoicingRowCell lang={lang} cell={r.handakuon} /> : <span className="muted">—</span>}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted small">
+                只有は行有半濁音。濁音裡 ぢ、づ 唸 ji、zu，和 じ、ず 同音（見<Link to={`/${lang.code}/letters/${encodeURIComponent('ぢ')}`}>字母頁</Link>）。
+              </p>
+
+              <h3>為什麼は行有三種音</h3>
+              <p>
+                其他行加 ゛ 都很規律，只有は行是 h → b，而 b 並不是 h 的濁音。原因在歷史：古代日語的は行一般認為唸 <b>p</b>，後來變成雙唇吹氣的 [ɸ]，再變成現在的 h。ふ 到現在還唸 [ɸ]，就是這段變化留下的痕跡。
+              </p>
+              <p>
+                濁音 ば 一直是 <b>b</b>，也就是 p 的濁音，所以和現在的 は 對不上；半濁音 ぱ 則保留了古代的 p。數長條物的「本」，一個詞就看得到三種音：
+              </p>
+              <div className="chips">
+                {HON_WORDS.map((item) => <KanaChip key={item.text} lang={lang} item={item} />)}
+              </div>
+
+              <h3>ぱ行出現在哪裡</h3>
+              <p>日語固有詞幾乎不會用ぱ行開頭，ぱ行主要出現在三種地方：</p>
+              <div className="filler-list">
+                {HANDAKU_PLACES.map((place) => (
+                  <div key={place.id} className="vgroup" style={{ margin: 0 }}>
+                    <div className="vgroup-head">
+                      <b className="cue">{place.title}</b>
+                    </div>
+                    <p className="vgroup-note" style={{ color: 'var(--ink)' }}>
+                      {place.body}
+                      {place.id === 'after-n-tsu' ? <>更多例子在<Link to={`/${lang.code}/vocab`}>背單字</Link>的「組詞音變」。</> : null}
+                      {place.id === 'mimetic' ? <>更多對比在<Link to={`/${lang.code}/topics/onomatopoeia`}>擬聲擬態語</Link>專題。</> : null}
+                    </p>
+                    <div className="chips">
+                      {place.words.map((item) => <KanaChip key={item.text} lang={lang} item={item} />)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <h3>台灣人怎麼分 ぱ 和 ば</h3>
+              <ul>
+                <li>
+                  <b>注音比的是送氣，日文比的是聲帶。</b>ㄅ [p] 和 ㄆ [pʰ] 差在氣流強弱，兩個都是清音，所以 ㄅ 不等於 ば。
+                </li>
+                <li>
+                  <b>ぱ：</b>詞首略帶一點氣，介於 ㄅ、ㄆ 之間；詞中（<InlineWord lang={lang} text="いっぱい" gloss="一杯；滿滿的" />、<InlineWord lang={lang} text="さんぽ" gloss="散步" />）不送氣，像 ㄅ。
+                </li>
+                <li>
+                  <b>ば：</b>嘴唇還閉著，喉嚨就先振動，再打開嘴唇。華語沒有這個音，台語有：「肉 bah」「米 bí」「無 bô」開頭的 b 就是。
+                </li>
+                <li>
+                  <b>自我檢查：</b>手指輕放在喉嚨上，輪流唸 ば、ぱ，會感覺到振動的是 ば。
+                </li>
+                <li>
+                  <b>反過來也會聽錯：</b>詞中的 か・た・ぱ 不送氣，台灣人常聽成 が・だ・ば，例如把 <InlineWord lang={lang} text="わたし" gloss="我" /> 聽成「わだし」。判斷清濁要聽聲帶，不是聽氣流。
+                </li>
+              </ul>
+
+              <p>聽聽看，每組只差在聲帶有沒有振動：</p>
+              <div className="chips" style={{ columnGap: '1.4rem' }}>
+                {PA_BA_PAIRS.map(([pa, ba]) => (
+                  <span key={pa.text} className="chips" style={{ alignItems: 'center', flexWrap: 'nowrap' }}>
+                    <KanaChip lang={lang} item={pa} />
+                    <span className="muted">↔</span>
+                    <KanaChip lang={lang} item={ba} />
+                  </span>
+                ))}
+              </div>
+              <p className="muted small">
+                會說韓語的話：韓語的 ㅂ ㅍ ㅃ 也不是靠聲帶區分，對照見<Link to={`/${lang.code}/topics/sound-compare?tab=system`}>日韓發音比較</Link>。
+              </p>
+              </>
+            ),
+          },
         ]}
       />
 
@@ -479,5 +588,30 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
         </li>
       </ul>
     </>
+  );
+}
+
+function KanaChip({ lang, item }: { lang: LanguageModule; item: KanaWord }) {
+  return <WordChip lang={lang} word={{ text: item.text, gloss: item.gloss }} showPron={false} />;
+}
+
+/** One 行 of the 清濁 table: its kana (each plays on click) and the consonant. */
+function VoicingRowCell({ lang, cell: [kana, consonant] }: { lang: LanguageModule; cell: VoicingCell }) {
+  return (
+    <span className="voicing-row">
+      {[...kana].map((k) => (
+        <button
+          key={k}
+          type="button"
+          className="iw"
+          lang={lang.code}
+          onClick={() => speak(k, lang.ttsLang)}
+          title={`播放「${k}」`}
+        >
+          {k}
+        </button>
+      ))}
+      <small className="mono muted">{consonant}</small>
+    </span>
   );
 }

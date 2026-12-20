@@ -9,7 +9,18 @@ import { LETTER_GROUPS } from '../letters';
 import { analyzeJapanese } from '../pronounce';
 import { expectHeadword, expectUniqueIds, isKana, isKatakana } from '../testKit';
 import KanaMemoTopic from './KanaMemoTopic';
-import { CONTESTED_ORIGINS, KANA_PAIRS, ORIGINS, PAIRS, STEPS } from './kanaMemo';
+import {
+  CONTESTED_ORIGINS,
+  HANDAKU_PLACES,
+  HON_WORDS,
+  KANA_PAIRS,
+  ORIGINS,
+  PA_BA_PAIRS,
+  PAIRS,
+  STEPS,
+  VOICING_ROWS,
+  type KanaWord,
+} from './kanaMemo';
 
 const CJK_SINGLE_CHAR = /^[\u4E00-\u9FFF]$/;
 
@@ -199,6 +210,48 @@ describe('Japanese kana memorization topic data', () => {
     }
   });
 
+  it('lines up 清音・濁音・半濁音 with the letter groups, row by row', () => {
+    const group = (id: string) => LETTER_GROUPS.find((g) => g.id === id)!.letters;
+    const check = ([kana, consonant]: [string, string], gid: string) => {
+      const letters = new Map(group(gid).map((l) => [l.id, l]));
+      for (const k of kana) expect(letters.has(k), `${k} should be in ${gid}`).toBe(true);
+      expect(letters.get(kana[0])!.roman, `${kana} consonant`).toBe(`${consonant}a`);
+    };
+    expect(VOICING_ROWS.map((r) => r.seion[0])).toEqual(['かきくけこ', 'さしすせそ', 'たちつてと', 'はひふへほ']);
+    for (const r of VOICING_ROWS) {
+      check(r.seion, 'hiragana');
+      check(r.dakuon, 'dakuon');
+      if (r.handakuon) check(r.handakuon, 'handakuon');
+    }
+    expect(VOICING_ROWS.filter((r) => r.handakuon)).toHaveLength(1);
+  });
+
+  it('gives clean, readable example words for the 清濁 tab', () => {
+    const words: [KanaWord, string][] = [
+      ...HON_WORDS.map((w): [KanaWord, string] => [w, '本']),
+      ...HANDAKU_PLACES.flatMap((p) => p.words.map((w): [KanaWord, string] => [w, p.id])),
+      ...PA_BA_PAIRS.flat().map((w): [KanaWord, string] => [w, 'pa-ba']),
+    ];
+    for (const [w, where] of words) {
+      expectHeadword(w.text, w.kana, `voicing ${where}`);
+      expect(toHiragana(w.text), `${where} ${w.text} kana`).toBe(w.kana);
+      expect(w.gloss.trim().length, `${where} ${w.text} gloss`).toBeGreaterThan(0);
+      expect(analyzeJapanese(w.text).unread, `${where} ${w.text} unread`).toBeUndefined();
+    }
+
+    expect(HON_WORDS.map((w) => w.kana)).toEqual(['いっぽん', 'にほん', 'さんぼん']);
+    expectUniqueIds(HANDAKU_PLACES, 'handaku place');
+    for (const p of HANDAKU_PLACES) {
+      expect(p.words.some((w) => /[ぱぴぷぺぽ]/.test(w.kana)), `${p.id} needs a ぱ行 word`).toBe(true);
+    }
+
+    const toBa = (s: string) => s.replace(/[ぱぴぷぺぽ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 1));
+    for (const [pa, ba] of PA_BA_PAIRS) {
+      expect(pa.kana, `${pa.text} should differ from ${ba.text}`).not.toBe(ba.kana);
+      expect(toBa(pa.kana), `${pa.text} / ${ba.text} should differ only in ぱ行 ↔ ば行`).toBe(ba.kana);
+    }
+  });
+
   it('registers kana-memo in japanese module and renders cleanly', () => {
     const article = japanese.articles.find((a) => a.id === 'kana-memo');
     expect(article).toBeDefined();
@@ -230,6 +283,11 @@ describe('Japanese kana memorization topic data', () => {
       'シーツ',
       'パソコン',
       '聲帶',
+      '清音・濁音・半濁音',
+      '聲帶不振動',
+      'いっぽん',
+      'さんぼん',
+      'バス',
     ]) {
       expect(html).toContain(token);
     }

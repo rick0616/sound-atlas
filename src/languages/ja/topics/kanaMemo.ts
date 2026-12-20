@@ -724,3 +724,81 @@ export const STEPS: LearningStep[] = [
     ],
   },
 ];
+
+/* ---------- 清音・濁音・半濁音 */
+
+/** [kana of one 行, its consonant]: ['かきくけこ', 'k']. */
+export type VoicingCell = [kana: string, consonant: string];
+
+/** One 行 across the three kinds: 清音 → 濁音 (゛) → 半濁音 (゜, only は行). */
+export interface VoicingRow {
+  seion: VoicingCell;
+  dakuon: VoicingCell;
+  handakuon?: VoicingCell;
+}
+
+export const VOICING_ROWS: VoicingRow[] = [
+  { seion: ['かきくけこ', 'k'], dakuon: ['がぎぐげご', 'g'] },
+  { seion: ['さしすせそ', 's'], dakuon: ['ざじずぜぞ', 'z'] },
+  { seion: ['たちつてと', 't'], dakuon: ['だぢづでど', 'd'] },
+  { seion: ['はひふへほ', 'h'], dakuon: ['ばびぶべぼ', 'b'], handakuon: ['ぱぴぷぺぽ', 'p'] },
+];
+
+/** 「本」counts long things and shows all three sounds of は行. */
+export const HON_WORDS: KanaWord[] = [
+  w('いっぽん', '一支（p）'),
+  w('にほん', '兩支（h）'),
+  w('さんぼん', '三支（b）'),
+];
+
+export interface HandakuPlace {
+  id: string;
+  title: string;
+  body: string;
+  words: KanaWord[];
+}
+
+/** Where ぱ行 shows up: native words almost never start with p. */
+export const HANDAKU_PLACES: HandakuPlace[] = [
+  {
+    id: 'after-n-tsu',
+    title: 'ん、っ 後面（半濁音化）',
+    body: '漢字詞裡，前一個字以 ん 或 っ 結尾、後一個字是は行，は行就變成ぱ行：散 さん＋步 ほ → さんぽ，出 しゅつ＋發 はつ → しゅっぱつ。',
+    words: [
+      w('さんぽ', '散步'),
+      w('しゅっぱつ', '出發'),
+      w('しんぱい', '擔心'),
+      w('いっぱい', '一杯；滿滿的'),
+    ],
+  },
+  {
+    id: 'mimetic',
+    title: '擬聲擬態語',
+    body: '清音和半濁音給人小、輕、細的感覺，濁音則是大、重、亂。同一組擬聲擬態語常常は・ば・ぱ 三種都有，意思跟著變。',
+    words: [
+      w('はらはら', '花瓣輕輕飄落；提心吊膽'),
+      w('ばらばら', '零散四散、支離破碎'),
+      w('ぱらぱら', '零星落下；快速翻頁'),
+      w('ぽたぽた', '小水滴一滴滴落下'),
+      w('ぼたぼた', '大滴液體啪嗒滴落'),
+    ],
+  },
+  {
+    id: 'loanword',
+    title: '外來語',
+    body: '外語的 p 一律寫成ぱ行，所以片假名的 パ ピ プ ペ ポ 很常見。',
+    words: [
+      w('パン', '麵包'),
+      w('ピアノ', '鋼琴'),
+      w('パソコン', '個人電腦'),
+      w('プール', '游泳池'),
+    ],
+  },
+];
+
+/** ぱ／ば minimal pairs: only the vocal folds tell them apart. */
+export const PA_BA_PAIRS: [KanaWord, KanaWord][] = [
+  [w('パス', '通行證；傳球'), w('バス', '公車')],
+  [w('パン', '麵包'), w('バン', '廂型車')],
+  [w('ぱらぱら', '零星落下'), w('ばらばら', '零散四散')],
+];
