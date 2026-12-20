@@ -5,6 +5,7 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
 
 const enc = encodeURIComponent;
 
@@ -20,7 +21,26 @@ export const german: LanguageModule = {
   words: [],
   rules: [],
   grammar: [],
-  vocab: [],
+  vocab: [
+    {
+      id: 'inseparable',
+      title: '不可分前綴：be-、er-、ver-、ent-、zer-…',
+      summary: '整理七個不可分前綴的常見用法與傾向，標出可靠度星等、原說法轉換與例外。',
+      Component: InseparableMap,
+    },
+    {
+      id: 'er-ver-be',
+      title: '對比：er- 和 ver-、be- 和介系詞',
+      summary: '把最容易搞混的前綴並排對照：做到／做錯、死法／缺什麼而死、及物化／介系詞與封閉／揭開。',
+      Component: ContrastMap,
+    },
+    {
+      id: 'separable',
+      title: '可分前綴：從空間到抽象',
+      summary: '用延伸鏈看懂 12 個常見可分前綴，怎麼從具體的空間方向演變成抽象動詞義。',
+      Component: SeparableMap,
+    },
+  ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
