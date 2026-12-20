@@ -10,6 +10,7 @@ import RootMatrixTopic from './topics/RootMatrixTopic';
 import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
+import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 
 const enc = encodeURIComponent;
 
@@ -44,6 +45,7 @@ export const german: LanguageModule = {
       summary: '用延伸鏈看懂 12 個常見可分前綴，怎麼從具體的空間方向演變成抽象動詞義。',
       Component: SeparableMap,
     },
+    ...SUFFIX_SECTIONS,
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
