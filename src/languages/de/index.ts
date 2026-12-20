@@ -5,6 +5,7 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 
 const enc = encodeURIComponent;
 
@@ -20,7 +21,9 @@ export const german: LanguageModule = {
   words: [],
   rules: [],
   grammar: [],
-  vocab: [],
+  vocab: [
+    ...SUFFIX_SECTIONS,
+  ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
