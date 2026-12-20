@@ -92,7 +92,7 @@ export function nominalized(adj: string, det: Det, gender: Gender, c: Case, num:
 
 ## 註冊
 
-- `src/languages/de/index.ts`：`tools` 加 id `declension`、title `變格表`、description 一句；`grammar` 改成 `[...GRAMMAR_DECLENSION]`（之後 AG-DE-8 會在後面加自己的）。
+- `src/languages/de/index.ts`：`tools` 加 id `declension`、title `變格表`、description 一句；`grammar` 改成 `[...GRAMMAR_DECLENSION]`（之後 AG-DE-12 會在後面加自己的）。
 - `src/languages/de/allWords.ts`：`WORD_SOURCES` 加 `{ source: 'tools/declNouns', words: DECL_NOUNS.map((d) => d.word) }`。
 
 ## 測試
