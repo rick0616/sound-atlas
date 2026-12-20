@@ -5,6 +5,8 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import { CONFUSABLES } from './topics/confusables';
+import ConfusablesTopic from './topics/ConfusablesTopic';
 
 const enc = encodeURIComponent;
 
@@ -27,7 +29,15 @@ export const german: LanguageModule = {
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
   tools: [],
-  articles: [],
+  articles: [
+    {
+      id: 'confusables',
+      title: '易混淆動詞：一組一組分清楚',
+      native: 'Verwechslungsgefahr',
+      summary: `整理 ${CONFUSABLES.length} 組 B2 常混淆的前綴與近義動詞，抓住每組差別並附填空例句練習。`,
+      Component: ConfusablesTopic,
+    },
+  ],
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },
     { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(text)}` },
