@@ -9,6 +9,7 @@ import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
 import RootMatrixTopic from './topics/RootMatrixTopic';
 import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
+import TwoWayTopic from './topics/TwoWayTopic';
 
 const enc = encodeURIComponent;
 
@@ -64,6 +65,13 @@ export const german: LanguageModule = {
       native: 'Verwechslungsgefahr',
       summary: `整理 ${CONFUSABLES.length} 組 B2 常混淆的前綴與近義動詞，抓住每組差別並附填空例句練習。`,
       Component: ConfusablesTopic,
+    },
+    {
+      id: 'two-way',
+      title: '兩用前綴：重音決定可不可分',
+      native: 'trennbar oder untrennbar',
+      summary: 'über-、um-、durch-、unter- 等兩用前綴靠重音區分可分與不可分：17 組同拼法對照、只能一種用法的動詞，以及聽重音練習。',
+      Component: TwoWayTopic,
     },
   ],
   externalLinks: (text) => [
