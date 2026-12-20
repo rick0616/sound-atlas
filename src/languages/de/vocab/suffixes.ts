@@ -110,7 +110,7 @@ export const NOUN_SUFFIXES: SuffixGroup[] = [
       noun('Möglichkeit', 'Möglich+keit', 'f', '-en', 'möglich', '可能性、機會', { en: 'possibility' }),
       noun('Fähigkeit', 'Fähig+keit', 'f', '-en', 'fähig', '能力', { en: 'ability' }),
       noun('Schwierigkeit', 'Schwierig+keit', 'f', '-en', 'schwierig', '困難', { en: 'difficulty' }),
-      noun('Tätigkeit', 'Tätig+keit', 'f', '-en', 'tu', '活動、職務', { en: 'activity' }),
+      noun('Tätigkeit', 'Tätig+keit', 'f', '-en', 'tätig', '活動、職務', { en: 'activity' }),
       noun('Dankbarkeit', 'Dank+bar+keit', 'f', 'ohne', 'dank', '感激', { en: 'gratitude' }),
       noun('Freundlichkeit', 'Freund+lich+keit', 'f', '-en', 'freund', '友善、親切', { en: 'friendliness' }),
     ],
@@ -564,7 +564,7 @@ export const NOUN_SUFFIXES: SuffixGroup[] = [
       noun('Hauptstadt', 'Haupt+stadt', 'f', '¨-e', 'stadt', '首都（die Stadt）', { en: 'capital city' }),
     ],
     except: [
-      noun('Demut', 'De+mut', 'f', 'ohne', 'mut', '謙遜（der Mut 卻是陽性）', { en: 'humility' }),
+      noun('Demut', 'Demut', 'f', 'ohne', 'mut', '謙遜（der Mut 卻是陽性）', { en: 'humility' }),
       noun('Anmut', 'An+mut', 'f', 'ohne', 'mut', '優雅（der Mut 卻是陽性）', { en: 'grace' }),
       noun('Antwort', 'Ant+wort', 'f', '-en', 'wort', '回答（das Wort 卻是中性）', { en: 'answer' }),
     ],
@@ -878,7 +878,7 @@ export const VERB_FORMATION: SuffixGroup[] = [
     words: [
       verb('reinigen', 'reinigen', 'rein', '清潔、淨化', { en: 'clean' }),
       verb('beschädigen', 'be+schädigen', 'schad', '損壞、損害', { en: 'damage' }),
-      verb('beruhigen', 'be+ruhigen', 'ruh', '安撫、使平靜', { en: 'calm down' }),
+      verb('beruhigen', 'be+ruhigen', 'ruhig', '安撫、使平靜', { en: 'calm down' }),
       verb('entschuldigen', 'ent+schuldigen', 'schuld', '原諒；（sich）道歉', { en: 'excuse' }),
       verb('kündigen', 'kündigen', 'kund', '解約、辭職、開除', { en: 'cancel / resign' }),
       verb('verfestigen', 'ver+festigen', 'fest', '鞏固、使穩固', { en: 'solidify' }),

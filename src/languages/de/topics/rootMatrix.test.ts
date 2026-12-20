@@ -180,7 +180,8 @@ describe('German root matrix topic data (AG-DE-2)', () => {
     ]) {
       expect(html).toContain(token);
     }
-    expect(html).not.toContain('/de/vocab/inseparable');
+    // The link appears only once the inseparable vocab section (AG-DE-1) is registered; see the next test.
+    if (!german.vocab.some((s) => s.id === 'inseparable')) expect(html).not.toContain('/de/vocab/inseparable');
   });
 
   it('links to /de/vocab/inseparable only when the inseparable vocab section exists', () => {
