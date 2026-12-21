@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
-import { Chip, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { DeInlineWord, DeWordChip, morphLabel } from '../DeWordChip';
 import { ARTICLE, glossLine, isSeparable, verbParts, type DeWord } from '../lexicon';
 import { prefixInfo, type PrefixKind } from '../prefixes';
@@ -59,6 +59,13 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
   const hasAblautTopic = currentLang.articles.some((a) => a.id === 'ablaut');
   const [q, setQ] = useState('');
   const [selectedPrefix, setSelectedPrefix] = useState<string>(COLUMNS[0]);
+  // ?root=zieh (from the ablaut page): that root's card starts open and is scrolled to.
+  const [params] = useSearchParams();
+  const targetRoot = params.get('root');
+  useEffect(() => {
+    if (targetRoot) document.getElementById(`root-${targetRoot}`)?.scrollIntoView({ block: 'start' });
+  }, [targetRoot]);
+  const searching = !!q.trim();
 
   const filteredRows = ROOT_ROWS.filter((row) => matchesRow(row, q));
   const selectedKind = prefixKindOf(selectedPrefix);
@@ -111,9 +118,16 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                   <p className="muted small">顯示 {filteredRows.length} / {ROOT_ROWS.length} 個詞根</p>
                 ) : null}
 
+                <ExpandGroup>
                 <div className="filler-list">
                   {filteredRows.map((row) => (
-                    <div key={row.id} className="filler">
+                    <Expandable
+                      key={`${row.id}:${searching}`}
+                      id={`root-${row.id}`}
+                      className="filler"
+                      startOpen={searching || row.id === targetRoot}
+                      label={ABLAUT_BY_ID.has(row.id) ? '前綴動詞與名詞' : '前綴動詞'}
+                      head={(
                       <div className="filler-head">
                         <div className="filler-main">
                           <span className="filler-word"><DeInlineWord w={row.verb} /></span>
@@ -124,6 +138,8 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                           <span className="badge">{row.verbs.length} 個前綴動詞</span>
                         </div>
                       </div>
+                      )}
+                    >
 
                       <div style={{ display: 'grid', gap: '0.55rem', marginTop: '0.7rem' }}>
                         {KIND_ORDER.map((kind) => {
@@ -200,10 +216,11 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                       </div>
 
                       {row.note ? <p className="muted filler-note">{row.note}</p> : null}
-                    </div>
+                    </Expandable>
                   ))}
                   {!filteredRows.length ? <p className="empty">找不到符合條件的詞根或動詞。</p> : null}
                 </div>
+                </ExpandGroup>
               </>
             ),
           },

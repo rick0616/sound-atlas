@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { DeInlineWord, DeWordChip } from '../DeWordChip';
 import { ARTICLE, type DeWord, type Gender } from '../lexicon';
 import { ROOT_ROWS } from './rootMatrix';
@@ -253,8 +253,7 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
   const targetFamily = params.get('family');
   useEffect(() => {
     if (!targetFamily) return;
-    const el = document.getElementById(`family-${targetFamily}`);
-    el?.scrollIntoView({ block: 'start' });
+    document.getElementById(`family-${targetFamily}`)?.scrollIntoView({ block: 'start' });
   }, [targetFamily]);
 
   const filtered = ABLAUT.filter(
@@ -264,20 +263,26 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>
-        德文很多強變化動詞的詞幹，不加後綴就能直接變成名詞，只要把母音換成過去式或過去分詞的母音：例如{' '}
+        德文很多強變化動詞的詞幹，不加後綴（或只加 <span className="mono">-t</span>、<span className="mono">-e</span>）就能變成名詞，母音常常跟著換：例如{' '}
         <b lang="de">ziehen – zog – gezogen</b> → <b lang="de"><span className="de-art g-m">der </span>Zug</b> →{' '}
         <b lang="de">Anzug、Bezug、Umzug、Vorzug、Entzug</b>。這個專題整理了 {ABLAUT.length} 個最實用的母音交替名詞詞族，背一個詞根就同時串起動詞與一整排衍生名詞。
       </p>
 
       <div className="callout">
         <p style={{ marginBottom: '0.4rem' }}>
-          <b>母音怎麼換與性別傾向（★★ 大多數成立，仍有例外）：</b>
+          <b>母音怎麼換：</b>
+          有的和過去式一樣（<span lang="de">stand → Stand、griff → Griff、gab → Gabe</span>）；
+          很多換成 <span className="mono">u</span>，和動詞三態都不同（<span lang="de">ziehen → Zug、sprechen → Spruch、werfen → Wurf、schließen → Schluss</span>）；
+          也有不換的（<span lang="de">fallen → Fall、schlagen → Schlag</span>）。
+        </p>
+        <p style={{ marginBottom: '0.4rem' }}>
+          <b>性的傾向（★★ 大多數成立，仍有例外）：</b>
           無後綴的動詞詞幹名詞多半是<b>陽性</b>（<span className="de-art g-m">der</span> Zug、<span className="de-art g-m">der</span> Stand、<span className="de-art g-m">der</span> Fall、<span className="de-art g-m">der</span> Schluss）；
           詞尾加 <span className="mono">-t</span> 或 <span className="mono">-e</span> 的名詞多半是<b>陰性</b>（<span className="de-art g-f">die</span> Fahrt、<span className="de-art g-f">die</span> Schrift、<span className="de-art g-f">die</span> Ankunft、<span className="de-art g-f">die</span> Gabe）。
           加上前綴之後，名詞的性一定跟著最後一段走。
         </p>
         <p style={{ margin: 0 }}>
-          有些加前綴的名詞和同前綴動詞<b>意思已分開</b>（例：<span lang="de">der Zufall</span> 巧合 ≠ <span lang="de">zufallen</span> 落到身上／關上），每張卡片下方都已標出。
+          有些加前綴的名詞和同前綴動詞<b>意思已分開</b>（例：<span lang="de">der Zufall</span> 巧合 ≠ <span lang="de">zufallen</span> 落到身上／關上），點開每張卡片的「名詞 vs 同前綴動詞」就能看到。
           {hasRootMatrix ? (
             <>
               {' '}也能回頭看{' '}
@@ -340,12 +345,20 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
                   <p className="muted small">顯示 {filtered.length} / {ABLAUT.length} 個詞族</p>
                 ) : null}
 
+                <ExpandGroup>
                 <div className="filler-list">
                   {filtered.map((f) => {
                     const baseSpell = baseSpellingOf(f.base);
                     const baseGender = f.base.gender;
                     return (
-                      <div key={f.id} id={`family-${f.id}`} className="filler" style={{ scrollMarginTop: '5rem' }}>
+                      <Expandable
+                        key={`${f.id}:${!!q.trim()}`}
+                        id={`family-${f.id}`}
+                        className="filler"
+                        startOpen={!!q.trim() || f.id === targetFamily}
+                        label={`名詞 vs 同前綴動詞（${f.pairs.length} 組）`}
+                        head={(
+                        <>
                         <div className="filler-head">
                           <div className="filler-main">
                             <span className="filler-word"><DeInlineWord w={f.verb} /></span>
@@ -361,7 +374,7 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
                             </span>
                             <span className="badge">{f.nouns.length} 個名詞</span>
                             {hasRootMatrix && ROOT_ROW_IDS.has(f.id) ? (
-                              <Link to="/de/topics/root-matrix" className="small-link">
+                              <Link to={`/de/topics/root-matrix?root=${f.id}`} className="small-link">
                                 詞根矩陣 →
                               </Link>
                             ) : null}
@@ -400,6 +413,9 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
                           </div>
                         </div>
 
+                        </>
+                        )}
+                      >
                         <div style={{ marginTop: '0.75rem', paddingTop: '0.65rem', borderTop: '1px solid var(--line)' }}>
                           <div className="muted small" style={{ fontWeight: 600, marginBottom: '0.4rem' }}>
                             名詞 vs 同前綴動詞
@@ -431,11 +447,12 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
                         </div>
 
                         {f.note ? <p className="muted filler-note">{f.note}</p> : null}
-                      </div>
+                      </Expandable>
                     );
                   })}
                   {!filtered.length ? <p className="empty">找不到符合條件的詞族。</p> : null}
                 </div>
+                </ExpandGroup>
               </>
             ),
           },

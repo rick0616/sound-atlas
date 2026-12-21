@@ -140,6 +140,14 @@ describe('German ablaut noun families topic data (AG-DE-6)', () => {
     }
   });
 
+  it('starts collapsed, and opens only the family or root a link names', () => {
+    const open = (html: string) => html.match(/aria-expanded="true"/g)?.length ?? 0;
+    expect(open(renderTopic('/de/topics/ablaut'))).toBe(0);
+    expect(open(renderTopic('/de/topics/ablaut?family=zieh'))).toBe(1);
+    expect(open(renderTopic('/de/topics/root-matrix'))).toBe(0);
+    expect(open(renderTopic('/de/topics/root-matrix?root=zieh'))).toBe(1);
+  });
+
   it('renders ablaut noun rows and link inside /de/topics/root-matrix', () => {
     const html = renderTopic('/de/topics/root-matrix');
     for (const token of [

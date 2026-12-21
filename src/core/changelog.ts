@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 24,
+    date: '2026-12-22 07:30',
+    title: '德文：母音交替名詞',
+    items: [
+      { text: '專題「母音交替名詞」：19 個強變化動詞的名詞詞族（ziehen → Zug → Anzug、Bezug、Umzug），73 組名詞和同前綴動詞的對照，標出意思已經分開的（Zufall 巧合 ≠ zufallen），附猜詞練習。', to: '/de/topics/ablaut' },
+      { text: '「詞根矩陣」每個詞根加上一列名詞，並改成預設收合，手機上不用再滑很久；搜尋時會自動展開找到的詞根。', to: '/de/topics/root-matrix' },
+    ],
+  },
+  {
     id: 23,
     date: '2026-12-20 23:20',
     title: '德文：前綴、詞根、易混動詞、後綴',
