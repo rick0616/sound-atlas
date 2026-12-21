@@ -10,6 +10,7 @@ import RootMatrixTopic from './topics/RootMatrixTopic';
 import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
+import AblautTopic from './topics/AblautTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 
 const enc = encodeURIComponent;
@@ -74,6 +75,13 @@ export const german: LanguageModule = {
       native: 'trennbar oder untrennbar',
       summary: 'über-、um-、durch-、unter- 等兩用前綴靠重音區分可分與不可分：17 組同拼法對照、只能一種用法的動詞，以及聽重音練習。',
       Component: TwoWayTopic,
+    },
+    {
+      id: 'ablaut',
+      title: '母音交替名詞：Zug、Stand、Fall 一整族',
+      native: 'Ablaut',
+      summary: '19 個強變化動詞的母音交替名詞詞族，從 ziehen → Zug → Anzug、Bezug、Umzug 一次串起動詞與名詞，並標出意思已分開的陷阱。',
+      Component: AblautTopic,
     },
   ],
   externalLinks: (text) => [
