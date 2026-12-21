@@ -251,7 +251,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-3 ✅ | Antigravity | 專題：易混淆動詞 40 組＋填空例句（1c） | 1 | D0 |
 | AG-DE-4 ✅ | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0 |
 | AG-DE-5 ✅ | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
-| AG-DE-6 | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
+| AG-DE-6 ✅ | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
 | D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
 | AG-DE-7 | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
 | AG-DE-8 | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |

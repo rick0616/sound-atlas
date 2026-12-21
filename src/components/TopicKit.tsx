@@ -139,15 +139,19 @@ export function ExpandGroup({ children }: { children: ReactNode }) {
  * The closed body stays in the page as `hidden="until-found"`, so the browser's
  * find-in-page still reaches it and opens the card.
  */
-export function Expandable({ className, head, children, label = '例句與說明' }: {
+export function Expandable({ className, head, children, label = '例句與說明', id, startOpen = false }: {
   className: string;
   head: ReactNode;
   children?: ReactNode;
   /** What the toggle opens, e.g. 例句與說明. */
   label?: string;
+  /** Element id, for links that scroll to this card. */
+  id?: string;
+  /** Open when first shown (a link to this card, a search hit). Read once: change `key` to apply it again. */
+  startOpen?: boolean;
 }) {
   const all = useContext(ExpandAll);
-  const [open, setOpen] = useState(all.open);
+  const [open, setOpen] = useState(all.open || startOpen);
   const body = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (all.epoch) setOpen(all.open);
@@ -162,7 +166,7 @@ export function Expandable({ className, head, children, label = '例句與說明
   }, [open]);
   const hasBody = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
   return (
-    <div className={className}>
+    <div className={className} id={id}>
       {head}
       {hasBody ? (
         <>

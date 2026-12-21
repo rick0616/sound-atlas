@@ -509,7 +509,9 @@ button.tag:hover { border-color: var(--accent); color: var(--accent); }
 .filler {
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.9rem 1.1rem;
   box-shadow: var(--shadow);
+  scroll-margin-top: 5rem;
 }
+@media (max-width: 640px) { .filler { scroll-margin-top: 9rem; } } /* the header wraps to three lines */
 .filler-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.6rem; flex-wrap: wrap; }
 .filler-main { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
 .filler-word { font-size: 1.35rem; font-weight: 700; }

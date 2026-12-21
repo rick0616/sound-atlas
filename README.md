@@ -38,7 +38,7 @@
 - **日文音調（アクセント）**：查詢單詞時列出東京式音調（約 4 萬詞，取自 UniDic）：每一拍的高低與接助詞 が 的高低、平板／頭高／中高／尾高與下降位置 [數字]；同音異調的詞並列（はし：箸 [1]／橋 [2]／端 [0]），輸入漢字的單詞也查得到（学校 → がっこう [0]）。單字抽屜也顯示；規則頁〈音調〉有四種型的圖解。複合詞、活用形與句子的音調變化尚未處理。
 - **日文斷詞、字典與歌詞**：用 [kuromoji.js](https://github.com/takuyaa/kuromoji.js) 斷詞（字典約 18 MB，只在需要時下載），可點的單位是文節（私は、飲んでいます），拆成詞幹＋活用＋助詞並連到文法頁（〜ている、〜てもいい…）。內建 JMdict 常用詞約 3.8 萬：讀音、英文釋義、和語／漢語／外來語（コーヒー ← 英語 coffee、和製英語另外標出）、每個漢字的音讀與韓國漢字音（学（學） がっ／학），漢語詞連到對應的韓文漢字詞（学校 ↔ 학교）。歌詞頁可搜 J-pop：漢字上標振假名、每個文節下方列出意思（依整行判斷，ここにいたい 的 いたい 是 いる＋たい）、整行讀音與文法。
 - **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)；交給 Antigravity 的工作說明在 [docs/antigravity/](docs/antigravity/README.md)。
-- **德文區規劃**（骨架完成，內容交給 Antigravity）：見 [docs/german-plan.md](docs/german-plan.md)，從前綴動詞、詞族、構詞與名詞的性、變格做起；資料格式在 `src/languages/de/lexicon.ts`，工作說明見 [docs/antigravity/](docs/antigravity/README.md)〈德文〉。
+- **德文**（預覽，給 B2 以上）：背單字有前綴的用法、後綴與名詞的性；專題有詞根矩陣、易混淆動詞、兩用前綴與重音、母音交替名詞（ziehen → Zug → Anzug）。規劃見 [docs/german-plan.md](docs/german-plan.md)，從前綴動詞、詞族、構詞與名詞的性、變格做起；資料格式在 `src/languages/de/lexicon.ts`，工作說明見 [docs/antigravity/](docs/antigravity/README.md)〈德文〉。
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
 - **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯。只要有發音查詢的語言就能收卡；日文漢字詞會用斷詞推測的讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
