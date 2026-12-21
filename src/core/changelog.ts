@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 24,
-    date: '2026-12-22 07:30',
+    date: '2026-12-22 07:20',
     title: '德文：母音交替名詞',
     items: [
       { text: '專題「母音交替名詞」：19 個強變化動詞的名詞詞族（ziehen → Zug → Anzug、Bezug、Umzug），73 組名詞和同前綴動詞的對照，標出意思已經分開的（Zufall 巧合 ≠ zufallen），附猜詞練習。', to: '/de/topics/ablaut' },
