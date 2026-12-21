@@ -4,9 +4,12 @@ import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
 import { Chip, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { DeInlineWord, DeWordChip, morphLabel } from '../DeWordChip';
-import { glossLine, isSeparable, verbParts, type DeWord } from '../lexicon';
+import { ARTICLE, glossLine, isSeparable, verbParts, type DeWord } from '../lexicon';
 import { prefixInfo, type PrefixKind } from '../prefixes';
+import { ABLAUT, isDeWordBase } from './ablaut';
 import { COLUMNS, ROOT_ROWS, type RootRow } from './rootMatrix';
+
+const ABLAUT_BY_ID = new Map(ABLAUT.map((f) => [f.id, f]));
 
 const verbKey = (w: DeWord) => `${w.morph}:${w.refl ? 'r' : ''}`;
 
@@ -40,12 +43,20 @@ const COLUMNS_BY_KIND: Record<PrefixKind, string[]> = {
 
 function matchesRow(row: RootRow, query: string): boolean {
   if (textMatches(query, [row.id, row.verb.text, row.verb.gloss, row.verb.en, row.note])) return true;
-  return row.verbs.some((w) => textMatches(query, [w.text, w.morph, w.gloss, w.en, w.gov]));
+  if (row.verbs.some((w) => textMatches(query, [w.text, w.morph, w.gloss, w.en, w.gov]))) return true;
+  const ablaut = ABLAUT_BY_ID.get(row.id);
+  if (!ablaut) return false;
+  const baseFields = isDeWordBase(ablaut.base)
+    ? [ablaut.base.text, ablaut.base.gloss, ablaut.base.en]
+    : [ablaut.base.bound];
+  if (textMatches(query, baseFields)) return true;
+  return ablaut.nouns.some((w) => textMatches(query, [w.text, w.morph, w.gloss, w.en]));
 }
 
 export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
   const currentLang = useLang() ?? lang;
   const hasInsepVocab = currentLang.vocab.some((s) => s.id === 'inseparable');
+  const hasAblautTopic = currentLang.articles.some((a) => a.id === 'ablaut');
   const [q, setQ] = useState('');
   const [selectedPrefix, setSelectedPrefix] = useState<string>(COLUMNS[0]);
 
@@ -138,6 +149,54 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                             </div>
                           );
                         })}
+                        {(() => {
+                          const ablaut = ABLAUT_BY_ID.get(row.id);
+                          if (!ablaut) return null;
+                          return (
+                            <div
+                              style={{
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'flex-start',
+                                gap: '0.45rem 0.65rem',
+                                paddingTop: '0.55rem',
+                                borderTop: '1px solid var(--line)',
+                              }}
+                            >
+                              <span
+                                className="kind-badge k-local"
+                                style={{ marginTop: '0.35rem', minWidth: '3.4rem', textAlign: 'center' }}
+                              >
+                                名詞
+                              </span>
+                              <div style={{ flex: '1 1 16rem', display: 'grid', gap: '0.35rem' }}>
+                                <div className="chips">
+                                  {isDeWordBase(ablaut.base) ? (
+                                    <DeWordChip w={ablaut.base} />
+                                  ) : (
+                                    <span className="chip de-chip" style={{ cursor: 'default' }}>
+                                      <b lang="de">
+                                        <span className={`de-art g-${ablaut.base.gender}`}>{ARTICLE[ablaut.base.gender]} </span>
+                                        {`-${ablaut.base.bound}`}
+                                      </b>
+                                      <small>不單獨用</small>
+                                    </span>
+                                  )}
+                                  {ablaut.nouns.map((n) => (
+                                    <DeWordChip key={n.text} w={n} showMorph />
+                                  ))}
+                                </div>
+                                {hasAblautTopic ? (
+                                  <div>
+                                    <Link to={`/de/topics/ablaut?family=${row.id}`} className="small-link">
+                                      看母音交替名詞詞族（含同前綴動詞對照）→
+                                    </Link>
+                                  </div>
+                                ) : null}
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       {row.note ? <p className="muted filler-note">{row.note}</p> : null}
