@@ -1,7 +1,7 @@
 /**
  * German ablaut noun families (AG-DE-6): strong-verb stems forming nouns
- * without a suffix, typically shifting the stem vowel to the past or past
- * participle vowel (ziehen – zog – gezogen → der Zug → Anzug, Bezug, Umzug…).
+ * mostly without a suffix. The vowel is that of the past (stand → Stand), u
+ * (ziehen → Zug → Anzug, Bezug, Umzug…), or unchanged (fallen → Fall).
  * Plan: docs/german-plan.md〈2a〉. Spec: docs/antigravity/AG-DE-6-ablaut.md.
  *
  * Conventions:
@@ -184,7 +184,7 @@ const gehEingang = n('Eingang', 'Ein+gang', 'm', '¨-e', 'geh', '入口；收件
 const gehZugang = n('Zugang', 'Zu+gang', 'm', '¨-e', 'geh', '通道；存取權限、進入管道', { en: 'access', level: 'B2' });
 const gehUmgang = n('Umgang', 'Um+gang', 'm', 'ohne', 'geh', '應對方式、交往、操作使用', { en: 'handling, interaction', level: 'B2' });
 const gehVorgang = n('Vorgang', 'Vor+gang', 'm', '¨-e', 'geh', '過程、程序、事件', { en: 'process, procedure', level: 'B2' });
-const gehUebergang = n('Übergang', 'Über+gang', 'm', '¨-e', 'geh', '過渡、轉換；通道', { en: 'transition; crossing', level: 'B2' });
+const gehUebergang = n('Übergang', 'Über+gang', 'm', '¨-e', 'geh', '過渡、轉換；穿越處（平交道、行人穿越道）', { en: 'transition; crossing', level: 'B2' });
 const gehUntergang = n('Untergang', 'Unter+gang', 'm', '¨-e', 'geh', '沉沒、衰亡；日落', { en: 'downfall; sunset', level: 'C1' });
 const gehDurchgang = n('Durchgang', 'Durch+gang', 'm', '¨-e', 'geh', '通道；一輪、回合', { en: 'passage; round', level: 'B2' });
 
@@ -253,7 +253,7 @@ export const ABLAUT: AblautFamily[] = [
         note: 'entziehen 表示「抽離、吊銷」，對應 der Entzug（如 Führerscheinentzug 吊銷駕照、戒斷）。',
       },
     ],
-    note: '名詞詞幹從過去分詞的母音變成 u（Zug），全部陽性、複數多為 ¨-e（Züge）。搭配 Nomen-Verb-Verbindung 常見 Bezug nehmen auf。',
+    note: '名詞的母音是 u（Zug），和動詞三態的 ie／o（ziehen – zog – gezogen）都不同，要單獨記；全部陽性，有複數的都是 ¨-e（Züge）。常見搭配：Bezug nehmen auf +Akk（提及、關於）。',
   },
   {
     id: 'steh',
@@ -293,14 +293,14 @@ export const ABLAUT: AblautFamily[] = [
     id: 'fall',
     verb: v('fallen', 'fallen', 'fall', '掉落、跌倒、下降', { aux: 'sein', en: 'fall', level: 'B1' }),
     principal: 'fallen – fiel – gefallen',
-    base: n('Fall', 'Fall', 'm', '¨-e', 'fall', '情況、案件；跌落、瀑布', { en: 'case; fall', level: 'B1' }),
+    base: n('Fall', 'Fall', 'm', '¨-e', 'fall', '情況、案件；跌落', { en: 'case; fall', level: 'B1' }),
     nouns: [fallUnfall, fallZufall, fallEinfall, fallBeifall, fallAbfall, fallAusfall, fallUeberfall, fallVorfall],
     pairs: [
       {
         noun: fallZufall,
-        verb: v('zufallen', 'zu|fallen', 'fall', '門砰然關上；落到某人頭上、歸於', { aux: 'sein', gov: '+Dat', en: 'fall shut; fall to', level: 'C1' }),
+        verb: v('zufallen', 'zu|fallen', 'fall', '門或眼睛自己關上；落到某人頭上、歸於', { aux: 'sein', gov: '+Dat', en: 'fall shut; fall to', level: 'C1' }),
         same: false,
-        note: 'zufallen 指「（門）砰然關上」或「任務／遺產落到某人身上」，der Zufall 則是「巧合、偶然」（aus Zufall）。',
+        note: 'zufallen 指「（門、眼睛）自己關上」或「任務／遺產落到某人身上」，der Zufall 則是「巧合、偶然」（aus Zufall）。',
       },
       {
         noun: fallAbfall,
@@ -321,7 +321,7 @@ export const ABLAUT: AblautFamily[] = [
         note: '班次取消（der Zug fällt aus）與停機故障（der Ausfall）意思緊密對應。',
       },
     ],
-    note: '這組不換母音（fall → Fall），一樣是無後綴強變化動詞名詞，全部陽性；留意 der Unfall 使用否定前綴 un-，沒有對應動詞。',
+    note: '這組不換母音（fall → Fall），一樣是無後綴強變化動詞名詞，全部陽性；留意 der Unfall 的 un- 在這裡是「不好的」（不好的事 → 事故），不是否定，也沒有對應動詞。',
   },
   {
     id: 'schließ',
@@ -389,7 +389,7 @@ export const ABLAUT: AblautFamily[] = [
         note: '兩者都有「介入、干預」的意思；der Eingriff 在醫療語境裡也常指「手術」。',
       },
     ],
-    note: '過去式母音縮短成 i、子音雙寫 ff（Griff）；複數直接加 -e（Griffe），不變音。',
+    note: '名詞的母音和過去式一樣是短 i，所以寫 ff（griff → Griff）；複數直接加 -e（Griffe），不變音。',
   },
   {
     id: 'sprech',
@@ -469,14 +469,14 @@ export const ABLAUT: AblautFamily[] = [
       {
         noun: nehmAusnahme,
         verb: v('ausnehmen', 'aus|nehmen', 'nehm', '除外、豁免；掏空、敲竹槓', { en: 'exempt, exclude', level: 'C1' }),
-        same: false,
-        note: 'ausnehmen 在日常口語常帶「掏空內臟／敲竹槓」之意，表達「例外」固定用名詞 eine Ausnahme machen，用法已分開。',
+        same: true,
+        note: '「除外」對得上：jdn. von einer Regel ausnehmen（讓某人不受規定限制）→ eine Ausnahme machen（破例）。「掏空內臟、敲竹槓」只有動詞有。',
       },
       {
         noun: nehmAbnahme,
         verb: v('abnehmen', 'ab|nehmen', 'nehm', '減重、減少；取下；接電話', { en: 'lose weight; decrease; pick up', level: 'B1' }),
-        same: false,
-        note: 'abnehmen 常用在「減肥、接電話」，die Abnahme 除「下降」外在工程與商業裡常指「驗收、收貨」，日常不指「減肥」。',
+        same: true,
+        note: '「減少」和「驗收、收貨」兩邊都有。「接電話」沒有對應的名詞用法；「減重」通常說 die Gewichtsabnahme，不單說 Abnahme。',
       },
       {
         noun: nehmAnnahme,
@@ -525,7 +525,7 @@ export const ABLAUT: AblautFamily[] = [
         note: 'Wo kommst du her?（你從哪裡來？）正對應 die Herkunft（出身、原產地）。',
       },
     ],
-    note: '-kunft 以 -t 結尾且不單獨用；全部陰性，有複數時變音加 -e（Ankünfte、Auskünfte、Unterkünfte）。Zukunft 與 Herkunft 無複數。',
+    note: '-kunft 以 -t 結尾且不單獨用；全部陰性，有複數時變音加 -e（Ankünfte、Auskünfte、Unterkünfte）。Zukunft 與 Herkunft 通常不用複數。',
   },
   {
     id: 'geb',
@@ -536,9 +536,9 @@ export const ABLAUT: AblautFamily[] = [
     pairs: [
       {
         noun: gebAufgabe,
-        verb: v('aufgeben', 'auf|geben', 'geb', '放棄；託運行李、寄出包裹', { en: 'give up; check in', level: 'B1' }),
-        same: false,
-        note: 'die Aufgabe 雖可指「放棄」，日常與職場最常用來指「任務、作業、考題」，與 aufgeben（放棄／寄件）常錯開。',
+        verb: v('aufgeben', 'auf|geben', 'geb', '出（作業）；放棄；託運行李、寄出包裹', { en: 'assign; give up; check in', level: 'B1' }),
+        same: true,
+        note: 'aufgeben 也有「出作業、交代任務」的意思（Die Lehrerin gibt viele Hausaufgaben auf.），die Aufgabe「作業、任務」就對應這個意思；「放棄」兩邊也都有。',
       },
       {
         noun: gebAusgabe,
@@ -550,7 +550,7 @@ export const ABLAUT: AblautFamily[] = [
         noun: gebAngabe,
         verb: v('angeben', 'an|geben', 'geb', '填報、指明；炫耀', { en: 'state, specify; show off', level: 'B1' }),
         same: true,
-        note: 'angeben 的「填寫、陳述」義對應 die Angabe（如 Angaben zur Person 個人資料；炫耀義沒進到名詞）。',
+        note: 'angeben 的「填寫、陳述」義對應 die Angabe（如 Angaben zur Person 個人資料；「炫耀」的名詞通常說 die Angeberei，口語偶爾也說 die Angabe）。',
       },
       {
         noun: gebUebergabe,
@@ -559,7 +559,7 @@ export const ABLAUT: AblautFamily[] = [
         note: '不可分的 übergeben（移交）直接對應 die Übergabe（交接儀式／移交）。',
       },
     ],
-    note: '過去式母音 a 加 -e 形成 die Gabe（全部陰性、複數 -n）。注意形容詞後綴加上 -nis 會變中性 das Ergebnis（結果）。',
+    note: '過去式母音 a 加 -e 形成 die Gabe（全部陰性、複數 -n）。das Ergebnis（結果）是 ergeben 加後綴 -nis，中性，不算這一族。',
   },
   {
     id: 'schlag',
@@ -600,7 +600,7 @@ export const ABLAUT: AblautFamily[] = [
         noun: schreibUeberschrift,
         verb: v('überschreiben', 'über+schreiben', 'schreib', '覆寫檔案；加標題；轉讓', { en: 'overwrite; entitle; transfer', level: 'B2' }),
         same: false,
-        note: '現代電腦語境 überschreiben 多指「覆寫檔案」，die Überschrift 則固定指「標題、大標」。',
+        note: 'überschreiben 本來就有「加標題」的意思，但現在多指「覆寫檔案」或「把財產轉讓給某人」；die Überschrift 只指「標題」。',
       },
       {
         noun: schreibAnschrift,
@@ -621,7 +621,7 @@ export const ABLAUT: AblautFamily[] = [
         note: 'vorschreiben（明文規定）直接對應 die Vorschrift（規章、條例）。',
       },
     ],
-    note: 'schreiben → -schrift（加 -t 陰性化，b 清化並與 t 接成 ft），全部陰性、複數 -en。',
+    note: 'schreiben → Schrift：加 -t，b 在 t 前面變成 f；全部陰性、複數 -en。',
   },
   {
     id: 'brech',
@@ -652,7 +652,7 @@ export const ABLAUT: AblautFamily[] = [
         noun: brechDurchbruch,
         verb: v('durchbrechen', 'durch+brechen', 'brech', '突破、衝破封鎖或紀錄', { aux: 'haben', en: 'break through', level: 'C1' }),
         same: true,
-        note: '對應不可分的 durchbrechen（突破），常見於科學或談判「重大突破」。',
+        note: '不可分的 durchbrechen 是「衝破（障礙、封鎖）」，der Durchbruch 除了字面的衝破，更常指科學、談判或事業上的「重大突破」。',
       },
     ],
     note: '名詞母音變成 u（der Bruch，全部陽性，複數 ¨-e）；這組名詞與對應動詞的語意連結特別緊密。',
@@ -668,7 +668,7 @@ export const ABLAUT: AblautFamily[] = [
         noun: fahrUeberfahrt,
         verb: v('überfahren', 'über+fahren', 'fahr', '撞倒、碾過；闖紅燈', { aux: 'haben', en: 'run over; run (a light)', level: 'B2' }),
         same: false,
-        note: '不可分的 überfahren 是「撞倒／闖紅燈」，die Überfahrt 卻是「搭船渡海航程」（意思完全不同！）。',
+        note: '不可分的 überfahren 是「撞倒／闖紅燈」，die Überfahrt 卻是「搭船渡到對岸」，對應的是少用的可分動詞 über|fahren（渡到對岸）。',
       },
       {
         noun: fahrAnfahrt,
@@ -696,13 +696,13 @@ export const ABLAUT: AblautFamily[] = [
         noun: gehUebergang,
         verb: v('übergehen', 'über+gehen', 'geh', '忽略、略過', { aux: 'haben', en: 'pass over, ignore', level: 'C1' }),
         same: false,
-        note: '不可分的 übergehen 是「忽略、略過」，der Übergang 對應的其實是可分的 über|gehen（過渡、轉入下一階段）與空間上的「天橋／通道」。',
+        note: '不可分的 übergehen 是「忽略、略過」，der Übergang 對應的其實是可分的 über|gehen（過渡、轉入下一階段）與空間上的「穿越處」（der Bahnübergang 平交道、der Fußgängerübergang 行人穿越道）。',
       },
       {
         noun: gehAusgang,
         verb: v('ausgehen', 'aus|gehen', 'geh', '出門社交；認定假設；用盡熄滅', { gov: 'von +Dat', aux: 'sein', en: 'go out; assume; run out', level: 'B1' }),
         same: false,
-        note: 'ausgehen 常指「出門吃喝／假設／熄滅」，der Ausgang 則指建築物的「出口」或事件的「最終結局」。',
+        note: 'ausgehen 常指「出門吃喝／假設／熄滅」，der Ausgang 最常指建築物的「出口」。「結局」倒是對得上：gut ausgehen（結局好）→ ein guter Ausgang。',
       },
       {
         noun: gehUmgang,
@@ -736,13 +736,13 @@ export const ABLAUT: AblautFamily[] = [
         noun: sehUebersicht,
         verb: v('übersehen', 'über+sehen', 'seh', '漏看、忽略、沒注意到', { en: 'overlook', level: 'B2' }),
         same: false,
-        note: 'übersehen 是「不小心漏看」（貶義），die Übersicht 則是「總覽、一覽表、全局掌握」（正面）。',
+        note: 'übersehen 最常指「不小心漏看」，die Übersicht 則是「總覽、一覽表、全局掌握」，幾乎相反。',
       },
       {
         noun: sehVorsicht,
         verb: v('vorsehen', 'vor|sehen', 'seh', '規劃、預定、規定', { en: 'provide for, envisage', level: 'B2' }),
         same: false,
-        note: 'vorsehen 是「預定、規定」，die Vorsicht 則是警示牌上的「小心、謹慎」（Vorsicht, Glas!）。',
+        note: 'vorsehen 是「預定、規定」，die Vorsicht 則是「小心、謹慎」（Vorsicht, Glas!）。帶「小心」意思的是反身的 sich vorsehen vor +Dat（提防）。',
       },
       {
         noun: sehEinsicht,
@@ -817,10 +817,10 @@ export const ABLAUT: AblautFamily[] = [
     nouns: [schiessBeschuss, schiessZuschuss, schiessUeberschuss, schiessVorschuss, schiessAusschuss, schiessAbschuss],
     pairs: [
       {
-        noun: schiessAusschuss,
-        verb: v('ausschießen', 'aus|schießen', 'schieß', '淘汰剔除；比槍法分勝負', { en: 'shoot off; eliminate', level: 'C1' }),
-        same: false,
-        note: '新聞裡最常見的 der Ausschuss 是「議會委員會」（源自舊義「選出」），另有「次級廢品」，與動詞「射擊淘汰」相差甚遠。',
+        noun: schiessZuschuss,
+        verb: v('zuschießen', 'zu|schießen', 'schieß', '補貼、幫忙出一筆錢', { en: 'chip in, contribute money', level: 'C1' }),
+        same: true,
+        note: '口語的 Geld zuschießen（補貼一筆錢）正對應 der Zuschuss（補助款），兩邊都和射擊無關了。',
       },
       {
         noun: schiessBeschuss,
@@ -841,7 +841,7 @@ export const ABLAUT: AblautFamily[] = [
         note: '注意與 schließen 的 der Abschluss（畢業／簽約）區分：Abschuss 沒有 l。',
       },
     ],
-    note: '與 schließen（-schluss）只差一個 l！Zuschuss（補助）、Überschuss（盈餘）、Vorschuss（預支）是財經新聞裡的射擊家族延伸詞。',
+    note: '與 schließen（-schluss）只差一個 l！Zuschuss（補助）、Überschuss（盈餘）、Vorschuss（預支）是財經新聞裡的常見詞，都和射擊無關了；der Ausschuss（委員會；廢品）也是，要直接背。',
   },
 ];
 
