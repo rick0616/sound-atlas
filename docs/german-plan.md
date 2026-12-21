@@ -1,6 +1,6 @@
 # 德文區規劃
 
-德文模組（`src/languages/de/`）還不存在。日文區是從發音做起的；德文區的使用者已經到 B2.2，發音和基本文法不是瓶頸，所以**從單字的結構做起**：前綴動詞、詞族、構詞與詞性、變格。發音引擎排在後面，因為「發音查詢」與歌詞頁需要它，網站本身也以發音為主。
+德文模組（`src/languages/de/`）目前是「預覽」狀態：第一批內容（AG-DE-1～5）已上線，接下來的順序見 [roadmap.md](roadmap.md)。日文區是從發音做起的；德文區的使用者已經到 B2.2，發音和基本文法不是瓶頸，所以**從單字的結構做起**：前綴動詞、詞族、構詞與詞性、變格。發音引擎排在後面，因為「發音查詢」與歌詞頁需要它，網站本身也以發音為主。
 
 ## 要解決的問題
 
@@ -227,7 +227,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 第 6 階段：字典、單字卡、發音、閱讀
 
-- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度需要一份詞頻表（Leipzig Corpora Collection、OpenSubtitles 的 FrequencyWords 是候選），**授權要先確認**才能用，寫進 README〈資料來源〉。不收 Goethe／telc 的官方字表（有版權）。注意：建資料時要能連到 kaikki.org，目前開發環境的網路還沒允許這個 host。
+- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度需要一份詞頻表（Leipzig Corpora Collection、OpenSubtitles 的 FrequencyWords 是候選），**授權要先確認**才能用，寫進 README〈資料來源〉。不收 Goethe／telc 的官方字表（有版權）。拆成兩段做：名詞（D2a）用 PyPI 的 `german-nouns`（CC BY-SA 4.0）加 FrequencyWords 詞頻（內容 CC BY-SA 4.0），現在就能開始；動詞與形容詞（D2b）才需要 Wiktextract。開發環境還連不到 kaikki.org，替代來源見 [roadmap.md](roadmap.md)〈德文資料來源〉。
 - **單字卡分組（D5）**：卡片記下 `root`，複習完一張時顯示同族的詞（「同族：behalten、erhalten、enthalten…」）；詞根矩陣、易混淆組可以「整組加入單字卡」；辨析填空也可以排進複習。
 - **發音引擎（D4）**：拼寫 → IPA，每條規則一個 pass，比照韓文、日文：詞尾清化（Tag [taːk]）、ich／ach 音、-ig [ɪç]、母音長短（重複子音前短、h 與 ie 表長）、r 的母音化（-er [ɐ]）、詞素開頭的 sp／st [ʃp ʃt]、母音開頭詞素前的喉塞音（be|obachten）、重音（詞根第一音節；不可分前綴不重讀、可分前綴重讀；-ieren、-tät、-ion 重讀）。詞素邊界取自第 1 階段的 `morph` 與字典；字典有 IPA 時以字典為準，引擎負責顯示推導步驟。開啟「發音查詢」，1d 的重音對照也能直接播放。
 - **閱讀與歌詞（D6）**：用字典的變化形表還原原形（verstand → verstehen），並把句子裡拆開的可分動詞重組（Ich rufe dich morgen an → anrufen）；`grammarIn` 標出 Perfekt、Passiv、Konjunktiv II、zu-Infinitiv、關係子句。
