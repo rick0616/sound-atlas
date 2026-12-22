@@ -257,8 +257,8 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-8 ✅ | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |
 | AG-DE-9 ✅ | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
 | AG-DE-10 ✅ | Antigravity | 動詞引擎 `de/verbs.ts`（強變化表、Stammformen、Partizip II、zu 不定式、拆前綴）＋工具〈前綴拆解器〉（1f） | 1 | D0 |
-| AG-DE-11 | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
-| AG-DE-12 | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
+| AG-DE-11 ✅ | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
+| AG-DE-12 ✅ | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
 | D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D0 |
 | D5 | Claude | 單字卡依詞族分組、整組加入、辨析填空排進複習（改 `core/cards.ts`、`Review.tsx`） | 6 | D2 |

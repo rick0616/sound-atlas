@@ -16,7 +16,9 @@ import PrefixTool from './tools/PrefixTool';
 import VerbPrepTopic from './topics/VerbPrepTopic';
 import DeclensionTool from './tools/DeclensionTool';
 import { GRAMMAR_DECLENSION } from './grammar/declension';
+import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
+import NvvTopic from './topics/NvvTopic';
 
 const enc = encodeURIComponent;
 
@@ -31,7 +33,7 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [...GRAMMAR_DECLENSION],
+  grammar: [...GRAMMAR_DECLENSION, ...GRAMMAR_GOVERNMENT],
   vocab: [
     {
       id: 'inseparable',
@@ -108,6 +110,13 @@ export const german: LanguageModule = {
       native: 'Verben mit Präpositionen',
       summary: '依介系詞的傾向分組記憶 B1～B2 常用搭配，附易混對照、da-／wo- 複合詞與三種互動練習。',
       Component: VerbPrepTopic,
+    },
+    {
+      id: 'nvv',
+      title: 'Nomen-Verb-Verbindungen：名詞＋功能動詞',
+      native: 'Funktionsverbgefüge',
+      summary: '整理 48 組 B2～C1 常用名詞＋功能動詞固定搭配（zur Verfügung stellen、in Betracht ziehen…），依功能動詞分組並附單一動詞對照與選擇題練習。',
+      Component: NvvTopic,
     },
   ],
   externalLinks: (text) => [
