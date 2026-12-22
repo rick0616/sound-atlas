@@ -14,6 +14,8 @@ import AblautTopic from './topics/AblautTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 import PrefixTool from './tools/PrefixTool';
 import VerbPrepTopic from './topics/VerbPrepTopic';
+import DeclensionTool from './tools/DeclensionTool';
+import { GRAMMAR_DECLENSION } from './grammar/declension';
 
 const enc = encodeURIComponent;
 
@@ -28,7 +30,7 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [],
+  grammar: [...GRAMMAR_DECLENSION],
   vocab: [
     {
       id: 'inseparable',
@@ -61,6 +63,12 @@ export const german: LanguageModule = {
       title: '前綴拆解器',
       description: '輸入德文動詞原形，拆出可分／不可分前綴、重音與三態（Stammformen）、zu 不定式，並列出同詞族動詞。',
       Component: PrefixTool,
+    },
+    {
+      id: 'declension',
+      title: '變格表',
+      description: '輸入或選取名詞、冠詞與形容詞，一次列出四格單複數並標出訊號詞尾，附詞尾填空練習。',
+      Component: DeclensionTool,
     },
   ],
   articles: [

@@ -11,6 +11,7 @@ import { ONLY_ONE, TWO_WAY } from './topics/twoWay';
 import { SUFFIX_WORDS } from './vocab/suffixes';
 import { ABLAUT_WORDS } from './topics/ablaut';
 import { VERB_PREPS } from './topics/verbPrep';
+import { DECL_NOUNS } from './tools/declNouns';
 
 export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'vocab/prefixMap', words: PREFIX_MAP_WORDS },
@@ -20,6 +21,7 @@ export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'vocab/suffixes', words: SUFFIX_WORDS },
   { source: 'topics/ablaut', words: ABLAUT_WORDS },
   { source: 'topics/verbPrep', words: VERB_PREPS.flatMap((v) => [v.word, ...(v.related ?? [])]) },
+  { source: 'tools/declNouns', words: DECL_NOUNS.map((d) => d.word) },
 ];
 
 export const allWords = (): DeWord[] => WORD_SOURCES.flatMap((s) => s.words);
