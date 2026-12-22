@@ -110,7 +110,7 @@ export const GRAMMAR_GOVERNMENT: GrammarPoint[] = [
     examples: [
       { text: 'Ich lege die wichtigen Unterlagen auf den Schreibtisch, damit sie morgen früh sofort auf dem Schreibtisch liegen.', gloss: '我把重要文件放到書桌上，這樣明早它們就會直接平放在書桌上。' },
       { text: 'Sie stellte die neue Stehlampe neben das Sofa, und jetzt steht sie direkt zwischen dem Regal und dem Fenster.', gloss: '她把新立燈放到沙發旁邊，現在它正好立在書架和窗戶之間。' },
-      { text: 'Vor Beginn des Vortrags setzte er sich in die erste Reihe, obwohl sein Kollege hinter der dritten Reihe saß.', gloss: '演講開始前他坐進第一排，儘管他的同事坐在第三排後面。' },
+      { text: 'Vor Beginn des Vortrags setzte er sich in die erste Reihe, während sein Kollege lieber hinten in der letzten Reihe saß.', gloss: '演講開始前他坐進第一排，而他的同事寧可坐在後面的最後一排。' },
       { text: 'Wir haben die neue Lampe über den Esstisch gehängt; vorher hat dort ein alter Leuchter über dem Esstisch gehangen.', gloss: '我們把新吊燈掛到餐桌上方；以前那裡掛著一盞舊吊燈。' },
       { text: 'Sie hängt das Poster an die Wand neben der Tür, während die Kiste noch unter dem Tisch steht.', gloss: '她把海報掛到門邊的牆上，同時紙箱還放在桌子底下。' },
     ],

@@ -869,6 +869,7 @@ const EXTRA_COMPETING_VERBS: Record<string, readonly string[]> = {
   'zum Einsatz': ['bringen'],
   'in Verbindung': ['bringen'],
   'in Kraft': ['stehen'],
+  'zur Kenntnis': ['bringen'],
 };
 
 /** Every functional verb that validly pairs with this item's noun phrase (in NVV or common German). */

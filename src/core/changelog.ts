@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 26,
+    date: '2026-12-23 12:00',
+    title: '德文：名詞＋功能動詞、格的支配',
+    items: [
+      { text: '專題「Nomen-Verb-Verbindungen」：48 組 B2～C1 常用的名詞＋功能動詞（zur Verfügung stellen、in Betracht ziehen），依功能動詞分組，附單一動詞對照與選擇題練習。', to: '/de/topics/nvv' },
+      { text: '文法「格的支配」：屬格介系詞、與格動詞、書面屬格動詞、兩格介系詞（wo／wohin）與固定格介系詞。', to: '/de/grammar/genitive-prepositions' },
+    ],
+  },
+  {
     id: 25,
     date: '2026-12-22 12:00',
     title: '德文：動詞＋介系詞、變格表、前綴拆解器、英德對照',
