@@ -408,7 +408,7 @@ export const VERB_PREPS: VerbPrep[] = [
   },
   {
     id: 'vorbereiten-auf',
-    word: v('vorbereiten', 'vor|bereiten', 'bereit', '為……做準備', 'auf', 'akk', { refl: true, en: 'prepare for', level: 'B1' }),
+    word: v('vorbereiten', 'vor|be+reiten', 'bereit', '為……做準備', 'auf', 'akk', { refl: true, en: 'prepare for', level: 'B1' }),
     prep: 'auf',
     case: 'akk',
     sense: 'auf-expect',
@@ -704,7 +704,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Mehr als dreißig Gäste nehmen morgen an diesem Seminar teil.', ['nehmen', 'teil'], '明天有超過三十位來賓參加這場研討會。'),
       ex('Woran hast du im vergangenen Semester besonders gern teilgenommen?', ['teilgenommen'], '上學期你最喜歡參加哪項活動？'),
     ],
-    related: [n('Teilnahme', 'Teil+nahme', 'f', 'ohne', 'nehm', '參與、參加', 'an', 'dat')],
+    related: [n('Teilnahme', 'Teil+nahme', 'f', '-n', 'nehm', '參與、參加', 'an', 'dat')],
     contrast: ['beteiligen-an'],
   },
   {
@@ -742,7 +742,7 @@ export const VERB_PREPS: VerbPrep[] = [
     gloss: '對……感到懷疑',
     examples: [
       ex('Nach diesem Fehler zweifelt niemand mehr an der Notwendigkeit der Kontrolle.', ['zweifelt'], '發生這個錯誤後，再也沒人懷疑檢查的必要性了。'),
-      ex('Ich zweifle ernsthaft daran, ob die Statistik wirklich zuverlässig ist.', ['zweifle'], '我嚴重懷疑這份統計數據是否真的可靠。'),
+      ex('Ich zweifle ernsthaft daran, dass die Statistik wirklich zuverlässig ist.', ['zweifle'], '我嚴重懷疑這份統計數據真的可靠。'),
     ],
     related: [n('Zweifel', 'Zweifel', 'm', '-', 'zweifel', '懷疑', 'an', 'dat')],
   },
@@ -1387,7 +1387,7 @@ export const VERB_PREPS: VerbPrep[] = [
     gloss: '擔心某人安危或失去某事物',
     examples: [
       ex('Sie hat große Angst um ihren kranken Hund.', ['Angst'], '她非常擔心她生病的狗。'),
-      ex('Um wen machst du dir heute Nacht solche Angst?', ['Angst'], '你今晚這麼擔心誰？'),
+      ex('Um wen hast du heute Nacht solche Angst?', ['Angst'], '你今晚這麼擔心誰？'),
     ],
     contrast: ['angst-vor'],
   },
@@ -1560,7 +1560,7 @@ export const VERB_PREPS: VerbPrep[] = [
     gloss: '取決於、仰賴',
     examples: [
       ex('Unsere Entscheidung hängt stark von dem endgültigen Angebot ab.', ['hängt', 'ab'], '我們的決定很大程度取決於最終報價。'),
-      ex('Das Ergebnis hängt davon ab, wie sorgfältig wir vorbereiten.', ['hängt', 'ab'], '結果取決於我們準備得多仔細。'),
+      ex('Das Ergebnis hängt davon ab, wie sorgfältig wir uns vorbereiten.', ['hängt', 'ab'], '結果取決於我們準備得多仔細。'),
     ],
     related: [n('Abhängigkeit', 'Ab+hängig+keit', 'f', '-en', 'häng', '依賴、成癮', 'von', 'dat')],
   },
@@ -1744,7 +1744,7 @@ export const VERB_PREPS: VerbPrep[] = [
     gloss: '暫不計較、免除',
     examples: [
       ex('Abgesehen von einem kleinen Druckfehler ist die Broschüre makellos.', ['Abgesehen'], '除了一個小錯字之外，這份手冊無可挑剔。'),
-      ex('Wegen des guten Willens sieht die Bank von einer Strafe ab.', ['sieht', 'ab'], '出於善意考量，銀行免除了罰金。'),
+      ex('Aus Kulanz sieht die Bank diesmal von einer Mahngebühr ab.', ['sieht', 'ab'], '銀行這次通融，不收催繳手續費。'),
     ],
   },
 

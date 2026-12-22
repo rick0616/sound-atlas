@@ -376,7 +376,7 @@ export const AFFIXES: AffixMatch[] = [
     stars: 3,
     note: '英文的 -ical 在德語同樣簡化為 -isch，不另外保留 -al。',
     words: [
-      a('typisch', 'typisch', 'typisch', '典型的', 'typical'),
+      a('typisch', 'typisch', 'typ', '典型的', 'typical'),
       a('logisch', 'logisch', 'logisch', '符合邏輯的', 'logical'),
       a('praktisch', 'praktisch', 'praktisch', '實用的、實際的', 'practical'),
       a('politisch', 'politisch', 'politisch', '政治的', 'political'),

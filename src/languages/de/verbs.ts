@@ -52,10 +52,9 @@ export const STRONG_VERBS: StrongVerb[] = [
   s('senden', 'sendet', 'sandte', 'gesandt', 'haben', '寄送、發送'),
   s('wenden', 'wendet', 'wandte', 'gewandt', 'haben', '轉向、翻轉'),
 
-  // ---- Bound-stem inseparable strong verbs (18) ----
+  // ---- Bound-stem inseparable strong verbs (17) ----
   s('befehlen', 'befiehlt', 'befahl', 'befohlen', 'haben', '命令'),
   s('beginnen', 'beginnt', 'begann', 'begonnen', 'haben', '開始'),
-  s('bewegen', 'bewegt', 'bewog', 'bewogen', 'haben', '促使、打動'),
   s('empfehlen', 'empfiehlt', 'empfahl', 'empfohlen', 'haben', '推薦、建議'),
   s('erlöschen', 'erlischt', 'erlosch', 'erloschen', 'sein', '熄滅、失效'),
   s('erschrecken', 'erschrickt', 'erschrak', 'erschrocken', 'sein', '受驚、嚇到'),
@@ -72,8 +71,8 @@ export const STRONG_VERBS: StrongVerb[] = [
   s('vergessen', 'vergisst', 'vergaß', 'vergessen', 'haben', '忘記'),
   s('verlieren', 'verliert', 'verlor', 'verloren', 'haben', '遺失、輸掉'),
 
-  // ---- Standard unprefixed strong verbs (142) ----
-  s('backen', 'bäckt', 'buk', 'gebacken', 'haben', '烘焙'),
+  // ---- Standard unprefixed strong verbs (141) ----
+  s('backen', 'bäckt', 'backte', 'gebacken', 'haben', '烘焙'),
   s('beißen', 'beißt', 'biss', 'gebissen', 'haben', '咬'),
   s('bergen', 'birgt', 'barg', 'geborgen', 'haben', '救出、隱藏'),
   s('bersten', 'birst', 'barst', 'geborsten', 'sein', '爆裂'),
@@ -83,7 +82,6 @@ export const STRONG_VERBS: StrongVerb[] = [
   s('bitten', 'bittet', 'bat', 'gebeten', 'haben', '請求'),
   s('blasen', 'bläst', 'blies', 'geblasen', 'haben', '吹'),
   s('bleiben', 'bleibt', 'blieb', 'geblieben', 'sein', '停留、保持'),
-  s('bleichen', 'bleicht', 'blich', 'geblichen', 'sein', '褪色'),
   s('braten', 'brät', 'briet', 'gebraten', 'haben', '煎、烤'),
   s('brechen', 'bricht', 'brach', 'gebrochen', 'haben/sein', '折斷、打破'),
   s('dreschen', 'drischt', 'drosch', 'gedroschen', 'haben', '打穀；痛打'),
@@ -131,7 +129,7 @@ export const STRONG_VERBS: StrongVerb[] = [
   s('lügen', 'lügt', 'log', 'gelogen', 'haben', '說謊'),
   s('mahlen', 'mahlt', 'mahlte', 'gemahlen', 'haben', '研磨'),
   s('meiden', 'meidet', 'mied', 'gemieden', 'haben', '避開'),
-  s('melken', 'melkt', 'molk', 'gemolken', 'haben', '擠奶'),
+  s('melken', 'melkt', 'melkte', 'gemolken', 'haben', '擠奶'),
   s('messen', 'misst', 'maß', 'gemessen', 'haben', '測量'),
   s('nehmen', 'nimmt', 'nahm', 'genommen', 'haben', '拿、取'),
   s('pfeifen', 'pfeift', 'pfiff', 'gepfiffen', 'haben', '吹口哨'),
