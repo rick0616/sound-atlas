@@ -27,6 +27,18 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 25,
+    date: '2026-12-22 12:00',
+    title: '德文：動詞＋介系詞、變格表、前綴拆解器、英德對照',
+    items: [
+      { text: '專題「動詞＋介系詞」：190 個常用搭配依介系詞分組（sich freuen auf／über、warten auf），附易混對照、da-／wo- 複合詞與三種練習。', to: '/de/topics/verb-prep' },
+      { text: '工具「前綴拆解器」：輸入動詞就拆出可分／不可分前綴、重音、三態（Stammformen）與 zu 不定式。', to: '/de/tools' },
+      { text: '工具「變格表」：選名詞、冠詞與形容詞，列出四格單複數並標出帶訊號的詞尾，附詞尾填空。', to: '/de/tools' },
+      { text: '文法「變格」：用訊號規則取代背 48 格，另有 n-Deklination、名詞化形容詞與屬格 -s／-es。', to: '/de/grammar/signal-rule' },
+      { text: '背單字加入「用英文猜德文」（子音推移 ten → zehn、make → machen）與「德英假朋友」（bekommen ≠ become、Gift ≠ gift）。', to: '/de/vocab/from-english' },
+    ],
+  },
+  {
     id: 24,
     date: '2026-12-22 07:20',
     title: '德文：母音交替名詞',

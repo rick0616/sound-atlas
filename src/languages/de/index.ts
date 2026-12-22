@@ -12,6 +12,11 @@ import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
 import AblautTopic from './topics/AblautTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
+import PrefixTool from './tools/PrefixTool';
+import VerbPrepTopic from './topics/VerbPrepTopic';
+import DeclensionTool from './tools/DeclensionTool';
+import { GRAMMAR_DECLENSION } from './grammar/declension';
+import { ENGLISH_SECTIONS } from './vocab/English';
 
 const enc = encodeURIComponent;
 
@@ -26,7 +31,7 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [],
+  grammar: [...GRAMMAR_DECLENSION],
   vocab: [
     {
       id: 'inseparable',
@@ -47,13 +52,27 @@ export const german: LanguageModule = {
       Component: SeparableMap,
     },
     ...SUFFIX_SECTIONS,
+    ...ENGLISH_SECTIONS,
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
-  tools: [],
+  tools: [
+    {
+      id: 'prefix-split',
+      title: '前綴拆解器',
+      description: '輸入德文動詞原形，拆出可分／不可分前綴、重音與三態（Stammformen）、zu 不定式，並列出同詞族動詞。',
+      Component: PrefixTool,
+    },
+    {
+      id: 'declension',
+      title: '變格表',
+      description: '輸入或選取名詞、冠詞與形容詞，一次列出四格單複數並標出訊號詞尾，附詞尾填空練習。',
+      Component: DeclensionTool,
+    },
+  ],
   articles: [
     {
       id: 'root-matrix',
@@ -82,6 +101,13 @@ export const german: LanguageModule = {
       native: 'Ablaut',
       summary: '19 個強變化動詞的母音交替名詞詞族，從 ziehen → Zug → Anzug、Bezug、Umzug 一次串起動詞與名詞，並標出意思已分開的陷阱。',
       Component: AblautTopic,
+    },
+    {
+      id: 'verb-prep',
+      title: '動詞＋介系詞：sich freuen auf 還是 über',
+      native: 'Verben mit Präpositionen',
+      summary: '依介系詞的傾向分組記憶 B1～B2 常用搭配，附易混對照、da-／wo- 複合詞與三種互動練習。',
+      Component: VerbPrepTopic,
     },
   ],
   externalLinks: (text) => [
