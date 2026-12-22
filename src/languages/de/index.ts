@@ -11,6 +11,8 @@ import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
+import DeclensionTool from './tools/DeclensionTool';
+import { GRAMMAR_DECLENSION } from './grammar/declension';
 
 const enc = encodeURIComponent;
 
@@ -25,7 +27,7 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [],
+  grammar: [...GRAMMAR_DECLENSION],
   vocab: [
     {
       id: 'inseparable',
@@ -52,7 +54,14 @@ export const german: LanguageModule = {
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
-  tools: [],
+  tools: [
+    {
+      id: 'declension',
+      title: '變格表',
+      description: '輸入或選取名詞、冠詞與形容詞，一次列出四格單複數並標出訊號詞尾，附詞尾填空練習。',
+      Component: DeclensionTool,
+    },
+  ],
   articles: [
     {
       id: 'root-matrix',
