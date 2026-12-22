@@ -1,0 +1,152 @@
+/**
+ * German case-government grammar points (AG-DE-12): genitive prepositions,
+ * dative verbs, formal genitive verbs, two-way prepositions, and fixed
+ * dative/accusative prepositions.
+ * Plan: docs/german-plan.md〈3e〉. Spec: docs/antigravity/AG-DE-12-case-government.md.
+ */
+import type { GrammarPoint } from '../../../core/types';
+
+export const GRAMMAR_GOVERNMENT: GrammarPoint[] = [
+  {
+    id: 'genitive-prepositions',
+    title: '屬格介系詞（wegen、trotz、aufgrund…）',
+    pattern: 'Präposition + Genitiv（口語 wegen / trotz 常見 + Dativ）',
+    level: 'B2',
+    category: '格的支配',
+    meaning: '表示原因、讓步、時間、範圍或「關於／鑑於」的介系詞多數支配屬格（Genitiv），在新聞、報告與 B2～C1 寫作中極為常見：基本四個是 wegen、trotz、während、statt，書面與正式語境還常用 aufgrund、innerhalb、außerhalb、angesichts、hinsichtlich、bezüglich、infolge、mithilfe。',
+    forms: [
+      { when: '原因・結果', form: 'wegen / aufgrund / infolge + Gen', example: 'wegen des starken Regens / aufgrund einer Verspätung / infolge des Unfalls' },
+      { when: '讓步・替代', form: 'trotz / statt (anstatt) + Gen', example: 'trotz des schlechten Wetters / statt eines neuen Autos' },
+      { when: '時間・空間範圍', form: 'während / innerhalb / außerhalb + Gen', example: 'während der Ferien / innerhalb eines Monats / außerhalb der Stadt' },
+      { when: '鑑於・關於', form: 'angesichts / hinsichtlich / bezüglich + Gen', example: 'angesichts der steigenden Preise / hinsichtlich Ihrer Anfrage / bezüglich des Vertrags' },
+      { when: '憑藉・工具', form: 'mithilfe + Gen', example: 'mithilfe einer modernen Software / mithilfe des Teams' },
+      { when: '日常口語常見（wegen / trotz 等）', form: 'wegen / trotz + Dat（口語）', example: 'wegen dem Regen / trotz dem Stress（書面與考試維持 Genitiv）' },
+    ],
+    examples: [
+      { text: 'Wegen des starken Schneefalls fielen heute Morgen mehrere Züge aus.', gloss: '因為大雪，今天早上有多班火車停駛。' },
+      { text: 'Trotz der knappen Frist haben wir das Projekt innerhalb einer Woche abgeschlossen.', gloss: '儘管期限很緊，我們還是在一週內完成了專案。' },
+      { text: 'Aufgrund neuer Messdaten und angesichts der hohen Kosten wurde der Plan geändert.', gloss: '基於新的量測數據，並鑑於高昂的成本，這項計畫已作了調整。' },
+      { text: 'Statt einer langen Diskussion lösten wir das Problem mithilfe eines klaren Leitfadens.', gloss: '我們沒有陷入冗長的討論，而是藉助一份明確的指南解決了問題。' },
+      { text: 'Infolge des Unfalls blieb die Straße während der gesamten Nacht gesperrt.', gloss: '由於這起事故，這條道路整個晚上都保持封閉。' },
+    ],
+    notes: [
+      '日常口語裡常聽到 wegen dem Wetter、trotz dem Regen（後接 Dativ），這是德語口語中非常普遍的現象，並不是「錯」，但在正式書面、新聞與 B2～C1 考試中仍應維持 Genitiv。',
+      '名詞沒有冠詞又看不出屬格詞尾時（常見於無冠詞複數或單數專有名詞），標準德語本來就會改用 Dativ，例如：wegen Fehlern、trotz allem；innerhalb／außerhalb 接無冠詞數字＋複數名詞時也常改寫為 innerhalb von + Dat（innerhalb von drei Tagen）。',
+      'wegen、trotz、während、statt 在人稱代名詞前通常不直接接 Genitiv，而是改用副詞形（meinetwegen、deinetwegen）或口語接 Dativ（wegen mir）；aufgrund 與 mithilfe 在現行拼寫中以連寫較常見（分寫 auf Grund、mit Hilfe 亦合法）。',
+    ],
+  },
+  {
+    id: 'dative-verbs',
+    title: '支配與格的動詞（Dativ-Verben）',
+    pattern: 'Subjekt + Verb + Dativ（無 Akkusativ 受詞）',
+    level: 'B1',
+    category: '格的支配',
+    meaning: '德文大多數及物動詞的受詞用受格（Akkusativ），但有一群高頻動詞直接支配與格（Dativ），包含常見的 helfen、danken、gehören、gefallen、folgen、begegnen、vertrauen、widersprechen、schaden、nützen、gratulieren 與 antworten（接回答對象的人）。',
+    forms: [
+      { when: '幫助・感謝・祝賀・回應', form: 'helfen / danken / gratulieren / antworten (+人) + Dat', example: 'Ich helfe meinem Bruder. / Sie dankt der Ärztin. / Er antwortet dem Kunden.' },
+      { when: '歸屬・感受・益害', form: 'gehören / gefallen / schaden / nützen + Dat', example: 'Der Mantel gehört mir. / Das gefällt uns. / Stress schadet dem Körper. / Das nützt niemandem.' },
+      { when: '信任・反駁', form: 'vertrauen / widersprechen + Dat', example: 'Wir vertrauen dieser Methode. / Er widerspricht dem Vorschlag.' },
+      { when: '跟隨・偶遇（完成式用 sein）', form: 'folgen / begegnen + Dat（Perfekt: sein）', example: 'Der Hund ist dem Kind gefolgt. / Ich bin meiner Lehrerin begegnet.' },
+      { when: '受詞是「人」vs「問題」對照', form: 'antworten + Dat（人）vs beantworten + Akk（問題）', example: 'dem Chef antworten / eine Frage beantworten' },
+    ],
+    examples: [
+      { text: 'Gestern bin ich auf dem Weg zum Bahnhof einem alten Schulfreund begegnet.', gloss: '昨天在去火車站的路上，我巧遇了一位老同學。' },
+      { text: 'Der neue Entwurf gefällt der Kundin, aber der Projektleiter widerspricht dem Zeitplan.', gloss: '那位女客戶喜歡這個新草案，但專案負責人反對這份時程表。' },
+      { text: 'Zu wenig Schlaf schadet der Konzentration, während kurze Pausen dem Gedächtnis nützen.', gloss: '睡眠不足會損害專注力，而短暫休息有助於記憶力。' },
+      { text: 'Wir gratulieren unserer Kollegin herzlich und danken ihr für die zuverlässige Hilfe.', gloss: '我們誠摯祝賀我們的女同事，並感謝她可靠的協助。' },
+      { text: 'Ich vertraue meinem Berater; er hat mir sofort geantwortet und mir bei dem Antrag geholfen.', gloss: '我信任我的顧問；他立刻回覆了我，還幫我處理這份申請。' },
+      { text: 'Der Hund ist dem Kind bis zum Spielplatz gefolgt, obwohl er eigentlich dem Nachbarn gehört.', gloss: '那隻狗一路跟著孩子走到遊樂場，儘管牠其實是鄰居養的。' },
+    ],
+    notes: [
+      'begegnen（偶遇）與 folgen（跟隨）的完成式助動詞都用 sein（ich bin ihm begegnet、er ist ihr gefolgt），是 B1～B2 寫作常漏記的細節。',
+      'antworten 直接接「回答的對象（人）」時用與格（dem Kunden antworten），接「問題」則要加介系詞 auf + Akk（auf eine Frage antworten）；若改用不可分前綴動詞 beantworten，就直接接受格（eine Frage beantworten）。',
+      '純粹的 Dativ 動詞轉成被動語態時，與格受詞不能升格為主詞，必須維持與格並採無人稱被動：Mir wird geholfen.（而非 Ich werde geholfen.）。',
+      '這類動詞常會再搭配固定介系詞（例如 danken für、gratulieren zu、helfen bei、gehören zu）；關於「動詞＋介系詞」的完整整理與練習，請見專題〈動詞＋介系詞〉（/de/topics/verb-prep）。',
+    ],
+  },
+  {
+    id: 'genitive-verbs',
+    title: '支配屬格的動詞（Genitiv-Verben，書面）',
+    pattern: 'Verb + Genitiv / jdn. (Akk) einer Sache (Gen) + Verb',
+    level: 'C1',
+    category: '格的支配',
+    meaning: '少數書面與正式語境的動詞直接支配屬格（Genitiv），常見於新聞報導、公文、法律與 B2～C1 閱讀寫作：包括 bedürfen、gedenken、反身動詞 sich bedienen、sich vergewissern，以及雙受詞結構 jdn. einer Sache beschuldigen／verdächtigen／berauben。',
+    forms: [
+      { when: '直接支配屬格（書面）', form: 'bedürfen / gedenken + Gen', example: 'einer Prüfung bedürfen / der Opfer gedenken' },
+      { when: '反身動詞＋屬格（書面）', form: 'sich + Gen bedienen / vergewissern', example: 'sich einer Methode bedienen / sich der Zustimmung vergewissern' },
+      { when: '人（受格）＋事（屬格）', form: 'jdn. (Akk) + einer Sache (Gen) beschuldigen / verdächtigen / berauben', example: 'den Mann des Betrugs beschuldigen / des Diebstahls verdächtigen / jdn. seiner Freiheit berauben' },
+      { when: '日常口語的替代說法', form: '改用受格動詞或介系詞片語', example: 'brauchen + Akk（代 bedürfen）/ benutzen + Akk（代 sich bedienen）/ an + Akk denken（代 gedenken）' },
+    ],
+    examples: [
+      { text: 'Dieser komplexe Vorschlag bedarf noch einer gründlichen rechtlichen Prüfung.', gloss: '這項複雜的提案仍需要徹底的法律審查。' },
+      { text: 'Am Jahrestag gedachten zahlreiche Bürger der verstorbenen Schriftstellerin.', gloss: '在週年紀念日當天，許多市民緬懷了這位已故的女作家。' },
+      { text: 'In ihrem Vortrag bediente sich die Forscherin einer sehr anschaulichen Sprache.', gloss: '這位女研究員在演講中運用了非常生動易懂的語言。' },
+      { text: 'Vor der Abstimmung vergewisserte sich der Vorsitzende der Unterstützung aller Mitglieder.', gloss: '表決前，主席確認了自己獲得全體成員的支持。' },
+      { text: 'Die Ermittler verdächtigen den ehemaligen Buchhalter des Diebstahls und beschuldigen ihn der Urkundenfälschung.', gloss: '調查人員懷疑這名前會計涉入竊盜，並指控他偽造文書。' },
+      { text: 'Die plötzliche Schließung des Werks beraubte viele Familien ihrer wichtigsten Einkommensquelle.', gloss: '工廠突然關閉，奪走了許多家庭最重要的收入來源。' },
+    ],
+    notes: [
+      '這組動詞屬於高階書面語（B2～C1），閱讀報紙社論、公文或司法新聞時很常出現；日常口語大多改用 brauchen + Akk（代 bedürfen）、benutzen + Akk（代 sich bedienen）或 nachprüfen（代 sich vergewissern）。',
+      '雙受詞結構「jdn. (Akk) einer Sache (Gen) + beschuldigen / verdächtigen / berauben」裡，被指控、懷疑或剝奪的「人」是受格（Akk），而「罪名或被奪走的事物」才是屬格（Gen）。',
+      'bedürfen 的現在式第三人稱單數是不規則的 es bedarf（與 dürfen 同源，不加 -t），常見固定句型如 Es bedarf keiner weiteren Erklärung.（不需多作解釋）。',
+    ],
+  },
+  {
+    id: 'two-way-prepositions',
+    title: '兩格介系詞（Wechselpräpositionen：wohin ＋ Akk／wo ＋ Dat）',
+    pattern: 'an / auf / hinter / in / neben / über / unter / vor / zwischen + Akk (wohin) / Dat (wo)',
+    level: 'B1',
+    category: '格的支配',
+    meaning: '德文有九個兩格介系詞：an、auf、hinter、in、neben、über、unter、vor、zwischen。表空間時，問「往哪裡去（Wohin?）」、表示移動方向或放置目標時接 Akkusativ；問「在哪裡（Wo?）」、表示靜止位置或在範圍內活動時接 Dativ。常與 legen／liegen、stellen／stehen、setzen／sitzen、hängen 四組成對動詞一起用。',
+    forms: [
+      { when: '九個兩格介系詞', form: 'an / auf / hinter / in / neben / über / unter / vor / zwischen', example: '依方向（wohin?）或位置（wo?）切換 Akk / Dat' },
+      { when: '方向・移動目標（Wohin?）', form: '兩格介系詞 + Akkusativ', example: 'ins Zimmer gehen / unter den Tisch schieben / zwischen die Stühle legen' },
+      { when: '靜止位置・地點（Wo?）', form: '兩格介系詞 + Dativ', example: 'im Zimmer bleiben / unter dem Tisch liegen / zwischen den Stühlen stehen' },
+      { when: '橫放成對（legen / liegen）', form: 'legen + Akk（規則）vs liegen + Dat（強變化）', example: 'Ich lege das Buch auf den Tisch. / Das Buch liegt auf dem Tisch.' },
+      { when: '直立成對（stellen / stehen）', form: 'stellen + Akk（規則）vs stehen + Dat（強變化）', example: 'Sie stellt die Vase vor das Fenster. / Die Vase steht vor dem Fenster.' },
+      { when: '就坐成對（setzen / sitzen）', form: 'sich setzen + Akk（規則）vs sitzen + Dat（強變化）', example: 'Er setzt sich hinter den Fahrer. / Er sitzt hinter dem Fahrer.' },
+      { when: '同形兩用（hängen）', form: 'hängen + Akk（hängte / gehängt）vs hängen + Dat（hing / gehangen）', example: 'Ich habe die Lampe über den Tisch gehängt. / Die Lampe hat über dem Tisch gehangen.' },
+    ],
+    examples: [
+      { text: 'Ich lege die wichtigen Unterlagen auf den Schreibtisch, damit sie morgen früh sofort auf dem Schreibtisch liegen.', gloss: '我把重要文件放到書桌上，這樣明早它們就會直接平放在書桌上。' },
+      { text: 'Sie stellte die neue Stehlampe neben das Sofa, und jetzt steht sie direkt zwischen dem Regal und dem Fenster.', gloss: '她把新立燈放到沙發旁邊，現在它正好立在書架和窗戶之間。' },
+      { text: 'Vor Beginn des Vortrags setzte er sich in die erste Reihe, obwohl sein Kollege hinter der dritten Reihe saß.', gloss: '演講開始前他坐進第一排，儘管他的同事坐在第三排後面。' },
+      { text: 'Wir haben die neue Lampe über den Esstisch gehängt; vorher hat dort ein alter Leuchter über dem Esstisch gehangen.', gloss: '我們把新吊燈掛到餐桌上方；以前那裡掛著一盞舊吊燈。' },
+      { text: 'Sie hängt das Poster an die Wand neben der Tür, während die Kiste noch unter dem Tisch steht.', gloss: '她把海報掛到門邊的牆上，同時紙箱還放在桌子底下。' },
+    ],
+    notes: [
+      '判斷關鍵不是「有沒有動作」，而是「有沒有跨越邊界到達目標（wohin?）」。在同一個範圍內移動仍回答 wo?，用 Dativ：Sie joggt im Park.（在公園裡慢跑）vs Sie joggt in den Park.（跑進公園裡）。',
+      '成對動詞的過去式與過去分詞常混用：表「放置（wohin）」的 legen、stellen、setzen、hängen 是規則弱變化（legte / hat gelegt、hängte / hat gehängt）；表「位置狀態（wo）」的 liegen、stehen、sitzen、hängen 是不規則強變化（lag / hat gelegen、stand / hat gestanden、saß / hat gesessen、hing / hat gehangen）。',
+      '常見冠詞縮寫：in dem → im、in das → ins、an dem → am、an das → ans、auf das → aufs。用於時間意義時，兩格介系詞多數固定接 Dativ（例如 am Montag、im Mai、vor zwei Wochen、in einem Jahr）。',
+      '若兩格介系詞出現在抽象的「動詞＋介系詞」固定搭配裡（如 warten auf + Akk、denken an + Akk、teilnehmen an + Dat），格位已不再按空間 wo／wohin 判斷，請搭配專題〈動詞＋介系詞〉（/de/topics/verb-prep）一起記。',
+    ],
+  },
+  {
+    id: 'fixed-prepositions',
+    title: '固定格介系詞（一律 Dativ／一律 Akkusativ）',
+    pattern: 'Dativ（aus, bei, mit, nach, seit, von, zu, gegenüber）/ Akkusativ（durch, für, gegen, ohne, um, bis）',
+    level: 'B1',
+    category: '格的支配',
+    meaning: '除了屬格與兩格介系詞外，最基礎的兩大群介系詞永遠固定支配單一格位：aus、bei、mit、nach、seit、von、zu、gegenüber 一律接與格（Dativ）；durch、für、gegen、ohne、um、bis 一律接受格（Akkusativ）。',
+    forms: [
+      { when: '一律接與格（Dativ，8 個）', form: 'aus / bei / mit / nach / seit / von / zu / gegenüber + Dat', example: 'aus dem Büro / bei meiner Tante / mit dem Fahrrad / nach dem Essen / seit einem Monat / von einem Freund / zur Arbeit / dem Bahnhof gegenüber' },
+      { when: '一律接受格（Akkusativ，6 個）', form: 'durch / für / gegen / ohne / um / bis + Akk', example: 'durch den Tunnel / für einen Kollegen / gegen den Plan / ohne meinen Schlüssel / um das Gebäude / bis nächsten Freitag' },
+      { when: '常見冠詞縮寫（Dativ）', form: 'bei dem → beim / von dem → vom / zu dem → zum / zu der → zur', example: 'beim Arzt / vom Flughafen / zum Bahnhof / zur Universität' },
+      { when: 'bis 與第二個介系詞連用', form: 'bis + 第二介系詞（格位由第二個決定）', example: 'bis zum Ende（zu + Dat）/ bis in den Abend（in + Akk）' },
+      { when: 'gegenüber 的位置', form: '名詞前後皆可；代名詞一律後置', example: 'gegenüber dem Rathaus / dem Rathaus gegenüber / mir gegenüber' },
+    ],
+    examples: [
+      { text: 'Seit einem Jahr fährt er jeden Morgen mit dem Fahrrad vom Bahnhof zur Arbeit.', gloss: '一年以來，他每天早上都騎腳踏車從火車站去上班。' },
+      { text: 'Nach dem Termin bei der Bank kam sie aus dem Gebäude und wartete gegenüber dem Rathaus auf ihre Schwester.', gloss: '辦完銀行的事後，她走出大樓，在市政廳對面等她的姊姊。' },
+      { text: 'Durch den dichten Nebel liefen wir eine Stunde um den See, obwohl wir ohne einen warmen Mantel losgegangen waren.', gloss: '我們穿過濃霧繞著湖走了一個小時，儘管出發時沒帶保暖外套。' },
+      { text: 'Die Mehrheit stimmte gegen den ersten Entwurf, weil er für kleine Betriebe zu teuer war.', gloss: '多數人投票反對第一版草案，因為對小型企業而言成本太高。' },
+      { text: 'Wir brauchen Ihre Rückmeldung bis nächsten Dienstag, damit wir alles bis zum Ende der Woche abschließen können.', gloss: '我們需要在下週二前收到您的回覆，好讓我們能在本週末前把一切收尾。' },
+    ],
+    notes: [
+      '快速分群記憶：固定與格記「aus, bei, mit, nach, seit, von, zu（加上 gegenüber）」；固定受格記「durch, für, gegen, ohne, um（加上 bis）」。',
+      'bis 單獨使用時通常接不帶冠詞的時間或地名（bis Berlin、bis nächsten Montag）；一旦需要冠詞，必須補上第二個介系詞，且格位改由第二個介系詞決定（bis zum Bahnhof 用 Dat、bis in die Nacht 用 Akk）。',
+      'gegenüber 搭配名詞時可前置或後置（gegenüber dem Park 或 dem Park gegenüber），但搭配人稱代名詞時一律後置（mir gegenüber、ihnen gegenüber）。',
+      '固定與格介系詞後面接複數名詞時，記得檢查複數與格詞尾 -n（如 mit den Kindern、seit zwei Jahren；詳見〈複數與格加 -n〉）。',
+    ],
+  },
+];

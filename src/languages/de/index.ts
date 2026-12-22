@@ -16,6 +16,7 @@ import PrefixTool from './tools/PrefixTool';
 import VerbPrepTopic from './topics/VerbPrepTopic';
 import DeclensionTool from './tools/DeclensionTool';
 import { GRAMMAR_DECLENSION } from './grammar/declension';
+import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 
 const enc = encodeURIComponent;
@@ -31,7 +32,7 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   rules: [],
-  grammar: [...GRAMMAR_DECLENSION],
+  grammar: [...GRAMMAR_DECLENSION, ...GRAMMAR_GOVERNMENT],
   vocab: [
     {
       id: 'inseparable',
