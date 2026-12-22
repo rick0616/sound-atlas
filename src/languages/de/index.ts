@@ -11,6 +11,7 @@ import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
+import PrefixTool from './tools/PrefixTool';
 
 const enc = encodeURIComponent;
 
@@ -52,7 +53,14 @@ export const german: LanguageModule = {
     lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
     summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
-  tools: [],
+  tools: [
+    {
+      id: 'prefix-split',
+      title: '前綴拆解器',
+      description: '輸入德文動詞原形，拆出可分／不可分前綴、重音與三態（Stammformen）、zu 不定式，並列出同詞族動詞。',
+      Component: PrefixTool,
+    },
+  ],
   articles: [
     {
       id: 'root-matrix',
