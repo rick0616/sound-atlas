@@ -11,6 +11,7 @@ import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
+import VerbPrepTopic from './topics/VerbPrepTopic';
 
 const enc = encodeURIComponent;
 
@@ -74,6 +75,13 @@ export const german: LanguageModule = {
       native: 'trennbar oder untrennbar',
       summary: 'über-、um-、durch-、unter- 等兩用前綴靠重音區分可分與不可分：17 組同拼法對照、只能一種用法的動詞，以及聽重音練習。',
       Component: TwoWayTopic,
+    },
+    {
+      id: 'verb-prep',
+      title: '動詞＋介系詞：sich freuen auf 還是 über',
+      native: 'Verben mit Präpositionen',
+      summary: '依介系詞的傾向分組記憶 B1～B2 常用搭配，附易混對照、da-／wo- 複合詞與三種互動練習。',
+      Component: VerbPrepTopic,
     },
   ],
   externalLinks: (text) => [
