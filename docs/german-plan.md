@@ -253,10 +253,10 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-5 ✅ | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
 | AG-DE-6 ✅ | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
 | D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
-| AG-DE-7 | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
-| AG-DE-8 | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |
-| AG-DE-9 | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
-| AG-DE-10 | Antigravity | 動詞引擎 `de/verbs.ts`（強變化表、Stammformen、Partizip II、zu 不定式、拆前綴）＋工具〈前綴拆解器〉（1f） | 1 | D0 |
+| AG-DE-7 ✅ | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
+| AG-DE-8 ✅ | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |
+| AG-DE-9 ✅ | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
+| AG-DE-10 ✅ | Antigravity | 動詞引擎 `de/verbs.ts`（強變化表、Stammformen、Partizip II、zu 不定式、拆前綴）＋工具〈前綴拆解器〉（1f） | 1 | D0 |
 | AG-DE-11 | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
 | AG-DE-12 | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
