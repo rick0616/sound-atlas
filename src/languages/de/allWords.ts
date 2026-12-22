@@ -12,6 +12,7 @@ import { SUFFIX_WORDS } from './vocab/suffixes';
 import { ABLAUT_WORDS } from './topics/ablaut';
 import { VERB_PREPS } from './topics/verbPrep';
 import { DECL_NOUNS } from './tools/declNouns';
+import { ENGLISH_WORDS } from './vocab/english';
 
 export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'vocab/prefixMap', words: PREFIX_MAP_WORDS },
@@ -22,6 +23,7 @@ export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'topics/ablaut', words: ABLAUT_WORDS },
   { source: 'topics/verbPrep', words: VERB_PREPS.flatMap((v) => [v.word, ...(v.related ?? [])]) },
   { source: 'tools/declNouns', words: DECL_NOUNS.map((d) => d.word) },
+  { source: 'vocab/english', words: ENGLISH_WORDS },
 ];
 
 export const allWords = (): DeWord[] => WORD_SOURCES.flatMap((s) => s.words);

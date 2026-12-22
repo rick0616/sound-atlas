@@ -16,6 +16,7 @@ import PrefixTool from './tools/PrefixTool';
 import VerbPrepTopic from './topics/VerbPrepTopic';
 import DeclensionTool from './tools/DeclensionTool';
 import { GRAMMAR_DECLENSION } from './grammar/declension';
+import { ENGLISH_SECTIONS } from './vocab/English';
 
 const enc = encodeURIComponent;
 
@@ -51,6 +52,7 @@ export const german: LanguageModule = {
       Component: SeparableMap,
     },
     ...SUFFIX_SECTIONS,
+    ...ENGLISH_SECTIONS,
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
