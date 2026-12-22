@@ -13,6 +13,7 @@ import TwoWayTopic from './topics/TwoWayTopic';
 import AblautTopic from './topics/AblautTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 import PrefixTool from './tools/PrefixTool';
+import VerbPrepTopic from './topics/VerbPrepTopic';
 
 const enc = encodeURIComponent;
 
@@ -90,6 +91,13 @@ export const german: LanguageModule = {
       native: 'Ablaut',
       summary: '19 個強變化動詞的母音交替名詞詞族，從 ziehen → Zug → Anzug、Bezug、Umzug 一次串起動詞與名詞，並標出意思已分開的陷阱。',
       Component: AblautTopic,
+    },
+    {
+      id: 'verb-prep',
+      title: '動詞＋介系詞：sich freuen auf 還是 über',
+      native: 'Verben mit Präpositionen',
+      summary: '依介系詞的傾向分組記憶 B1～B2 常用搭配，附易混對照、da-／wo- 複合詞與三種互動練習。',
+      Component: VerbPrepTopic,
     },
   ],
   externalLinks: (text) => [
