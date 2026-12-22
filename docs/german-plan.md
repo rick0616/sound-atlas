@@ -260,7 +260,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-11 ✅ | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
 | AG-DE-12 ✅ | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
-| D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D0 |
+| D4 ✅ | Claude | 發音引擎 `de/pronounce.ts`＋規則頁 `de/rules.ts`，開啟「發音查詢」；模組改為 `ready` | 6 | D0 |
 | D5 | Claude | 單字卡依詞族分組、整組加入、辨析填空排進複習（改 `core/cards.ts`、`Review.tsx`） | 6 | D2 |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
@@ -277,7 +277,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 3. AG-DE-7 → AG-DE-12（變格與格的支配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
 4. ✅ 第一批 AG（AG-DE-1～5）合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
 5. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
-6. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`。
+6. D4 ✅、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`（已改）。
 
 ## 待決定
 

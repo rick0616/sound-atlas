@@ -1,7 +1,7 @@
 /**
  * German module, for learners at B2 and up: built around how words are made
  * (prefix verbs, word families, suffixes and gender, declension) rather than
- * pronunciation first. Plan and task split: docs/german-plan.md. Word data:
+ * pronunciation first; pronounce.ts reads spelling as IPA. Plan and task split: docs/german-plan.md. Word data:
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
@@ -19,6 +19,8 @@ import { GRAMMAR_DECLENSION } from './grammar/declension';
 import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
+import { analyzeGerman } from './pronounce';
+import { RULES_DE } from './rules';
 
 const enc = encodeURIComponent;
 
@@ -27,12 +29,15 @@ export const german: LanguageModule = {
   name: '德文',
   nativeName: 'Deutsch',
   ttsLang: 'de-DE',
-  status: 'preview',
-  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記。',
+  status: 'ready',
+  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記；也能查發音（IPA、長短母音與重音）。',
   letterGroups: [],
   examplesForLetter: () => [],
   words: [],
-  rules: [],
+  analyze: analyzeGerman,
+  lookupSamples: ['Tag', 'Tage', 'Stadt', 'König', 'Kirche', 'Bücher', 'verstehen', 'ankommen', 'über|setzen', 'über+setzen', 'beobachten', 'Universität', 'elektrisch', 'Ich verstehe das nicht.'],
+  lookupPlaceholder: '輸入德文，例如 Tag、verstehen、Universität；兩用前綴可用 | 標可分、+ 標不可分（über|setzen、über+setzen）',
+  rules: RULES_DE,
   grammar: [...GRAMMAR_DECLENSION, ...GRAMMAR_GOVERNMENT],
   vocab: [
     {

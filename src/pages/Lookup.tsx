@@ -148,7 +148,7 @@ export default function Lookup() {
               <button key={s} className="chip" onClick={() => setParams({ q: s })}><b>{s}</b></button>
             ))}
           </div>
-          <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p>
+          {lang.words.length ? <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p> : null}
         </div>
       )}
     </section>

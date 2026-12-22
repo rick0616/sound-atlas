@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 27,
+    date: '2026-12-23 13:00',
+    title: '德文：發音查詢與音變規則',
+    items: [
+      { text: '德文開放「發音查詢」：輸入詞或句子，看 IPA 和每一步推導（長短母音、字尾清化、ich／ach 音、r 的母音化、重音）；兩用前綴可用 | 標可分、+ 標不可分，例如 über|setzen、über+setzen。', to: '/de/lookup' },
+      { text: '德文「音變規則」：10 條規則，從字母的讀法、長短母音到可分／不可分前綴與外來語的重音，例字都能點播。', to: '/de/rules' },
+      { text: '德文各專題的例句和單字都能點「看發音」，單字卡也會存 IPA。' },
+    ],
+  },
+  {
     id: 26,
     date: '2026-12-23 12:00',
     title: '德文：名詞＋功能動詞、格的支配',
