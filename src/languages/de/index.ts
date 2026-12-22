@@ -11,6 +11,7 @@ import { CONFUSABLES } from './topics/confusables';
 import ConfusablesTopic from './topics/ConfusablesTopic';
 import TwoWayTopic from './topics/TwoWayTopic';
 import { SUFFIX_SECTIONS } from './vocab/Suffixes';
+import { ENGLISH_SECTIONS } from './vocab/English';
 
 const enc = encodeURIComponent;
 
@@ -46,6 +47,7 @@ export const german: LanguageModule = {
       Component: SeparableMap,
     },
     ...SUFFIX_SECTIONS,
+    ...ENGLISH_SECTIONS,
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',

@@ -44,6 +44,7 @@ export const ROOT_FORMS: Record<string, string[]> = {
   lang: ['läng'],
   lass: ['läss', 'ließ'],
   leg: ['lag', 'läg', 'lieg'],
+  lier: ['lor'],
   nehm: ['nahm', 'nähm', 'nomm'],
   pack: ['päck'],
   rat: ['rät', 'riet'],
