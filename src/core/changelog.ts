@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 27,
-    date: '2026-12-24 04:00',
+    date: '2026-12-24 04:12',
     title: '德文單字卡',
     items: [
       { text: '德文可以收單字卡了：點任何單字，在抽屜按「＋ 單字卡」，和韓、日文一樣用間隔重複複習、匯出 Anki、同步。卡片正面帶冠詞或 sich（der Umzug、sich verlaufen），背面有複數、支配的格、構詞和同族的詞。', to: '/de/cards' },
