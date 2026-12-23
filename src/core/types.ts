@@ -16,6 +16,8 @@ export interface WordEntry {
   pron?: string;
   /** What to speak when it differs from `text`: German nouns with their article (die Erfahrung). */
   say?: string;
+  /** Short label that tells it from another word with the same `text` and `say`: übersetzen 可分 (擺渡) / 不可分 (翻譯). */
+  sense?: string;
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
@@ -263,6 +265,25 @@ export interface RelatedGroup {
   words: WordEntry[];
 }
 
+/** What a language's own word lists know about a word, for its card (`LanguageModule.cardFor`). */
+export interface CardInfo {
+  /** Dictionary form. */
+  lemma: string;
+  /** Shown and spoken instead of `lemma` (die Erfahrung, sich freuen auf). */
+  say?: string;
+  sense?: string;
+  /** Given to `analyze` instead of `lemma` where the spelling has two readings: über|setzen, über+setzen. */
+  spelled?: string;
+  /** Parts of speech in Chinese. */
+  pos: string[];
+  /** How the word is built or otherwise written: ver·stehen. */
+  writing?: string;
+  /** Words of the same family. */
+  related: string[];
+  /** Meaning, for words added without one. */
+  meaning: string;
+}
+
 /** Dictionary result for a clicked / typed word (may be an inflected form). */
 export interface DictEntry {
   query: string;
@@ -353,6 +374,12 @@ export interface LanguageModule {
   externalLinks(text: string): ExternalLink[];
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
+  /**
+   * Card details from the site's own word lists (German), undefined for a word they
+   * do not have or cannot tell apart. With it a language collects cards even
+   * without `analyze` or `dictionary`.
+   */
+  cardFor?: (word: WordEntry) => CardInfo | undefined;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */
   partsOfSpeech?: (lemma: string, reading?: string) => Promise<string[]>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */

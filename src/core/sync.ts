@@ -11,7 +11,7 @@
  * Merge rule: per item, the newer `updatedAt` wins; a deletion wins over any
  * version older than it. Uses a fine-grained token limited to that one repo.
  */
-import { loadCards, saveCards, type Card } from './cards';
+import { cardKey, loadCards, saveCards, type Card } from './cards';
 import { loadSongs, writeSongs, type Song } from './lyrics';
 import { fileName, LANG_TAG, loadNotebook, saveNotebook, toMarkdown, type NotebookEntry } from './notebook';
 import { upgrade, type Stored } from './store';
@@ -110,10 +110,9 @@ function collapse<T extends Stored>(
 export const collapseNotebook = (list: NotebookEntry[], deleted: Deleted) =>
   collapse(list, deleted, (e) => (e.sourceId ? `job:${e.sourceId}` : e.id), (kept, e) => ({ ...kept, tags: [...new Set([...kept.tags, ...e.tags])] }));
 
-/** The same word with the same example sentence. */
-/** The same card added twice: keep the newer copy, and the other's review progress if it has none. */
+/** The same card added twice (`cardKey`): keep the newer copy, and the other's review progress if it has none. */
 export const collapseCards = (list: Card[], deleted: Deleted) =>
-  collapse(list, deleted, (c) => `${c.lang}|${c.lemma}|${c.sentence ?? ''}`, (kept, c) => (kept.srs || !c.srs ? kept : { ...kept, srs: c.srs }));
+  collapse(list, deleted, cardKey, (kept, c) => (kept.srs || !c.srs ? kept : { ...kept, srs: c.srs }));
 
 /** The same LRCLIB song: keep both copies' line notes, the newer one's where they clash. */
 export const collapseSongs = (list: Song[], deleted: Deleted) =>

@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 27,
+    date: '2026-12-24 04:00',
+    title: '德文單字卡',
+    items: [
+      { text: '德文可以收單字卡了：點任何單字，在抽屜按「＋ 單字卡」，和韓、日文一樣用間隔重複複習、匯出 Anki、同步。卡片正面帶冠詞或 sich（der Umzug、sich verlaufen），背面有複數、支配的格、構詞和同族的詞。', to: '/de/cards' },
+      { text: '背單字和專題的每一組字都能「整組加入單字卡」：詞根矩陣的一個詞根、易混淆的一組、同一個前綴用法。已經有的會略過，加錯可以馬上復原。', to: '/de/topics/root-matrix' },
+      { text: '意思不同就分開成卡：übersetzen 分可分（擺渡）和不可分（翻譯），halten für 和 halten von 各一張，zur Verfügung stellen 這類片語整個當一張。', to: '/de/topics/verb-prep' },
+      { text: '德文的單字抽屜加上播放鈕，可以重聽。手機上單字卡太長時會換行，不再超出畫面。' },
+    ],
+  },
+  {
     id: 26,
     date: '2026-12-23 12:00',
     title: '德文：名詞＋功能動詞、格的支配',

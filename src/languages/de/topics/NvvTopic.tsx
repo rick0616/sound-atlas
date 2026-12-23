@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
+import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
+import { useWordPanel } from '../../../components/WordPanel';
+import { nvvEntry } from '../cards';
 import { DeInlineWord } from '../DeWordChip';
 import { headword } from '../lexicon';
 import { ABLAUT, isDeWordBase } from './ablaut';
@@ -291,6 +294,7 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
   const hasAblaut = currentLang.articles.some((a) => a.id === 'ablaut');
 
   const [selectedVerb, setSelectedVerb] = useState<string | null>(null);
+  const open = useWordPanel();
   const [q, setQ] = useState('');
 
   const filtered = NVV.filter(
@@ -386,14 +390,17 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
                   </p>
                 ) : null}
 
+                <AddSet lang={lang} words={filtered.map(nvvEntry)} what={selectedVerb || q.trim() ? '這些片語' : '全部片語'} />
+
                 <div className="filler-list">
                   {filtered.map((item) => (
                     <div key={item.id} className="filler">
                       <div className="filler-head">
                         <div className="filler-main" style={{ alignItems: 'center' }}>
-                          <SpeakButton text={item.phrase} lang={lang.ttsLang} />
-                          <span className="filler-word" lang="de">
-                            {item.phrase}
+                          <span className="filler-word">
+                            <button type="button" className="iw" lang="de" title={item.gloss} onClick={() => open(lang, nvvEntry(item))}>
+                              {item.phrase}
+                            </button>
                           </span>
                           {item.prep && item.prepCase ? (
                             <span className="badge mono" lang="de" style={{ marginLeft: 0 }}>

@@ -72,7 +72,7 @@ describe('pages render without crashing', () => {
     '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/lookup?q=はし', '/ja/rules', '/ja/rules/hatsuon', '/ja/rules/accent',
     '/ko/cards', '/ko/cards/review', '/ja/cards/review', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
     '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
-    '/de', '/de/vocab', '/de/topics', '/de/grammar',
+    '/de', '/de/vocab', '/de/topics', '/de/grammar', '/de/cards', '/de/cards/review',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
