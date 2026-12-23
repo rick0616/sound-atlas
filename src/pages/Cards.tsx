@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { cardHead, cardSpeech, ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
 import { PosTags } from '../components/DictionaryPanel';
 import { queue, statusLabel } from '../core/srs';
 import { SpeakButton } from '../components/Speak';
@@ -55,7 +55,7 @@ export default function Cards() {
   return (
     <section>
       <h1>單字卡 <small className="muted">{cards.length} 張</small></h1>
-      <p className="lead">在發音查詢頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
+      <p className="lead">在{lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
 
       {cards.length ? (
         <div className="study-panel">
@@ -98,15 +98,15 @@ export default function Cards() {
               <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={`選取 ${c.lemma}`} />
               <div className="card-main">
                 <div className="row">
-                  <Link to={`/${lang.code}/lookup?${new URLSearchParams({ q: c.word, lemma: c.lemma, ...(c.sentence ? { ctx: c.sentence } : {}), ...(c.translation ? { tr: c.translation } : {}), ...(c.source ? { src: c.source } : {}) })}`} className="card-word">{c.lemma}</Link>
+                  <Link to={`/${lang.code}/lookup?${new URLSearchParams({ q: c.word, lemma: c.wid ?? c.lemma, ...(c.sentence ? { ctx: c.sentence } : {}), ...(c.translation ? { tr: c.translation } : {}), ...(c.source ? { src: c.source } : {}) })}`} className="card-word">{cardHead(c)}</Link>
                   {c.pos ? <PosTags pos={c.pos} /> : null}
                   {c.pron ? <span className="chip-pron">[{c.pron}]</span> : null}
                   {c.writing ? <span className="hj">{c.writing}</span> : null}
-                  <SpeakButton text={c.lemma} lang={lang.ttsLang} />
+                  <SpeakButton text={cardSpeech(c)} lang={lang.ttsLang} />
                   <span className={`card-status ${c.srs && c.srs.due <= now ? 'due' : ''}`} title={c.srs ? `已複習 ${c.srs.reps} 次${c.srs.lapses ? `，忘記 ${c.srs.lapses} 次` : ''}` : '還沒學過'}>{statusLabel(c.srs, now)}</span>
                 </div>
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
-                {c.etymology ? <div className="muted small">詞源：{c.etymology}</div> : null}
+                {c.wid && lang.WordBrief ? <lang.WordBrief id={c.wid} /> : c.etymology ? <div className="muted small">詞源：{c.etymology}</div> : null}
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 {c.sentence ? <div className="small">「{c.sentence}」{c.translation ? <span className="muted"> {c.translation}</span> : null}</div> : null}
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
@@ -115,7 +115,7 @@ export default function Cards() {
           ))}
         </div>
       ) : (
-        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>發音查詢</Link> 查一個字，按「＋ 加入單字卡」。</p>
+        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>{lang.WordDetail ? '單字查詢' : '發音查詢'}</Link> 查一個字，按「＋ 加入單字卡」。</p>
       )}
 
       <details className="help">

@@ -4,7 +4,7 @@ import {
   clock, fileName, filterEntries, fromStudy, importBackup, LANG_TAG, loadNotebook, normTag, removeEntry, saveEntry,
   tagCounts, timeLink, toMarkdown, updateEntry, useNotebook, type NotebookEntry, type NoteVocab,
 } from '../core/notebook';
-import { addCard, analyzeWithReading, collectsCards, download, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, collectsCards, download, sameCard, useCards } from '../core/cards';
 import { getLanguage } from '../core/registry';
 import { speak } from '../core/tts';
 
@@ -188,7 +188,7 @@ function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: N
   const lookup = mod?.analyze
     ? `/${lang}/lookup?${new URLSearchParams({ q: v.surface || v.term, lemma: v.term, ...(v.reading ? { r: v.reading } : {}), ...(v.sentence ? { ctx: v.sentence } : {}), ...(v.sentence_zh ? { tr: v.sentence_zh } : {}), src })}`
     : null;
-  const saved = cards.some((c) => c.lemma === v.term && (c.sentence ?? '') === (v.sentence ?? ''));
+  const saved = cards.some((c) => sameCard(c, { lemma: v.term, sentence: v.sentence }));
   const at = timeLink(entry, v.start);
   return (
     <div className="vocab-row">

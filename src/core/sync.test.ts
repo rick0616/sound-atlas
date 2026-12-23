@@ -97,6 +97,11 @@ describe('merge rules', () => {
     const r = collapseCards([studied, edited], {});
     expect(r.items).toEqual([{ ...edited, srs }]);
   });
+  it('keeps cards for two words with the same spelling', () => {
+    const base = { lang: 'de', word: 'übersetzen', lemma: 'übersetzen', pron: '', roman: '', meaning: '', related: [], createdAt: 1, updatedAt: 1 };
+    const r = collapseCards([{ ...base, id: 'a', wid: 'V:über|setzen' }, { ...base, id: 'b', wid: 'V:über+setzen' }], {});
+    expect(r.items).toHaveLength(2);
+  });
 });
 
 describe('data saved before createdAt was the common field', () => {

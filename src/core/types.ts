@@ -16,6 +16,8 @@ export interface WordEntry {
   pron?: string;
   /** What to speak when it differs from `text`: German nouns with their article (die Erfahrung). */
   say?: string;
+  /** Which word `text` is, for languages where the spelling alone does not say (German über|setzen, über+setzen). */
+  id?: string;
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
@@ -321,6 +323,39 @@ export interface PitchCandidate {
   pos?: string;
 }
 
+/** What a language knows about one word, to fill a card or the drawer (German). */
+export interface WordInfo {
+  /** Which word it is, when the spelling does not say; stored on the card. */
+  id: string;
+  /** Dictionary form. */
+  text: string;
+  /** As shown on a card: die Voraussetzung, sich verlaufen, über|setzen. */
+  head: string;
+  /** What the analyser should read, when `text` alone is ambiguous (über|setzen). */
+  read: string;
+  pos: string;
+  gloss: string;
+  /** How the word is built, on one line. */
+  etymology?: string;
+  related: string[];
+  sentence?: string;
+  translation?: string;
+  /** The word as it appears in `sentence`. */
+  form?: string;
+}
+
+export interface WordDetailProps {
+  lang: LanguageModule;
+  /** As typed or clicked: may be inflected, or a Chinese meaning. */
+  query: string;
+  /** Picks one word when several fit (`WordInfo.id`). */
+  id?: string;
+  /** Called when the reader picks another word; absent in the drawer. */
+  onPick?: (id: string) => void;
+  /** The sentence the word was clicked in. */
+  context?: { sentence?: string; translation?: string; source?: string };
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -351,6 +386,11 @@ export interface LanguageModule {
   /** Topic pages (專題): history, North/South differences… */
   articles: Article[];
   externalLinks(text: string): ExternalLink[];
+  /** The word's card data, from the module's own lists; `context` is the sentence it was found in. */
+  wordInfo?(text: string, id?: string, context?: string): WordInfo | undefined;
+  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. */
+  WordDetail?: ComponentType<WordDetailProps>;
+  WordBrief?: ComponentType<{ id: string }>;
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */

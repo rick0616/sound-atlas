@@ -7,7 +7,8 @@
 import type { WordEntry } from '../../core/types';
 
 export type Gender = 'm' | 'f' | 'n';
-export type DePos = 'V' | 'N' | 'A' | 'Adv';
+/** P: preposition. */
+export type DePos = 'V' | 'N' | 'A' | 'Adv' | 'P';
 
 export interface DeWord {
   /** Dictionary form, clean: verstehen, Erfahrung (no article, no sich). */
@@ -53,7 +54,7 @@ export interface DeWord {
 }
 
 export const ARTICLE: Record<Gender, string> = { m: 'der', f: 'die', n: 'das' };
-export const POS_LABEL: Record<DePos, string> = { V: '動詞', N: '名詞', A: '形容詞', Adv: '副詞' };
+export const POS_LABEL: Record<DePos, string> = { V: '動詞', N: '名詞', A: '形容詞', Adv: '副詞', P: '介系詞' };
 
 export type Join = '+' | '|';
 
@@ -88,9 +89,19 @@ export function verbParts(morph: string): { prefixes: { text: string; sep: boole
 /** Separable: the first prefix is followed by `|` (an|kommen, über|setzen, an|er+kennen). */
 export const isSeparable = (w: DeWord) => w.pos === 'V' && parseMorph(w.morph).joins[0] === '|';
 
+/**
+ * A noun made from an adjective or participle, listed as Vorgesetzter: it
+ * declines like an adjective, so der Vorgesetzte but ein Vorgesetzter.
+ */
+export const isAdjNoun = (w: Pick<DeWord, 'text' | 'pos' | 'gender' | 'plural'>) =>
+  w.pos === 'N' && w.gender === 'm' && w.text.endsWith('er') && w.plural === w.text.slice(0, -1);
+
+/** The word after its article: (die) Erfahrung, (der) Vorgesetzte. */
+export const afterArticle = (w: DeWord) => (isAdjNoun(w) ? w.text.slice(0, -1) : w.text);
+
 /** How a word is shown and spoken: die Erfahrung, sich verlaufen, verstehen. */
 export function headword(w: DeWord): string {
-  if (w.pos === 'N' && w.gender) return `${ARTICLE[w.gender]} ${w.text}`;
+  if (w.pos === 'N' && w.gender) return `${ARTICLE[w.gender]} ${afterArticle(w)}`;
   if (w.refl) return `sich ${w.text}`;
   return w.text;
 }
@@ -125,6 +136,7 @@ export function glossLine(w: DeWord): string {
   const bits = [w.gloss];
   if (w.pos === 'N') {
     const pl = pluralOf(w);
+    if (isAdjNoun(w)) bits.push(`ein ${w.text}`);
     bits.push(pl === null ? '無複數' : `複數 ${pl}`);
   }
   if (w.gov) bits.push(w.gov);
@@ -132,8 +144,11 @@ export function glossLine(w: DeWord): string {
   return bits.join('｜');
 }
 
+/** What makes a word this word: part of speech, morph, reflexive or not, homonym number. */
+export const wordKey = (w: DeWord) => `${w.pos}:${w.refl ? 'sich ' : ''}${w.morph}${w.hom ? ` ${w.hom}` : ''}`;
+
 /** The word as the drawer and cards take it; it speaks the article or sich along. */
 export function toEntry(w: DeWord): WordEntry {
   const say = headword(w);
-  return { text: w.text, gloss: glossLine(w), ...(say !== w.text ? { say } : {}) };
+  return { text: w.text, gloss: glossLine(w), id: wordKey(w), ...(say !== w.text ? { say } : {}) };
 }

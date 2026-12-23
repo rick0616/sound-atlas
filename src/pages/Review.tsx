@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { cardHead, cardSpeech, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
 import { PosTags } from '../components/DictionaryPanel';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
@@ -51,7 +51,7 @@ export default function Review() {
   }, [card]);
 
   useEffect(() => {
-    if (card && autoSpeak && lang) speakIfVoice(card.lemma, lang.ttsLang);
+    if (card && autoSpeak && lang) speakIfVoice(cardSpeech(card), lang.ttsLang);
     return () => stopSpeaking();
   }, [card?.id, undo.length, autoSpeak, lang]);
 
@@ -131,13 +131,13 @@ export default function Review() {
       </div>
 
       {!cards.length ? (
-        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>發音查詢</Link> 查一個字，按「＋ 加入單字卡」。</p>
+        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>{lang.WordDetail ? '單字查詢' : '發音查詢'}</Link> 查一個字，按「＋ 加入單字卡」。</p>
       ) : card ? (
         <div className="review-card" key={`${card.id}:${undo.length}`}>
           <div className="review-front">
             <div className="review-word">
-              {card.lemma}
-              <SpeakButton text={card.lemma} lang={lang.ttsLang} />
+              {cardHead(card)}
+              <SpeakButton text={cardSpeech(card)} lang={lang.ttsLang} />
             </div>
             {card.pos ? <div><PosTags pos={card.pos} /></div> : null}
             <Sentence card={card} />
@@ -151,11 +151,11 @@ export default function Review() {
                 {card.writing ? <span className="hj">{card.writing}</span> : null}
               </div>
               <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
-              {card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null}
+              {card.wid && lang.WordBrief ? <lang.WordBrief id={card.wid} /> : card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null}
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
               {card.translation ? <div className="small">{card.translation}</div> : null}
               {card.source ? <div className="muted small">🎬 {card.source}</div> : null}
-              <Link className="small" to={`/${lang.code}/lookup?${new URLSearchParams({ q: card.word, lemma: card.lemma, ...(card.sentence ? { ctx: card.sentence } : {}), ...(card.translation ? { tr: card.translation } : {}) })}`}>查詢這個字 →</Link>
+              <Link className="small" to={`/${lang.code}/lookup?${new URLSearchParams({ q: card.word, lemma: card.wid ?? card.lemma, ...(card.sentence ? { ctx: card.sentence } : {}), ...(card.translation ? { tr: card.translation } : {}) })}`}>查詢這個字 →</Link>
             </div>
           ) : null}
 

@@ -90,4 +90,13 @@ describe('German pronunciation', () => {
       else expect(out, w.text).toMatch(/ˈ/);
     }
   });
+
+  it('reads news words whose prefix or linking -s- hides inside a longer piece', () => {
+    const cases: Record<string, string> = {
+      Führungskraft: 'ˈfyːʁʊŋsˌkʁaft', Berufserfahrung: 'bəˈʁuːfsʔɛɐ̯ˌfaːʁʊŋ', Rechtsstaat: 'ˈʁɛçtsˌʃtaːt',
+      Staatsanwaltschaft: 'ˈʃtaːtsˌʔanvaltʃaft', Verletzung: 'fɛɐ̯ˈlɛtsʊŋ', Gewinn: 'ɡəˈvɪn', Zwischenfall: 'ˈtsvɪʃənˌfal',
+      überraschend: 'yːbɐˈʁaʃənt', umfassend: 'ʊmˈfasənt', umgehend: 'ˈʊmˌɡeːənt', bevorstehen: 'bəˈfoːɐ̯ˌʃteːən',
+    };
+    for (const [w, ipa] of Object.entries(cases)) expect(germanIpa(w), w).toBe(ipa);
+  });
 });

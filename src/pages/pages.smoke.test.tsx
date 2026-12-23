@@ -72,7 +72,7 @@ describe('pages render without crashing', () => {
     '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/lookup?q=はし', '/ja/rules', '/ja/rules/hatsuon', '/ja/rules/accent',
     '/ko/cards', '/ko/cards/review', '/ja/cards/review', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
     '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
-    '/de', '/de/vocab', '/de/topics', '/de/grammar',
+    '/de', '/de/vocab', '/de/topics', '/de/grammar', '/de/lookup', '/de/cards', '/de/vocab/affixes',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -179,5 +179,33 @@ describe('pages render without crashing', () => {
     expect(html).toContain('中古漢語擬音');
     expect(html).toContain('AI 人聲擬音');
     expect(html).toContain('展開音標表');
+  });
+
+  it('German lookup breaks a word into prefix, root and suffix', () => {
+    const html = render('/de/lookup?q=Unabhängigkeit');
+    for (const t of ['k-pre', 'k-root', 'k-suf', '← <!-- -->hängen', '記憶', '可直翻', '詞族', '加入單字卡', 'ˈʊnʔapˌhɛŋɪçkaɪ̯t']) expect(html, t).toContain(t);
+  });
+
+  it('German lookup takes inflected forms, Chinese meanings, sentences and homographs', () => {
+    expect(render('/de/lookup?q=Vorgesetzten')).toContain('</span>Vorgesetzte</span>');
+    expect(render('/de/lookup?q=前提')).toContain('Voraussetzung');
+    expect(render('/de/lookup?q=前提')).not.toContain('youglish');
+    const sentence = render('/de/lookup?q=Die Regierung kündigt neue Maßnahmen an.');
+    expect(sentence).toContain('逐詞查詢');
+    expect(sentence).toContain('宣布、預告');
+    expect(render('/de/lookup?q=übersetzen&lemma=' + encodeURIComponent('V:über|setzen'))).toContain('ˈyːbɐˌzɛtsən');
+  });
+
+  it('German lookup marks a guess, and says so when it knows nothing', () => {
+    expect(render('/de/lookup?q=Krankenversicherung')).toContain('推測');
+    const html = render('/de/lookup?q=Schmetterling');
+    expect(html).toContain('站上還沒有');
+    expect(html).toContain('加入單字卡');
+  });
+
+  it('news and work words list every theme with breakdown and example', () => {
+    const news = render('/de/vocab/news');
+    for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '全部加入單字卡']) expect(news).toContain(t);
+    expect(render('/de/vocab/work?theme=work-contract')).toContain('Vereinbarkeit');
   });
 });

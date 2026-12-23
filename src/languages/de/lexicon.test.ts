@@ -90,7 +90,7 @@ describe('root forms', () => {
       }
     }
     expect(rootForms('steh')).toEqual(['steh', 'stand', 'ständ']);
-    expect(rootForms('lauf')).toEqual(['lauf']);
+    expect(rootForms('nix')).toEqual(['nix']);
   });
 });
 

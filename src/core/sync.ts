@@ -113,7 +113,7 @@ export const collapseNotebook = (list: NotebookEntry[], deleted: Deleted) =>
 /** The same word with the same example sentence. */
 /** The same card added twice: keep the newer copy, and the other's review progress if it has none. */
 export const collapseCards = (list: Card[], deleted: Deleted) =>
-  collapse(list, deleted, (c) => `${c.lang}|${c.lemma}|${c.sentence ?? ''}`, (kept, c) => (kept.srs || !c.srs ? kept : { ...kept, srs: c.srs }));
+  collapse(list, deleted, (c) => `${c.lang}|${c.lemma}|${c.sentence ?? ''}|${c.wid ?? ''}`, (kept, c) => (kept.srs || !c.srs ? kept : { ...kept, srs: c.srs }));
 
 /** The same LRCLIB song: keep both copies' line notes, the newer one's where they clash. */
 export const collapseSongs = (list: Song[], deleted: Deleted) =>

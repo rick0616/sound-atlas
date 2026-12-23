@@ -103,7 +103,7 @@ function Layout() {
   const sections = mod
     ? [
         ...(mod.letterGroups.length ? [['letters', '字母']] : []),
-        ...(mod.analyze ? [['lookup', '發音查詢']] : []),
+        ...(mod.analyze ? [['lookup', mod.WordDetail ? '單字查詢' : '發音查詢']] : []),
         ...(mod.rules.length ? [['rules', '音變規則']] : []),
         ...(mod.vocab.length ? [['vocab', '背單字']] : []),
         ...(mod.grammar.length ? [['grammar', '文法']] : []),

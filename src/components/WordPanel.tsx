@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, analyzeWithReading, collectsCards, explainedPos, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, cardFromInfo, collectsCards, explainedPos, sameCard, useCards } from '../core/cards';
 import { dictionaryForm } from '../core/explain';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { SpeakButton } from './Speak';
@@ -24,7 +24,10 @@ function QuickAdd({ lang, word }: Open) {
   const readings = word.explain ? [word.explain] : lang.explain?.(word.text) ?? [];
   const x = readings[0];
   const lemma = dictionaryForm(readings) ?? word.text;
-  const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
+  const cards = useCards(lang.code);
+  const info = lang.wordInfo?.(word.text, word.id, word.context);
+  const known = info && cardFromInfo(lang, info, { word: word.text, sentence: word.context, source: word.source });
+  const saved = cards.some((c) => sameCard(c, known ?? { lemma, sentence: word.context }));
   if (!collectsCards(lang)) return null;
   if (saved) return <span className="muted small">已在單字卡 ✓</span>;
   return (
@@ -32,6 +35,10 @@ function QuickAdd({ lang, word }: Open) {
       type="button"
       className="link-btn"
       onClick={() => {
+        if (known) {
+          addCard(known);
+          return;
+        }
         // Japanese words keep their kana reading in `pron` (学校 → がっこう); it is the reading of the clicked form.
         const a = analyzeWithReading(lang, lemma, lemma === word.text ? word.pron : undefined);
         addCard({
@@ -74,17 +81,20 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
 function Drawer({ open, close }: { open: Open; close: () => void }) {
   // Re-render when the tokenizer arrives: 漢字 can then be read and explained.
   useExplainData(open.lang, false);
+  const { WordBrief } = open.lang;
+  const info = open.lang.wordInfo?.(open.word.text, open.word.id, open.word.context);
   return (
         <aside className="drawer" role="dialog" aria-label={`「${open.word.text}」的發音`}>
           <button className="drawer-close" onClick={() => close()} aria-label="關閉">×</button>
           {open.word.gloss ? <div className="drawer-gloss">{open.word.gloss}</div> : null}
           {open.lang.analyze ? (
-            <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, open.word.text, open.word.pron)!} compact />
+            <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, info?.read ?? open.word.text, open.word.pron)!} compact />
           ) : (
             <div className="spelled">{open.word.text}</div>
           )}
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
+          {info && WordBrief ? <WordBrief id={info.id} /> : null}
           <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">
@@ -100,12 +110,13 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
               <Link
                 to={`/${open.lang.code}/lookup?${new URLSearchParams({
                   q: open.word.text,
+                  ...(open.word.id ? { lemma: open.word.id } : {}),
                   ...(open.word.context ? { ctx: open.word.context } : {}),
                   ...(open.word.source ? { src: open.word.source } : {}),
                 })}`}
                 onClick={() => close()}
               >
-                詞源・聯想 →
+                {WordBrief ? '拆解・詞族 →' : '詞源・聯想 →'}
               </Link>
             ) : null}
             <QuickAdd {...open} />

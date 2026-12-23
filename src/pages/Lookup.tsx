@@ -37,13 +37,19 @@ export default function Lookup() {
   if (!lang) return <Navigate to="/" replace />;
   if (!lang.analyze) return <p className="empty">{lang.name}的發音分析還在規劃中。</p>;
 
-  const analysis = q ? analyzeWithReading(lang, q, reading) ?? null : null;
-  const readFrom = analysis && !analysis.unread && analysis.input !== q.trim() ? analysis.input : '';
+  // A word picked by id may read differently from its spelling: über|setzen, über+setzen.
+  const picked = q ? lang.wordInfo?.(q, lemma, ctx || undefined) : undefined;
+  const analysis = q ? analyzeWithReading(lang, picked && lemma ? picked.read : q, reading) ?? null : null;
+  const readFrom = analysis && !analysis.unread && !picked && analysis.input !== q.trim() ? analysis.input : '';
   const guessed = readFrom && readFrom !== reading.trim();
   // A sentence typed without spaces (私は学生です): its words, to look up one by one.
   const words = q && lang.segment ? lang.segment(q.trim())?.filter((x) => x.word) ?? null : null;
   const sentence = !!words && words.length > 1;
   const ctxPieces = ctx ? (lang.segment ? lang.segment(ctx) : null) ?? ctx.split(/(\s+)/).map((t) => ({ text: t, word: /\S/.test(t) })) : [];
+  // German: the word's breakdown leads and its pronunciation follows; a sentence is offered word by word.
+  const { WordDetail } = lang;
+  const phrase = !!WordDetail && /\s/.test(q.trim()) && !lang.wordInfo?.(q);
+  const phraseWords = phrase ? [...new Set(q.match(/\p{L}[\p{L}|+-]*/gu) ?? [])] : [];
   const matches = q ? lang.words.filter((w) => w.text.includes(q) || w.gloss.includes(q)).slice(0, 12) : [];
 
   return (
@@ -102,7 +108,30 @@ export default function Lookup() {
               </div>
             </>
           ) : null}
-          <AnalysisView lang={lang} analysis={analysis} />
+          {phraseWords.length ? (
+            <>
+              <h3>逐詞查詢</h3>
+              <div className="chips">
+                {phraseWords.map((w) => (
+                  <button key={w} className="chip" onClick={() => setParams({ q: w, ctx: q.trim() })}>
+                    <b lang={lang.code}>{w}</b>
+                    <small>{lang.wordInfo?.(w, undefined, q)?.gloss.split('｜')[0]}</small>
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {WordDetail && !phrase ? (
+            <WordDetail
+              key={`${q}|${lemma ?? ''}`}
+              lang={lang}
+              query={q}
+              id={lemma}
+              onPick={(id) => go({ q, lemma: id })}
+              context={ctx ? { sentence: ctx, translation: tr, source: src } : undefined}
+            />
+          ) : null}
+          {analysis.output || analysis.unread ? <AnalysisView lang={lang} analysis={analysis} /> : null}
           {lang.pitch && isSingleWord(q) && !sentence ? <PitchSection
               lang={lang}
               text={q.trim()}
@@ -117,7 +146,7 @@ export default function Lookup() {
               context={ctx ? { sentence: ctx, translation: tr, source: src } : undefined}
             />
           ) : null}
-          {!lang.dictionary && collectsCards(lang) && isSingleWord(q) ? (
+          {!lang.dictionary && !WordDetail && collectsCards(lang) && isSingleWord(q) ? (
             <>
               <h3>單字卡</h3>
               {analysis.unread ? <p className="muted small">還不知道讀音：先在上面的「音調」點一個讀音，卡片才有發音。</p> : null}
@@ -131,8 +160,12 @@ export default function Lookup() {
               />
             </>
           ) : null}
-          <h3>真人發音</h3>
-          <ExternalLinks lang={lang} text={q} />
+          {WordDetail && !analysis.output ? null : (
+            <>
+              <h3>{WordDetail ? '真人發音與外部字典' : '真人發音'}</h3>
+              <ExternalLinks lang={lang} text={picked?.text ?? q} />
+            </>
+          )}
           {matches.length ? (
             <>
               <h3>相關例字</h3>
@@ -148,7 +181,7 @@ export default function Lookup() {
               <button key={s} className="chip" onClick={() => setParams({ q: s })}><b>{s}</b></button>
             ))}
           </div>
-          {lang.words.length ? <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p> : null}
+          {WordDetail ? <p className="muted">變化形也查得到（Maßnahmen、angekündigt），也可以輸入中文意思找德文，或貼一整句再逐詞點開。</p> : lang.words.length ? <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p> : null}
         </div>
       )}
     </section>

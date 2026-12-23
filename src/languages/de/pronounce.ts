@@ -59,7 +59,7 @@ const PREFIX_IPA: Record<string, string> = {
   be: 'bə', ge: 'ɡə', ver: 'fɛɐ̯', er: 'ɛɐ̯', zer: 'tsɛɐ̯', ent: 'ɛnt', emp: 'ɛmp', miss: 'mɪs',
   um: 'ʊm', ab: 'ap', an: 'an', mit: 'mɪt', weg: 'vɛk', hin: 'hɪn', her: 'heːɐ̯', dar: 'daːɐ̯', da: 'daː',
   zu: 'tsuː', vor: 'foːɐ̯', nach: 'naːx', un: 'ʊn', ur: 'uːɐ̯', erz: 'ɛʁts', durch: 'dʊʁç', bei: 'baɪ̯',
-  empor: 'ɛmˈpoːɐ̯', entgegen: 'ɛntˈɡeːɡən', gegenüber: 'ɡeːɡənˈʔyːbɐ', herab: 'hɛˈʁap', heran: 'hɛˈʁan',
+  bevor: 'bəˈfoːɐ̯', empor: 'ɛmˈpoːɐ̯', entgegen: 'ɛntˈɡeːɡən', gegenüber: 'ɡeːɡənˈʔyːbɐ', herab: 'hɛˈʁap', heran: 'hɛˈʁan',
   herauf: 'hɛˈʁaʊ̯f', heraus: 'hɛˈʁaʊ̯s', herbei: 'hɛɐ̯ˈbaɪ̯', herein: 'hɛˈʁaɪ̯n', herüber: 'hɛˈʁyːbɐ',
   herum: 'hɛˈʁʊm', herunter: 'hɛˈʁʊntɐ', hervor: 'hɛɐ̯ˈfoːɐ̯', hinab: 'hɪˈnap', hinauf: 'hɪˈnaʊ̯f',
   hinaus: 'hɪˈnaʊ̯s', hinein: 'hɪˈnaɪ̯n', hinüber: 'hɪˈnyːbɐ', hinunter: 'hɪˈnʊntɐ', hinzu: 'hɪnˈtsuː',
@@ -100,12 +100,13 @@ const LOAN_ENDINGS: { end: string; ipa?: string; ok?: (stem: string, word: strin
   { end: 'ier', ok: (_s, w) => !/(tier|bier|gier|hier)$/.test(w) },
   { end: 'ade' },
   { end: 'ine', ok: (s) => !/[ae]$/.test(s) },
-  { end: 'anz' }, { end: 'enz' }, { end: 'ant' }, { end: 'ent' }, { end: 'ell' }, { end: 'ett' },
+  { end: 'anz' }, { end: 'enz' }, { end: 'ant' }, { end: 'ent', ok: (s) => !/öff$/.test(s) }, { end: 'ell' }, { end: 'ett' },
   { end: 'ist' }, { end: 'ös' }, { end: 'iv' },
   { end: 'ur' }, { end: 'ik' },
   { end: 'al', ok: (s, w) => !/a$/.test(s) && !/sal$/.test(w) },
-  { end: 'at', ok: (_s, w) => !/(rat|monat|heimat)$/.test(w) },
+  { end: 'at', ok: (s, w) => !/(rat|monat|heimat|staat)$/.test(w) && !/sta$/.test(s) },
   { end: 'on', ok: (s) => !/v$/.test(s) },
+  { end: 'if', ok: (s) => s === 'tar' },
   { end: 'ie', ipa: 'iː' },
   { end: 'ei' },
 ];
@@ -153,6 +154,13 @@ for (const [prep, ipa] of Object.entries({
 
 /** Words the rules read wrongly (mostly loanwords). */
 const OVERRIDE: Record<string, string> = {
+  asylbewerber: 'aˈzyːlbəˌvɛʁbɐ', zivilist: 'tsiviˈlɪst', urteil: 'ˈʊʁtaɪ̯l', vorurteil: 'ˈfoːɐ̯ʔʊʁˌtaɪ̯l',
+  demnach: 'ˈdeːmˌnaːx', zufolge: 'tsuˈfɔlɡə', mittlerweile: 'ˈmɪtlɐˈvaɪ̯lə', vorab: 'foːɐ̯ˈʔap', unternehmen: 'ˌʊntɐˈneːmən',
+  überschwemmung: 'ˌyːbɐˈʃvɛmʊŋ', befürworten: 'bəˈfyːɐ̯ˌvɔʁtən', verursachen: 'fɛɐ̯ˈʔuːɐ̯ˌzaxən', gegebenenfalls: 'ɡəˈɡeːbənənˌfals',
+  ohnehin: 'ˌoːnəˈhɪn', womöglich: 'voˈmøːklɪç', vorerst: 'ˌfoːɐ̯ˈʔeːɐ̯st', nahezu: 'ˈnaːəˈtsuː', möglicherweise: 'ˈmøːklɪçɐˈvaɪ̯zə',
+  gewährleisten: 'ɡəˈvɛːɐ̯ˌlaɪ̯stən', beurteilung: 'bəˈʔʊʁˌtaɪ̯lʊŋ', benachteiligen: 'bəˈnaːxˌtaɪ̯lɪɡən',
+  klimaschutz: 'ˈkliːmaˌʃʊts', klimawandel: 'ˈkliːmaˌvandəl', zielorientiert: 'ˈtsiːlʔoʁiɛnˌtiːɐ̯t',
+  bundesregierung: 'ˈbʊndəsʁeˌɡiːʁʊŋ', souveränität: 'zuvəʁɛniˈtɛːt', betriebsrat: 'bəˈtʁiːpsˌʁaːt', stellvertreter: 'ˈʃtɛlfɛɐ̯ˌtʁeːtɐ',
   datum: 'ˈdaːtʊm', genie: 'ʒeˈniː', problem: 'pʁoˈbleːm', probleme: 'pʁoˈbleːmə', system: 'zʏsˈteːm',
   technik: 'ˈtɛçnɪk', grammatik: 'ɡʁaˈmatɪk', studium: 'ˈʃtuːdi̯ʊm', museum: 'muˈzeːʊm', theater: 'teˈaːtɐ',
   familie: 'faˈmiːli̯ə', familien: 'faˈmiːli̯ən', ferien: 'ˈfeːʁi̯ən', linie: 'ˈliːni̯ə', restaurant: 'ʁɛstoˈʁɑ̃ː',
@@ -185,6 +193,8 @@ const OVERRIDE: Record<string, string> = {
 /** Word-list stems that hide an unstressed prefix: bereit = be+reit. */
 const STEM_MORPH: Record<string, string> = {
   bereit: 'be+reit', gesund: 'ge+sund', geheim: 'ge+heim', verlässig: 'ver+läss+ig', verstanden: 'ver+stand+en',
+  gewinn: 'ge+winn', gewähr: 'ge+währ', verteidig: 'ver+teidig', behörd: 'be+hörd', betriebs: 'be+triebs',
+  gegeben: 'ge+geb+en', gegebenen: 'ge+geb+enen', geordnet: 'ge+ordnet', gesetzt: 'ge+setzt', gesell: 'ge+sell', gewerk: 'ge+werk', verletzt: 'ver+letzt', verletz: 'ver+letz',
   genau: 'ge+nau', gemein: 'ge+mein', gering: 'ge+ring', bequem: 'be+quem', besonder: 'be+sonder',
 };
 
@@ -192,7 +202,7 @@ const STEM_MORPH: Record<string, string> = {
 const NOUN_HOMOGRAPH: Record<string, string> = { weg: 'veːk' };
 
 /** v read [v] although the word has no loanword ending. */
-const V_LOAN = /^(vase|vide|vill|vulkan|visum|vokal|viren|virus|vanill|ventil|nerv|larv|frevel|pulver|klav|oliv|evan|kurv|sklav|univer|novemb|reserv|interv|privat|motiv|aktiv|naiv|relativ|positiv|negativ|kreativ|perspektiv)/;
+const V_LOAN = /^(vase|vide|vill|vulkan|visum|vokal|viren|virus|vanill|ventil|nerv|larv|frevel|pulver|klav|oliv|evan|kurv|sklav|univer|novemb|reserv|interv|privat|motiv|aktiv|naiv|relativ|positiv|negativ|kreativ|perspektiv|zivil)/;
 /** Single consonant at the end, yet a short vowel. */
 const SHORT_STEMS = new Set(['ab', 'an', 'am', 'im', 'in', 'um', 'man', 'hat', 'das', 'was', 'es', 'des', 'mit', 'ob', 'bis',
   'bin', 'von', 'vom', 'hin', 'bus', 'chip', 'jet', 'fit', 'top', 'fan', 'plus', 'zum']);
@@ -312,6 +322,7 @@ function innerSplit(s: string): Piece[] {
     if ((suf === 'ig' || suf === 'isch') && (last === 'e' || last === 'a')) continue;
     if (suf === 'chen' && /(a|o|u|au)[^aeiouäöü]*$/.test(stem) && !/(äu|eu)[^aeiouäöü]*$/.test(stem)) continue;
     if (suf === 'ung' && isVowelLetter(last)) continue;
+    if (suf === 'chen' && /^(zwis|mens|deuts)$/.test(stem)) continue;
     // elektrisch, politisch: a loanword stem stressed on the syllable before -isch.
     if (suf === 'isch' && (stem.match(/[aeiouäöüy]+/g) ?? []).length >= 2 && !/er$/.test(stem)) {
       return [{ t: stem, k: 'stem', loan: true, stressAt: 'last' }, { t: suf, k: 'suf' }];
@@ -338,11 +349,20 @@ function morphPieces(morph: string, pos: DeWord['pos']): Piece[] {
     if (i < last && (info || NOUN_PREFIX.has(seg))) {
       if (INSEP.has(seg)) pieces.push(prefixPiece(seg, 'insep'));
       else if (seg === 'miss' || NOUN_PREFIX.has(seg)) pieces.push(prefixPiece(seg, 'npre'));
-      else if (info?.kind === 'both' && (insepVerbNoun(segments, i) || (pos === 'A' && joins[i] === '+' && /(t|en)$/.test(segments[last])))) {
+      else if (info?.kind === 'both' && (insepVerbNoun(segments, i) || (pos === 'A' && joins[i] === '+' && /(t|en|end)$/.test(segments[last]) && segments[last] !== 'gehend'))) {
         // über+rascht, über+zeugt: participles of inseparable verbs.
         pieces.push(prefixPiece(seg, 'insep'));
       }
       else pieces.push(prefixPiece(seg, 'sep'));
+      return;
+    }
+    // Suffix or short stem plus a linking -s: Führungs-kraft, Berufs-erfahrung (long u, as in Beruf).
+    if (i < last && /^(ruf|tag|zug|weg|trag|schlag|spruch|hof|rat|staat|brauch)s$/.test(seg)) {
+      pieces.push(...stemPieces(seg.slice(0, -1), segments.join('')), { t: 's', k: 'end' });
+      return;
+    }
+    if (i > 0 && i < last && /^(ung|heit|keit|schaft|nis|ling)s$/.test(seg)) {
+      pieces.push({ t: seg.slice(0, -1), k: 'suf' }, { t: 's', k: 'end' });
       return;
     }
     if (i > 0 && SUFFIXES.includes(seg)) {

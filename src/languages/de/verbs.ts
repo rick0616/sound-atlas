@@ -299,7 +299,7 @@ const KNOWN_VERBS = new Set([...STRONG_VERBS.map((v) => v.inf), ...WEAK_VERBS]);
 const PREFIXES_BY_LEN = [...VERB_PREFIXES].sort((a, b) => b.prefix.length - a.prefix.length);
 
 /** Weak verbs that look like prefixed strong verbs (reiten, ringen). */
-const WEAK_COMPOUNDS = new Set(['bereiten', 'umringen']);
+const WEAK_COMPOUNDS = new Set(['bereiten', 'umringen', 'verhängen']);
 
 /** Insert -e- before -t/-te when stem ends in t/d, or consonant + m/n (atmen, öffnen, rechnen). */
 function needsE(stem: string): boolean {

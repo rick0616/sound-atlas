@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
-import type { Analysis, LanguageModule } from './types';
+import type { Analysis, LanguageModule, WordInfo } from './types';
 
 export interface Card extends Stored {
   lang: string;
@@ -14,6 +14,10 @@ export interface Card extends Stored {
   word: string;
   /** Dictionary form. */
   lemma: string;
+  /** Which word `lemma` is, when the spelling does not say: über|setzen or über+setzen (`WordInfo.id`). */
+  wid?: string;
+  /** How the word is shown, when not as `lemma`: die Voraussetzung, sich verlaufen. */
+  head?: string;
   pron: string;
   roman: string;
   meaning: string;
@@ -32,9 +36,37 @@ export interface Card extends Stored {
 const store = createStore<Card>('cards', 'sound-atlas:cards', '單字卡');
 export const { load: loadCards, save: saveCards, importItems: importCards } = store;
 
+type CardKey = Pick<Card, 'lemma' | 'sentence' | 'wid'>;
+/** The same word with the same example sentence: one card (within one language). */
+export const sameCard = (a: CardKey, b: CardKey) =>
+  a.lemma === b.lemma && (a.sentence ?? '') === (b.sentence ?? '') && (a.wid ?? '') === (b.wid ?? '');
+
+/** What the front of a card shows, and what 🔊 says (über|setzen is read without the bar). */
+export const cardHead = (c: Pick<Card, 'lemma' | 'head'>) => c.head ?? c.lemma;
+export const cardSpeech = (c: Pick<Card, 'lemma' | 'head'>) => (c.head ? c.head.replace(/[|+]/g, '') : c.lemma);
+
+/** A card for a word its language module knows (`wordInfo`), with its own example unless `context` gives one. */
+export function cardFromInfo(
+  lang: LanguageModule, i: WordInfo,
+  context?: { word?: string; sentence?: string; translation?: string; source?: string },
+): Omit<Card, 'id' | 'createdAt' | 'updatedAt'> {
+  const a = lang.analyze?.(i.read);
+  const own = !context?.sentence;
+  return {
+    lang: lang.code, word: (own ? i.form : context.word) ?? i.text, lemma: i.text, wid: i.id,
+    ...(i.head !== i.text ? { head: i.head } : {}),
+    pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
+    meaning: i.gloss, pos: i.pos, related: i.related,
+    ...(i.etymology ? { etymology: i.etymology } : {}),
+    ...(own
+      ? { ...(i.sentence ? { sentence: i.sentence, translation: i.translation } : {}) }
+      : { sentence: context.sentence, ...(context.translation ? { translation: context.translation } : {}), ...(context.source ? { source: context.source } : {}) }),
+  };
+}
+
 export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
   const cards = loadCards();
-  const dup = cards.find((x) => x.lang === c.lang && x.lemma === c.lemma && (x.sentence ?? '') === (c.sentence ?? ''));
+  const dup = cards.find((x) => x.lang === c.lang && sameCard(x, c));
   if (dup) return dup;
   const now = Date.now();
   const card: Card = { ...c, id: newId(), createdAt: now, updatedAt: now };
@@ -138,7 +170,7 @@ function markSentence(c: Card): string {
 
 export function cardFields(c: Card) {
   return {
-    Word: esc(c.lemma),
+    Word: esc(cardHead(c)),
     Pronunciation: c.pron ? `[${esc(c.pron)}] <span class=rm>${esc(c.roman)}</span>` : '',
     // The Anki note type has no part-of-speech field: it goes in front of the meaning.
     Meaning: [c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning)].join(''),

@@ -6,7 +6,7 @@ export default function LangHome() {
   if (!lang) return <Navigate to="/" replace />;
   const blocks = [
     { to: 'letters', title: '字母', desc: lang.letterGroups.map((g) => `${g.title} ${g.letters.length}`).join('、'), on: lang.letterGroups.length > 0 },
-    { to: 'lookup', title: '發音查詢', desc: '輸入任何詞或句子，看實際發音與每一步音變。', on: !!lang.analyze },
+    { to: 'lookup', title: lang.WordDetail ? '單字查詢' : '發音查詢', desc: lang.WordDetail ? '輸入單字、變化形、句子或中文意思，看首・根・尾的拆解、詞族和發音。' : '輸入任何詞或句子，看實際發音與每一步音變。', on: !!lang.analyze },
     { to: 'rules', title: '音變規則', desc: `${lang.rules.length} 條規則，附例字與圖表。`, on: lang.rules.length > 0 },
     { to: 'vocab', title: '背單字', desc: lang.vocabIntro?.summary ?? (lang.code === 'ja' ? '用中文猜音讀：注音韻母→音讀、韻尾、聲母的對應規則，字族與假朋友。' : '用中文猜韓文：注音韻母→韓文母音、收音、子音的對應規則，字族與假朋友。'), on: lang.vocab.length > 0 },
     { to: 'grammar', title: '文法', desc: `${lang.grammar.length} 個文法點，例句可點播。`, on: lang.grammar.length > 0 },
