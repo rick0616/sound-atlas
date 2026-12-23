@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
-import { addCard, analyzeWithReading, joinPos, useCards, type Card } from '../core/cards';
+import { addCard, analyzeWithReading, cardKey, joinPos, useCards, type Card } from '../core/cards';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -143,8 +143,8 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
 export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; initialMeaning?: string }) {
   const cards = useCards(card.lang);
   const [meaning, setMeaning] = useState(initialMeaning);
-  useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma]);
-  const saved = cards.some((c) => c.lemma === card.lemma && (c.sentence ?? '') === (card.sentence ?? ''));
+  useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma, card.say, card.sense]);
+  const saved = cards.some((c) => cardKey(c) === cardKey(card));
 
   return (
     <div className="add-card">

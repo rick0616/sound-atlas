@@ -1,7 +1,7 @@
 /**
  * German module, for learners at B2 and up: built around how words are made
  * (prefix verbs, word families, suffixes and gender, declension) rather than
- * pronunciation first. Plan and task split: docs/german-plan.md. Word data:
+ * pronunciation first; pronounce.ts reads spelling as IPA. Plan and task split: docs/german-plan.md. Word data:
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
@@ -20,6 +20,12 @@ import { GRAMMAR_DECLENSION } from './grammar/declension';
 import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
+import { analyzeGerman } from './pronounce';
+import { RULES_DE } from './rules';
+import { WordBrief, WordDetail } from './Breakdown';
+import { FocusNews, FocusWork } from './vocab/FocusWords';
+import AffixTable from './vocab/AffixTable';
+import { FOCUS } from './focus';
 
 const enc = encodeURIComponent;
 
@@ -28,14 +34,37 @@ export const german: LanguageModule = {
   name: '德文',
   nativeName: 'Deutsch',
   ttsLang: 'de-DE',
-  status: 'preview',
-  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記。',
+  status: 'ready',
+  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記；查一個字就看到首・根・尾的拆解、詞族和發音（IPA、重音）。',
   letterGroups: [],
   examplesForLetter: () => [],
   words: [],
-  rules: [],
+  analyze: analyzeGerman,
+  WordDetail,
+  WordBrief,
+  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'Die Regierung kündigt neue Maßnahmen an.', 'Kirche', 'Universität'],
+  lookupPlaceholder: '輸入德文單字、變化形、句子，或中文意思：Voraussetzung、Maßnahmen、前提',
+  rules: RULES_DE,
   grammar: [...GRAMMAR_DECLENSION, ...GRAMMAR_GOVERNMENT],
   vocab: [
+    {
+      id: 'news',
+      title: '新聞單字：Tagesschau、Deutsche Welle 常見的 B2～C1 詞',
+      summary: `${FOCUS.filter((f) => f.area === 'news').length} 個新聞常用詞，依政治、司法、經濟、氣候等主題分組，每個字都拆成首・根・尾，附記憶路徑和例句。`,
+      Component: FocusNews,
+    },
+    {
+      id: 'work',
+      title: '職場單字：應徵、合約、開會、寫信',
+      summary: `${FOCUS.filter((f) => f.area === 'work').length} 個上班用得到的 B2～C1 詞，依應徵、合約、會議、信件、專案分組，一樣有拆解、記憶路徑和例句。`,
+      Component: FocusWork,
+    },
+    {
+      id: 'affixes',
+      title: '前綴後綴中文意思表',
+      summary: '所有前綴和後綴的中文意思一覽，點一個就列出用到它的單字，新聞和職場的詞排前面。',
+      Component: AffixTable,
+    },
     {
       id: 'inseparable',
       title: '不可分前綴：be-、er-、ver-、ent-、zer-…',
@@ -59,8 +88,8 @@ export const german: LanguageModule = {
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
-    lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
-    summary: '前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
+    lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。先從新聞和職場單字開始，每個字都拆開來記。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
+    summary: '新聞與職場的 B2～C1 單字（附拆解與記憶路徑）、前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
   tools: [
     {
@@ -120,7 +149,7 @@ export const german: LanguageModule = {
       Component: NvvTopic,
     },
   ],
-  // Word cards from the lists in allWords.ts.
+  // Word cards from the lists in allWords.ts, with their breakdown.
   cardFor: germanCard,
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },

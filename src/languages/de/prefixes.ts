@@ -27,7 +27,7 @@ export const VERB_PREFIXES: VerbPrefix[] = [
   both('voll', '多半可分（VOLLtanken）；vollENDen、vollZIEHen、vollBRINGen 不可分'),
   both('wider', '多半不可分（widerSPRECHen）；WIDERspiegeln 可分'),
   both('wieder', '多半可分（WIEDERsehen）；wiederHOLen「重複」不可分'),
-  ...sep('ab an auf aus bei da dar ein empor entgegen fern fest fort frei gegenüber heim her herab heran herauf heraus herbei herein herüber herum herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinzu kennen los mit nach nieder statt teil voran voraus vorbei vorüber vor wahr weg weiter zu zurecht zurück zusammen zuvor'),
+  ...sep('ab an auf aus bei bevor da dar ein empor entgegen fern fest fort frei gegenüber heim her herab heran herauf heraus herbei herein herüber herum herunter hervor hin hinab hinauf hinaus hinein hinüber hinunter hinzu kennen los mit nach nieder sicher statt teil voran voraus vorbei vorüber vor wahr weg weiter zu zurecht zurück zusammen zuvor'),
 ];
 
 const BY_PREFIX = new Map(VERB_PREFIXES.map((p) => [p.prefix, p]));

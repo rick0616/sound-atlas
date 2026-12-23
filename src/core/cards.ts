@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { dictionaryForm } from './explain';
 import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
-import type { Analysis, LanguageModule, WordEntry } from './types';
+import type { Analysis, CardExample, LanguageModule, WordEntry } from './types';
 
 export interface Card extends Stored {
   lang: string;
@@ -31,6 +31,8 @@ export interface Card extends Stored {
   sentence?: string;
   translation?: string;
   source?: string;
+  /** The site's own example, for a card without a sentence. Not part of what makes two cards the same. */
+  example?: CardExample;
   /** Review progress; absent on a card never studied. */
   srs?: Srs;
 }
@@ -48,6 +50,16 @@ export const cardKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense' | 'sent
 
 /** What a card shows and speaks for its word. */
 export const cardFront = (c: Pick<Card, 'lemma' | 'say'>) => c.say ?? c.lemma;
+
+/** The sentence a card shows, with the word as it stands there: the one it was collected with, else the site's example. */
+export function cardSentence(c: Card): { text: string; translation?: string; word: string } | undefined {
+  if (c.sentence) return { text: c.sentence, translation: c.translation, word: c.word };
+  return c.example ? { text: c.example.text, translation: c.example.translation, word: c.example.form ?? c.word } : undefined;
+}
+
+/** A card's word, as the drawer and `cardFor` take it. */
+export const cardWord = (c: Pick<Card, 'lemma' | 'say' | 'sense' | 'meaning' | 'sentence' | 'source'>): WordEntry =>
+  ({ text: c.lemma, gloss: c.meaning, say: c.say, sense: c.sense, context: c.sentence, source: c.source });
 
 export function addCard(c: CardDraft): Card {
   const cards = loadCards();
@@ -108,6 +120,8 @@ export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
     related: info?.related ?? [],
     ...(pos ? { pos } : {}),
     ...(info?.writing ? { writing: info.writing } : {}),
+    ...(info?.etymology ? { etymology: info.etymology } : {}),
+    ...(info?.example ? { example: info.example } : {}),
     ...(word.context ? { sentence: word.context } : {}),
     ...(word.source ? { source: word.source } : {}),
   };
@@ -196,9 +210,10 @@ const esc = (s = '') => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/
 
 /** Bold every occurrence of the clicked form inside the sentence. */
 function markSentence(c: Card): string {
-  if (!c.sentence) return '';
-  const s = esc(c.sentence);
-  return c.word ? s.split(esc(c.word)).join(`<b>${esc(c.word)}</b>`) : s;
+  const ex = cardSentence(c);
+  if (!ex) return '';
+  const s = esc(ex.text);
+  return ex.word ? s.split(esc(ex.word)).join(`<b>${esc(ex.word)}</b>`) : s;
 }
 
 export function cardFields(c: Card) {
@@ -211,7 +226,7 @@ export function cardFields(c: Card) {
     Etymology: [c.writing ? `<span class=hj>${esc(c.writing)}</span>` : '', esc(c.etymology ?? '')].filter(Boolean).join(' '),
     Related: esc(c.related.join('、')),
     Sentence: markSentence(c),
-    Translation: esc(c.translation ?? ''),
+    Translation: esc(cardSentence(c)?.translation ?? c.translation ?? ''),
     Source: esc(c.source ?? ''),
   };
 }

@@ -282,6 +282,19 @@ export interface CardInfo {
   related: string[];
   /** Meaning, for words added without one. */
   meaning: string;
+  /** Which word of the lists it is, for its lookup page (`lemma=`) and `WordBrief`. */
+  id?: string;
+  /** How the word is built with the meaning of each piece, on one line. */
+  etymology?: string;
+  /** The site's own example sentence. */
+  example?: CardExample;
+}
+
+/** An example sentence written for the site; `form` is the word as it stands there (Maßnahmen). */
+export interface CardExample {
+  text: string;
+  translation: string;
+  form?: string;
 }
 
 /** Dictionary result for a clicked / typed word (may be an inflected form). */
@@ -342,6 +355,18 @@ export interface PitchCandidate {
   pos?: string;
 }
 
+export interface WordDetailProps {
+  lang: LanguageModule;
+  /** As typed or clicked: may be inflected, or a Chinese meaning. */
+  query: string;
+  /** Picks one word when several fit (`CardInfo.id`). */
+  id?: string;
+  /** Called when the reader picks another word; absent in the drawer. */
+  onPick?: (id: string) => void;
+  /** The sentence the word was clicked in. */
+  context?: { sentence?: string; translation?: string; source?: string };
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -372,11 +397,14 @@ export interface LanguageModule {
   /** Topic pages (專題): history, North/South differences… */
   articles: Article[];
   externalLinks(text: string): ExternalLink[];
+  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. `id`: `CardInfo.id`. */
+  WordDetail?: ComponentType<WordDetailProps>;
+  WordBrief?: ComponentType<{ id: string }>;
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /**
    * Card details from the site's own word lists (German), undefined for a word they
-   * do not have or cannot tell apart. With it a language collects cards even
+   * do not have or cannot tell apart. `text` may be inflected, or a `CardInfo.id`. With it a language collects cards even
    * without `analyze` or `dictionary`.
    */
   cardFor?: (word: WordEntry) => CardInfo | undefined;

@@ -1,0 +1,211 @@
+/**
+ * How a German word is built, as coloured blocks (首 prefix, 根 root, 尾 suffix)
+ * with the meaning of each piece: `WordBrief` for the drawer and cards,
+ * `WordDetail` for the lookup page. Data and search: breakdown.ts.
+ */
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { WordDetailProps } from '../../core/types';
+import { draftCard } from '../../core/cards';
+import { AddCardForm, PosTags } from '../../components/DictionaryPanel';
+import { SpeakButton } from '../../components/Speak';
+import {
+  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, sameSpelling, themeTitle, unfinished,
+  type Entry, type Part,
+} from './breakdown';
+import { Article, DeWordChip } from './DeWordChip';
+import type { Clarity } from './focus/format';
+import { afterArticle, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
+import { stammformen } from './verbs';
+
+/** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
+const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
+
+export function Blocks({ parts, small }: { parts: Part[]; small?: boolean }) {
+  return (
+    <div className={`de-blocks ${small ? 'small' : ''}`}>
+      {parts.map((p, k) => (
+        <div key={k} className={`de-block k-${p.kind}`}>
+          <div className="de-block-kind">{kindLabel(p.kind)}</div>
+          <div className="de-block-text" lang="de">{p.text}</div>
+          {p.base ? <div className="de-block-base" lang="de">← {p.base}</div> : null}
+          <div className={`de-block-gloss ${isRemark(p.gloss) ? 'muted' : ''}`}>{p.gloss}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ClarityTag({ level }: { level: Clarity }) {
+  return <span className={`de-clarity c-${level}`} title={CLARITY[level].desc}>{CLARITY[level].label}</span>;
+}
+
+/** Plural of a noun, principal parts of a verb, what the word governs. */
+export function forms(w: DeWord): string {
+  const bits: string[] = [];
+  if (w.pos === 'N') {
+    const pl = pluralOf(w);
+    if (isAdjNoun(w)) return `ein ${w.text}｜複數 die ${pl}n、（無冠詞）${pl}（跟形容詞一樣變格）`;
+    if (pl !== undefined) bits.push(pl === null ? '無複數' : `複數 die ${pl}`);
+  }
+  if (w.pos === 'V') {
+    const s = stammformen(w.morph);
+    const aux = { haben: 'hat', sein: 'ist', 'haben/sein': 'hat/ist' }[w.aux ?? 'haben'];
+    bits.push(`${s.pres3} – ${s.praet} – ${aux} ${s.p2}`);
+  }
+  if (w.gov) bits.push(w.gov);
+  return bits.join('｜');
+}
+
+export function Memory({ e }: { e: Entry }) {
+  return e.focus ? (
+    <p className="de-memory"><span className="de-memory-label">記憶</span>{e.focus.hint}</p>
+  ) : null;
+}
+
+export function Example({ e }: { e: Entry }) {
+  return e.focus ? (
+    <div className="de-example">
+      <SpeakButton text={e.focus.ex.de} lang="de-DE" />
+      <div>
+        <div lang="de">{e.focus.ex.de}</div>
+        <div className="muted small">{e.focus.ex.zh}</div>
+      </div>
+    </div>
+  ) : null;
+}
+
+/** Blocks and memory path only: drawer, card list, back of a card. */
+export function WordBrief({ id }: { id: string }) {
+  const e = pick('', id);
+  if (!e || (!isBuilt(e.parts) && !e.focus)) return null;
+  return (
+    <div className="de-brief">
+      {isBuilt(e.parts) ? <Blocks parts={e.parts} small /> : null}
+      <Memory e={e} />
+    </div>
+  );
+}
+
+const FAMILY_SHOWN = 12;
+
+function Family({ root, words }: { root: Part; words: Entry[] }) {
+  const [all, setAll] = useState(false);
+  return (
+    <div className="example-set">
+      <h4>
+        詞族 <span lang="de" className="de-root">{root.base ?? root.text}</span>
+        <span className="muted small"> {root.gloss}</span>
+      </h4>
+      <div className="chips">
+        {(all ? words : words.slice(0, FAMILY_SHOWN)).map((x) => <DeWordChip key={x.key} w={x.w} showMorph />)}
+        {words.length > FAMILY_SHOWN && !all ? (
+          <button type="button" className="chip" onClick={() => setAll(true)}>＋ 其他 {words.length - FAMILY_SHOWN} 個</button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }) {
+  return (
+    <div className="de-hits">
+      {list.map((x) => (
+        <button key={x.key} type="button" className="de-hit" onClick={() => onPick?.(x.key)}>
+          <b lang="de"><Article w={x.w} />{x.w.pos === 'N' ? afterArticle(x.w) : label(x)}</b>
+          <span>{x.w.gloss}</span>
+          {isBuilt(x.parts) ? <small className="muted" lang="de">{x.parts.map((p) => p.text).join('·')}</small> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const CJK = /\p{Script=Han}/u;
+
+export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps) {
+  const pickButtons = (list: Entry[]) => list.map((x) => (
+    <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
+  ));
+
+  if (CJK.test(query) && !id) {
+    const hits = findByMeaning(query);
+    return (
+      <div className="dict-panel">
+        <h3>意思是「{query.trim()}」的德文</h3>
+        {hits.length ? <Hits list={hits} onPick={onPick} /> : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
+      </div>
+    );
+  }
+
+  const open = id ? [] : unfinished(query, context?.sentence);
+  if (open.length) {
+    return (
+      <div className="dict-panel">
+        <h3>「{query.trim()}」要看句子裡的前綴</h3>
+        <p className="muted small">這可能是可分動詞拆開後的形式，前綴在句尾。貼上整句就能判斷；站上有這些：</p>
+        <Hits list={open} onPick={onPick} />
+      </div>
+    );
+  }
+
+  const e = pick(query, id, context?.sentence);
+  if (!e) return <Unknown lang={lang} query={query} context={context} />;
+
+  const { w, focus } = e;
+  const others = [...new Set([...sameSpelling(e), ...find(query, context?.sentence)])].filter((x) => x !== e).slice(0, 6);
+  const { meaning, ...card } = draftCard(lang, toEntry(w));
+  return (
+    <div className="dict-panel de-detail">
+      <div className="dict-head">
+        <div>
+          <div className="lemma">
+            <span lang="de"><Article w={w} />{w.pos === 'N' ? afterArticle(w) : label(e)}</span>
+            <SpeakButton text={headword(w)} lang={lang.ttsLang} />
+          </div>
+          <PosTags pos={POS_LABEL[w.pos]} />
+          <div className="gloss">{w.gloss}{w.en ? <span className="muted small"> {w.en}</span> : null}</div>
+          {forms(w) ? <div className="muted small" lang="de">{forms(w)}</div> : null}
+        </div>
+        <div className="de-tags">
+          {focus ? <ClarityTag level={focus.clarity} /> : null}
+          {focus ? (
+            <Link className="small-link" to={`/${lang.code}/vocab/${focus.area}?theme=${focus.theme}`}>
+              {focus.area === 'news' ? '新聞' : '職場'}・{themeTitle(focus.theme)}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      {others.length && onPick ? <p className="muted small">也可能是：<span className="de-others">{pickButtons(others)}</span></p> : null}
+      {isBuilt(e.parts) ? <Blocks parts={e.parts} /> : <p className="muted small">這個字本身就是詞根，不能再拆；看下面的詞族，記一個會一串。</p>}
+      <Memory e={e} />
+      <Example e={e} />
+      <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      {families(e.parts, e).map((g) => <Family key={g.root.text + wordId(w)} {...g} />)}
+    </div>
+  );
+}
+
+function Unknown({ lang, query, context }: Pick<WordDetailProps, 'lang' | 'query' | 'context'>) {
+  const word = query.trim();
+  const parts = guess(word);
+  const { meaning, ...card } = draftCard(lang, { text: word, gloss: '' });
+  return (
+    <div className="dict-panel">
+      {parts ? (
+        <>
+          <div className="dict-head">
+            <h3 lang="de">{word}</h3>
+            <span className="de-clarity c-guess">推測</span>
+          </div>
+          <Blocks parts={parts} />
+          <p className="muted small">站上還沒有這個字。這是用認得的字拼出來的拆法，意思請用下面的字典確認。</p>
+          {families(parts).slice(0, 2).map((g) => <Family key={g.root.text} {...g} />)}
+        </>
+      ) : (
+        <p className="muted">站上還沒有「{word}」的拆解。意思可以用下面的字典查，一樣能加進單字卡。</p>
+      )}
+      <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} />
+    </div>
+  );
+}

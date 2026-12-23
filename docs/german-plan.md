@@ -1,6 +1,6 @@
 # 德文區規劃
 
-德文模組（`src/languages/de/`）目前是「預覽」狀態：第一批內容（AG-DE-1～5）已上線，接下來的順序見 [roadmap.md](roadmap.md)。日文區是從發音做起的；德文區的使用者已經到 B2.2，發音和基本文法不是瓶頸，所以**從單字的結構做起**：前綴動詞、詞族、構詞與詞性、變格。發音引擎排在後面，因為「發音查詢」與歌詞頁需要它，網站本身也以發音為主。
+德文模組（`src/languages/de/`）已開放（`ready`），接下來的順序見 [roadmap.md](roadmap.md)。日文區是從發音做起的；德文區的使用者已經到 B2.2，發音和基本文法不是瓶頸，所以**從單字的結構做起**：前綴動詞、詞族、構詞與詞性、變格。發音引擎排在後面，因為「發音查詢」與歌詞頁需要它，網站本身也以發音為主。
 
 ## 要解決的問題
 
@@ -227,11 +227,13 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 第 6 階段：字典、單字卡、發音、閱讀
 
-- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度需要一份詞頻表（Leipzig Corpora Collection、OpenSubtitles 的 FrequencyWords 是候選），**授權要先確認**才能用，寫進 README〈資料來源〉。不收 Goethe／telc 的官方字表（有版權）。拆成兩段做：名詞（D2a）用 PyPI 的 `german-nouns`（CC BY-SA 4.0）加 FrequencyWords 詞頻（內容 CC BY-SA 4.0），現在就能開始；動詞與形容詞（D2b）才需要 Wiktextract。開發環境還連不到 kaikki.org，替代來源見 [roadmap.md](roadmap.md)〈德文資料來源〉。
+- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度需要一份詞頻表（Leipzig Corpora Collection、OpenSubtitles 的 FrequencyWords 是候選），**授權要先確認**才能用，寫進 README〈資料來源〉。不收 Goethe／telc 的官方字表（有版權）。拆成兩段做：名詞（D2a）用 PyPI 的 `german-nouns`（CC BY-SA 4.0）加 FrequencyWords 詞頻（內容 CC BY-SA 4.0），現在就能開始；動詞與形容詞（D2b）才需要 Wiktextract。開發環境已能連到 kaikki.org（2026-12-23 確認），其他來源見 [roadmap.md](roadmap.md)〈德文資料來源〉。實測常用一萬個原形裡，約 4,000 個在 Wiktionary 有現成的構詞拆解，可以接到 `focus/pieces.ts` 的零件意思表。
 - **單字卡（D5a ✅）**：背面列出同族的詞，順序是同形詞、同一組易混淆詞、同前綴的名詞或動詞、其餘詞族；每一組字都能「整組加入單字卡」。辨析填空排進複習是 D5b。
   - 是不是同一張卡看 `core/cards.ts` 的 `wordKey`：字典形＋`say`（冠詞、sich、介系詞）＋`sense`（可分／不可分、形容詞）。`de/cards.test.ts` 保證 `allWords()` 裡兩個不同的詞不會變成同一張；新增的詞撞在一起時測試會失敗，要在 `lexicon.ts` 的 `senseOf()` 加上標籤。
   - 新專題的單字用 `DeWordChip`／`DeInlineWord` 顯示就能收卡，每組後面放 `DeAddSet`；和介系詞一起背的加 `colloc`。
-  - 接上 D4 或 D2 時：卡片的音標已經用 `cardFor` 的 `spelled`（über|setzen）查，抽屜和查詢頁也要照做，否則兩個 übersetzen 的重音會一樣；查詢頁與字典面板的「加入單字卡」要套用 `cardFor`，否則 Erfahrung 和 die Erfahrung 會變成兩張。
+  - 卡片、抽屜和查詢頁的音標都用 `cardFor` 的 `spelled`（über|setzen）查。`cardFor` 也接受變化形，並附上 `id`（查詢頁的 `lemma=`、`WordBrief`）、拆解與例句；同樣可能的字不只一個時不猜。
+  - 站上的例句存在卡片的 `example`，不放進 `sentence`：`sentence` 是判斷同一張卡的一部分，改例句會讓同一個字變成兩張。
+  - 接上 D2 時：字典面板的「加入單字卡」要套用 `cardFor`，否則 Erfahrung 和 die Erfahrung 會變成兩張。
 - **發音引擎（D4）**：拼寫 → IPA，每條規則一個 pass，比照韓文、日文：詞尾清化（Tag [taːk]）、ich／ach 音、-ig [ɪç]、母音長短（重複子音前短、h 與 ie 表長）、r 的母音化（-er [ɐ]）、詞素開頭的 sp／st [ʃp ʃt]、母音開頭詞素前的喉塞音（be|obachten）、重音（詞根第一音節；不可分前綴不重讀、可分前綴重讀；-ieren、-tät、-ion 重讀）。詞素邊界取自第 1 階段的 `morph` 與字典；字典有 IPA 時以字典為準，引擎負責顯示推導步驟。開啟「發音查詢」，1d 的重音對照也能直接播放。
 - **閱讀與歌詞（D6）**：用字典的變化形表還原原形（verstand → verstehen），並把句子裡拆開的可分動詞重組（Ich rufe dich morgen an → anrufen）；`grammarIn` 標出 Perfekt、Passiv、Konjunktiv II、zu-Infinitiv、關係子句。
 
@@ -263,9 +265,10 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-11 ✅ | Antigravity | 專題：Nomen-Verb-Verbindungen（4b） | 4 | D0 |
 | AG-DE-12 ✅ | Antigravity | 文法：格的支配（3e） | 3 | AG-DE-7 |
 | D3 | Claude | 審查並合併 AG-DE PR；更新紀錄、說明頁、README | — | 各 AG |
-| D4 | Claude | 發音引擎 `de/pronounce.ts`＋規則頁，開啟「發音查詢」 | 6 | D0 |
+| D4 ✅ | Claude | 發音引擎 `de/pronounce.ts`＋規則頁 `de/rules.ts`，開啟「發音查詢」；模組改為 `ready` | 6 | D0 |
 | D5a ✅ | Claude | 單字卡：`de/cards.ts`（同族詞、構詞、詞性）、每一組字「整組加入」、同形詞分開成卡（見下） | 6 | D0 |
 | D5b | Claude | 辨析填空排進複習（roadmap R8） | 6 | D5a |
+| D7 ✅ | Claude | 拆字查詢 `de/breakdown.ts`＋`Breakdown.tsx`（首・根・尾、詞族、變化形與中文反查、推測複合詞）；新聞與職場單字 `de/focus/`（540 個，一行一字，格式見 `focus/format.ts`）；前綴後綴意思表；接上 D5a 的單字卡（`CardInfo.id`／`etymology`／`example`） | 6 | D4 |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：
@@ -281,7 +284,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 3. AG-DE-7 → AG-DE-12（變格與格的支配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
 4. ✅ 第一批 AG（AG-DE-1～5）合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
 5. D2 字典：回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
-6. D4、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`。
+6. D4 ✅、D5b、D6：發音、辨析填空進複習、閱讀。D4 完成後改為 `ready`（已改）。
 
 ## 待決定
 

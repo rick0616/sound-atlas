@@ -168,7 +168,8 @@ export function speak(text: string, lang: string): void {
   if (!ttsAvailable()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
+  // über|setzen, über+setzen: morpheme marks typed into a lookup are not read out.
+  const u = new SpeechSynthesisUtterance(text.replace(/(?<=\p{L})[+|](?=\p{L})/gu, ''));
   u.lang = lang;
   u.rate = getRate();
   u.pitch = 1;

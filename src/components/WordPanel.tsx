@@ -19,7 +19,8 @@ const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() =>
 
 export const useWordPanel = () => useContext(Ctx);
 
-function QuickAdd({ lang, word }: Open) {
+/** ＋ 單字卡 for one word, or a note that it has a card. */
+export function QuickAdd({ lang, word }: Open) {
   const cards = useCards(lang.code);
   if (!collectsCards(lang)) return null;
   const draft = draftCard(lang, word);
@@ -58,12 +59,20 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
 function Drawer({ open, close }: { open: Open; close: () => void }) {
   // Re-render when the tokenizer arrives: 漢字 can then be read and explained.
   useExplainData(open.lang, false);
+  // The word behind the clicked form, from the language's own lists (German: kündigt … an → ankündigen).
+  const info = open.lang.cardFor?.(open.word);
+  const { WordBrief } = open.lang;
   return (
         <aside className="drawer" role="dialog" aria-label={`「${open.word.text}」的發音`}>
           <button className="drawer-close" onClick={() => close()} aria-label="關閉">×</button>
-          {open.word.gloss ? <div className="drawer-gloss">{open.word.gloss}</div> : null}
+          {open.word.gloss || info?.meaning ? <div className="drawer-gloss">{open.word.gloss || info?.meaning}</div> : null}
           {open.lang.analyze ? (
-            <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, open.word.text, open.word.pron)!} compact />
+            <AnalysisView
+              lang={open.lang}
+              analysis={analyzeWithReading(open.lang, info ? info.spelled ?? info.lemma : open.word.text, open.word.pron)!}
+              head={info ? info.say ?? info.lemma : undefined}
+              compact
+            />
           ) : (
             <div className="drawer-word">
               <Headword text={open.word.say ?? open.word.text} lang={open.lang.code} />
@@ -72,6 +81,7 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
           )}
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
+          {info?.id && WordBrief ? <WordBrief id={info.id} /> : null}
           <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">
@@ -87,12 +97,13 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
               <Link
                 to={`/${open.lang.code}/lookup?${new URLSearchParams({
                   q: open.word.text,
+                  ...(info?.id ? { lemma: info.id } : {}),
                   ...(open.word.context ? { ctx: open.word.context } : {}),
                   ...(open.word.source ? { src: open.word.source } : {}),
                 })}`}
                 onClick={() => close()}
               >
-                詞源・聯想 →
+                {WordBrief ? '拆解・詞族 →' : '詞源・聯想 →'}
               </Link>
             ) : null}
             <QuickAdd {...open} />

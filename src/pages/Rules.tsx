@@ -13,7 +13,7 @@ export default function Rules() {
   return (
     <div className="split">
       <nav className="side-list">
-        {([1, 2, 3] as const).map((lv) => (
+        {([1, 2, 3] as const).filter((lv) => lang.rules.some((r) => r.level === lv)).map((lv) => (
           <div key={lv}>
             <h4>{LEVEL[lv]}</h4>
             {lang.rules.filter((r) => r.level === lv).map((r) => (

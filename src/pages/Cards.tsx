@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
-import { CardLink, NoCards, SenseTag } from '../components/CardWord';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { queue, statusLabel } from '../core/srs';
@@ -9,6 +9,11 @@ import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
 const DECK_KEY = 'sound-atlas:deck';
+
+function CardSentence({ card }: { card: Card }) {
+  const s = cardSentence(card);
+  return s ? <div className="small">「{s.text}」{s.translation ? <span className="muted"> {s.translation}</span> : null}</div> : null;
+}
 
 export default function Cards() {
   const lang = useLang();
@@ -57,7 +62,7 @@ export default function Cards() {
   return (
     <section>
       <h1>單字卡 <small className="muted">{cards.length} 張</small></h1>
-      <p className="lead">{lang.analyze ? '在發音查詢頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），' : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
+      <p className="lead">{lang.analyze ? `在${lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），` : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
 
       {cards.length ? (
         <div className="study-panel">
@@ -109,9 +114,9 @@ export default function Cards() {
                   <span className={`card-status ${c.srs && c.srs.due <= now ? 'due' : ''}`} title={c.srs ? `已複習 ${c.srs.reps} 次${c.srs.lapses ? `，忘記 ${c.srs.lapses} 次` : ''}` : '還沒學過'}>{statusLabel(c.srs, now)}</span>
                 </div>
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
-                {c.etymology ? <div className="muted small">詞源：{c.etymology}</div> : null}
+                <CardOrigin lang={lang} card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
-                {c.sentence ? <div className="small">「{c.sentence}」{c.translation ? <span className="muted"> {c.translation}</span> : null}</div> : null}
+                <CardSentence card={c} />
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
               </div>
             </div>

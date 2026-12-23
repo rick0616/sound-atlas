@@ -7,7 +7,7 @@
 import { useWordPanel } from '../../components/WordPanel';
 import { useLang } from '../../pages/useLang';
 import { AddSet } from '../../components/AddSet';
-import { ARTICLE, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
+import { afterArticle, ARTICLE, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
 
 /** The article, coloured by gender. */
 export function Article({ w }: { w: DeWord }) {
@@ -25,7 +25,7 @@ export function DeWordChip({ w, showMorph = false, showGloss = true, colloc }: {
       <b lang="de">
         <Article w={w} />
         {w.refl ? <span className="muted">sich </span> : null}
-        {w.text}
+        {afterArticle(w)}
       </b>
       {showMorph ? <span className="chip-pron" lang="de">{morphLabel(w.morph)}</span> : null}
       {showGloss ? <small>{glossLine(w)}</small> : null}
@@ -41,7 +41,7 @@ export function DeInlineWord({ w, colloc }: { w: DeWord; colloc?: boolean }) {
     <button type="button" className="iw" lang="de" onClick={() => lang && open(lang, toEntry(w, colloc))} title={w.gloss}>
       <Article w={w} />
       {w.refl ? 'sich ' : ''}
-      {w.text}
+      {afterArticle(w)}
     </button>
   );
 }

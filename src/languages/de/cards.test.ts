@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addCard, addCards, cardFields, collectsCards, draftCard, loadCards, wordKey, type CardDraft } from '../../core/cards';
+import { addCard, addCards, cardFields, cardKey, cardSentence, collectsCards, draftCard, loadCards, wordKey, type CardDraft } from '../../core/cards';
 import { getLanguage } from '../../core/registry';
 import { queue } from '../../core/srs';
 import type { WordEntry } from '../../core/types';
 import { allWords } from './allWords';
 import { entryKey, germanCard, nvvEntry } from './cards';
-import { governedPrep, headword, toEntry, type DeWord } from './lexicon';
+import { governedPrep, headword, toEntry, wordId, type DeWord } from './lexicon';
 import { CONFUSABLES } from './topics/confusables';
 import { NVV } from './topics/nvv';
 import { VERB_PREPS } from './topics/verbPrep';
@@ -106,6 +106,47 @@ describe('what a German card holds', () => {
     expect(germanCard({ text: 'Erfahrung', gloss: '' })).toMatchObject({ say: 'die Erfahrung' });
     expect(germanCard({ text: 'übersetzen', gloss: '' })).toBeUndefined();
     expect(germanCard({ text: 'Donaudampfschiff', gloss: '' })).toBeUndefined();
+  });
+
+  it('an inflected form is traced to its word, unless two fit equally well', () => {
+    const lemma = (text: string, context?: string) => germanCard({ text, gloss: '', context })?.lemma;
+    expect(lemma('Maßnahmen')).toBe('Maßnahme');
+    expect(lemma('die Maßnahmen')).toBe('Maßnahme');
+    expect(lemma('kündigt', 'Er kündigt Reformen an.')).toBe('ankündigen');
+    expect(lemma('setzt', 'Sie setzt die Arbeit fort.')).toBe('fortsetzen');
+    // Without its prefix in sight a separable verb is only a guess.
+    expect(lemma('kündigt')).toBe('kündigen');
+    expect(lemma('ruft')).toBeUndefined();
+    expect(lemma('anhaltende')).toBe('anhaltend');
+    expect(lemma('übersetzt')).toBeUndefined();
+    // The article says another word: die Leiter (ladder) is not der Leiter.
+    expect(germanCard({ text: 'die Umzug', gloss: '' })).toMatchObject({ lemma: 'Umzug', say: 'die Umzug', meaning: '' });
+  });
+
+  it('every listed word is found again by its id', () => {
+    for (const w of allWords()) {
+      const info = germanCard(toEntry(w))!;
+      expect(info.id, w.text).toBe(wordId(w));
+      const again = germanCard({ text: info.id!, gloss: '' })!;
+      expect([again.id, again.say, again.sense], w.text).toEqual([info.id, info.say, info.sense]);
+    }
+  });
+
+  it('news and work words bring their breakdown and example', () => {
+    const c = draftCard(de, { text: 'Maßnahmen', gloss: '' });
+    expect(c).toMatchObject({ lemma: 'Maßnahme', say: 'die Maßnahme', pos: '名詞', pron: 'ˈmaːsˌnaːmə' });
+    expect(c.etymology).toContain('nahme（nehmen 拿、取）');
+    expect(c.example?.text).toContain(c.example!.form!);
+    expect(cardFields({ ...c, id: 'x', createdAt: 0 }).Sentence).toContain(`<b>${c.example!.form}</b>`);
+  });
+
+  it('the sentence a word was found in is shown instead of the example, and only it tells cards apart', () => {
+    const plain = draftCard(de, toEntry(find('an|kündigen')));
+    const found = draftCard(de, { text: 'kündigt', gloss: '', context: 'Er kündigt Reformen an.', source: 'DW' });
+    expect(cardSentence({ ...found, id: 'x', createdAt: 0 })).toEqual({ text: 'Er kündigt Reformen an.', word: 'kündigt', translation: undefined });
+    expect(wordKey(found)).toBe(wordKey(plain));
+    expect(cardKey(found)).not.toBe(cardKey(plain));
+    expect(cardKey({ ...plain, example: undefined } as CardDraft)).toBe(cardKey(plain));
   });
 
   it('a note term that carries its article finds the same card', () => {

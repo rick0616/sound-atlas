@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { cardFront, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
-import { CardLink, NoCards, SenseTag } from '../components/CardWord';
+import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
@@ -14,12 +14,13 @@ const GRADES: Grade[] = [1, 2, 3, 4];
 
 /** The clicked form bolded inside its sentence. */
 function Sentence({ card }: { card: Card }) {
-  if (!card.sentence) return null;
-  const parts = card.word ? card.sentence.split(card.word) : [card.sentence];
+  const s = cardSentence(card);
+  if (!s) return null;
+  const parts = s.word ? s.text.split(s.word) : [s.text];
   return (
     <p className="review-sentence">
       {parts.map((p, i) => (
-        <span key={i}>{i ? <b>{card.word}</b> : null}{p}</span>
+        <span key={i}>{i ? <b>{s.word}</b> : null}{p}</span>
       ))}
     </p>
   );
@@ -153,9 +154,9 @@ export default function Review() {
                 {card.writing ? <span className="hj" lang={lang.code}>{card.writing}</span> : null}
               </div>
               <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
-              {card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null}
+              <CardOrigin lang={lang} card={card} />
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
-              {card.translation ? <div className="small">{card.translation}</div> : null}
+              {cardSentence(card)?.translation ? <div className="small">{cardSentence(card)?.translation}</div> : null}
               {card.source ? <div className="muted small">🎬 {card.source}</div> : null}
               <CardLink className="small" lang={lang} card={card}>查詢這個字 →</CardLink>
             </div>
