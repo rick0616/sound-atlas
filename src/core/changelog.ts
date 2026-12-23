@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 28,
-    date: '2026-12-24 04:30',
+    date: '2026-12-24 04:15',
     title: '德文：拆字查詢、新聞與職場單字、單字卡',
     items: [
       { text: '德文「單字查詢」：輸入一個字就拆成首・根・尾，每塊附中文意思，再列出同詞根的詞族，例如 Unabhängigkeit → un・ab・häng・ig・keit。變化形（Maßnahmen、angekündigt）、中文意思（前提）和整句都能查；站上沒有的複合詞會標「推測」。', to: '/de/lookup?q=Unabhängigkeit' },
@@ -40,7 +40,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 27,
-    date: '2026-12-23 13:00',
+    date: '2026-12-24 04:15',
     title: '德文：發音查詢與音變規則',
     items: [
       { text: '德文開放「發音查詢」：輸入詞或句子，看 IPA 和每一步推導（長短母音、字尾清化、ich／ach 音、r 的母音化、重音）；兩用前綴可用 | 標可分、+ 標不可分，例如 über|setzen、über+setzen。', to: '/de/lookup' },
