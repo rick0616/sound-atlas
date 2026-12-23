@@ -120,7 +120,7 @@ export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
     related: info?.related ?? [],
     ...(pos ? { pos } : {}),
     ...(info?.writing ? { writing: info.writing } : {}),
-    ...(info?.etymology ? { etymology: info.etymology } : {}),
+    ...(info?.etymology ?? word.etymology ? { etymology: info?.etymology ?? word.etymology } : {}),
     ...(info?.example ? { example: info.example } : {}),
     ...(word.context ? { sentence: word.context } : {}),
     ...(word.source ? { source: word.source } : {}),

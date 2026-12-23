@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { draftCard } from '../../core/cards';
+import { german } from '.';
 import { allWords } from './allWords';
+import { pick, readPartsLine } from './breakdown';
 import { entriesOf, lemmasFor, loadDeDict, parseDeDict, setDeDictLoader, type DeDict } from './dict';
-import { baseVerb, borrowed, cleanQuery, germanDictionary, germanPartsOfSpeech, nounLine, originOf, verbLine } from './dictionary';
+import { baseVerb, borrowed, cleanQuery, dictFirst, germanDictionary, germanPartsOfSpeech, nounLine, originOf, verbLine } from './dictionary';
 import { guessGender, hasSuffix, nounGenders, ruleGroups, splitCompound, starsFor, suffixStats } from './gender';
 import { isSeparable, pluralOf, toEntry } from './lexicon';
 import { DECL_NOUNS } from './tools/declNouns';
@@ -36,6 +39,7 @@ describe('de-dict.tsv / de-forms.tsv', () => {
   it('finds the dictionary form of an inflected word', () => {
     expect(lemmasFor(d, 'Bücher')[0]).toBe('Buch');
     expect(lemmasFor(d, 'ging')[0]).toBe('gehen');
+    expect(lemmasFor(d, 'Tierärztinnen')).toEqual(['Tierärztin']);
     expect(lemmasFor(d, 'verstand')).toEqual(expect.arrayContaining(['verstehen', 'Verstand']));
     expect(lemmasFor(d, 'Heute')).toContain('heute');
     expect(lemmasFor(d, 'Weg')).toEqual(expect.arrayContaining(['Weg', 'weg']));
@@ -97,6 +101,7 @@ describe('dictionary panel', () => {
   it('labels the origin from the etymology', () => {
     expect(originOf('Borrowed from English computer.').originLabel).toBe('外來語 ← 英語');
     expect(originOf('From Latin collēga.').originLabel).toBe('外來語 ← 拉丁語');
+    expect(originOf('From Middle High German legende (“story of a saint”), from Late Latin legenda.').originLabel).toBe('早年借進德語的字 ← 晚期拉丁語');
     expect(originOf('From Middle High German tac.').originLabel).toBe('德語固有詞');
     expect(originOf('From Geburt + -s- + Tag.').originLabel).toBe('德語構詞（複合或派生）');
   });
@@ -222,5 +227,33 @@ describe('gender tool', () => {
     expect(guessGender(d, 'Lehrer').suffix).toMatchObject({ applies: true });
     // A word the dictionary lacks still gets the rule.
     expect(guessGender(d, 'Quarkung').suffix).toMatchObject({ applies: true, group: { gender: 'f' } });
+  });
+});
+
+describe('words the lists only have as a form of another', () => {
+  const first = (word: string, sentence?: string) => dictFirst(d, word, pick(word, undefined, sentence), sentence);
+  it('are looked up as themselves when the dictionary has them', () => {
+    for (const w of ['Macht', 'Leben', 'enden', 'gewinnen', 'gelangen', 'bekannt', 'falls', 'Legende']) expect(first(w), w).toBe(true);
+    for (const w of ['gefunden', 'brachte', 'suchten', 'zeit', 'Maßnahmen', 'ankündigen']) expect(first(w), w).toBe(false);
+  });
+  it('are read from their sentence when there is one', () => {
+    expect(first('Macht', 'Die Macht liegt beim Volk.')).toBe(true);
+    expect(first('Macht', 'Macht euch keine Sorgen.')).toBe(false);
+    expect(first('sagt', 'Sie sagt die Reise ab.')).toBe(false);
+  });
+});
+
+describe('breakdown on cards', () => {
+  it('comes with the dictionary entry and with the words it lists', async () => {
+    const x = await germanDictionary('Tierärztinnen');
+    expect(x).toMatchObject({ lemma: 'Tierärztin', say: 'die Tierärztin' });
+    expect(readPartsLine(x.built!)!.map((p) => p.text)).toEqual(['tier', 'ärzt', 'in']);
+    expect((await germanDictionary('Legende')).built).toBeUndefined();
+    const listed = x.related.flatMap((g) => g.words).find((w) => w.etymology);
+    if (listed) expect(readPartsLine(listed.etymology!)).not.toBeNull();
+  });
+  it('is kept in the card made from a clicked word', () => {
+    const line = 'tier（動物） ＋ ärzt（Arzt 醫生） ＋ -in（女性）';
+    expect(draftCard(german, { text: 'Tierärztin', say: 'die Tierärztin', gloss: 'vet', etymology: line }).etymology).toBe(line);
   });
 });

@@ -1,0 +1,112 @@
+/**
+ * Breakdown of the words the site's own lists do not have, from the pieces the
+ * dictionary's etymologies name (dict.ts `pieces`). Those go one level deep
+ * (Zuständigkeit = zuständig + -keit); here each piece is cut on until nothing
+ * is left to cut, with the site's own cut wherever it has the word.
+ */
+import { PREFIX_BY_FORM, SUFFIX_BY_FORM, entries, type Entry, type Part } from './breakdown';
+import { entriesOf, lemmasFor, type DeDict, type DeEntry } from './dict';
+import { MORE_PREFIXES, MORE_SUFFIXES, WORD_GLOSS } from './dictGlosses';
+import { ROOTS } from './focus/pieces';
+
+const VERB_ENDING = new Set(['en', 'n', 'ern', 'eln', 'igen', 'ieren', 'isieren', 'ifizieren']);
+
+let siteByText: Map<string, Entry> | null = null;
+function onSite(lemma: string): Entry | undefined {
+  if (!siteByText) {
+    siteByText = new Map();
+    for (const e of entries()) if (!siteByText.has(e.w.text)) siteByText.set(e.w.text, e);
+  }
+  return siteByText.get(lemma);
+}
+
+/** The etymology that goes with the sense shown first: a later entry counts only while the ones before it say nothing. */
+export function builtEntry(d: DeDict, lemma: string): DeEntry | undefined {
+  const e = entriesOf(d, lemma).find((x) => x.pieces.length || x.etymology);
+  return e?.pieces.length ? e : undefined;
+}
+
+/** First meaning only, without remarks: 「醫院（das Haus）；診所」 → 「醫院」. */
+const shortZh = (s: string) => s.replace(/（[^）]*）/g, '').split(/[；｜]/)[0].trim();
+function shortEn(s = ''): string {
+  const t = s.replace(/^(\([^)]*\)\s*)+/, '').replace(/\s*\([^)]*\)/g, '').split(/[;:]/)[0].trim();
+  return t.length <= 32 ? t : t.split(',')[0].slice(0, 40).trim();
+}
+
+/** What a word means as a piece, in Chinese. */
+function glossOf(lemma: string): string | undefined {
+  const root = ROOTS.get(lemma.toLowerCase());
+  const site = onSite(lemma);
+  return WORD_GLOSS.get(lemma) ?? (root?.base === lemma ? root.gloss : undefined) ?? (site ? shortZh(site.w.gloss) : undefined);
+}
+
+/** A piece that still knows the word it stands for as the dictionary writes it, for when its spelling changes further out. */
+type Cut = Part & { word?: string };
+
+const fold = (s: string) => s.replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u');
+
+/** The same pieces in the spelling the word has inside a longer one: zu·stand as zuständ, aus·bild·en as ausbild. */
+function respell(parts: Cut[], lemma: string, spelled: string): Cut[] | null {
+  const low = lemma.toLowerCase();
+  if (parts.map((p) => p.text).join('') !== low) return null;
+  if (spelled === low) return parts;
+  if (!fold(low).startsWith(fold(spelled))) return null;
+  const out: Cut[] = [];
+  let at = 0;
+  for (const p of parts) {
+    const text = spelled.slice(at, at + p.text.length);
+    at += p.text.length;
+    if (!text) break;
+    out.push(text === p.text ? p : { ...p, text, ...(p.kind === 'root' ? { base: p.base ?? p.word ?? ROOTS.get(p.text)?.base ?? p.text } : {}) });
+  }
+  return out;
+}
+
+function expand(d: DeDict, lemma: string, spelled: string, depth: number): Cut[] {
+  const site = onSite(lemma);
+  // What the site takes for one root stays whole: Kanzler, Behörde.
+  const whole = depth > 5 || ROOTS.get(lemma.toLowerCase())?.base === lemma;
+  const inner = site ? (site.parts.length > 1 ? site.parts : null) : whole ? null : cutUp(d, lemma, depth + 1);
+  const parts = inner && respell(inner, lemma, spelled);
+  if (parts) return parts;
+  const own = glossOf(lemma);
+  // Zug inside a word points back to ziehen, as in the site's own words.
+  const root = own ? undefined : ROOTS.get(spelled) ?? ROOTS.get(lemma.toLowerCase());
+  const base = root?.base ?? lemma;
+  // Indizien: the dictionary has it as a form of Indiz.
+  const from = entriesOf(d, lemma).length ? lemma : lemmasFor(d, lemma)[0] ?? lemma;
+  const gloss = own ?? root?.gloss ?? glossOf(from) ?? (shortEn(entriesOf(d, from)[0]?.senses[0]) || '（不單獨使用）');
+  return [{ text: spelled, kind: 'root', gloss, word: base, ...(base.toLowerCase() !== spelled ? { base } : {}) }];
+}
+
+function cutUp(d: DeDict, lemma: string, depth: number): Cut[] | null {
+  const e = builtEntry(d, lemma);
+  if (!e) return null;
+  const n = e.pieces.length;
+  return e.pieces.flatMap((token, k): Cut[] => {
+    const text = token.replace(/^-|-$/g, '');
+    if (/^-.+-$/.test(token)) return [{ text, kind: 'link', gloss: '連接音' }];
+    if (token.startsWith('-')) {
+      const verb = e.pos === '動詞' && k === n - 1 && VERB_ENDING.has(text);
+      return [{ text, kind: 'suf', gloss: verb ? '動詞字尾' : SUFFIX_BY_FORM.get(text)?.gloss ?? MORE_SUFFIXES.get(text) ?? '' }];
+    }
+    const [spelled, word = spelled] = token.replace(/-$/, '').split('=');
+    const low = spelled.toLowerCase();
+    // weg + schauen, un- + klar; but Weg + Rand.
+    const prefix = PREFIX_BY_FORM.get(low)?.gloss ?? MORE_PREFIXES.get(low);
+    // One horn, one voice; but einlegen, herein and Einstich go in.
+    if (token === 'ein' && e.pos !== '動詞' && k < n - 1 && !/^[a-zäöü]/.test(ROOTS.get(e.pieces[k + 1].split('=')[0].toLowerCase())?.base ?? '')) return expand(d, 'ein', 'ein', depth);
+    if (k < n - 1 && prefix && word === word.toLowerCase() && (token.endsWith('-') || !e.pieces[k + 1].startsWith('-'))) return [{ text: low, kind: 'pre', gloss: prefix }];
+    // geschmack + voll, written without a hyphen.
+    const suffix = k === n - 1 && k > 0 && e.pos === '形容詞' && low.length > 2 && word === low ? SUFFIX_BY_FORM.get(low) : undefined;
+    if (suffix) return [{ text: low, kind: 'suf', gloss: suffix.gloss }];
+    return expand(d, word, low, depth);
+  });
+}
+
+/** The word cut into its smallest pieces, null when its etymology names none. */
+export function dictParts(d: DeDict, lemma: string): Part[] | null {
+  const parts = cutUp(d, lemma, 0);
+  if (!parts || parts.length < 2 || !parts.some((p) => p.kind === 'root')) return null;
+  return parts.map(({ word: _, ...p }) => p);
+}

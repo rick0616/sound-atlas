@@ -51,7 +51,7 @@ export default function GenderTool() {
 
   let body: ReactNode;
   if (error) body = <p className="muted">德文字典載入失敗，請重新整理頁面再試。</p>;
-  else if (!dict) body = <p className="muted">正在載入字典（約 1.5 MB）…</p>;
+  else if (!dict) body = <p className="muted">正在載入字典（約 1.6 MB）…</p>;
   else if (!raw) body = <p className="muted">輸入一個德文名詞（可以是複合詞，也可以加冠詞）。</p>;
   else if (!valid) body = <p className="muted">請只輸入一個德文名詞（字母 a–z、ä、ö、ü、ß）。</p>;
   else body = <Result d={dict} word={word} wordLink={wordLink} />;
@@ -69,7 +69,7 @@ export default function GenderTool() {
       </div>
       {body}
       <p className="muted small" style={{ marginTop: '1rem' }}>
-        規則與星等見<Link to="/de/vocab/noun-gender">〈名詞的性：看後綴〉</Link>；百分比是用內建字典（Wiktionary，約 2.4 萬個常用詞）實際算出來的：只算真的帶這個後綴的詞（Tanz 不算 -anz，Kuchen 不算 -chen），複合詞只算最後一個詞。
+        規則與星等見<Link to="/de/vocab/noun-gender">〈名詞的性：看後綴〉</Link>；百分比是用內建字典（Wiktionary，約 2.5 萬個常用詞）實際算出來的：只算真的帶這個後綴的詞（Tanz 不算 -anz，Kuchen 不算 -chen），複合詞只算最後一個詞。
       </p>
     </div>
   );

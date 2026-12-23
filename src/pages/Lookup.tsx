@@ -38,11 +38,13 @@ export default function Lookup() {
   if (!lang.analyze) return <p className="empty">{lang.name}的發音分析還在規劃中。</p>;
 
   // A word picked by id may read differently from its spelling: über|setzen, über+setzen.
-  const chosen = q && lemma ? lang.cardFor?.({ text: lemma, gloss: '' }) : undefined;
+  const named = q && lemma ? lang.cardFor?.({ text: lemma, gloss: '' }) : undefined;
+  // Macht, picked in the dictionary, is not the form of machen the lists take it for.
+  const chosen = named && (named.id === lemma || named.lemma === lemma) ? named : undefined;
   const { WordDetail } = lang;
   // A chosen dictionary form the word lists do not have replaces what was typed (gehört → hören).
   const target = WordDetail && lemma && !chosen?.id ? chosen?.lemma ?? lemma : q;
-  const picked = chosen ?? (q ? lang.cardFor?.({ text: target, gloss: '', ...(ctx ? { context: ctx } : {}) }) : undefined);
+  const picked = chosen ?? (q && !(WordDetail && lemma) ? lang.cardFor?.({ text: target, gloss: '', ...(ctx ? { context: ctx } : {}) }) : undefined);
   const analysis = q ? analyzeWithReading(lang, chosen ? chosen.spelled ?? chosen.lemma : target, reading) ?? null : null;
   const readFrom = analysis && !analysis.unread && !picked && analysis.input !== target.trim() ? analysis.input : '';
   const guessed = readFrom && readFrom !== reading.trim();
@@ -129,7 +131,7 @@ export default function Lookup() {
               key={`${q}|${lemma ?? ''}`}
               lang={lang}
               query={target}
-              id={chosen?.id}
+              id={chosen?.id ?? (chosen ? undefined : lemma)}
               onPick={(id) => go({ q, lemma: id })}
               context={ctx ? { sentence: ctx, translation: tr, source: src } : undefined}
             />

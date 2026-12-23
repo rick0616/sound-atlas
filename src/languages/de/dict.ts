@@ -1,5 +1,5 @@
 /**
- * The German dictionary (Wiktionary via Wiktextract, about 24,000 frequent lemmas) and
+ * The German dictionary (Wiktionary via Wiktextract, about 25,000 frequent lemmas) and
  * its form index, built by scripts/build_de_dict.py into public/data/de-dict.tsv and
  * de-forms.tsv and fetched once when the dictionary, the gender tool or a test needs them.
  */
@@ -27,6 +27,8 @@ export interface DeEntry {
   senses: string[];
   /** First sentence of the etymology (English). */
   etymology: string;
+  /** What the word is made of, one level deep, as spelled in it: zuständ=Zustand, -ig (scripts/build_de_dict.py). */
+  pieces: string[];
   /** n-Deklination noun (der Kollege, den Kollegen). */
   weak: boolean;
   /** Declined like an adjective (der Angestellte, ein Angestellter). */
@@ -56,7 +58,7 @@ export function parseDeDict(dictText: string, formsText = ''): DeDict {
   const byLower = new Map<string, string[]>();
   for (const line of dictText.split('\n')) {
     if (!line) continue;
-    const [lemma, pos, gender, inf = '', ipa = '', senses, etym = '', flags, rank] = line.split('\t');
+    const [lemma, pos, gender, inf = '', ipa = '', senses, etym = '', flags, rank, pieces] = line.split('\t');
     const f = new Set(split(flags, ','));
     const parts = inf.split('|');
     const e: DeEntry = {
@@ -68,6 +70,7 @@ export function parseDeDict(dictText: string, formsText = ''): DeDict {
       ipa,
       senses: split(senses, '；'),
       etymology: etym,
+      pieces: split(pieces, '|'),
       weak: f.has('weak'),
       adjectival: f.has('adj'),
       separable: f.has('sep'),
@@ -97,6 +100,17 @@ export function parseDeDict(dictText: string, formsText = ''): DeDict {
     const [form, lemmas] = line.split('\t');
     if (form && lemmas) forms.set(form, lemmas.split('|'));
   }
+  // The index has the forms people use often; the entries themselves name the rest (Tierärztinnen).
+  const more = new Map<string, string[]>();
+  for (const e of entries) {
+    const named = [...e.plural, ...e.genitive, ...(e.verb ? [e.verb.present, ...e.verb.past, ...e.verb.participle] : []), ...(e.comparison?.comparative ?? [])];
+    for (const form of named) {
+      if (!form || form === '-' || /\s/.test(form) || forms.has(form) || byLemma.has(form)) continue;
+      const of = more.get(form) ?? [];
+      if (!of.includes(e.lemma)) more.set(form, [...of, e.lemma]);
+    }
+  }
+  for (const [form, lemmas] of more) forms.set(form, lemmas);
   return { entries, byLemma, byLower, forms };
 }
 
@@ -145,7 +159,7 @@ export function setDeDictLoader(load: () => Promise<[string, string]>) {
   loaded = null;
 }
 
-/** Fetches the dictionary (about 4 MB, 1.5 MB gzipped) and the form index once. */
+/** Fetches the dictionary (about 4.3 MB, 1.6 MB gzipped) and the form index once. */
 export function loadDeDict(): Promise<DeDict> {
   promise ??= loader().then(([d, f]) => (loaded = parseDeDict(d, f)));
   promise.catch(() => (promise = null));

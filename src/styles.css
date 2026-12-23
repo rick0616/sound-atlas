@@ -159,7 +159,7 @@ button.chip:hover { border-color: var(--accent); background: var(--accent-soft);
 .steps { margin: 0.9rem 0 0; padding-left: 1.3rem; }
 .steps li { margin: 0.3rem 0; }
 .steps li > * { margin-right: 0.5rem; }
-.step-change { font-size: 1.05rem; }
+.step-change { font-size: 1.05rem; overflow-wrap: anywhere; }
 .arrow { color: var(--muted); }
 .rule-tag {
   display: inline-block; font-size: 0.78rem; padding: 0.05rem 0.5rem; border-radius: 999px;
@@ -422,7 +422,10 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
   box-shadow: var(--shadow); margin-top: 1rem;
 }
 .dict-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; flex-wrap: wrap; }
+.dict-head > * { min-width: 0; }
 .lemma { font-size: 1.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+/* Zuständigkeitsbereich on a phone */
+.lemma > span, .dict-head h3 { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .lemma-reading { font-size: 1rem; font-weight: 400; color: var(--muted); }
 .dict-see { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
 .gloss { color: var(--muted); }
