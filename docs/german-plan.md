@@ -228,7 +228,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 第 6 階段：字典、單字卡、發音、閱讀
 
-- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度用 FrequencyWords 的 OpenSubtitles 2018 詞頻表（內容 CC BY-SA 4.0，已寫進 README〈資料來源〉）。不收 Goethe／telc 的官方字表（有版權）。✅ 已完成：`public/data/de-dict.tsv`（約 2.5 萬個字典形）與 `de-forms.tsv`（變化形 → 字典形），測試在 `src/languages/de/dictionary.test.ts`。Wiktionary 詞源裡現成的構詞拆解也匯入了，見 D8。
+- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度用 FrequencyWords 的 OpenSubtitles 2018 詞頻表（內容 CC BY-SA 4.0，已寫進 README〈資料來源〉）。不收 Goethe／telc 的官方字表（有版權）。✅ 已完成：`public/data/de-dict.tsv`（約 3.2 萬個字典形）與 `de-forms.tsv`（變化形 → 字典形），測試在 `src/languages/de/dictionary.test.ts`。Wiktionary 詞源裡現成的構詞拆解也匯入了，見 D8。
 - **單字卡（D5a ✅）**：背面列出同族的詞，順序是同形詞、同一組易混淆詞、同前綴的名詞或動詞、其餘詞族；每一組字都能「整組加入單字卡」。辨析填空排進複習是 D5b。
   - 是不是同一張卡看 `core/cards.ts` 的 `wordKey`：字典形＋`say`（冠詞、sich、介系詞）＋`sense`（可分／不可分、形容詞）。`de/cards.test.ts` 保證 `allWords()` 裡兩個不同的詞不會變成同一張；新增的詞撞在一起時測試會失敗，要在 `lexicon.ts` 的 `senseOf()` 加上標籤。
   - 新專題的單字用 `DeWordChip`／`DeInlineWord` 顯示就能收卡，每組後面放 `DeAddSet`；和介系詞一起背的加 `colloc`。
@@ -270,7 +270,8 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D5a ✅ | Claude | 單字卡：`de/cards.ts`（同族詞、構詞、詞性）、每一組字「整組加入」、同形詞分開成卡（見下） | 6 | D0 |
 | D5b | Claude | 辨析填空排進複習（roadmap R8） | 6 | D5a |
 | D7 ✅ | Claude | 拆字查詢 `de/breakdown.ts`＋`Breakdown.tsx`（首・根・尾、詞族、變化形與中文反查、推測複合詞）；新聞與職場單字 `de/focus/`（540 個，一行一字，格式見 `focus/format.ts`）；前綴後綴意思表；接上 D5a 的單字卡（`CardInfo.id`／`etymology`／`example`） | 6 | D4 |
-| D8 ✅ | Claude | 匯入字典的構詞拆解：`build_de_dict.py` 讀詞源模板（af、compound、surf、deverbal…），拼得回原字的才收，寫進 `de-dict.tsv` 第 10 欄；`de/dictParts.ts` 一路拆到底，站上有的字用站上的拆法；零件的中文意思在 `de/dictGlosses.ts`。站外約 9,700 個字有拆解，測試拿 1,185 個站上手拆的字對照，只有 8 個切點不同。查詢時字典的字和變化形撞在一起（Macht／machen）由 `dictionary.ts` 的 `dictFirst` 決定。還沒做：字典沒收的複合詞（Regierungserklärung）用字典的字來拆 | 6 | D2、D7 |
+| D8 ✅ | Claude | 匯入字典的構詞拆解：`build_de_dict.py` 讀詞源模板（af、compound、surf、deverbal…），拼得回原字的才收，寫進 `de-dict.tsv` 第 10 欄；`de/dictParts.ts` 一路拆到底，站上有的字用站上的拆法；零件的中文意思在 `de/dictGlosses.ts`。站外約 9,700 個字有拆解，測試拿 1,185 個站上手拆的字對照，只有 8 個切點不同。查詢時字典的字和變化形撞在一起（Macht／machen）由 `dictionary.ts` 的 `dictFirst` 決定。字典沒收的複合詞見 D9 | 6 | D2、D7 |
+| D9 ✅ | Claude | 新聞複合詞：`de/compounds.ts` 把字典沒收的詞（Haushaltsplanung、US-Notenbank）切成字典裡的詞。所有切法都算成本（詞少、詞常見、連接音符合字典複合詞的習慣），取最低的，太貴就不拆；先顯示整個詞，再用 `partsWithin` 拆到底，性與複數照最後一個詞。拿字典有寫拆法的 5,700 個複合名詞當考題（把原字藏起來），約 96% 切在同樣的地方（可能再切細一點）。`dict.ts` 的 `byEnding` 依詞尾還原表上沒有的變化形。字典多收 `scripts/de_news_words.txt` 的約 7,450 個詞（tagesschau 報導出現 10 次以上、Wiktionary 有收）。人名、地名偶爾會被切錯，常見的列在 `NAMES`；連字號前的縮寫與地名的中文在 `HYPHENATED` | 6 | D8 |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：

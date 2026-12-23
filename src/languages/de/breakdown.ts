@@ -349,7 +349,7 @@ export function partsLine(parts: Part[]): string {
     .map((p) => {
       const t = p.kind === 'pre' ? `${p.text}-` : p.kind === 'suf' ? `-${p.text}` : p.text;
       const from = p.base ? `${p.base} ` : '';
-      const g = p.gloss.replace(/^（|）$/g, '').split(/[；（]/)[0];
+      const g = p.gloss.replace(/^（([^）]*)）$/, '$1').replace(/^（[^）]*）(?=.)/, '').split(/[；（]/)[0];
       return `${t}（${from}${g}）`;
     })
     .join(' ＋ ');
@@ -359,7 +359,7 @@ export function partsLine(parts: Part[]): string {
 export function readPartsLine(line: string): Part[] | null {
   const parts: Part[] = [];
   for (const x of line.split(' ＋ ')) {
-    const m = /^(-?)([a-zäöüß]+)(-?)（(?:([A-Za-zÄÖÜäöüß]+) (?=.*\p{Script=Han}))?(.*)）$/u.exec(x);
+    const m = /^(-?)([A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*)(-?)（(?:([A-Za-zÄÖÜäöüß]+) (?=.*\p{Script=Han}))?(.*)）$/u.exec(x);
     if (!m) return null;
     parts.push({ text: m[2], kind: m[1] ? 'suf' : m[3] ? 'pre' : 'root', gloss: m[5], ...(m[4] ? { base: m[4] } : {}) });
   }

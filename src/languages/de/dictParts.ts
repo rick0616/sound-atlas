@@ -104,6 +104,16 @@ function cutUp(d: DeDict, lemma: string, depth: number): Cut[] | null {
   });
 }
 
+/** A word inside a longer one, in its smallest pieces: Erklärung in Regierungserklärung. */
+export const partsWithin = (d: DeDict, lemma: string, spelled = lemma.toLowerCase()): Part[] =>
+  expand(d, lemma, spelled, 0).map(({ word: _, ...p }) => p);
+
+/** What one word means, short, in Chinese where the site has it. */
+export function shortGloss(d: DeDict, lemma: string): string {
+  const root = ROOTS.get(lemma.toLowerCase());
+  return glossOf(lemma) ?? (root?.base.toLowerCase() === lemma.toLowerCase() ? root.gloss : undefined) ?? shortEn(entriesOf(d, lemma)[0]?.senses[0]);
+}
+
 /** The word cut into its smallest pieces, null when its etymology names none. */
 export function dictParts(d: DeDict, lemma: string): Part[] | null {
   const parts = cutUp(d, lemma, 0);

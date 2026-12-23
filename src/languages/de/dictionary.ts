@@ -8,6 +8,7 @@ import type { DictEntry, RelatedGroup, WordEntry } from '../../core/types';
 import { allWords } from './allWords';
 import { entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry, type DeGender } from './dict';
 import { detached, partsLine, type Entry } from './breakdown';
+import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts } from './dictParts';
 import { glossLine, toEntry, type DeWord } from './lexicon';
 import { VERB_PREFIXES } from './prefixes';
@@ -160,7 +161,7 @@ export const sayOf = (e?: DeEntry) => (e?.pos === '名詞' && e.genders[0] ? wit
 
 /** How a dictionary word is built, one line for its card. */
 const builtLine = (d: DeDict, lemma: string) => {
-  const parts = dictParts(d, lemma);
+  const parts = dictParts(d, lemma) ?? (borrowed(d, lemma) ? null : knownWord(d, lemma)?.words);
   return parts ? partsLine(parts) : undefined;
 };
 
@@ -227,6 +228,41 @@ const enc = encodeURIComponent;
 /** The word as typed, without the + and | the pronunciation lookup accepts, or punctuation. */
 export const cleanQuery = (q: string) => q.trim().replace(/(?<=\p{L})[+|](?=\p{L})/gu, '').replace(/[.,!?;:"„“”«»()]/g, '');
 
+const sourcesFor = (lemma: string) => [
+  { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(lemma)}` },
+  { label: 'Duden', url: `https://www.duden.de/suchen/dudenonline/${enc(lemma)}` },
+  { label: 'Wiktionary', url: `https://en.wiktionary.org/wiki/${enc(lemma)}#German` },
+  { label: 'Verbformen', url: `https://www.verbformen.de/?w=${enc(lemma)}` },
+];
+
+/** A compound the dictionary lacks: everything here follows from its pieces (compounds.ts). */
+function newWordEntry(d: DeDict, query: string, w: NewWord): DictEntry {
+  const { entry, head } = w;
+  const say = sayOf(entry);
+  const noun = entry.pos === '名詞';
+  return {
+    query,
+    lemma: entry.lemma,
+    alternatives: [],
+    origin: 'native',
+    originLabel: '推測：由認得的詞組成',
+    writings: [],
+    chars: [],
+    senses: [],
+    gloss: `字面：${w.literal}`,
+    ...(say ? { say } : {}),
+    built: partsLine(w.words),
+    pos: [entry.pos],
+    facts: noun ? facts([entry]) : [],
+    related: noun ? relatedGroups(d, head, entriesOf(d, head).filter((e) => e.pos === '名詞')).slice(0, 1) : [],
+    sources: sourcesFor(entry.lemma),
+    warnings: [
+      ...(entry.lemma === query ? [] : [`「${query}」應該是 ${entry.lemma} 的變化形。`]),
+      `內建字典沒有這個詞，所以只有字面意思，加進單字卡前請自己改成順的中文${noun && say ? `。性和複數照最後一個詞 ${head} 推出` : ''}。`,
+    ],
+  };
+}
+
 export async function germanDictionary(query: string, lemmaIn?: string): Promise<DictEntry> {
   const word = cleanQuery(query);
   let d: DeDict;
@@ -236,10 +272,12 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
     throw new Error('德文字典載入失敗，請稍後再試。');
   }
   const candidates = lemmasFor(d, word);
+  const fresh = candidates.length ? null : newWord(d, lemmaIn ?? word);
+  if (fresh) return newWordEntry(d, word, fresh);
   const lemma = lemmaIn ?? candidates[0] ?? word;
   const entries = entriesOf(d, lemma);
   const warnings: string[] = [];
-  if (!entries.length) warnings.push('內建字典（Wiktionary 約 2.5 萬個常用詞）沒有這個詞；可以用下方的 DWDS 或 Duden 查。');
+  if (!entries.length) warnings.push('內建字典（Wiktionary 約 3.2 萬個常用詞與新聞詞）沒有這個詞；可以用下方的 DWDS 或 Duden 查。');
   else if (lemma !== word && !lemmaIn) warnings.push(`「${word}」是 ${lemma} 的變化形。`);
   const etym = entries.find((e) => e.etymology)?.etymology ?? '';
   const siteWord = site().get(lemma);
@@ -263,12 +301,7 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
     pos: [...new Set(entries.map((e) => e.pos))],
     facts: facts(entries),
     related: entries.length ? relatedGroups(d, lemma, entries) : [],
-    sources: [
-      { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(lemma)}` },
-      { label: 'Duden', url: `https://www.duden.de/suchen/dudenonline/${enc(lemma)}` },
-      { label: 'Wiktionary', url: `https://en.wiktionary.org/wiki/${enc(lemma)}#German` },
-      { label: 'Verbformen', url: `https://www.verbformen.de/?w=${enc(lemma)}` },
-    ],
+    sources: sourcesFor(lemma),
     warnings,
   };
 }

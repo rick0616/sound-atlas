@@ -153,8 +153,8 @@ button.chip:hover { border-color: var(--accent); background: var(--accent-soft);
 /* ---------- analysis */
 .analysis { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); }
 .analysis-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
-.spelled { font-size: 1.05rem; color: var(--muted); }
-.pron { font-size: 2.1rem; font-weight: 700; color: var(--warm); line-height: 1.25; }
+.spelled { font-size: 1.05rem; color: var(--muted); overflow-wrap: anywhere; }
+.pron { font-size: 2.1rem; font-weight: 700; color: var(--warm); line-height: 1.25; overflow-wrap: anywhere; }
 .roman { font-family: ui-monospace, Menlo, monospace; color: var(--muted); }
 .steps { margin: 0.9rem 0 0; padding-left: 1.3rem; }
 .steps li { margin: 0.3rem 0; }
@@ -447,7 +447,7 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .dict-facts { margin: 0.4rem 0 0.6rem; display: grid; gap: 0.2rem; }
 .dict-facts > div { display: flex; gap: 0.6rem; align-items: baseline; }
 .dict-facts dt { flex: 0 0 3.5em; color: var(--muted); font-size: 0.85rem; }
-.dict-facts dd { margin: 0; }
+.dict-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .senses { margin: 0.2rem 0 0.6rem; padding-left: 1.3rem; }
 .add-card { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
 .add-card input, .meaning-edit {
@@ -863,7 +863,8 @@ tr.row-on td { background: var(--accent-soft); }
 .de-block.k-suf { background: var(--k-suf-bg); }
 .de-block.k-link { min-width: 0; background: none; border: 1px dashed var(--line); }
 .de-block-kind { font-size: 0.72rem; color: var(--muted); }
-.de-block-text { font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--k-root); overflow-wrap: anywhere; }
+.de-block-text { font-size: 1.35rem; font-weight: 700; line-height: 1.25; color: var(--k-root); overflow-wrap: anywhere; hyphens: auto; }
+.de-blocks.whole .de-block { max-width: 100%; }
 .k-pre .de-block-text, b.k-pre { color: var(--k-pre); }
 .k-suf .de-block-text, b.k-suf { color: var(--k-suf); }
 .k-link .de-block-text { color: var(--muted); font-weight: 500; }

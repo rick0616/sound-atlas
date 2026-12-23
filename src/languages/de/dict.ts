@@ -1,5 +1,5 @@
 /**
- * The German dictionary (Wiktionary via Wiktextract, about 25,000 frequent lemmas) and
+ * The German dictionary (Wiktionary via Wiktextract, about 32,000 frequent lemmas) and
  * its form index, built by scripts/build_de_dict.py into public/data/de-dict.tsv and
  * de-forms.tsv and fetched once when the dictionary, the gender tool or a test needs them.
  */
@@ -104,7 +104,9 @@ export function parseDeDict(dictText: string, formsText = ''): DeDict {
   const more = new Map<string, string[]>();
   for (const e of entries) {
     const named = [...e.plural, ...e.genitive, ...(e.verb ? [e.verb.present, ...e.verb.past, ...e.verb.participle] : []), ...(e.comparison?.comparative ?? [])];
-    for (const form of named) {
+    for (const f of named) {
+      // geht hervor: hervorgeht at the end of a clause
+      const form = e.separable ? f.replace(/^(\S+) (\S+)$/, '$2$1') : f;
       if (!form || form === '-' || /\s/.test(form) || forms.has(form) || byLemma.has(form)) continue;
       const of = more.get(form) ?? [];
       if (!of.includes(e.lemma)) more.set(form, [...of, e.lemma]);
@@ -133,7 +135,34 @@ export function lemmasFor(d: DeDict, word: string): string[] {
     for (const l of d.forms.get(v) ?? []) push(l);
   }
   for (const l of d.byLower.get(lower) ?? []) push(l);
-  return out;
+  return out.length ? out : byEnding(d, w);
+}
+
+/** Forms no list names, by their ending: ukrainischen, gestiegenen, drohender, (in) Medienberichten, einzusparen. */
+function byEnding(d: DeDict, w: string): string[] {
+  const has = (l: string, ...pos: string[]) => (d.byLemma.get(l) ?? []).some((e) => pos.includes(e.pos));
+  const of = (f: string, ...pos: string[]) => [...(has(f, ...pos) ? [f] : []), ...(d.forms.get(f) ?? []).filter((l) => has(l, ...pos))];
+  if (/^\p{Lu}/u.test(w)) {
+    if (/[^sn]n$/.test(w)) {
+      const plural = of(w.slice(0, -1), '名詞').filter((l) => (d.byLemma.get(l) ?? []).some((e) => e.plural.includes(w.slice(0, -1))));
+      if (plural.length) return plural;
+    }
+    // Russlands; Wirtschafts- und Finanzpolitik
+    if (w.endsWith('s') && has(w.slice(0, -1), '專有名詞')) return [w.slice(0, -1)];
+    if (/(ung|heit|keit|schaft|ion|tät)s$/.test(w) && has(w.slice(0, -1), '名詞')) return [w.slice(0, -1)];
+    // Ukrainische Truppen; die Flüchtenden
+    return w === w.toUpperCase() ? [] : byEnding(d, w.toLowerCase());
+  }
+  const adj = /^(.{3,}?)e[nrsm]?$/.exec(w)?.[1];
+  for (const a of [adj, w]) {
+    if (!a) continue;
+    if (has(a, '形容詞')) return [a];
+    const participle = of(a, '動詞', '形容詞');
+    if (participle.length) return participle;
+    if (/(en|rn|ln)d$/.test(a) && has(a.slice(0, -1), '動詞')) return [a.slice(0, -1)];
+  }
+  const zu = /^(\p{L}{2,})zu(\p{L}{4,}n)$/u.exec(w);
+  return zu && has(zu[1] + zu[2], '動詞') ? [zu[1] + zu[2]] : [];
 }
 
 /** Entries of a lemma in dictionary order (Band: das Band, der Band, die Band). */
@@ -159,7 +188,7 @@ export function setDeDictLoader(load: () => Promise<[string, string]>) {
   loaded = null;
 }
 
-/** Fetches the dictionary (about 4.3 MB, 1.6 MB gzipped) and the form index once. */
+/** Fetches the dictionary (about 5.5 MB, 2 MB gzipped) and the form index once. */
 export function loadDeDict(): Promise<DeDict> {
   promise ??= loader().then(([d, f]) => (loaded = parseDeDict(d, f)));
   promise.catch(() => (promise = null));
