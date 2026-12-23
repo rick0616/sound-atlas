@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
-import { addCard, analyzeWithReading, joinPos, sameCard, useCards, type Card } from '../core/cards';
+import { addCard, analyzeWithReading, cardKey, joinPos, useCards, type Card } from '../core/cards';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -115,7 +115,7 @@ function defaultMeaning(e: DictEntry): string {
   return [(e.origin === 'sino' || e.origin === 'hybrid') && !e.writingsLabel ? e.writings[0] : '', first].filter(Boolean).join(' ');
 }
 
-export type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
+type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
 
 function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
   const a = analyzeWithReading(lang, entry.lemma, entry.reading);
@@ -143,8 +143,8 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
 export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; initialMeaning?: string }) {
   const cards = useCards(card.lang);
   const [meaning, setMeaning] = useState(initialMeaning);
-  useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma, card.wid]);
-  const saved = cards.some((c) => sameCard(c, card));
+  useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma, card.say, card.sense]);
+  const saved = cards.some((c) => cardKey(c) === cardKey(card));
 
   return (
     <div className="add-card">

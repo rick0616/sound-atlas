@@ -27,25 +27,36 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 28,
-    date: '2026-12-24 04:15',
-    title: '德文：拆字查詢、新聞與職場單字、單字卡',
+    id: 29,
+    date: '2026-12-24 04:17',
+    title: '德文：拆字查詢、新聞與職場單字',
     items: [
       { text: '德文「單字查詢」：輸入一個字就拆成首・根・尾，每塊附中文意思，再列出同詞根的詞族，例如 Unabhängigkeit → un・ab・häng・ig・keit。變化形（Maßnahmen、angekündigt）、中文意思（前提）和整句都能查；站上沒有的複合詞會標「推測」。', to: '/de/lookup?q=Unabhängigkeit' },
       { text: '新聞單字：393 個 Tagesschau、Deutsche Welle 這類新聞常見的 B2～C1 詞，分 13 個主題，每個字有拆解、記憶路徑、例句，並標出「可直翻／部分直翻／無法直翻」。', to: '/de/vocab/news' },
       { text: '職場單字：147 個應徵、合約、會議、信件、專案會用到的詞，格式相同。', to: '/de/vocab/work' },
       { text: '前綴後綴中文意思表：點一個前綴或後綴，列出用到它的字。', to: '/de/vocab/affixes' },
-      { text: '德文單字卡：卡片帶冠詞、IPA、拆解、記憶路徑和例句，可以整個主題一次加入；über|setzen 和 über+setzen 這種同拼法的字分成兩張卡。', to: '/de/cards' },
+      { text: '德文單字卡加上 IPA、首・根・尾的拆解；新聞和職場單字另有記憶路徑和例句，可以整個主題一次加入。', to: '/de/cards' },
     ],
   },
   {
-    id: 27,
-    date: '2026-12-24 04:15',
+    id: 28,
+    date: '2026-12-24 04:17',
     title: '德文：發音查詢與音變規則',
     items: [
       { text: '德文開放「發音查詢」：輸入詞或句子，看 IPA 和每一步推導（長短母音、字尾清化、ich／ach 音、r 的母音化、重音）；兩用前綴可用 | 標可分、+ 標不可分，例如 über|setzen、über+setzen。', to: '/de/lookup' },
       { text: '德文「音變規則」：10 條規則，從字母的讀法、長短母音到可分／不可分前綴與外來語的重音，例字都能點播。', to: '/de/rules' },
       { text: '德文各專題的例句和單字都能點「看發音」，單字卡也會存 IPA。' },
+    ],
+  },
+  {
+    id: 27,
+    date: '2026-12-24 04:12',
+    title: '德文單字卡',
+    items: [
+      { text: '德文可以收單字卡了：點任何單字，在抽屜按「＋ 單字卡」，和韓、日文一樣用間隔重複複習、匯出 Anki、同步。卡片正面帶冠詞或 sich（der Umzug、sich verlaufen），背面有複數、支配的格、構詞和同族的詞。', to: '/de/cards' },
+      { text: '背單字和專題的每一組字都能「整組加入單字卡」：詞根矩陣的一個詞根、易混淆的一組、同一個前綴用法。已經有的會略過，加錯可以馬上復原。', to: '/de/topics/root-matrix' },
+      { text: '意思不同就分開成卡：übersetzen 分可分（擺渡）和不可分（翻譯），halten für 和 halten von 各一張，zur Verfügung stellen 這類片語整個當一張。', to: '/de/topics/verb-prep' },
+      { text: '德文的單字抽屜加上播放鈕，可以重聽。手機上單字卡太長時會換行，不再超出畫面。' },
     ],
   },
   {

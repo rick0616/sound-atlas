@@ -6,16 +6,16 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { WordDetailProps } from '../../core/types';
-import { cardFromInfo } from '../../core/cards';
+import { draftCard } from '../../core/cards';
 import { AddCardForm, PosTags } from '../../components/DictionaryPanel';
 import { SpeakButton } from '../../components/Speak';
 import {
-  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, sameSpelling, themeTitle, wordInfo,
+  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, sameSpelling, themeTitle, unfinished,
   type Entry, type Part,
 } from './breakdown';
 import { Article, DeWordChip } from './DeWordChip';
 import type { Clarity } from './focus/format';
-import { afterArticle, headword, isAdjNoun, pluralOf, POS_LABEL, wordKey, type DeWord } from './lexicon';
+import { afterArticle, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
@@ -107,6 +107,20 @@ function Family({ root, words }: { root: Part; words: Entry[] }) {
   );
 }
 
+function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }) {
+  return (
+    <div className="de-hits">
+      {list.map((x) => (
+        <button key={x.key} type="button" className="de-hit" onClick={() => onPick?.(x.key)}>
+          <b lang="de"><Article w={x.w} />{x.w.pos === 'N' ? afterArticle(x.w) : label(x)}</b>
+          <span>{x.w.gloss}</span>
+          {isBuilt(x.parts) ? <small className="muted" lang="de">{x.parts.map((p) => p.text).join('·')}</small> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const CJK = /\p{Script=Han}/u;
 
 export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps) {
@@ -119,17 +133,18 @@ export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps
     return (
       <div className="dict-panel">
         <h3>意思是「{query.trim()}」的德文</h3>
-        {hits.length ? (
-          <div className="de-hits">
-            {hits.map((x) => (
-              <button key={x.key} type="button" className="de-hit" onClick={() => onPick?.(x.key)}>
-                <b lang="de"><Article w={x.w} />{x.w.pos === 'N' ? afterArticle(x.w) : label(x)}</b>
-                <span>{x.w.gloss}</span>
-                {isBuilt(x.parts) ? <small className="muted" lang="de">{x.parts.map((p) => p.text).join('·')}</small> : null}
-              </button>
-            ))}
-          </div>
-        ) : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
+        {hits.length ? <Hits list={hits} onPick={onPick} /> : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
+      </div>
+    );
+  }
+
+  const open = id ? [] : unfinished(query, context?.sentence);
+  if (open.length) {
+    return (
+      <div className="dict-panel">
+        <h3>「{query.trim()}」要看句子裡的前綴</h3>
+        <p className="muted small">這可能是可分動詞拆開後的形式，前綴在句尾。貼上整句就能判斷；站上有這些：</p>
+        <Hits list={open} onPick={onPick} />
       </div>
     );
   }
@@ -139,9 +154,7 @@ export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps
 
   const { w, focus } = e;
   const others = [...new Set([...sameSpelling(e), ...find(query, context?.sentence)])].filter((x) => x !== e).slice(0, 6);
-  const info = wordInfo(w.text, e.key)!;
-  const card = cardFromInfo(lang, info, context?.sentence ? { word: query.trim(), ...context } : undefined);
-  const { meaning, ...draft } = card;
+  const { meaning, ...card } = draftCard(lang, toEntry(w));
   return (
     <div className="dict-panel de-detail">
       <div className="dict-head">
@@ -167,8 +180,8 @@ export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps
       {isBuilt(e.parts) ? <Blocks parts={e.parts} /> : <p className="muted small">這個字本身就是詞根，不能再拆；看下面的詞族，記一個會一串。</p>}
       <Memory e={e} />
       <Example e={e} />
-      <AddCardForm card={draft} initialMeaning={meaning} />
-      {families(e.parts, e).map((g) => <Family key={g.root.text + wordKey(w)} {...g} />)}
+      <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      {families(e.parts, e).map((g) => <Family key={g.root.text + wordId(w)} {...g} />)}
     </div>
   );
 }
@@ -176,7 +189,7 @@ export function WordDetail({ lang, query, id, onPick, context }: WordDetailProps
 function Unknown({ lang, query, context }: Pick<WordDetailProps, 'lang' | 'query' | 'context'>) {
   const word = query.trim();
   const parts = guess(word);
-  const a = lang.analyze?.(word);
+  const { meaning, ...card } = draftCard(lang, { text: word, gloss: '' });
   return (
     <div className="dict-panel">
       {parts ? (
@@ -192,12 +205,7 @@ function Unknown({ lang, query, context }: Pick<WordDetailProps, 'lang' | 'query
       ) : (
         <p className="muted">站上還沒有「{word}」的拆解。意思可以用下面的字典查，一樣能加進單字卡。</p>
       )}
-      <AddCardForm
-        card={{
-          lang: lang.code, word, lemma: word, pron: a && !a.unread ? a.output : '', roman: '', related: [],
-          ...(context?.sentence ? { sentence: context.sentence, translation: context.translation, source: context.source } : {}),
-        }}
-      />
+      <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} />
     </div>
   );
 }

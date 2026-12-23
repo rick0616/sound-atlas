@@ -1,19 +1,21 @@
 import { Link } from 'react-router-dom';
 import type { Analysis, LanguageModule } from '../core/types';
+import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 
-export function AnalysisView({ lang, analysis, compact }: { lang: LanguageModule; analysis: Analysis; compact?: boolean }) {
+/** `head`: shown and spoken instead of what was analysed (der Umzug for Umzug, übersetzen for über|setzen). */
+export function AnalysisView({ lang, analysis, compact, head }: { lang: LanguageModule; analysis: Analysis; compact?: boolean; head?: string }) {
   const ruleName = (id: string) => lang.rules.find((r) => r.id === id)?.name ?? id;
   return (
     <div className="analysis">
       <div className="analysis-head">
         <div>
-          <div className="spelled" lang={lang.code}>{analysis.input}</div>
+          <div className="spelled" lang={lang.code}>{head ? <Headword text={head} lang={lang.code} /> : analysis.input}</div>
           {analysis.unread ? null : <div className="pron" lang={lang.code}>[{analysis.output}]</div>}
           {analysis.phonetic ? <div className="roman" title="國際音標（IPA）">[{analysis.phonetic}]</div> : null}
           {analysis.romanization ? <div className="roman">{analysis.romanization}</div> : null}
         </div>
-        <SpeakButton text={analysis.input} lang={lang.ttsLang} label="播放" />
+        <SpeakButton text={head ?? analysis.input} lang={lang.ttsLang} label="播放" />
       </div>
       {analysis.unread ? (
         <p className="muted">看不出讀音：{analysis.unread}</p>

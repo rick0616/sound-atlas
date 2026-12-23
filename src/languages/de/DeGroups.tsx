@@ -3,7 +3,7 @@
  * 形容詞 → 使變得…, -ung → die. Same look as the Korean and Japanese groups.
  */
 import type { DeWord } from './lexicon';
-import { DeWordChip } from './DeWordChip';
+import { DeAddSet, DeWordChip } from './DeWordChip';
 
 export interface DeGroup {
   id: string;
@@ -21,7 +21,8 @@ export interface DeGroup {
 
 const STARS = { 3: ['★★★', '很穩'], 2: ['★★', '大多數'], 1: ['★', '只是傾向'] } as const;
 
-export function DeGroups({ groups, showMorph = true }: { groups: DeGroup[]; showMorph?: boolean }) {
+/** `colloc`: the words are learned with their preposition (動詞＋介系詞). */
+export function DeGroups({ groups, showMorph = true, colloc }: { groups: DeGroup[]; showMorph?: boolean; colloc?: boolean }) {
   return (
     <>
       {groups.map((g) => (
@@ -34,14 +35,15 @@ export function DeGroups({ groups, showMorph = true }: { groups: DeGroup[]; show
           </div>
           {g.note ? <p className="vgroup-note">{g.note}</p> : null}
           <div className="chips">
-            {g.words.map((w) => <DeWordChip key={w.morph + w.pos} w={w} showMorph={showMorph} />)}
+            {g.words.map((w) => <DeWordChip key={w.morph + w.pos} w={w} showMorph={showMorph} colloc={colloc} />)}
           </div>
           {g.except?.length ? (
             <div className="chips de-except">
               <span className="except-label">例外</span>
-              {g.except.map((w) => <DeWordChip key={w.morph + w.pos} w={w} showMorph={showMorph} />)}
+              {g.except.map((w) => <DeWordChip key={w.morph + w.pos} w={w} showMorph={showMorph} colloc={colloc} />)}
             </div>
           ) : null}
+          <DeAddSet words={g.words} colloc={colloc} />
         </div>
       ))}
     </>

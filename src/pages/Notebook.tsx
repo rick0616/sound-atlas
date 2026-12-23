@@ -4,9 +4,10 @@ import {
   clock, fileName, filterEntries, fromStudy, importBackup, LANG_TAG, loadNotebook, normTag, removeEntry, saveEntry,
   tagCounts, timeLink, toMarkdown, updateEntry, useNotebook, type NotebookEntry, type NoteVocab,
 } from '../core/notebook';
-import { addCard, analyzeWithReading, collectsCards, download, sameCard, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, cardKey, collectsCards, download, joinPos, useCards, type CardDraft } from '../core/cards';
 import { getLanguage } from '../core/registry';
 import { speak } from '../core/tts';
+import type { Analysis, LanguageModule } from '../core/types';
 
 const TTS: Record<string, string> = { ko: 'ko-KR', ja: 'ja-JP', zh: 'zh-TW', en: 'en-US', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' };
 const TRUST_KEY = 'sound-atlas:trusted-origins';
@@ -178,6 +179,22 @@ function TagEditor({ entry }: { entry: NotebookEntry }) {
   );
 }
 
+/** The card a noted word makes: the note's own meaning and sentence, plus what the language's word lists know. */
+function noteCard(mod: LanguageModule, v: NoteVocab, source: string, analysis?: Analysis): CardDraft {
+  const read = analysis && !analysis.unread ? analysis : undefined;
+  const noted = v.article ? `${v.article} ${v.term}` : undefined;
+  const info = mod.cardFor?.({ text: v.term, gloss: '', ...(noted ? { say: noted } : {}) });
+  const say = info ? info.say : noted;
+  const pos = v.pos || joinPos(info?.pos);
+  return {
+    lang: mod.code, word: v.surface || v.term, lemma: info?.lemma ?? v.term,
+    ...(say ? { say } : {}), ...(info?.sense ? { sense: info.sense } : {}),
+    pron: read?.output ?? '', roman: read?.romanization ?? '', ...(pos ? { pos } : {}),
+    meaning: v.meaning_zh || v.meaning_en || '', ...(info?.writing ? { writing: info.writing } : {}), related: info?.related ?? [],
+    sentence: v.sentence, translation: v.sentence_zh, source,
+  };
+}
+
 function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: NoteVocab }) {
   const mod = getLanguage(lang);
   const cards = useCards(lang);
@@ -188,7 +205,8 @@ function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: N
   const lookup = mod?.analyze
     ? `/${lang}/lookup?${new URLSearchParams({ q: v.surface || v.term, lemma: v.term, ...(v.reading ? { r: v.reading } : {}), ...(v.sentence ? { ctx: v.sentence } : {}), ...(v.sentence_zh ? { tr: v.sentence_zh } : {}), src })}`
     : null;
-  const saved = cards.some((c) => sameCard(c, { lemma: v.term, sentence: v.sentence }));
+  const card = mod && collectsCards(mod) ? noteCard(mod, v, src, analysis) : undefined;
+  const saved = !!card && cards.some((c) => cardKey(c) === cardKey(card));
   const at = timeLink(entry, v.start);
   return (
     <div className="vocab-row">
@@ -199,14 +217,11 @@ function VocabRow({ entry, lang, v }: { entry: NotebookEntry; lang: string; v: N
         {TTS[lang] ? <button type="button" className="speak" aria-label={`播放 ${v.term}`} onClick={() => speak(v.term, TTS[lang])}>🔊</button> : null}
         {v.pos ? <small className="badge">{v.pos}</small> : null}
         {v.level ? <small className="badge">{v.level}</small> : null}
-        {collectsCards(mod) ? (
+        {card ? (
           saved ? <small className="muted">已在單字卡 ✓</small> : (
             <button
               type="button" className="link-btn small"
-              onClick={() => addCard({
-                lang, word: v.surface || v.term, lemma: v.term, pron, ...(v.pos ? { pos: v.pos } : {}), roman: pron ? analysis?.romanization ?? '' : '',
-                meaning: v.meaning_zh || v.meaning_en || '', related: [], sentence: v.sentence, translation: v.sentence_zh, source: src,
-              })}
+              onClick={() => addCard(card)}
             >＋ 單字卡</button>
           )
         ) : null}

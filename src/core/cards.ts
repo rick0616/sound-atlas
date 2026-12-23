@@ -4,9 +4,10 @@
  * to a running Anki through the AnkiConnect add-on.
  */
 import { useEffect } from 'react';
+import { dictionaryForm } from './explain';
 import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
-import type { Analysis, LanguageModule, WordInfo } from './types';
+import type { Analysis, CardExample, LanguageModule, WordEntry } from './types';
 
 export interface Card extends Stored {
   lang: string;
@@ -14,21 +15,24 @@ export interface Card extends Stored {
   word: string;
   /** Dictionary form. */
   lemma: string;
-  /** Which word `lemma` is, when the spelling does not say: über|setzen or über+setzen (`WordInfo.id`). */
-  wid?: string;
-  /** How the word is shown, when not as `lemma`: die Voraussetzung, sich verlaufen. */
-  head?: string;
+  /** Shown and spoken instead of `lemma`: die Erfahrung, sich freuen auf. */
+  say?: string;
+  /** Tells apart cards whose `lemma` and `say` are the same: übersetzen 可分 / 不可分. */
+  sense?: string;
   pron: string;
   roman: string;
   meaning: string;
   /** Part(s) of speech in Chinese, 名詞 or 名詞・動詞; '' when the dictionary had none. */
   pos?: string;
+  /** Another spelling, or how the word is built: 學校, 珈琲, ver·stehen. */
   writing?: string;
   etymology?: string;
   related: string[];
   sentence?: string;
   translation?: string;
   source?: string;
+  /** The site's own example, for a card without a sentence. Not part of what makes two cards the same. */
+  example?: CardExample;
   /** Review progress; absent on a card never studied. */
   srs?: Srs;
 }
@@ -36,37 +40,31 @@ export interface Card extends Stored {
 const store = createStore<Card>('cards', 'sound-atlas:cards', '單字卡');
 export const { load: loadCards, save: saveCards, importItems: importCards } = store;
 
-type CardKey = Pick<Card, 'lemma' | 'sentence' | 'wid'>;
-/** The same word with the same example sentence: one card (within one language). */
-export const sameCard = (a: CardKey, b: CardKey) =>
-  a.lemma === b.lemma && (a.sentence ?? '') === (b.sentence ?? '') && (a.wid ?? '') === (b.wid ?? '');
+/** A card not yet saved. */
+export type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt'>;
 
-/** What the front of a card shows, and what 🔊 says (über|setzen is read without the bar). */
-export const cardHead = (c: Pick<Card, 'lemma' | 'head'>) => c.head ?? c.lemma;
-export const cardSpeech = (c: Pick<Card, 'lemma' | 'head'>) => (c.head ? c.head.replace(/[|+]/g, '') : c.lemma);
+/** The word a card is for, whatever its sentence. sich freuen auf and sich freuen über are two words. */
+export const wordKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense'>) => [c.lang, c.lemma, c.say ?? '', c.sense ?? ''].join('|');
+/** Same key = the same card: the same word with the same example sentence. */
+export const cardKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense' | 'sentence'>) => `${wordKey(c)}|${c.sentence ?? ''}`;
 
-/** A card for a word its language module knows (`wordInfo`), with its own example unless `context` gives one. */
-export function cardFromInfo(
-  lang: LanguageModule, i: WordInfo,
-  context?: { word?: string; sentence?: string; translation?: string; source?: string },
-): Omit<Card, 'id' | 'createdAt' | 'updatedAt'> {
-  const a = lang.analyze?.(i.read);
-  const own = !context?.sentence;
-  return {
-    lang: lang.code, word: (own ? i.form : context.word) ?? i.text, lemma: i.text, wid: i.id,
-    ...(i.head !== i.text ? { head: i.head } : {}),
-    pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
-    meaning: i.gloss, pos: i.pos, related: i.related,
-    ...(i.etymology ? { etymology: i.etymology } : {}),
-    ...(own
-      ? { ...(i.sentence ? { sentence: i.sentence, translation: i.translation } : {}) }
-      : { sentence: context.sentence, ...(context.translation ? { translation: context.translation } : {}), ...(context.source ? { source: context.source } : {}) }),
-  };
+/** What a card shows and speaks for its word. */
+export const cardFront = (c: Pick<Card, 'lemma' | 'say'>) => c.say ?? c.lemma;
+
+/** The sentence a card shows, with the word as it stands there: the one it was collected with, else the site's example. */
+export function cardSentence(c: Card): { text: string; translation?: string; word: string } | undefined {
+  if (c.sentence) return { text: c.sentence, translation: c.translation, word: c.word };
+  return c.example ? { text: c.example.text, translation: c.example.translation, word: c.example.form ?? c.word } : undefined;
 }
 
-export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
+/** A card's word, as the drawer and `cardFor` take it. */
+export const cardWord = (c: Pick<Card, 'lemma' | 'say' | 'sense' | 'meaning' | 'sentence' | 'source'>): WordEntry =>
+  ({ text: c.lemma, gloss: c.meaning, say: c.say, sense: c.sense, context: c.sentence, source: c.source });
+
+export function addCard(c: CardDraft): Card {
   const cards = loadCards();
-  const dup = cards.find((x) => x.lang === c.lang && sameCard(x, c));
+  const key = cardKey(c);
+  const dup = cards.find((x) => cardKey(x) === key);
   if (dup) return dup;
   const now = Date.now();
   const card: Card = { ...c, id: newId(), createdAt: now, updatedAt: now };
@@ -75,10 +73,59 @@ export function addCard(c: Omit<Card, 'id' | 'createdAt' | 'updatedAt'>): Card {
 }
 
 /**
- * Cards need only a pronunciation, so any language with an analyser can collect
- * them; the dictionary (etymology, related words) is a bonus, not a requirement.
+ * Add a group of words at once, leaving out those that already have a card with
+ * any sentence. Returns the new cards. The first word is studied first: new
+ * cards come up oldest first, so each gets a slightly later time.
  */
-export const collectsCards = (lang?: LanguageModule): boolean => !!(lang?.dictionary || lang?.analyze);
+export function addCards(drafts: CardDraft[]): Card[] {
+  const cards = loadCards();
+  const have = new Set(cards.map(wordKey));
+  const now = Date.now();
+  const fresh: Card[] = [];
+  for (const d of drafts) {
+    if (have.has(wordKey(d))) continue;
+    have.add(wordKey(d));
+    const at = now + fresh.length;
+    fresh.push({ ...d, id: newId(), createdAt: at, updatedAt: at });
+  }
+  if (fresh.length) saveCards([...[...fresh].reverse(), ...cards]);
+  return fresh;
+}
+
+/**
+ * Cards need only a word and its meaning: any language with an analyser, a
+ * dictionary or its own card details can collect them.
+ */
+export const collectsCards = (lang?: LanguageModule): boolean => !!(lang?.dictionary || lang?.analyze || lang?.cardFor);
+
+/** The card a clicked word makes: its dictionary form, reading, and what the language's word lists add. */
+export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
+  // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
+  const readings = word.explain ? [word.explain] : lang.explain?.(word.text) ?? [];
+  const x = readings[0];
+  const info = lang.cardFor?.(word);
+  const lemma = info?.lemma ?? dictionaryForm(readings) ?? word.text;
+  // Japanese words keep their kana reading in `pron` (学校 → がっこう); it is the reading of the clicked form.
+  const a = analyzeWithReading(lang, info?.spelled ?? lemma, lemma === word.text ? word.pron : undefined);
+  const read = a && !a.unread ? a : undefined;
+  const pos = info ? joinPos(info.pos) : x?.lemma === lemma ? explainedPos(x) : undefined;
+  const say = info ? info.say : word.say;
+  const sense = info ? info.sense : word.sense;
+  return {
+    lang: lang.code, word: word.text, lemma,
+    ...(say && say !== lemma ? { say } : {}),
+    ...(sense ? { sense } : {}),
+    pron: read?.output ?? '', roman: read?.romanization ?? '',
+    meaning: word.gloss || x?.gloss || info?.meaning || '',
+    related: info?.related ?? [],
+    ...(pos ? { pos } : {}),
+    ...(info?.writing ? { writing: info.writing } : {}),
+    ...(info?.etymology ? { etymology: info.etymology } : {}),
+    ...(info?.example ? { example: info.example } : {}),
+    ...(word.context ? { sentence: word.context } : {}),
+    ...(word.source ? { source: word.source } : {}),
+  };
+}
 
 /**
  * Analyse `text`, or a reading of it when the analyser cannot read `text` (a
@@ -163,21 +210,23 @@ const esc = (s = '') => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/
 
 /** Bold every occurrence of the clicked form inside the sentence. */
 function markSentence(c: Card): string {
-  if (!c.sentence) return '';
-  const s = esc(c.sentence);
-  return c.word ? s.split(esc(c.word)).join(`<b>${esc(c.word)}</b>`) : s;
+  const ex = cardSentence(c);
+  if (!ex) return '';
+  const s = esc(ex.text);
+  return ex.word ? s.split(esc(ex.word)).join(`<b>${esc(ex.word)}</b>`) : s;
 }
 
 export function cardFields(c: Card) {
   return {
-    Word: esc(cardHead(c)),
+    // Anki skips a note whose first field it already has, so words spelled alike need the label here.
+    Word: esc(cardFront(c)) + (c.sense ? ` <small>（${esc(c.sense)}）</small>` : ''),
     Pronunciation: c.pron ? `[${esc(c.pron)}] <span class=rm>${esc(c.roman)}</span>` : '',
     // The Anki note type has no part-of-speech field: it goes in front of the meaning.
     Meaning: [c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning)].join(''),
     Etymology: [c.writing ? `<span class=hj>${esc(c.writing)}</span>` : '', esc(c.etymology ?? '')].filter(Boolean).join(' '),
     Related: esc(c.related.join('、')),
     Sentence: markSentence(c),
-    Translation: esc(c.translation ?? ''),
+    Translation: esc(cardSentence(c)?.translation ?? c.translation ?? ''),
     Source: esc(c.source ?? ''),
   };
 }

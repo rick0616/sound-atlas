@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { cardHead, cardSpeech, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
+import { Headword } from '../components/Headword';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
@@ -12,12 +14,13 @@ const GRADES: Grade[] = [1, 2, 3, 4];
 
 /** The clicked form bolded inside its sentence. */
 function Sentence({ card }: { card: Card }) {
-  if (!card.sentence) return null;
-  const parts = card.word ? card.sentence.split(card.word) : [card.sentence];
+  const s = cardSentence(card);
+  if (!s) return null;
+  const parts = s.word ? s.text.split(s.word) : [s.text];
   return (
     <p className="review-sentence">
       {parts.map((p, i) => (
-        <span key={i}>{i ? <b>{card.word}</b> : null}{p}</span>
+        <span key={i}>{i ? <b>{s.word}</b> : null}{p}</span>
       ))}
     </p>
   );
@@ -51,7 +54,7 @@ export default function Review() {
   }, [card]);
 
   useEffect(() => {
-    if (card && autoSpeak && lang) speakIfVoice(cardSpeech(card), lang.ttsLang);
+    if (card && autoSpeak && lang) speakIfVoice(cardFront(card), lang.ttsLang);
     return () => stopSpeaking();
   }, [card?.id, undo.length, autoSpeak, lang]);
 
@@ -131,15 +134,15 @@ export default function Review() {
       </div>
 
       {!cards.length ? (
-        <p className="empty">還沒有卡片。到 <Link to={`/${lang.code}/lookup`}>{lang.WordDetail ? '單字查詢' : '發音查詢'}</Link> 查一個字，按「＋ 加入單字卡」。</p>
+        <NoCards lang={lang} />
       ) : card ? (
         <div className="review-card" key={`${card.id}:${undo.length}`}>
           <div className="review-front">
             <div className="review-word">
-              {cardHead(card)}
-              <SpeakButton text={cardSpeech(card)} lang={lang.ttsLang} />
+              <Headword text={cardFront(card)} lang={lang.code} />
+              <SpeakButton text={cardFront(card)} lang={lang.ttsLang} />
             </div>
-            {card.pos ? <div><PosTags pos={card.pos} /></div> : null}
+            {card.pos || card.sense ? <div>{card.pos ? <PosTags pos={card.pos} /> : null} <SenseTag card={card} /></div> : null}
             <Sentence card={card} />
           </div>
 
@@ -148,14 +151,14 @@ export default function Review() {
               <div className="row">
                 {card.pron ? <span className="chip-pron">[{card.pron}]</span> : null}
                 {card.roman && card.roman !== card.pron ? <span className="muted">{card.roman}</span> : null}
-                {card.writing ? <span className="hj">{card.writing}</span> : null}
+                {card.writing ? <span className="hj" lang={lang.code}>{card.writing}</span> : null}
               </div>
               <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
-              {card.wid && lang.WordBrief ? <lang.WordBrief id={card.wid} /> : card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null}
+              <CardOrigin lang={lang} card={card} />
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
-              {card.translation ? <div className="small">{card.translation}</div> : null}
+              {cardSentence(card)?.translation ? <div className="small">{cardSentence(card)?.translation}</div> : null}
               {card.source ? <div className="muted small">🎬 {card.source}</div> : null}
-              <Link className="small" to={`/${lang.code}/lookup?${new URLSearchParams({ q: card.word, lemma: card.wid ?? card.lemma, ...(card.sentence ? { ctx: card.sentence } : {}), ...(card.translation ? { tr: card.translation } : {}) })}`}>查詢這個字 →</Link>
+              <CardLink className="small" lang={lang} card={card}>查詢這個字 →</CardLink>
             </div>
           ) : null}
 

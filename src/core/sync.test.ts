@@ -97,10 +97,13 @@ describe('merge rules', () => {
     const r = collapseCards([studied, edited], {});
     expect(r.items).toEqual([{ ...edited, srs }]);
   });
-  it('keeps cards for two words with the same spelling', () => {
-    const base = { lang: 'de', word: 'übersetzen', lemma: 'übersetzen', pron: '', roman: '', meaning: '', related: [], createdAt: 1, updatedAt: 1 };
-    const r = collapseCards([{ ...base, id: 'a', wid: 'V:über|setzen' }, { ...base, id: 'b', wid: 'V:über+setzen' }], {});
-    expect(r.items).toHaveLength(2);
+  it('keeps words spelled alike apart, and still merges cards saved before they had a label', () => {
+    const base = { lang: 'de', word: 'übersetzen', lemma: 'übersetzen', pron: '', roman: '', meaning: '', related: [], createdAt: 1 };
+    const two = [{ ...base, id: 'a', sense: '可分' }, { ...base, id: 'b', sense: '不可分' }];
+    expect(collapseCards(two, {}).items).toHaveLength(2);
+    const noun = { ...base, word: 'Band', lemma: 'Band' };
+    expect(collapseCards([{ ...noun, id: 'a', say: 'der Band' }, { ...noun, id: 'b', say: 'das Band' }], {}).items).toHaveLength(2);
+    expect(collapseCards([{ ...base, id: 'a' }, { ...base, id: 'b' }], {}).items).toHaveLength(1);
   });
 });
 

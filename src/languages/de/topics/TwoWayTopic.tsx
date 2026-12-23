@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import type { LanguageModule } from '../../../core/types';
 import { SpeakButton } from '../../../components/Speak';
 import { CategoryChips, SentenceRow, TopicTabs, textMatches } from '../../../components/TopicKit';
-import { DeWordChip } from '../DeWordChip';
+import { DeAddSet, DeWordChip } from '../DeWordChip';
 import { isSeparable, verbParts, type DeWord } from '../lexicon';
 import { VERB_PREFIXES } from '../prefixes';
 import { ONLY_ONE, TWO_WAY, type TwoWayExample, type TwoWayPair } from './twoWay';
@@ -450,6 +450,7 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                           )}
                         </div>
                       </div>
+                      <DeAddSet words={group.words} />
                     </div>
                   );
                 })}
@@ -501,6 +502,7 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                         <PairColumn lang={lang} pair={pair} side="insep" />
                       </div>
                       {pair.note ? <p className="filler-note muted">{pair.note}</p> : null}
+                      <DeAddSet words={[pair.sep, pair.insep]} what="這兩個" />
                     </div>
                   ))}
                   {filteredPairs.length === 0 ? (

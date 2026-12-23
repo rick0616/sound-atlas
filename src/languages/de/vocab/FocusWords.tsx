@@ -1,16 +1,17 @@
 /** 新聞單字 and 職場單字: words by theme, each with its breakdown, memory path and example. */
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { addCard, cardFromInfo, sameCard, useCards } from '../../../core/cards';
+import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip } from '../../../components/TopicKit';
+import { QuickAdd } from '../../../components/WordPanel';
 import { useLang } from '../../../pages/useLang';
 import { Blocks, ClarityTag, Example, forms, Memory } from '../Breakdown';
-import { CLARITY, entries, isBuilt, wordInfo, type Entry } from '../breakdown';
+import { CLARITY, entries, isBuilt, type Entry } from '../breakdown';
 import { Article } from '../DeWordChip';
 import { FOCUS_THEMES } from '../focus';
 import type { Clarity, FocusArea } from '../focus/format';
-import { afterArticle, headword } from '../lexicon';
+import { afterArticle, headword, toEntry } from '../lexicon';
 
 const HIDE_KEY = 'sound-atlas:de-hide-zh';
 
@@ -18,9 +19,6 @@ function Row({ e, hide }: { e: Entry; hide: boolean }) {
   const lang = useLang()!;
   // With the Chinese hidden, one tap shows this word's.
   const [seen, setSeen] = useState(false);
-  const cards = useCards(lang.code);
-  const card = cardFromInfo(lang, wordInfo(e.w.text, e.key)!);
-  const saved = cards.some((c) => sameCard(c, card));
   const covered = hide && !seen;
   return (
     <div className="de-word" id={e.w.text}>
@@ -30,11 +28,7 @@ function Row({ e, hide }: { e: Entry; hide: boolean }) {
         </Link>
         <SpeakButton text={headword(e.w)} lang={lang.ttsLang} />
         <ClarityTag level={e.focus!.clarity} />
-        <span className="de-word-add">
-          {saved ? <span className="muted small">已在單字卡 ✓</span> : (
-            <button type="button" className="link-btn small" onClick={() => addCard(card)}>＋ 單字卡</button>
-          )}
-        </span>
+        <span className="de-word-add"><QuickAdd lang={lang} word={toEntry(e.w)} /></span>
       </div>
       {covered ? (
         <button type="button" className="de-cover" onClick={() => setSeen(true)}>想一下，再點開看意思</button>
@@ -56,15 +50,11 @@ function FocusWords({ area }: { area: FocusArea }) {
   const [params, setParams] = useSearchParams();
   const [hide, setHide] = useState(() => localStorage.getItem(HIDE_KEY) === '1');
   const [level, setLevel] = useState<Clarity | null>(null);
-  const cards = useCards('de');
   const themes = FOCUS_THEMES.filter((t) => t.area === area);
   const theme = themes.find((t) => t.id === params.get('theme')) ?? themes[0];
   if (!lang) return null;
   const inTheme = entries().filter((e) => e.focus?.theme === theme.id);
   const list = level === null ? inTheme : inTheme.filter((e) => e.focus!.clarity === level);
-  const missing = list
-    .map((e) => cardFromInfo(lang, wordInfo(e.w.text, e.key)!))
-    .filter((c) => !cards.some((x) => sameCard(x, c)));
   return (
     <>
       <div className="chips">
@@ -92,9 +82,7 @@ function FocusWords({ area }: { area: FocusArea }) {
             </button>
           ))}
         </span>
-        {missing.length ? (
-          <button type="button" className="btn" onClick={() => [...missing].reverse().forEach(addCard)}>＋ 這 {missing.length} 個字全部加入單字卡</button>
-        ) : <Link className="btn ok" to="/de/cards">都在單字卡裡了 ✓</Link>}
+        <AddSet key={`${theme.id}${level}`} lang={lang} words={list.map((e) => toEntry(e.w))} what={level === null ? '整個主題' : `「${CLARITY[level].label}」的字`} />
       </div>
       <div className="de-words">
         {list.map((e) => <Row key={`${e.key}${hide}`} e={e} hide={hide} />)}

@@ -8,7 +8,7 @@ import type { VocabSection } from '../../../core/types';
 import { Chip, SentenceRow, textMatches } from '../../../components/TopicKit';
 import { useLang } from '../../../pages/useLang';
 import { DeGroups, type DeGroup } from '../DeGroups';
-import { DeInlineWord } from '../DeWordChip';
+import { DeAddSet, DeInlineWord } from '../DeWordChip';
 import { ARTICLE, glossLine, type DeWord } from '../lexicon';
 import { AFFIXES, FALSE_FRIENDS, SOUND_SHIFTS, type AffixMatch, type SoundShift } from './english';
 
@@ -157,6 +157,7 @@ export function FalseFriendsSection() {
       {q.trim() ? (
         <p className="muted small">顯示 {list.length} / {FALSE_FRIENDS.length} 筆</p>
       ) : null}
+      <DeAddSet words={list.map((item) => item.word)} what={q.trim() ? '這些' : '全部'} />
 
       <div className="idiom-list">
         {list.map((item) => (

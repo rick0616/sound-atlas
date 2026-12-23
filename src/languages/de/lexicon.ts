@@ -5,6 +5,7 @@
  * its words. Format and conventions: docs/german-plan.md〈核心設計〉.
  */
 import type { WordEntry } from '../../core/types';
+import { prefixInfo } from './prefixes';
 
 export type Gender = 'm' | 'f' | 'n';
 /** P: preposition. */
@@ -77,6 +78,9 @@ export function parseMorph(morph: string): { segments: string[]; joins: Join[] }
 /** The word `morph` spells: ver+stehen → verstehen. */
 export const unmorph = (morph: string) => morph.replace(/[+|]/g, '');
 
+/** an|er+kennen → an|er·kennen: · for inseparable joins, | for separable ones. */
+export const morphLabel = (morph: string) => morph.replace(/\+/g, '·');
+
 /** A verb's prefixes in order and its base verb: an|er+kennen → an (separable), er; kennen. */
 export function verbParts(morph: string): { prefixes: { text: string; sep: boolean }[]; base: string } {
   const { segments, joins } = parseMorph(morph);
@@ -144,11 +148,34 @@ export function glossLine(w: DeWord): string {
   return bits.join('｜');
 }
 
-/** What makes a word this word: part of speech, morph, reflexive or not, homonym number. */
-export const wordKey = (w: DeWord) => `${w.pos}:${w.refl ? 'sich ' : ''}${w.morph}${w.hom ? ` ${w.hom}` : ''}`;
+/** What makes a word this word: part of speech, morph, reflexive or not, homonym number. Names it in links (V:über|setzen). */
+export const wordId = (w: DeWord) => `${w.pos}:${w.refl ? 'sich ' : ''}${w.morph}${w.hom ? ` ${w.hom}` : ''}`;
 
-/** The word as the drawer and cards take it; it speaks the article or sich along. */
-export function toEntry(w: DeWord): WordEntry {
-  const say = headword(w);
-  return { text: w.text, gloss: glossLine(w), id: wordKey(w), ...(say !== w.text ? { say } : {}) };
+/** The preposition a word governs: 'auf +Akk' → auf. Undefined for a plain case, or a choice (aus / auf +Dat). */
+export const governedPrep = (w: DeWord) => /^([a-zäöüß]+) \+(?:Akk|Dat)$/.exec(w.gov ?? '')?.[1];
+
+/**
+ * What tells a word from another one spelled the same when article and sich do
+ * not: 可分 or 不可分 for prefixes that can be both (über|setzen, über+setzen),
+ * 形容詞 for an adjective that looks like an infinitive (überlegen). It depends on
+ * the word alone, so adding words elsewhere never changes a saved card's identity.
+ */
+export function senseOf(w: DeWord): string | undefined {
+  if (w.pos === 'V') {
+    const first = verbParts(w.morph).prefixes[0];
+    return first && prefixInfo(first.text)?.kind === 'both' ? (first.sep ? '可分' : '不可分') : undefined;
+  }
+  return w.pos === 'A' && w.text.endsWith('en') ? POS_LABEL.A : undefined;
+}
+
+/**
+ * The word as the drawer and cards take it; it speaks the article or sich along.
+ * `colloc`: together with the preposition it governs (sich freuen auf), so that
+ * halten für and halten von become two cards.
+ */
+export function toEntry(w: DeWord, colloc = false): WordEntry {
+  const prep = colloc ? governedPrep(w) : undefined;
+  const say = prep ? `${headword(w)} ${prep}` : headword(w);
+  const sense = senseOf(w);
+  return { text: w.text, gloss: glossLine(w), ...(say !== w.text ? { say } : {}), ...(sense ? { sense } : {}) };
 }

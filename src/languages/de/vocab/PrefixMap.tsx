@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { Chip } from '../../../components/TopicKit';
 import { DeGroups, type DeGroup } from '../DeGroups';
-import { DeWordChip } from '../DeWordChip';
+import { DeAddSet, DeWordChip } from '../DeWordChip';
 import { headword } from '../lexicon';
 import {
   CONTRASTS,
@@ -110,6 +110,7 @@ export function ContrastMap() {
               </div>
             ))}
           </div>
+          <DeAddSet words={c.pairs.flat()} />
         </section>
       ))}
     </>
@@ -178,6 +179,7 @@ export function SeparableMap() {
           {chain.note ? (
             <p className="vgroup-note" style={{ marginTop: '0.6rem' }}>{chain.note}</p>
           ) : null}
+          <DeAddSet words={chain.steps.flatMap((st) => st.words)} />
         </section>
       ))}
     </>

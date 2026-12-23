@@ -3,13 +3,19 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
 import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
-import { DeInlineWord, DeWordChip, morphLabel } from '../DeWordChip';
+import { DeAddSet, DeInlineWord, DeWordChip, morphLabel } from '../DeWordChip';
 import { ARTICLE, glossLine, isSeparable, verbParts, type DeWord } from '../lexicon';
 import { prefixInfo, type PrefixKind } from '../prefixes';
 import { ABLAUT, isDeWordBase } from './ablaut';
 import { COLUMNS, ROOT_ROWS, type RootRow } from './rootMatrix';
 
 const ABLAUT_BY_ID = new Map(ABLAUT.map((f) => [f.id, f]));
+
+/** The nouns shown under a root: der Zug, der Umzug… */
+function ablautNouns(rootId: string): DeWord[] {
+  const family = ABLAUT_BY_ID.get(rootId);
+  return family ? [...(isDeWordBase(family.base) ? [family.base] : []), ...family.nouns] : [];
+}
 
 const verbKey = (w: DeWord) => `${w.morph}:${w.refl ? 'r' : ''}`;
 
@@ -216,6 +222,10 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                       </div>
 
                       {row.note ? <p className="muted filler-note">{row.note}</p> : null}
+                      <div className="add-sets">
+                        <DeAddSet words={[row.verb, ...row.verbs]} what="動詞整組" />
+                        <DeAddSet words={ablautNouns(row.id)} what="名詞整組" />
+                      </div>
                     </Expandable>
                   ))}
                   {!filteredRows.length ? <p className="empty">找不到符合條件的詞根或動詞。</p> : null}
@@ -280,6 +290,7 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                   <p className="muted small" style={{ marginTop: '0.35rem' }}>{selectedInfo.note}</p>
                 ) : null}
 
+                <DeAddSet words={selectedEntries.map((e) => e.verb)} />
                 <div className="table-wrap">
                   <table>
                     <thead>

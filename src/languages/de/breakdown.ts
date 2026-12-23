@@ -5,12 +5,11 @@
  * that are not in the lists. Data: allWords.ts (words), focus/ (finer cuts,
  * memory paths, examples), focus/pieces.ts (meanings of the pieces).
  */
-import type { WordInfo } from '../../core/types';
 import { allWords } from './allWords';
 import { FOCUS, FOCUS_THEMES } from './focus';
 import type { FocusWord } from './focus/format';
 import { LINKS, PREFIXES, ROOTS, SUFFIXES, type Affix } from './focus/pieces';
-import { glossLine, headword, isAdjNoun, parseMorph, POS_LABEL, pluralOf, wordKey, type DePos, type DeWord } from './lexicon';
+import { headword, isAdjNoun, parseMorph, pluralOf, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 
 export type PartKind = 'pre' | 'root' | 'suf' | 'link';
@@ -66,13 +65,27 @@ export function partsOf(split: string, pos?: DePos): Part[] {
   return out;
 }
 
-let cache: { list: Entry[]; byKey: Map<string, Entry>; byText: Map<string, Entry[]>; byInflected: Map<string, Entry[]> } | null = null;
+let cache: { list: Entry[]; byKey: Map<string, Entry>; byText: Map<string, Entry[]>; byInflected: Map<string, Entry[]>; byDetached: Map<string, Entry[]> } | null = null;
 
 const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => {
   const list = m.get(k);
   if (!list) m.set(k, [v]);
   else if (!list.includes(v)) list.push(v);
 };
+
+const finite = (sf: ReturnType<typeof stammformen>) => {
+  const [p3] = sf.pres3.split(' ');
+  const [pt] = sf.praet.split(' ');
+  return [p3, pt, `${pt}n`, `${pt.replace(/e$/, '')}en`, `${pt}st`];
+};
+
+/** What a separable verb leaves when its prefix goes to the end of the clause: kündigt, kündigte (… an). */
+export function detached(w: DeWord): string[] {
+  const [prefix, rest] = w.pos === 'V' ? w.morph.split('|') : [];
+  if (!rest) return [];
+  const bare = w.text.slice(prefix.length).replace(/e?n$/, '');
+  return [...finite(stammformen(w.morph)), `${bare}e`, w.text.slice(prefix.length), bare];
+}
 
 /** Regular inflected forms, enough to find a word copied out of an article. */
 export function inflected(w: DeWord): string[] {
@@ -94,16 +107,9 @@ export function inflected(w: DeWord): string[] {
   } else if (w.pos === 'V') {
     const sf = stammformen(w.morph);
     const pres = t.replace(/e?n$/, '');
-    const [p3, sep = ''] = sf.pres3.split(' ');
-    const [pt] = sf.praet.split(' ');
-    const pastStem = pt.replace(/e$/, '');
-    const finite = [p3, pt, `${pt}n`, `${pastStem}en`, `${pt}st`];
-    if (sep) {
-      const bare = pres.slice(sep.length);
-      finite.push(`${bare}e`, `${bare}en`, bare);
-      // ankündigt in a subordinate clause; kündigt … an is found through its finite part.
-      for (const f of finite) out.push(f, sep + f);
-    } else out.push(...finite, `${pres}e`, `${pres}st`);
+    const sep = sf.pres3.split(' ')[1];
+    // ankündigt in a subordinate clause; kündigt … an is in `detached`.
+    out.push(...(sep ? detached(w).map((f) => sep + f) : [...finite(sf), `${pres}e`, `${pres}st`]));
     out.push(sf.p2, sf.zuInf.replace(/^zu /, ''), `${t}d`);
     adj(sf.p2);
     adj(`${t}d`);
@@ -113,11 +119,11 @@ export function inflected(w: DeWord): string[] {
 
 function data() {
   if (cache) return cache;
-  const focus = new Map(FOCUS.map((f) => [wordKey(f.w), f]));
+  const focus = new Map(FOCUS.map((f) => [wordId(f.w), f]));
   const byKey = new Map<string, Entry>();
   // Focus words first: their split is finer and their gloss is written for this page.
   for (const w of [...FOCUS.map((f) => f.w), ...allWords()]) {
-    const key = wordKey(w);
+    const key = wordId(w);
     if (byKey.has(key)) continue;
     const f = focus.get(key);
     byKey.set(key, { key, w, parts: partsOf(f?.split ?? w.morph, w.pos), ...(f ? { focus: f } : {}) });
@@ -125,11 +131,13 @@ function data() {
   const list = [...byKey.values()];
   const byText = new Map<string, Entry[]>();
   const byInflected = new Map<string, Entry[]>();
+  const byDetached = new Map<string, Entry[]>();
   for (const e of list) {
     push(byText, e.w.text.toLowerCase(), e);
     for (const f of inflected(e.w)) push(byInflected, f.toLowerCase(), e);
+    for (const f of detached(e.w)) push(byDetached, f.toLowerCase(), e);
   }
-  cache = { list, byKey, byText, byInflected };
+  cache = { list, byKey, byText, byInflected, byDetached };
   return cache;
 }
 
@@ -148,6 +156,43 @@ export function label(e: Entry): string {
 const ARTICLE = /^(der|die|das|ein|eine|den|dem|des)\s+/i;
 
 /**
+ * Matches for a query, best first, equally good ones together. `guesses` are
+ * separable verbs that need a prefix nobody has seen: schlägt might be vorschlagen.
+ */
+function matches(query: string, sentence?: string): { groups: Entry[][]; guesses: Entry[] } {
+  const { list, byKey, byText, byInflected, byDetached } = data();
+  const only = (l: Entry[]) => ({ groups: l.length ? [l] : [], guesses: [] });
+  const exact = byKey.get(query);
+  if (exact) return only([exact]);
+  const q = query.replace(/[.,;:!?„“"»«]/g, '').replace(/\s+/g, ' ').trim();
+  if (!q) return only([]);
+  const refl = /^sich /i.test(q);
+  const bare = q.replace(/^sich /i, '').replace(ARTICLE, '');
+  if (/[|+]/.test(bare)) return only(list.filter((e) => e.w.morph === bare && !!e.w.refl === refl));
+  const low = bare.toLowerCase();
+  const same = byText.get(low) ?? [];
+  // A capital letter means the noun (Klagen), a small one the verb or adjective, except at the start of a sentence.
+  const capital = /^[A-ZÄÖÜ]/.test(bare);
+  const rank = (e: Entry) => (refl && e.w.refl ? 0 : 1) + ((e.w.pos === 'N') === capital ? 0 : 2);
+  const ranked = (l: Entry[]) => [0, 1, 2, 3].map((r) => l.filter((e) => rank(e) === r));
+  const forms = (byInflected.get(low) ?? []).filter((e) => !same.includes(e));
+  const parted = byDetached.get(low) ?? [];
+  const after: string[] = sentence ? sentence.slice(sentence.indexOf(bare) + bare.length).match(/[A-Za-zÄÖÜäöüß]+/g) ?? [] : [];
+  const split = parted.filter((e) => after.includes(e.w.morph.split('|')[0]));
+  const isAdj = (e: Entry) => e.w.pos === 'A';
+  return {
+    groups: [
+      split,
+      ...ranked(same),
+      // anhaltende is the listed adjective anhaltend before it is a participle of anhalten.
+      ...ranked(forms.filter(isAdj)),
+      ...ranked(forms.filter((e) => !isAdj(e))),
+    ].map((g, k) => (k ? g.filter((e) => !split.includes(e)) : g)).filter((g) => g.length),
+    guesses: parted.filter((e) => !split.includes(e) && !same.includes(e) && !forms.includes(e)),
+  };
+}
+
+/**
  * Find a word: its key or label (über|setzen, sich verlaufen), its dictionary
  * form with or without article, or an inflected form (Maßnahmen, angekündigt).
  * Dictionary forms come first, then inflected ones; with the sentence the word
@@ -155,28 +200,20 @@ const ARTICLE = /^(der|die|das|ein|eine|den|dem|des)\s+/i;
  * (kündigt … an → ankündigen).
  */
 export function find(query: string, sentence?: string): Entry[] {
-  const { list, byKey, byText, byInflected } = data();
-  const exact = byKey.get(query);
-  if (exact) return [exact];
-  const q = query.replace(/[.,;:!?„“"»«]/g, '').replace(/\s+/g, ' ').trim();
-  if (!q) return [];
-  const refl = /^sich /i.test(q);
-  const bare = q.replace(/^sich /i, '').replace(ARTICLE, '');
-  if (/[|+]/.test(bare)) return list.filter((e) => e.w.morph === bare && !!e.w.refl === refl);
-  const low = bare.toLowerCase();
-  const same = byText.get(low) ?? [];
-  // A capital letter means the noun (Klagen), a small one the verb or adjective, except at the start of a sentence.
-  const capital = /^[A-ZÄÖÜ]/.test(bare);
-  const rank = (e: Entry) => (refl && e.w.refl ? 0 : 1) + ((e.w.pos === 'N') === capital ? 0 : 2);
-  const sorted = (l: Entry[]) => [...l].sort((a, b) => rank(a) - rank(b));
-  const all = [...sorted(same), ...sorted((byInflected.get(low) ?? []).filter((e) => !same.includes(e)))];
-  if (!sentence) return all;
-  const after: string[] = sentence.slice(sentence.indexOf(bare) + bare.length).match(/[A-Za-zÄÖÜäöüß]+/g) ?? [];
-  const split = (e: Entry) => {
-    const [prefix, rest] = e.w.pos === 'V' ? e.w.morph.split('|') : [];
-    return !!rest && !low.startsWith(prefix) && after.includes(prefix);
-  };
-  return [...all.filter(split), ...all.filter((e) => !split(e))];
+  const { groups, guesses } = matches(query, sentence);
+  return [...groups.flat(), ...guesses];
+}
+
+/** Separable verbs `query` could belong to, when it is no word by itself and no prefix is in sight: schlägt → vorschlagen. */
+export function unfinished(query: string, sentence?: string): Entry[] {
+  const { groups, guesses } = matches(query, sentence);
+  return groups.length ? [] : guesses;
+}
+
+/** The word a query must mean, undefined when several fit equally well: übersetzen, gehört (hören, gehören). */
+export function sure(query: string, sentence?: string): Entry | undefined {
+  const [best = []] = matches(query, sentence).groups;
+  return best.length === 1 ? best[0] : undefined;
 }
 
 /** The one word `id` names, else the best match for `query`. */
@@ -316,29 +353,6 @@ export function partsLine(parts: Part[]): string {
       return `${t}（${from}${g}）`;
     })
     .join(' ＋ ');
-}
-
-/** What the reader must know about the parts of a verb with the same spelling: über|setzen reads [ˈyːbɐˌzɛtsən]. */
-const readAs = (e: Entry) => (e.w.pos === 'V' && sameSpelling(e).some((x) => x.w.pos === 'V' && x.w.morph !== e.w.morph) ? e.w.morph : e.w.text);
-
-/** Card data for a word: breakdown with its memory path, family and example. */
-export function wordInfo(text: string, id?: string, sentence?: string): WordInfo | undefined {
-  const e = pick(text, id, sentence);
-  if (!e) return undefined;
-  const { w, focus } = e;
-  return {
-    id: e.key,
-    text: w.text,
-    head: label(e),
-    read: readAs(e),
-    pos: POS_LABEL[w.pos],
-    gloss: glossLine(w),
-    ...(isBuilt(e.parts) || focus
-      ? { etymology: [isBuilt(e.parts) ? partsLine(e.parts) : '', focus?.hint ?? ''].filter(Boolean).join('｜') }
-      : {}),
-    related: families(e.parts, e).flatMap((g) => g.words.slice(0, 4).map((x) => headword(x.w))).slice(0, 8),
-    ...(focus ? { sentence: focus.ex.de, translation: focus.ex.zh, form: formIn(e, focus.ex.de) } : {}),
-  };
 }
 
 export const themeTitle = (id: string) => FOCUS_THEMES.find((t) => t.id === id)?.title;

@@ -5,6 +5,7 @@
  * lexicon.ts (format), prefixes.ts, roots.ts; every word list registers in allWords.ts.
  */
 import type { LanguageModule } from '../../core/types';
+import { germanCard } from './cards';
 import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
 import RootMatrixTopic from './topics/RootMatrixTopic';
 import { CONFUSABLES } from './topics/confusables';
@@ -22,7 +23,6 @@ import NvvTopic from './topics/NvvTopic';
 import { analyzeGerman } from './pronounce';
 import { RULES_DE } from './rules';
 import { WordBrief, WordDetail } from './Breakdown';
-import { wordInfo } from './breakdown';
 import { FocusNews, FocusWork } from './vocab/FocusWords';
 import AffixTable from './vocab/AffixTable';
 import { FOCUS } from './focus';
@@ -40,7 +40,6 @@ export const german: LanguageModule = {
   examplesForLetter: () => [],
   words: [],
   analyze: analyzeGerman,
-  wordInfo,
   WordDetail,
   WordBrief,
   lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'Die Regierung kündigt neue Maßnahmen an.', 'Kirche', 'Universität'],
@@ -150,6 +149,8 @@ export const german: LanguageModule = {
       Component: NvvTopic,
     },
   ],
+  // Word cards from the lists in allWords.ts, with their breakdown.
+  cardFor: germanCard,
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },
     { label: 'DWDS', url: `https://www.dwds.de/wb/${enc(text)}` },

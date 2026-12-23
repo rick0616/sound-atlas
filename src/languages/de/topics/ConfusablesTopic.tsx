@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip, ExpandGroup, Expandable, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
-import { Article, DeInlineWord, DeWordChip } from '../DeWordChip';
+import { Article, DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
 import { headword, type DeWord } from '../lexicon';
 import { CONFUSABLES, splitSentenceByPieces, type ConfusableSet } from './confusables';
 
@@ -380,6 +380,7 @@ export default function ConfusablesTopic({ lang }: { lang: LanguageModule }) {
                           <button type="button" className="expand-toggle" onClick={() => practiceSet(set.id)}>
                             → 練習這一組
                           </button>
+                          <DeAddSet words={set.words} />
                         </Expandable>
                       );
                     })}

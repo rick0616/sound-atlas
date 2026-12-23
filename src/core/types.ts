@@ -16,8 +16,8 @@ export interface WordEntry {
   pron?: string;
   /** What to speak when it differs from `text`: German nouns with their article (die Erfahrung). */
   say?: string;
-  /** Which word `text` is, for languages where the spelling alone does not say (German über|setzen, über+setzen). */
-  id?: string;
+  /** Short label that tells it from another word with the same `text` and `say`: übersetzen 可分 (擺渡) / 不可分 (翻譯). */
+  sense?: string;
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
@@ -265,6 +265,38 @@ export interface RelatedGroup {
   words: WordEntry[];
 }
 
+/** What a language's own word lists know about a word, for its card (`LanguageModule.cardFor`). */
+export interface CardInfo {
+  /** Dictionary form. */
+  lemma: string;
+  /** Shown and spoken instead of `lemma` (die Erfahrung, sich freuen auf). */
+  say?: string;
+  sense?: string;
+  /** Given to `analyze` instead of `lemma` where the spelling has two readings: über|setzen, über+setzen. */
+  spelled?: string;
+  /** Parts of speech in Chinese. */
+  pos: string[];
+  /** How the word is built or otherwise written: ver·stehen. */
+  writing?: string;
+  /** Words of the same family. */
+  related: string[];
+  /** Meaning, for words added without one. */
+  meaning: string;
+  /** Which word of the lists it is, for its lookup page (`lemma=`) and `WordBrief`. */
+  id?: string;
+  /** How the word is built with the meaning of each piece, on one line. */
+  etymology?: string;
+  /** The site's own example sentence. */
+  example?: CardExample;
+}
+
+/** An example sentence written for the site; `form` is the word as it stands there (Maßnahmen). */
+export interface CardExample {
+  text: string;
+  translation: string;
+  form?: string;
+}
+
 /** Dictionary result for a clicked / typed word (may be an inflected form). */
 export interface DictEntry {
   query: string;
@@ -323,32 +355,11 @@ export interface PitchCandidate {
   pos?: string;
 }
 
-/** What a language knows about one word, to fill a card or the drawer (German). */
-export interface WordInfo {
-  /** Which word it is, when the spelling does not say; stored on the card. */
-  id: string;
-  /** Dictionary form. */
-  text: string;
-  /** As shown on a card: die Voraussetzung, sich verlaufen, über|setzen. */
-  head: string;
-  /** What the analyser should read, when `text` alone is ambiguous (über|setzen). */
-  read: string;
-  pos: string;
-  gloss: string;
-  /** How the word is built, on one line. */
-  etymology?: string;
-  related: string[];
-  sentence?: string;
-  translation?: string;
-  /** The word as it appears in `sentence`. */
-  form?: string;
-}
-
 export interface WordDetailProps {
   lang: LanguageModule;
   /** As typed or clicked: may be inflected, or a Chinese meaning. */
   query: string;
-  /** Picks one word when several fit (`WordInfo.id`). */
+  /** Picks one word when several fit (`CardInfo.id`). */
   id?: string;
   /** Called when the reader picks another word; absent in the drawer. */
   onPick?: (id: string) => void;
@@ -386,13 +397,17 @@ export interface LanguageModule {
   /** Topic pages (專題): history, North/South differences… */
   articles: Article[];
   externalLinks(text: string): ExternalLink[];
-  /** The word's card data, from the module's own lists; `context` is the sentence it was found in. */
-  wordInfo?(text: string, id?: string, context?: string): WordInfo | undefined;
-  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. */
+  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. `id`: `CardInfo.id`. */
   WordDetail?: ComponentType<WordDetailProps>;
   WordBrief?: ComponentType<{ id: string }>;
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
+  /**
+   * Card details from the site's own word lists (German), undefined for a word they
+   * do not have or cannot tell apart. `text` may be inflected, or a `CardInfo.id`. With it a language collects cards even
+   * without `analyze` or `dictionary`.
+   */
+  cardFor?: (word: WordEntry) => CardInfo | undefined;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */
   partsOfSpeech?: (lemma: string, reading?: string) => Promise<string[]>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */

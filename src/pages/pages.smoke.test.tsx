@@ -72,7 +72,7 @@ describe('pages render without crashing', () => {
     '/ja/lookup', '/ja/lookup?q=がっこう', '/ja/lookup?q=学校', '/ja/lookup?q=はし', '/ja/rules', '/ja/rules/hatsuon', '/ja/rules/accent',
     '/ko/cards', '/ko/cards/review', '/ja/cards/review', '/notebook', '/ko/lyrics', '/ko/lyrics/new', '/ko/lyrics/missing', '/ko/lookup?q=학교에서&ctx=학교에서 공부해요&tr=在學校讀書&src=test',
     '/guide', '/guide/pages', '/guide/data', '/guide/changelog', '/guide/nonsense',
-    '/de', '/de/vocab', '/de/topics', '/de/grammar', '/de/lookup', '/de/cards', '/de/vocab/affixes',
+    '/de', '/de/vocab', '/de/topics', '/de/grammar', '/de/lookup', '/de/cards', '/de/cards/review', '/de/vocab/affixes',
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
@@ -190,6 +190,7 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=Vorgesetzten')).toContain('</span>Vorgesetzte</span>');
     expect(render('/de/lookup?q=前提')).toContain('Voraussetzung');
     expect(render('/de/lookup?q=前提')).not.toContain('youglish');
+    expect(render('/de/lookup?q=ruft')).toContain('要看句子裡的前綴');
     const sentence = render('/de/lookup?q=Die Regierung kündigt neue Maßnahmen an.');
     expect(sentence).toContain('逐詞查詢');
     expect(sentence).toContain('宣布、預告');
@@ -205,7 +206,7 @@ describe('pages render without crashing', () => {
 
   it('news and work words list every theme with breakdown and example', () => {
     const news = render('/de/vocab/news');
-    for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '全部加入單字卡']) expect(news).toContain(t);
+    for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '整個主題加入單字卡（']) expect(news).toContain(t);
     expect(render('/de/vocab/work?theme=work-contract')).toContain('Vereinbarkeit');
   });
 });

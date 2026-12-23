@@ -6,9 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, analyzeWithReading, cardFromInfo, collectsCards, explainedPos, sameCard, useCards } from '../core/cards';
-import { dictionaryForm } from '../core/explain';
+import { addCard, analyzeWithReading, cardKey, collectsCards, draftCard, useCards } from '../core/cards';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
+import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
 import { PitchBrief } from './Pitch';
@@ -19,37 +19,15 @@ const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() =>
 
 export const useWordPanel = () => useContext(Ctx);
 
-function QuickAdd({ lang, word }: Open) {
-  // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
-  const readings = word.explain ? [word.explain] : lang.explain?.(word.text) ?? [];
-  const x = readings[0];
-  const lemma = dictionaryForm(readings) ?? word.text;
+/** ＋ 單字卡 for one word, or a note that it has a card. */
+export function QuickAdd({ lang, word }: Open) {
   const cards = useCards(lang.code);
-  const info = lang.wordInfo?.(word.text, word.id, word.context);
-  const known = info && cardFromInfo(lang, info, { word: word.text, sentence: word.context, source: word.source });
-  const saved = cards.some((c) => sameCard(c, known ?? { lemma, sentence: word.context }));
   if (!collectsCards(lang)) return null;
-  if (saved) return <span className="muted small">已在單字卡 ✓</span>;
+  const draft = draftCard(lang, word);
+  const key = cardKey(draft);
+  if (cards.some((c) => cardKey(c) === key)) return <span className="muted small">已在單字卡 ✓</span>;
   return (
-    <button
-      type="button"
-      className="link-btn"
-      onClick={() => {
-        if (known) {
-          addCard(known);
-          return;
-        }
-        // Japanese words keep their kana reading in `pron` (学校 → がっこう); it is the reading of the clicked form.
-        const a = analyzeWithReading(lang, lemma, lemma === word.text ? word.pron : undefined);
-        addCard({
-          lang: lang.code, word: word.text, lemma, pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
-          meaning: word.gloss || x?.gloss || '', related: [],
-          ...(explainedPos(x) && x?.lemma === lemma ? { pos: explainedPos(x) } : {}),
-          ...(word.context ? { sentence: word.context } : {}),
-          ...(word.source ? { source: word.source } : {}),
-        });
-      }}
-    >
+    <button type="button" className="link-btn" onClick={() => addCard(draft)}>
       ＋ 單字卡
     </button>
   );
@@ -81,20 +59,29 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
 function Drawer({ open, close }: { open: Open; close: () => void }) {
   // Re-render when the tokenizer arrives: 漢字 can then be read and explained.
   useExplainData(open.lang, false);
+  // The word behind the clicked form, from the language's own lists (German: kündigt … an → ankündigen).
+  const info = open.lang.cardFor?.(open.word);
   const { WordBrief } = open.lang;
-  const info = open.lang.wordInfo?.(open.word.text, open.word.id, open.word.context);
   return (
         <aside className="drawer" role="dialog" aria-label={`「${open.word.text}」的發音`}>
           <button className="drawer-close" onClick={() => close()} aria-label="關閉">×</button>
-          {open.word.gloss ? <div className="drawer-gloss">{open.word.gloss}</div> : null}
+          {open.word.gloss || info?.meaning ? <div className="drawer-gloss">{open.word.gloss || info?.meaning}</div> : null}
           {open.lang.analyze ? (
-            <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, info?.read ?? open.word.text, open.word.pron)!} compact />
+            <AnalysisView
+              lang={open.lang}
+              analysis={analyzeWithReading(open.lang, info ? info.spelled ?? info.lemma : open.word.text, open.word.pron)!}
+              head={info ? info.say ?? info.lemma : undefined}
+              compact
+            />
           ) : (
-            <div className="spelled">{open.word.text}</div>
+            <div className="drawer-word">
+              <Headword text={open.word.say ?? open.word.text} lang={open.lang.code} />
+              <SpeakButton text={open.word.say ?? open.word.text} lang={open.lang.ttsLang} label="播放" />
+            </div>
           )}
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
-          {info && WordBrief ? <WordBrief id={info.id} /> : null}
+          {info?.id && WordBrief ? <WordBrief id={info.id} /> : null}
           <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">
@@ -110,7 +97,7 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
               <Link
                 to={`/${open.lang.code}/lookup?${new URLSearchParams({
                   q: open.word.text,
-                  ...(open.word.id ? { lemma: open.word.id } : {}),
+                  ...(info?.id ? { lemma: info.id } : {}),
                   ...(open.word.context ? { ctx: open.word.context } : {}),
                   ...(open.word.source ? { src: open.word.source } : {}),
                 })}`}

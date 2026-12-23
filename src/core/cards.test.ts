@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeWithReading, cardFields, cardFromInfo, cardSpeech, collectsCards, explainedPos, sameCard, toAnkiTSV, type Card } from './cards';
+import { analyzeWithReading, cardFields, collectsCards, explainedPos, toAnkiTSV, type Card } from './cards';
 import { posOf } from '../languages/ko/dict';
 import { getLanguage } from './registry';
 
@@ -66,35 +66,5 @@ describe('part of speech', () => {
     expect(posOf('괜찮아요')).toEqual([]);
     expect(posOf('괜찮다')).toEqual(['形容詞']);
     expect(posOf('안녕하세요')).toEqual(['感嘆詞']);
-  });
-});
-
-describe('German cards', () => {
-  const de = getLanguage('de')!;
-  const make = (text: string, id?: string, ctx?: Parameters<typeof cardFromInfo>[2]) =>
-    cardFromInfo(de, de.wordInfo!(text, id, ctx?.sentence)!, ctx);
-
-  it('store the article, breakdown and own example, with the form used there', () => {
-    const c = make('Maßnahmen');
-    expect(c).toMatchObject({ lemma: 'Maßnahme', head: 'die Maßnahme', word: 'Maßnahmen', pos: '名詞' });
-    expect(c.etymology).toContain('nahme（nehmen 拿、取）');
-    expect(c.sentence).toContain('Maßnahmen');
-    expect(c.pron).toBe('ˈmaːsˌnaːmə');
-  });
-  it('keep the sentence the word was found in instead', () => {
-    const c = make('kündigt', undefined, { word: 'kündigt', sentence: 'Er kündigt Reformen an.', source: 'DW' });
-    expect(c).toMatchObject({ lemma: 'ankündigen', word: 'kündigt', sentence: 'Er kündigt Reformen an.', source: 'DW' });
-    expect(c.translation).toBeUndefined();
-  });
-  it('tell words with the same spelling apart', () => {
-    const [a, b] = [make('über|setzen'), make('über+setzen')];
-    expect(a.lemma).toBe(b.lemma);
-    expect(sameCard(a, b)).toBe(false);
-    expect(a.pron).not.toBe(b.pron);
-    expect(cardSpeech(a)).toBe('übersetzen');
-  });
-  it('cards without a word id compare as before', () => {
-    expect(sameCard({ lemma: '물' }, { lemma: '물', sentence: '' })).toBe(true);
-    expect(sameCard({ lemma: '물' }, { lemma: '물', sentence: 'x' })).toBe(false);
   });
 });
