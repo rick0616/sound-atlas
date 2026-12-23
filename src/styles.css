@@ -830,3 +830,10 @@ tr.row-on td { background: var(--accent-soft); }
 .g-n { color: #22875a; }
 .de-except { margin-top: 0.4rem; align-items: center; }
 :root[data-theme='dark'] { .g-m { color: #8db4ec; } .g-f { color: #ef8f86; } .g-n { color: #7fd1a0; } }
+.de-signal {
+  background: var(--warm-soft);
+  color: var(--warm);
+  font-weight: 700;
+  padding: 0.05em 0.3em;
+  border-radius: 6px;
+}
