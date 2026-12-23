@@ -438,6 +438,10 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .hanja small { color: var(--muted); }
 .hj { color: var(--accent); font-family: 'PingFang TC', serif; }
 .etym { font-size: 0.92rem; color: var(--muted); }
+.dict-facts { margin: 0.4rem 0 0.6rem; display: grid; gap: 0.2rem; }
+.dict-facts > div { display: flex; gap: 0.6rem; align-items: baseline; }
+.dict-facts dt { flex: 0 0 3.5em; color: var(--muted); font-size: 0.85rem; }
+.dict-facts dd { margin: 0; }
 .senses { margin: 0.2rem 0 0.6rem; padding-left: 1.3rem; }
 .add-card { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
 .add-card input, .meaning-edit {

@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 28,
+    date: '2026-12-23 20:00',
+    title: '德文：內建字典、單字卡與名詞性別預測',
+    items: [
+      { text: '德文有內建字典了（英文 Wiktionary，約 2.4 萬個常用詞）：查詢頁輸入單字，會列出名詞的性、屬格與複數（der Tag · des Tages · die Tage）、動詞三態與助動詞（ankommen – kam an – ist angekommen）、可分與否、n-Deklination、IPA 與詞源；輸入變化形（Bücher、ging、Kollegen）也會找回字典形。', to: '/de/lookup?q=Kollegen' },
+      { text: '查詢頁的聯想詞：同一個基本動詞的前綴動詞（verstehen → bestehen、entstehen…）、以某個名詞結尾的複合詞（Tag → Geburtstag），都能點開或加入單字卡。', to: '/de/lookup?q=verstehen' },
+      { text: '新工具〈名詞性別預測〉：輸入名詞，看後綴或複合詞最後一個詞預測 der／die／das、這條規則在字典裡實際有多準、有哪些例外，再對照字典答案。', to: '/de/tools' },
+      { text: '〈名詞的性：看後綴〉的星等改用字典實測驗證：-ie 實測 98.7% 是陰性，從 ★★ 改為 ★★★；其他後綴的星等都和資料相符。變格的 n-Deklination 名單、各頁名詞的性與複數、可分動詞也都對過字典。', to: '/de/vocab/noun-gender' },
+    ],
+  },
+  {
     id: 27,
     date: '2026-12-23 13:00',
     title: '德文：發音查詢與音變規則',

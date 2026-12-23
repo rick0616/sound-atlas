@@ -81,6 +81,16 @@ export function DictionaryPanel({
           ))}
         </p>
       ) : null}
+      {entry.facts?.length ? (
+        <dl className="dict-facts">
+          {entry.facts.map((f) => (
+            <div key={f.label + f.text}>
+              <dt>{f.label}</dt>
+              <dd><span lang={lang.code}>{f.text}</span>{f.note ? <small className="muted">　{f.note}</small> : null}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {entry.etymology ? <p className="etym">{entry.etymology}</p> : null}
 
       {entry.senses.length ? (

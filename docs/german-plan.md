@@ -151,7 +151,8 @@ er- 和 ver- 有兩組對比特別適合背：er- 是做到、ver- 是做錯（e
 |---|---|---|
 | -ung、-heit、-keit、-schaft、-ion、-tät、-enz／-anz | die ★★★ | der Sprung、der Schwung（ung 是詞根的一部分，不是後綴） |
 | -e | die ★★ | n-Deklination 的陽性名詞（der Junge、der Name）、das Auge、das Ende |
-| -ei、-ie、-ik、-ur | die ★★ | das Genie、das Abitur |
+| -ie | die ★★★ | das Genie（D2 字典實測 98.7%，原本標 ★★） |
+| -ei、-ik、-ur | die ★★ | das Abitur |
 | -chen、-lein、名詞化動詞（das Lesen） | das ★★★ | — |
 | -ment、-um | das ★★ | der Moment（das Moment 另有意思）、der Konsum |
 | Ge-…(-e) 集合名詞 | das ★★ | der Geschmack、der Gedanke、die Geduld |
@@ -227,7 +228,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 
 ### 第 6 階段：字典、單字卡、發音、閱讀
 
-- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度需要一份詞頻表（Leipzig Corpora Collection、OpenSubtitles 的 FrequencyWords 是候選），**授權要先確認**才能用，寫進 README〈資料來源〉。不收 Goethe／telc 的官方字表（有版權）。注意：建資料時要能連到 kaikki.org，目前開發環境的網路還沒允許這個 host。
+- **字典（D2）**：Wiktextract（kaikki.org）的德文資料，取自英文 Wiktionary（CC BY-SA）：詞類、性、複數、變化形、IPA、詞源、衍生詞。取常用詞子集放 `public/data/de-dict.tsv`，延遲載入。常用度用 FrequencyWords 的 OpenSubtitles 2018 詞頻表（內容 CC BY-SA 4.0，已寫進 README〈資料來源〉）。不收 Goethe／telc 的官方字表（有版權）。✅ 已完成：`public/data/de-dict.tsv`（約 2.4 萬個字典形）與 `de-forms.tsv`（變化形 → 字典形），測試在 `src/languages/de/dictionary.test.ts`。
 - **單字卡分組（D5）**：卡片記下 `root`，複習完一張時顯示同族的詞（「同族：behalten、erhalten、enthalten…」）；詞根矩陣、易混淆組可以「整組加入單字卡」；辨析填空也可以排進複習。
 - **發音引擎（D4）**：拼寫 → IPA，每條規則一個 pass，比照韓文、日文：詞尾清化（Tag [taːk]）、ich／ach 音、-ig [ɪç]、母音長短（重複子音前短、h 與 ie 表長）、r 的母音化（-er [ɐ]）、詞素開頭的 sp／st [ʃp ʃt]、母音開頭詞素前的喉塞音（be|obachten）、重音（詞根第一音節；不可分前綴不重讀、可分前綴重讀；-ieren、-tät、-ion 重讀）。詞素邊界取自第 1 階段的 `morph` 與字典；字典有 IPA 時以字典為準，引擎負責顯示推導步驟。開啟「發音查詢」，1d 的重音對照也能直接播放。
 - **閱讀與歌詞（D6）**：用字典的變化形表還原原形（verstand → verstehen），並把句子裡拆開的可分動詞重組（Ich rufe dich morgen an → anrufen）；`grammarIn` 標出 Perfekt、Passiv、Konjunktiv II、zu-Infinitiv、關係子句。
@@ -235,7 +236,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 ## 共通原則
 
 - 可點的詞保持乾淨：`text` 只放德文本身（含 ä ö ü ß），不放冠詞、斜線、括號。名詞在畫面上前面加冠詞並依性上色（der／die／das 三色），播放時連冠詞一起念，幫助記性別。
-- 例子與表格由測試檢查：前綴表的例子要真的以該前綴開頭、詞根矩陣的每格都要拆得回該詞根、辨析例句要含目標詞、性別表的例子性別要對（D2 之後對字典檢查）。
+- 例子與表格由測試檢查：前綴表的例子要真的以該前綴開頭、詞根矩陣的每格都要拆得回該詞根、辨析例句要含目標詞、性別表的例子性別要對（✅ D2：各頁名詞的性與複數、可分動詞都對過字典）。
 - 說明、釋義用繁體中文（台灣用語）；釋義可附英文，因為很多德文詞用英文解釋更準。
 - 正確性優先於數量。不確定的用法、詞源不放；不編造統計數字。B2 程度的使用者會發現錯誤，一個錯的例子比少一個例子更傷。
 
@@ -252,7 +253,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | AG-DE-4 ✅ | Antigravity | 專題：兩用前綴與重音（1d） | 1 | D0 |
 | AG-DE-5 ✅ | Antigravity | 背單字：後綴 → 詞類與性（2b）、形容詞後綴辨析（2c）、動詞化（2d） | 2 | D0 |
 | AG-DE-6 ✅ | Antigravity | 專題：母音交替名詞詞族（2a），接到 AG-DE-2 的矩陣 | 2 | AG-DE-2 |
-| D2 | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
+| D2 ✅ | Claude | 字典管線 `scripts/build_de_dict.py`（Wiktextract 子集＋詞頻表，先確認授權）、`dictionary`／`partsOfSpeech`（開啟單字卡）；用字典驗證 2b 的星等與 3c 的名單；工具〈名詞性別預測〉（2e） | 2、6 | D0 |
 | AG-DE-7 ✅ | Antigravity | 變格引擎 `de/decline.ts`（介面見 3a）＋工具〈變格表〉＋文法頁：訊號規則、n-Deklination、名詞化形容詞（3a～3d、3f） | 3 | D0 |
 | AG-DE-8 ✅ | Antigravity | 專題：動詞＋介系詞（4a），≥ 120 個，依介系詞的傾向分組 | 4 | D0 |
 | AG-DE-9 ✅ | Antigravity | 背單字：用英文猜德文、德英假朋友（第 5 階段） | 5 | D0 |
@@ -276,7 +277,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 2. 接著 AG-DE-4、AG-DE-10（兩用前綴、拆解器），再來 AG-DE-5、AG-DE-6（構詞與性；AG-DE-6 要等 AG-DE-2）。
 3. AG-DE-7 → AG-DE-12（變格與格的支配）、AG-DE-9、AG-DE-11 隨時可開，看想先背什麼。
 4. ✅ 第一批 AG（AG-DE-1～5）合併後（D3），模組 `status` 從 `planned` 改為 `preview`。
-5. D2 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等與 AG-DE-7 的 n-Deklination 名單。
+5. D2 ✅ 字典：開啟單字卡，並回頭用字典驗證 AG-DE-5 的星等（-ie 改為 ★★★）與 AG-DE-7 的 n-Deklination 名單（全部相符）。
 6. D4 ✅、D5、D6：發音、詞族複習、閱讀。D4 完成後改為 `ready`（已改）。
 
 ## 待決定

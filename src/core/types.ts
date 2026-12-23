@@ -290,6 +290,8 @@ export interface DictEntry {
   gloss?: string;
   /** Parts of speech of `lemma` in Chinese (名詞, 動詞, な形容詞…), most likely first. */
   pos?: string[];
+  /** Grammar at a glance, one line each: German 名詞 der Tag · des Tages · die Tage, 三態 verstehen – verstand – hat verstanden. */
+  facts?: { label: string; text: string; note?: string }[];
   related: RelatedGroup[];
   /** Pages of this site in another language: the Korean 漢字語 for a Japanese 漢語. */
   see?: { label: string; text: string; to: string }[];

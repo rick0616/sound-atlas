@@ -27,3 +27,14 @@ The Japanese tokenizer is kuromoji.js (Apache-2.0, https://github.com/takuyaa/ku
 with its mecab-ipadic dictionary (© Nara Institute of Science and Technology). The
 build copies the dictionary from `node_modules/kuromoji/dict` to `kuromoji/` next to
 the site, with kuromoji's `NOTICE.md` (the IPADIC license) and `LICENSE-2.0.txt`.
+
+`de-dict.tsv` (about 24,000 frequent German lemmas: part of speech, gender, genitive and
+plural, principal parts, comparison, IPA, English senses, first sentence of the
+etymology, flags such as n-Deklination and separable, frequency rank) and `de-forms.tsv`
+(inflected form → dictionary form, for the forms the frequency list has) are derived
+from the German entries of English Wiktionary as extracted by Wiktextract
+(https://kaikki.org/dictionary/German/, © Wiktionary contributors, CC BY-SA 4.0) and
+the OpenSubtitles 2018 frequency list of FrequencyWords
+(https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0); see
+`de-dict.LICENSE.txt`. These two files are released under CC BY-SA 4.0. Regenerate with
+`scripts/build_de_dict.py` (its docstring lists the inputs).
