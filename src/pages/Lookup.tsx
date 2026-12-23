@@ -39,18 +39,20 @@ export default function Lookup() {
 
   // A word picked by id may read differently from its spelling: über|setzen, über+setzen.
   const chosen = q && lemma ? lang.cardFor?.({ text: lemma, gloss: '' }) : undefined;
-  const picked = chosen ?? (q ? lang.cardFor?.({ text: q, gloss: '', ...(ctx ? { context: ctx } : {}) }) : undefined);
-  const analysis = q ? analyzeWithReading(lang, chosen ? chosen.spelled ?? chosen.lemma : q, reading) ?? null : null;
-  const readFrom = analysis && !analysis.unread && !picked && analysis.input !== q.trim() ? analysis.input : '';
+  const { WordDetail } = lang;
+  // A chosen dictionary form the word lists do not have replaces what was typed (gehört → hören).
+  const target = WordDetail && lemma && !chosen?.id ? chosen?.lemma ?? lemma : q;
+  const picked = chosen ?? (q ? lang.cardFor?.({ text: target, gloss: '', ...(ctx ? { context: ctx } : {}) }) : undefined);
+  const analysis = q ? analyzeWithReading(lang, chosen ? chosen.spelled ?? chosen.lemma : target, reading) ?? null : null;
+  const readFrom = analysis && !analysis.unread && !picked && analysis.input !== target.trim() ? analysis.input : '';
   const guessed = readFrom && readFrom !== reading.trim();
   // A sentence typed without spaces (私は学生です): its words, to look up one by one.
   const words = q && lang.segment ? lang.segment(q.trim())?.filter((x) => x.word) ?? null : null;
   const sentence = !!words && words.length > 1;
   const ctxPieces = ctx ? (lang.segment ? lang.segment(ctx) : null) ?? ctx.split(/(\s+)/).map((t) => ({ text: t, word: /\S/.test(t) })) : [];
   // German: the word's breakdown leads and its pronunciation follows; a sentence is offered word by word.
-  const { WordDetail } = lang;
-  const phrase = !!WordDetail && /\s/.test(q.trim()) && !picked?.id;
-  const phraseWords = phrase ? [...new Set(q.match(/\p{L}[\p{L}|+-]*/gu) ?? [])] : [];
+  const phrase = !!WordDetail && /\s/.test(target.trim()) && !picked?.id;
+  const phraseWords = phrase ? [...new Set(target.match(/\p{L}[\p{L}|+-]*/gu) ?? [])] : [];
   const matches = q ? lang.words.filter((w) => w.text.includes(q) || w.gloss.includes(q)).slice(0, 12) : [];
 
   return (
@@ -126,7 +128,7 @@ export default function Lookup() {
             <WordDetail
               key={`${q}|${lemma ?? ''}`}
               lang={lang}
-              query={q}
+              query={target}
               id={chosen?.id}
               onPick={(id) => go({ q, lemma: id })}
               context={ctx ? { sentence: ctx, translation: tr, source: src } : undefined}
@@ -138,7 +140,7 @@ export default function Lookup() {
               text={q.trim()}
               readingHref={(r) => `/${lang.code}/lookup?${new URLSearchParams({ q, r, ...(lemma ? { lemma } : {}), ...(ctx ? { ctx } : {}), ...(tr ? { tr } : {}), ...(src ? { src } : {}) })}`}
             /> : null}
-          {lang.dictionary && q.trim() && !/\s/.test(q.trim()) && !sentence ? (
+          {lang.dictionary && !WordDetail && q.trim() && !/\s/.test(q.trim()) && !sentence ? (
             <DictionaryPanel
               lang={lang}
               query={q}
@@ -164,7 +166,7 @@ export default function Lookup() {
           {WordDetail && !analysis.output ? null : (
             <>
               <h3>{WordDetail ? '真人發音與外部字典' : '真人發音'}</h3>
-              <ExternalLinks lang={lang} text={picked?.lemma ?? q} />
+              <ExternalLinks lang={lang} text={picked?.lemma ?? target} />
             </>
           )}
           {matches.length ? (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
 import { addCard, analyzeWithReading, cardKey, joinPos, useCards, type Card } from '../core/cards';
+import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
 
@@ -10,13 +11,15 @@ const ORIGIN_CLASS: Record<DictEntry['origin'], string> = {
 };
 
 export function DictionaryPanel({
-  lang, query, lemma, onLemma, context,
+  lang, query, lemma, onLemma, context, addCard: withCard = true,
 }: {
   lang: LanguageModule;
   query: string;
   lemma?: string;
   onLemma: (l: string) => void;
   context?: { sentence?: string; translation?: string; source?: string };
+  /** False where the page already offers a card for the word. */
+  addCard?: boolean;
 }) {
   const [entry, setEntry] = useState<DictEntry | null>(null);
   const [error, setError] = useState('');
@@ -41,9 +44,9 @@ export function DictionaryPanel({
         <div>
           <div className="muted small">字典形</div>
           <div className="lemma">
-            <span lang={lang.code}>{entry.lemma}</span>
+            <Headword text={entry.say ?? entry.lemma} lang={lang.code} />
             {entry.reading && entry.reading !== entry.lemma ? <span className="lemma-reading" lang={lang.code}>{entry.reading}</span> : null}
-            {' '}<SpeakButton text={entry.lemma} lang={lang.ttsLang} />
+            {' '}<SpeakButton text={entry.say ?? entry.lemma} lang={lang.ttsLang} />
           </div>
           {entry.pos?.length ? <PosTags pos={entry.pos} /> : null}
           {entry.gloss ? <div className="gloss">{entry.gloss}</div> : null}
@@ -81,6 +84,16 @@ export function DictionaryPanel({
           ))}
         </p>
       ) : null}
+      {entry.facts?.length ? (
+        <dl className="dict-facts">
+          {entry.facts.map((f) => (
+            <div key={f.label + f.text}>
+              <dt>{f.label}</dt>
+              <dd><span lang={lang.code}>{f.text}</span>{f.note ? <small className="muted">　{f.note}</small> : null}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {entry.etymology ? <p className="etym">{entry.etymology}</p> : null}
 
       {entry.senses.length ? (
@@ -92,7 +105,7 @@ export function DictionaryPanel({
         </>
       ) : null}
 
-      <AddCard lang={lang} entry={entry} context={context} />
+      {withCard ? <AddCard lang={lang} entry={entry} context={context} /> : null}
 
       {entry.related.map((g) => (
         <div key={g.title} className="example-set">
@@ -120,12 +133,17 @@ type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
 function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
   const a = analyzeWithReading(lang, entry.lemma, entry.reading);
   const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
+  // The same identity as a card from the word lists or the drawer (cards.ts wordKey).
+  const info = lang.cardFor?.({ text: entry.lemma, gloss: '', say: entry.say });
+  const say = info ? info.say : entry.say;
   const card: CardDraft = {
     lang: lang.code,
     word: entry.query,
     lemma: entry.lemma,
+    ...(say ? { say } : {}),
+    ...(info?.sense ? { sense: info.sense } : {}),
     pos: joinPos(entry.pos),
-    pron: a && !a.unread ? a.output : '',
+    pron: entry.pron ?? (a && !a.unread ? a.output : ''),
     roman: a && !a.unread ? a.romanization ?? '' : '',
     // Korean: the 漢字 behind the word; Japanese: another spelling (コーヒー → 珈琲).
     writing: entry.writingsLabel ? entry.writings[0] : sino ? entry.writings[0] : undefined,
