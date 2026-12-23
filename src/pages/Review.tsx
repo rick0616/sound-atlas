@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
+import { ClozeCard, NO_IDEA } from '../components/ClozeCard';
 import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
@@ -11,6 +12,15 @@ import { useLang } from './useLang';
 
 const SPEAK_KEY = 'sound-atlas:review-speak';
 const GRADES: Grade[] = [1, 2, 3, 4];
+
+function shuffled(n: number): number[] {
+  const out = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
 
 /** The clicked form bolded inside its sentence. */
 function Sentence({ card }: { card: Card }) {
@@ -26,12 +36,17 @@ function Sentence({ card }: { card: Card }) {
   );
 }
 
-/** Study the language's cards in the browser: front, 顯示答案, then 重來 / 困難 / 良好 / 簡單. */
+/**
+ * Study the language's cards in the browser: front, 顯示答案, then 重來 / 困難 /
+ * 良好 / 簡單. A fill-in question shows its answer when an option is picked, and
+ * after a wrong one offers only 重來.
+ */
 export default function Review() {
   const lang = useLang();
   const cards = useCards(lang?.code);
   const [now, setNow] = useState(() => Date.now());
   const [shown, setShown] = useState(false);
+  const [picked, setPicked] = useState<number>();
   // Extra new cards asked for today (「今天多學 10 張」), reset when the study day changes.
   const [extra, setExtra] = useState({ day: dayStart(Date.now()), n: 0 });
   const [undo, setUndo] = useState<{ id: string; srs?: Srs }[]>([]);
@@ -44,6 +59,12 @@ export default function Review() {
   const q = queue(cards, now, limit);
   const card = cards.find((c) => c.id === pinned) ?? q.next;
   const fresh = cards.filter((c) => !c.srs).length;
+  const cloze = card?.cloze;
+  // Another order each time, so that the answer is not learnt by its place.
+  const order = useMemo(() => shuffled(cloze?.options.length ?? 0), [card?.id, undo.length]);
+  const grades: Grade[] = cloze && picked !== cloze.answer ? [1] : GRADES;
+  // A question must not say its answer before one is picked.
+  const spoken = cloze ? (shown ? card?.sentence : undefined) : card && cardFront(card);
 
   // Nothing to show: look again every 10 s, so a learning card comes back by itself.
   // While a card is up, time only moves on an answer, so the card never swaps under the reader.
@@ -54,9 +75,14 @@ export default function Review() {
   }, [card]);
 
   useEffect(() => {
-    if (card && autoSpeak && lang) speakIfVoice(cardFront(card), lang.ttsLang);
+    if (spoken && autoSpeak && lang) speakIfVoice(spoken, lang.ttsLang);
     return () => stopSpeaking();
-  }, [card?.id, undo.length, autoSpeak, lang]);
+  }, [spoken, card?.id, undo.length, autoSpeak, lang]);
+
+  const pick = (option: number) => {
+    setPicked(option);
+    setShown(true);
+  };
 
   const grade = (g: Grade) => {
     if (!card) return;
@@ -65,6 +91,7 @@ export default function Review() {
     setUndo((u) => [...u.slice(-49), { id: card.id, srs: prev }]);
     setPinned(undefined);
     setShown(false);
+    setPicked(undefined);
     setNow(t);
   };
   const back = () => {
@@ -74,9 +101,11 @@ export default function Review() {
     setUndo((u) => u.slice(0, -1));
     setPinned(last.id);
     setShown(false);
+    setPicked(undefined);
   };
 
   // Keys as in Anki: Space / Enter shows the answer, then 1–4 answer (Space / Enter = 良好); Ctrl+Z or U undoes.
+  // A question takes a number for its option, 0 for 不知道, and no Space: it would count as a wrong answer.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
     const el = e.target as HTMLElement;
@@ -89,6 +118,12 @@ export default function Review() {
     if (e.ctrlKey || e.metaKey || !card) return;
     // A focused button handles its own Space / Enter.
     if ((e.key === ' ' || e.key === 'Enter') && el.closest('button, a')) return;
+    if (!shown && cloze) {
+      const k = /^\d$/.test(e.key) ? Number(e.key) : NaN;
+      if (k === 0) pick(NO_IDEA);
+      else if (k <= order.length) pick(order[k - 1]);
+      return;
+    }
     if (!shown) {
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
@@ -98,8 +133,8 @@ export default function Review() {
     }
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      grade(3);
-    } else if (/^[1-4]$/.test(e.key)) {
+      grade(grades.includes(3) ? 3 : 1);
+    } else if (grades.includes(Number(e.key) as Grade)) {
       grade(Number(e.key) as Grade);
     }
   };
@@ -137,6 +172,7 @@ export default function Review() {
         <NoCards lang={lang} />
       ) : card ? (
         <div className="review-card" key={`${card.id}:${undo.length}`}>
+          {cloze ? <ClozeCard lang={lang} card={card} cloze={cloze} order={order} picked={picked} onPick={pick} /> : (<>
           <div className="review-front">
             <div className="review-word">
               <Headword text={cardFront(card)} lang={lang.code} />
@@ -161,20 +197,25 @@ export default function Review() {
               <CardLink className="small" lang={lang} card={card}>查詢這個字 →</CardLink>
             </div>
           ) : null}
+          </>)}
 
           <div className="review-answer">
             {shown ? (
-              GRADES.map((g) => (
+              grades.map((g) => (
                 <button key={g} className={`btn grade g${g}`} onClick={() => grade(g)}>
                   <small>{previews(card.srs, now)[g]}</small>
                   {GRADE_LABEL[g]}
                 </button>
               ))
+            ) : cloze ? (
+              <button className="btn" onClick={() => pick(NO_IDEA)}>不知道</button>
             ) : (
               <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
             )}
           </div>
-          <p className="muted small review-keys">{shown ? '鍵盤：1 重來・2 困難・3 良好（空白鍵）・4 簡單' : '鍵盤：空白鍵或 Enter 顯示答案'}</p>
+          <p className="muted small review-keys">{shown
+            ? (grades.length > 1 ? '鍵盤：1 重來・2 困難・3 良好（空白鍵）・4 簡單' : '鍵盤：空白鍵或 1 繼續，等一下再考一次')
+            : cloze ? `鍵盤：1–${order.length} 選答案・0 不知道` : '鍵盤：空白鍵或 Enter 顯示答案'}</p>
         </div>
       ) : (
         <div className="review-done">

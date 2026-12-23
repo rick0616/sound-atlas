@@ -4,7 +4,8 @@
  * sich verhalten). Each set explains the core difference and supplies cloze
  * sentences where only one word of the set fits.
  */
-import type { DeWord } from '../lexicon';
+import type { Cloze } from '../../../core/cards';
+import { headword, senseOf, type DeWord } from '../lexicon';
 
 export interface ClozeItem {
   /** 0-based index of the correct word in `ConfusableSet.words`. */
@@ -43,6 +44,24 @@ export function splitSentenceByPieces(sentence: string, pieces: readonly string[
     .split(/([A-Za-zÄÖÜäöüß]+)/)
     .filter((part) => part.length > 0)
     .map((text) => ({ text, matched: WORD_PART.test(text) && target.has(text) }));
+}
+
+/** 可分／不可分 for a word the set has twice under one spelling (umgehen), so that its options can be told apart. */
+export const twinSense = (set: ConfusableSet, w: DeWord): string | undefined =>
+  set.words.some((x) => x !== w && headword(x) === headword(w)) ? senseOf(w) : undefined;
+
+/** A question as a review card keeps it. */
+export function clozeOf(set: ConfusableSet, item: ClozeItem): Cloze {
+  const parts = [''];
+  for (const t of splitSentenceByPieces(item.sentence, item.pieces)) {
+    if (t.matched) parts.push(t.text, '');
+    else parts[parts.length - 1] += t.text;
+  }
+  const options = set.words.map((w) => {
+    const sense = twinSense(set, w);
+    return { text: headword(w) + (sense ? `（${sense}）` : ''), gloss: w.gloss };
+  });
+  return { parts, options, answer: item.answer, tip: set.tip };
 }
 
 const v = (text: string, morph: string, root: string, gloss: string, extra: Partial<DeWord> = {}): DeWord => ({

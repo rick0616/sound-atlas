@@ -52,6 +52,18 @@ function inDays(now: number, days: number): number {
   return d.getTime();
 }
 
+/**
+ * A practice question to ask again tomorrow, however far off it was. A question
+ * new to review skips the learning steps, its answer having just been shown, and
+ * has `first: 0` so that practice does not use up the day's new cards.
+ */
+export function missed(prev: Srs | undefined, now: number): Srs {
+  const due = inDays(now, 1);
+  if (!prev) return { state: 'review', step: 0, interval: 1, ease: START_EASE, due, reps: 0, lapses: 0, first: 0 };
+  if (prev.due <= due) return prev;
+  return { ...prev, state: 'review', step: 0, interval: 1, due, lapses: prev.lapses + 1, ease: Math.max(MIN_EASE, prev.ease - 0.2) };
+}
+
 const relearning = (s: Srs) => s.interval > 0;
 
 /** The card's state after answering `grade` at `now`. `undefined` is a new card. */

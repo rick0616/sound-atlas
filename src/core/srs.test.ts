@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { answer, dayStart, formatWait, LEARN_AHEAD, previews, queue, statusLabel, type Srs } from './srs';
+import { answer, dayStart, formatWait, LEARN_AHEAD, missed, previews, queue, statusLabel, type Srs } from './srs';
 
 const MIN = 60_000;
 const DAY = 86_400_000;
@@ -52,6 +52,25 @@ describe('review cards', () => {
 
   it('never lets the ease fall below 1.3', () => {
     expect(answer({ ...review, ease: 1.35 }, 1, NOW).ease).toBe(1.3);
+  });
+});
+
+describe('a question missed in practice', () => {
+  const later: Srs = { state: 'review', step: 0, interval: 30, ease: 2.5, due: NOW + 20 * DAY, reps: 6, lapses: 1, first: 5 };
+
+  it('is asked tomorrow and leaves the new cards of the day alone', () => {
+    const s = missed(undefined, NOW);
+    expect(s).toMatchObject({ state: 'review', interval: 1, due: TOMORROW_4AM });
+    const words = [{ id: 'w', createdAt: 1 }];
+    expect(queue([{ id: 'q', createdAt: 0, srs: s }, ...words], NOW, 1)).toMatchObject({ next: words[0], newCount: 1, reviewCount: 0 });
+    expect(queue([{ id: 'q', createdAt: 0, srs: s }], TOMORROW_4AM, 1)).toMatchObject({ next: { id: 'q' }, reviewCount: 1 });
+    expect(answer(s, 3, TOMORROW_4AM).interval).toBe(3);
+  });
+
+  it('comes forward if it was further off, and stays put if it was due anyway', () => {
+    expect(missed(later, NOW)).toMatchObject({ interval: 1, due: TOMORROW_4AM, ease: 2.3, lapses: 2, reps: 6, first: 5 });
+    const soon = answer(undefined, 1, NOW);
+    expect(missed(soon, NOW)).toBe(soon);
   });
 });
 

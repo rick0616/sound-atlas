@@ -5,9 +5,20 @@
  */
 import { useEffect } from 'react';
 import { dictionaryForm } from './explain';
-import { answer, type Grade, type Srs } from './srs';
+import { answer, missed, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
 import type { Analysis, CardExample, LanguageModule, WordEntry } from './types';
+
+/** A fill-in question: the sentence with the answer left out, and the words to choose from. */
+export interface Cloze {
+  /** The sentence cut at its blanks: every second piece is part of the answer. ['Kann ich das ', 'behalten', '?'] */
+  parts: string[];
+  options: { text: string; gloss: string }[];
+  /** Index of the right word in `options`. */
+  answer: number;
+  /** How to tell the options apart. */
+  tip?: string;
+}
 
 export interface Card extends Stored {
   lang: string;
@@ -33,6 +44,8 @@ export interface Card extends Stored {
   source?: string;
   /** The site's own example, for a card without a sentence. Not part of what makes two cards the same. */
   example?: CardExample;
+  /** Makes the card a fill-in question on `sentence`; the word fields describe its answer. */
+  cloze?: Cloze;
   /** Review progress; absent on a card never studied. */
   srs?: Srs;
 }
@@ -43,10 +56,14 @@ export const { load: loadCards, save: saveCards, importItems: importCards } = st
 /** A card not yet saved. */
 export type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt'>;
 
-/** The word a card is for, whatever its sentence. sich freuen auf and sich freuen über are two words. */
-export const wordKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense'>) => [c.lang, c.lemma, c.say ?? '', c.sense ?? ''].join('|');
+/**
+ * The word a card is for, whatever its sentence. sich freuen auf and sich freuen
+ * über are two words. A fill-in question is not the word's own card.
+ */
+export const wordKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense' | 'cloze'>) =>
+  [c.lang, c.lemma, c.say ?? '', c.sense ?? '', ...(c.cloze ? ['cloze'] : [])].join('|');
 /** Same key = the same card: the same word with the same example sentence. */
-export const cardKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense' | 'sentence'>) => `${wordKey(c)}|${c.sentence ?? ''}`;
+export const cardKey = (c: Pick<Card, 'lang' | 'lemma' | 'say' | 'sense' | 'sentence' | 'cloze'>) => `${wordKey(c)}|${c.sentence ?? ''}`;
 
 /** What a card shows and speaks for its word. */
 export const cardFront = (c: Pick<Card, 'lemma' | 'say'>) => c.say ?? c.lemma;
@@ -126,6 +143,27 @@ export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
     ...(word.source ? { source: word.source } : {}),
   };
 }
+
+/** The card a practice question makes; `word` is its answer. */
+export const clozeCard = (lang: LanguageModule, word: WordEntry, cloze: Cloze, translation: string): CardDraft =>
+  ({ ...draftCard(lang, word), sentence: cloze.parts.join(''), translation, cloze });
+
+/** What undoing `askTomorrow` needs: whether it made the card, else the progress the card had. */
+export interface AskedAgain {
+  id: string;
+  fresh: boolean;
+  srs?: Srs;
+}
+
+/** Ask a practice question again tomorrow: adds its card, or brings forward the one it has. */
+export function askTomorrow(d: CardDraft, now = Date.now()): AskedAgain {
+  const had = loadCards().find((c) => cardKey(c) === cardKey(d));
+  if (!had) return { id: addCard({ ...d, srs: missed(undefined, now) }).id, fresh: true };
+  setProgress(had.id, missed(had.srs, now));
+  return { id: had.id, fresh: false, srs: had.srs };
+}
+
+export const undoAsk = (a: AskedAgain) => { if (a.fresh) removeCards([a.id]); else setProgress(a.id, a.srs); };
 
 /**
  * Analyse `text`, or a reading of it when the analyser cannot read `text` (a
@@ -216,7 +254,23 @@ function markSentence(c: Card): string {
   return ex.word ? s.split(esc(ex.word)).join(`<b>${esc(ex.word)}</b>`) : s;
 }
 
+/** A fill-in question in the note type's fields: the question in front, everything else behind it. */
+function clozeFields(c: Card, z: Cloze) {
+  const line = (blank: (s: string) => string) => z.parts.map((p, i) => (i % 2 ? blank(p) : esc(p))).join('');
+  return {
+    Word: `${line(() => '＿＿＿')}<br><small>${z.options.map((o) => esc(o.text)).join('／')}</small>`,
+    Pronunciation: c.pron ? `[${esc(c.pron)}]` : '',
+    Meaning: `${esc(cardFront(c))}：${esc(c.meaning)}`,
+    Etymology: '',
+    Related: '',
+    Sentence: '',
+    Translation: [line((s) => `<b>${esc(s)}</b>`), esc(c.translation), z.tip ? `怎麼分：${esc(z.tip)}` : ''].filter(Boolean).join('<br>'),
+    Source: esc(c.source ?? ''),
+  };
+}
+
 export function cardFields(c: Card) {
+  if (c.cloze) return clozeFields(c, c.cloze);
   return {
     // Anki skips a note whose first field it already has, so words spelled alike need the label here.
     Word: esc(cardFront(c)) + (c.sense ? ` <small>（${esc(c.sense)}）</small>` : ''),

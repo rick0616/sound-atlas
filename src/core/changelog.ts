@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 30,
+    date: '2026-12-24 05:00',
+    title: '答錯的填空題會排進複習',
+    items: [
+      { text: '德文「易混淆動詞」的填空練習，答錯的題目自動排進複習，隔天再考一次；不想自動加可以取消勾選，也能把答對的題目手動加進去。', to: '/de/topics/confusables?tab=quiz' },
+      { text: '複習時填空題直接選答案，選項每次換順序；答錯就再考，答對的間隔越拉越長。', to: '/de/cards/review' },
+      { text: '修正：「變格表」的練習模式按「下一題」後，新題目會直接被判答錯。現在按 Enter 檢查、再按 Enter 換下一題。', to: '/de/tools' },
+      { text: '修正：易混淆動詞的 umgehen 有兩個選項看起來一樣，現在標出可分／不可分。手機上幾個德文頁面會超出畫面的問題也修好了。' },
+    ],
+  },
+  {
     id: 29,
     date: '2026-12-24 04:17',
     title: '德文：拆字查詢、新聞與職場單字',

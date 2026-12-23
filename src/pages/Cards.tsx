@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { ClozeSentence } from '../components/ClozeCard';
 import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
@@ -12,7 +13,7 @@ const DECK_KEY = 'sound-atlas:deck';
 
 function CardSentence({ card }: { card: Card }) {
   const s = cardSentence(card);
-  return s ? <div className="small">「{s.text}」{s.translation ? <span className="muted"> {s.translation}</span> : null}</div> : null;
+  return s ? <div className="small">「{card.cloze ? <ClozeSentence cloze={card.cloze} filled /> : s.text}」{s.translation ? <span className="muted"> {s.translation}</span> : null}</div> : null;
 }
 
 export default function Cards() {
@@ -106,6 +107,7 @@ export default function Cards() {
               <div className="card-main">
                 <div className="row">
                   <CardLink lang={lang} card={c} className="card-word"><Headword text={cardFront(c)} lang={lang.code} /></CardLink>
+                  {c.cloze ? <span className="pos-tag">填空</span> : null}
                   {c.pos ? <PosTags pos={c.pos} /> : null}
                   <SenseTag card={c} />
                   {c.pron ? <span className="chip-pron">[{c.pron}]</span> : null}

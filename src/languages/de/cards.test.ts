@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { addCard, addCards, cardFields, cardKey, cardSentence, collectsCards, draftCard, loadCards, wordKey, type CardDraft } from '../../core/cards';
+import { addCard, addCards, askTomorrow, cardFields, cardKey, cardSentence, clozeCard, collectsCards, draftCard, loadCards, setProgress, undoAsk, wordKey, type CardDraft } from '../../core/cards';
 import { getLanguage } from '../../core/registry';
 import { queue } from '../../core/srs';
 import type { WordEntry } from '../../core/types';
 import { allWords } from './allWords';
 import { entryKey, germanCard, nvvEntry } from './cards';
 import { governedPrep, headword, toEntry, wordId, type DeWord } from './lexicon';
-import { CONFUSABLES } from './topics/confusables';
+import { CONFUSABLES, clozeOf } from './topics/confusables';
 import { NVV } from './topics/nvv';
 import { VERB_PREPS } from './topics/verbPrep';
 
@@ -178,5 +178,58 @@ describe('collecting', () => {
     expect(noun).toBe('der Umzug');
     expect(sep).toContain('可分');
     expect(sep).not.toBe(insep);
+  });
+});
+
+describe('practice questions in review', () => {
+  const questions = CONFUSABLES.flatMap((set) => set.items.map((item) => ({ set, item, draft: clozeCard(de, toEntry(set.words[item.answer]), clozeOf(set, item), item.gloss) })));
+
+  it('every question keeps its sentence, its blanks and different options', () => {
+    for (const { set, item, draft } of questions) {
+      const { parts, options, answer } = draft.cloze!;
+      expect(draft.sentence).toBe(item.sentence);
+      expect(parts.filter((_, i) => i % 2).sort(), item.sentence).toEqual([...item.pieces].sort());
+      expect(new Set(options.map((o) => o.text)).size, set.id).toBe(set.words.length);
+      expect(options[answer].text.replace(/（.*/, '')).toBe(headword(set.words[item.answer]));
+    }
+    expect(new Set(questions.map((q) => cardKey(q.draft))).size).toBe(questions.length);
+  });
+
+  it('a question and its answer are two cards, and collecting the word still works', () => {
+    const { set, item, draft } = questions[0];
+    const word = draftCard(de, toEntry(set.words[item.answer]));
+    askTomorrow(draft);
+    expect(addCards([word])).toHaveLength(1);
+    expect(loadCards()).toHaveLength(2);
+    expect(cardKey({ ...word, sentence: draft.sentence })).not.toBe(cardKey(draft));
+  });
+
+  it('missing it again brings the same card forward, and undo puts everything back', () => {
+    const { draft } = questions[0];
+    const now = Date.now();
+    const first = askTomorrow(draft, now);
+    expect(first.fresh).toBe(true);
+    const far = { ...loadCards()[0].srs!, interval: 40, due: now + 40 * 86_400_000 };
+    setProgress(first.id, far);
+    const again = askTomorrow(draft, now);
+    expect(again).toMatchObject({ id: first.id, fresh: false });
+    expect(loadCards()).toHaveLength(1);
+    expect(loadCards()[0].srs!.due).toBeLessThan(now + 2 * 86_400_000);
+    undoAsk(again);
+    expect(loadCards()[0].srs).toEqual(far);
+    undoAsk(first);
+    expect(loadCards()).toEqual([]);
+  });
+
+  it('Anki gets the question in front without its answer', () => {
+    const set = CONFUSABLES.find((s) => s.id === 'halten')!;
+    const item = set.items.find((x) => set.words[x.answer].text === 'behalten')!;
+    const f = cardFields({ ...clozeCard(de, toEntry(set.words[item.answer]), clozeOf(set, item), item.gloss), id: '1', createdAt: 0 });
+    expect(f.Word).toContain('＿＿＿');
+    expect(f.Word).toContain('<small>erhalten／behalten／enthalten／sich verhalten</small>');
+    expect(f.Sentence).toBe('');
+    expect(f.Meaning).toMatch(/^behalten：/);
+    expect(f.Translation).toContain(`<b>${item.pieces[0]}</b>`);
+    expect(f.Translation).toContain('怎麼分：');
   });
 });

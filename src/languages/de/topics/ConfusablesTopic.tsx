@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
+import { clozeCard } from '../../../core/cards';
+import { AutoReview, ReviewLater, useReviewLater } from '../../../components/ReviewLater';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip, ExpandGroup, Expandable, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
 import { Article, DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
-import { headword, type DeWord } from '../lexicon';
-import { CONFUSABLES, splitSentenceByPieces, type ConfusableSet } from './confusables';
+import { headword, toEntry, type DeWord } from '../lexicon';
+import { CONFUSABLES, clozeOf, splitSentenceByPieces, twinSense, type ConfusableSet } from './confusables';
 
 interface QuizEntry {
   setIndex: number;
@@ -108,12 +110,13 @@ const matchesSet = (set: ConfusableSet, q: string) =>
     ...set.items.flatMap((it) => [it.sentence, it.gloss]),
   ]);
 
-function WordLabel({ w }: { w: DeWord }) {
+function WordLabel({ w, sense }: { w: DeWord; sense?: string }) {
   return (
     <b lang="de">
       <Article w={w} />
       {w.refl ? <span className="muted">sich </span> : null}
       {w.text}
+      {sense ? <span lang="zh-Hant">（{sense}）</span> : null}
     </b>
   );
 }
@@ -133,6 +136,7 @@ function ClozeQuiz({
   const [picked, setPicked] = useState<number | null>(null);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [trackedScope, setTrackedScope] = useState(scope);
+  const later = useReviewLater();
 
   if (trackedScope !== scope) {
     setTrackedScope(scope);
@@ -147,6 +151,7 @@ function ClozeQuiz({
   const currentItem = currentSet.items[activeEntry.itemIndex];
   const correctWord = currentSet.words[currentItem.answer];
   const isRight = picked === currentItem.answer;
+  const draft = () => clozeCard(lang, toEntry(correctWord), clozeOf(currentSet, currentItem), currentItem.gloss);
 
   const selectScope = (nextScope: string) => {
     if (nextScope === scope) return;
@@ -160,6 +165,7 @@ function ClozeQuiz({
   const handleAnswer = (choiceIdx: number) => {
     if (picked !== null) return;
     setPicked(choiceIdx);
+    later.answered(draft(), choiceIdx === currentItem.answer);
     setScore((prev) => ({
       correct: prev.correct + (choiceIdx === currentItem.answer ? 1 : 0),
       total: prev.total + 1,
@@ -207,6 +213,7 @@ function ClozeQuiz({
           本輪答對 <b>{score.correct}</b> / {score.total} 題
           {scope !== 'all' ? `（練習範圍：${currentSet.title}）` : ''}
         </span>
+        <AutoReview later={later} />
         {score.total > 0 ? (
           <button
             type="button"
@@ -234,7 +241,7 @@ function ClozeQuiz({
               className={`chip${isCorrectOpt ? ' pitfall-good' : isWrongPick ? ' pitfall-bad' : ''}`}
               onClick={() => handleAnswer(idx)}
             >
-              <WordLabel w={w} />
+              <WordLabel w={w} sense={twinSense(currentSet, w)} />
               {picked !== null ? <small>{w.gloss}</small> : null}
             </button>
           );
@@ -267,6 +274,7 @@ function ClozeQuiz({
             <b>怎麼分：</b>
             {currentSet.tip}
           </p>
+          <ReviewLater lang={lang} later={later} draft={draft()} />
 
           <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'space-between', marginTop: '0.85rem' }}>
             <span className="small">
