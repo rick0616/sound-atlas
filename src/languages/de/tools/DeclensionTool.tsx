@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip } from '../../../components/TopicKit';
@@ -441,9 +441,22 @@ function DeclensionQuizTab() {
   const adjOk = adjInput.trim().toLowerCase() === expected.adj.toLowerCase();
   const allOk = detOk && adjOk;
 
+  const form = useRef<HTMLFormElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const answered = useRef(false);
+
+  // One submit button does both. With a separate 下一題 button in its place, React
+  // turned it back into 檢查 during the click, and the same click sent the empty answer.
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (checked) return;
+    if (checked) {
+      setQuestion(randomQuestion());
+      setDetInput('');
+      setAdjInput('');
+      setChecked(false);
+      return;
+    }
+    answered.current = true;
     setChecked(true);
     setScore((prev) => ({
       correct: prev.correct + (allOk ? 1 : 0),
@@ -451,12 +464,12 @@ function DeclensionQuizTab() {
     }));
   };
 
-  const handleNext = () => {
-    setQuestion(randomQuestion());
-    setDetInput('');
-    setAdjInput('');
-    setChecked(false);
-  };
+  // Enter checks, Enter again goes on, and typing starts in the first blank.
+  useEffect(() => {
+    if (!answered.current) return;
+    if (checked) button.current?.focus();
+    else form.current?.querySelector('input')?.focus();
+  }, [checked]);
 
   return (
     <div className="quiz">
@@ -496,7 +509,7 @@ function DeclensionQuizTab() {
         <span className="pattern">＿＿</span> ({question.adj}) {expected.noun}
       </p>
 
-      <form onSubmit={handleSubmit}>
+      <form ref={form} onSubmit={handleSubmit}>
         <div className={needsDet ? 'vs' : ''}>
           {needsDet ? (
             <label className="field">
@@ -525,15 +538,9 @@ function DeclensionQuizTab() {
         </div>
 
         <div className="row" style={{ marginTop: '0.6rem', flexWrap: 'wrap' }}>
-          {!checked ? (
-            <button type="submit" className="btn primary">
-              檢查
-            </button>
-          ) : (
-            <button type="button" className="btn primary" onClick={handleNext}>
-              下一題 →
-            </button>
-          )}
+          <button ref={button} type="submit" className="btn primary">
+            {checked ? '下一題 →' : '檢查'}
+          </button>
           <span className="muted small">
             忘記規則？<Link to="/de/grammar/signal-rule">看訊號規則</Link>
           </span>
