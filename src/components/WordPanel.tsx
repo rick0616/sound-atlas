@@ -6,9 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, analyzeWithReading, collectsCards, explainedPos, useCards } from '../core/cards';
-import { dictionaryForm } from '../core/explain';
+import { addCard, analyzeWithReading, cardKey, collectsCards, draftCard, useCards } from '../core/cards';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
+import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
 import { PitchBrief } from './Pitch';
@@ -20,29 +20,13 @@ const Ctx = createContext<(lang: LanguageModule, word: WordEntry) => void>(() =>
 export const useWordPanel = () => useContext(Ctx);
 
 function QuickAdd({ lang, word }: Open) {
-  // Lyrics and sentences pass an inflected form (사랑했어): store the dictionary form, keep the line as the example.
-  const readings = word.explain ? [word.explain] : lang.explain?.(word.text) ?? [];
-  const x = readings[0];
-  const lemma = dictionaryForm(readings) ?? word.text;
-  const saved = useCards(lang.code).some((c) => c.lemma === lemma && (c.sentence ?? '') === (word.context ?? ''));
+  const cards = useCards(lang.code);
   if (!collectsCards(lang)) return null;
-  if (saved) return <span className="muted small">已在單字卡 ✓</span>;
+  const draft = draftCard(lang, word);
+  const key = cardKey(draft);
+  if (cards.some((c) => cardKey(c) === key)) return <span className="muted small">已在單字卡 ✓</span>;
   return (
-    <button
-      type="button"
-      className="link-btn"
-      onClick={() => {
-        // Japanese words keep their kana reading in `pron` (学校 → がっこう); it is the reading of the clicked form.
-        const a = analyzeWithReading(lang, lemma, lemma === word.text ? word.pron : undefined);
-        addCard({
-          lang: lang.code, word: word.text, lemma, pron: a && !a.unread ? a.output : '', roman: a && !a.unread ? a.romanization ?? '' : '',
-          meaning: word.gloss || x?.gloss || '', related: [],
-          ...(explainedPos(x) && x?.lemma === lemma ? { pos: explainedPos(x) } : {}),
-          ...(word.context ? { sentence: word.context } : {}),
-          ...(word.source ? { source: word.source } : {}),
-        });
-      }}
-    >
+    <button type="button" className="link-btn" onClick={() => addCard(draft)}>
       ＋ 單字卡
     </button>
   );
@@ -81,7 +65,10 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
           {open.lang.analyze ? (
             <AnalysisView lang={open.lang} analysis={analyzeWithReading(open.lang, open.word.text, open.word.pron)!} compact />
           ) : (
-            <div className="spelled">{open.word.text}</div>
+            <div className="drawer-word">
+              <Headword text={open.word.say ?? open.word.text} lang={open.lang.code} />
+              <SpeakButton text={open.word.say ?? open.word.text} lang={open.lang.ttsLang} label="播放" />
+            </div>
           )}
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}

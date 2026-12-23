@@ -14,7 +14,7 @@ import {
   textMatches,
 } from '../../../components/TopicKit';
 import { DeGroups, type DeGroup } from '../DeGroups';
-import { DeInlineWord, DeWordChip } from '../DeWordChip';
+import { DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
 import { POS_LABEL, headword } from '../lexicon';
 import { splitSentenceByPieces } from './confusables';
 import {
@@ -428,7 +428,7 @@ function PracticePanel({ lang }: { lang: LanguageModule }) {
           </ul>
           <div className="row" style={{ flexWrap: 'wrap', justifyContent: 'space-between', marginTop: '0.85rem' }}>
             <span className="small">
-              查字典與聽發音：<DeInlineWord w={activeItem.word} />
+              查字典與聽發音：<DeInlineWord w={activeItem.word} colloc />
             </span>
             <button type="button" className="btn primary" onClick={nextQuestion}>
               下一題 →
@@ -460,10 +460,10 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
     <>
       <p>
         到了 B2，最常卡住的往往不是單字本身，而是它接哪個介系詞與哪一格：例如{' '}
-        <DeInlineWord w={BY_ID.get('freuen-auf')!.word} />（期待未來）還是{' '}
-        <DeInlineWord w={BY_ID.get('freuen-ueber')!.word} />（為已發生的事開心）、
-        <DeInlineWord w={BY_ID.get('angst-vor')!.word} />（害怕本身）還是{' '}
-        <DeInlineWord w={BY_ID.get('angst-um')!.word} />（擔心安危）。本頁收錄 {VERB_PREPS.length} 組常用搭配（動詞 {verbCount}、名詞與形容詞 {nonVerbCount}），依介系詞＋格的傾向分模組記憶。
+        <DeInlineWord w={BY_ID.get('freuen-auf')!.word} colloc />（期待未來）還是{' '}
+        <DeInlineWord w={BY_ID.get('freuen-ueber')!.word} colloc />（為已發生的事開心）、
+        <DeInlineWord w={BY_ID.get('angst-vor')!.word} colloc />（害怕本身）還是{' '}
+        <DeInlineWord w={BY_ID.get('angst-um')!.word} colloc />（擔心安危）。本頁收錄 {VERB_PREPS.length} 組常用搭配（動詞 {verbCount}、名詞與形容詞 {nonVerbCount}），依介系詞＋格的傾向分模組記憶。
       </p>
 
       <div className="callout">
@@ -523,7 +523,7 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
                       <h2 lang="de">{PREP_LABELS[prep].title}</h2>
                       <p className="muted small" style={{ marginTop: '-0.2rem' }}>{PREP_LABELS[prep].desc}</p>
 
-                      {senseGroups.length > 0 ? <DeGroups groups={senseGroups} showMorph /> : null}
+                      {senseGroups.length > 0 ? <DeGroups groups={senseGroups} showMorph colloc /> : null}
 
                       <ExpandGroup>
                         <div className="filler-list">
@@ -553,6 +553,7 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
                                   <EntryCard key={item.id} lang={lang} item={item} hasInsepVocab={hasInsepVocab} />
                                 ))}
                               </div>
+                              <DeAddSet words={otherItems.map((item) => item.word)} colloc />
                             </div>
                           ) : null}
                         </div>
@@ -591,7 +592,7 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
                             return (
                               <div key={item.id} className="redup-card">
                                 <div className="row" style={{ flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.3rem' }}>
-                                  <DeWordChip w={item.word} showMorph />
+                                  <DeWordChip w={item.word} showMorph colloc />
                                 </div>
                                 <div style={{ marginBottom: '0.3rem' }}>
                                   <span className="pattern" lang="de">
@@ -618,6 +619,7 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
                             {tip}
                           </p>
                         ) : null}
+                        <DeAddSet words={group.map((item) => item.word)} colloc />
                       </div>
                     );
                   })}
@@ -755,7 +757,7 @@ function EntryCard({
     <div className="filler-head">
       <div className="filler-main">
         <span className="filler-word">
-          <DeInlineWord w={item.word} />
+          <DeInlineWord w={item.word} colloc />
         </span>
         {item.object ? (
           <span className="muted small" lang="de">
@@ -810,7 +812,7 @@ function EntryCard({
           {contrastPeers.map((peer, i) => (
             <span key={peer.id}>
               {i > 0 ? '、' : ''}
-              <DeInlineWord w={peer.word} />{' '}
+              <DeInlineWord w={peer.word} colloc />{' '}
               <span lang="de">{fullCaseLabel(peer.prep, peer.case)}</span>（{peer.gloss}）
             </span>
           ))}

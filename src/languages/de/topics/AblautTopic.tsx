@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
-import { DeInlineWord, DeWordChip } from '../DeWordChip';
+import { DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
 import { ARTICLE, type DeWord, type Gender } from '../lexicon';
 import { ROOT_ROWS } from './rootMatrix';
 import { ABLAUT, baseSpellingOf, isDeWordBase, type AblautFamily } from './ablaut';
@@ -447,6 +447,10 @@ export default function AblautTopic({ lang }: { lang: LanguageModule }) {
                         </div>
 
                         {f.note ? <p className="muted filler-note">{f.note}</p> : null}
+                        <div className="add-sets">
+                          <DeAddSet words={[...(isDeWordBase(f.base) ? [f.base] : []), ...f.nouns]} what="名詞整組" />
+                          <DeAddSet words={f.pairs.map((p) => p.verb)} what="同前綴動詞整組" />
+                        </div>
                       </Expandable>
                     );
                   })}

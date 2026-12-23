@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import type { VocabSection } from '../../../core/types';
 import { Chip } from '../../../components/TopicKit';
 import { DeGroups } from '../DeGroups';
-import { DeWordChip } from '../DeWordChip';
+import { DeAddSet, DeWordChip } from '../DeWordChip';
 import { ADJ_CONTRASTS, ADJ_SUFFIXES, NOUN_SUFFIXES, VERB_FORMATION, type SuffixGroup } from './suffixes';
 
 const STARS = { 3: ['★★★', '很穩'], 2: ['★★', '大多數'], 1: ['★', '只是傾向'] } as const;
@@ -107,6 +107,7 @@ function NounGenderSection() {
                 ))}
               </div>
             ) : null}
+            <DeAddSet words={g.words} />
           </div>
         );
       })}
@@ -132,6 +133,7 @@ function AdjectiveSuffixesSection() {
                 ))}
               </div>
               <p className="vgroup-note" style={{ marginBottom: 0 }}>{p.note}</p>
+              <DeAddSet words={p.words} />
             </div>
           ))}
         </div>

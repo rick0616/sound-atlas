@@ -6,21 +6,22 @@
  */
 import { useWordPanel } from '../../components/WordPanel';
 import { useLang } from '../../pages/useLang';
-import { ARTICLE, glossLine, toEntry, type DeWord } from './lexicon';
+import { AddSet } from '../../components/AddSet';
+import { ARTICLE, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
 
 /** The article, coloured by gender. */
 export function Article({ w }: { w: DeWord }) {
   return w.pos === 'N' && w.gender ? <span className={`de-art g-${w.gender}`}>{ARTICLE[w.gender]} </span> : null;
 }
 
-/** an|er+kennen → an|er·kennen: · for inseparable joins, | for separable ones. */
-export const morphLabel = (morph: string) => morph.replace(/\+/g, '·');
+export { morphLabel };
 
-export function DeWordChip({ w, showMorph = false, showGloss = true }: { w: DeWord; showMorph?: boolean; showGloss?: boolean }) {
+/** `colloc`: the word is learned with its preposition, so that is what is spoken and saved (sich freuen auf). */
+export function DeWordChip({ w, showMorph = false, showGloss = true, colloc }: { w: DeWord; showMorph?: boolean; showGloss?: boolean; colloc?: boolean }) {
   const lang = useLang();
   const open = useWordPanel();
   return (
-    <button type="button" className="chip de-chip" onClick={() => lang && open(lang, toEntry(w))} title="點一下：播放＋查詢">
+    <button type="button" className="chip de-chip" onClick={() => lang && open(lang, toEntry(w, colloc))} title="點一下：播放＋查詢">
       <b lang="de">
         <Article w={w} />
         {w.refl ? <span className="muted">sich </span> : null}
@@ -33,14 +34,20 @@ export function DeWordChip({ w, showMorph = false, showGloss = true }: { w: DeWo
 }
 
 /** A word inside running text: article + word, no gloss line. */
-export function DeInlineWord({ w }: { w: DeWord }) {
+export function DeInlineWord({ w, colloc }: { w: DeWord; colloc?: boolean }) {
   const lang = useLang();
   const open = useWordPanel();
   return (
-    <button type="button" className="iw" lang="de" onClick={() => lang && open(lang, toEntry(w))} title={w.gloss}>
+    <button type="button" className="iw" lang="de" onClick={() => lang && open(lang, toEntry(w, colloc))} title={w.gloss}>
       <Article w={w} />
       {w.refl ? 'sich ' : ''}
       {w.text}
     </button>
   );
+}
+
+/** "＋ 整組加入單字卡" for a group of German words. */
+export function DeAddSet({ words, what, colloc }: { words: DeWord[]; what?: string; colloc?: boolean }) {
+  const lang = useLang();
+  return lang ? <AddSet lang={lang} words={words.map((w) => toEntry(w, colloc))} what={what} /> : null;
 }

@@ -1,6 +1,6 @@
 # 日文區規劃
 
-日文模組（`src/languages/ja/`）目前是「預覽」狀態：有內容頁，但沒有發音引擎。韓文區的發音查詢、歌詞、單字卡都是靠 `analyze`／`explain`／`dictionary` 自動開啟的，日文只要補齊這些介面，就會自動出現同樣的頁面。
+日文模組（`src/languages/ja/`）已是正式狀態（`ready`），功能和韓文區對齊。發音查詢、歌詞、單字卡都是靠 `analyze`／`explain`／`dictionary` 這些介面自動開啟的。接下來的順序見 [roadmap.md](roadmap.md)。
 
 ## 現況
 
