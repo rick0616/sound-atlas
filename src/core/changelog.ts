@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 31,
-    date: '2026-12-24 05:50',
+    date: '2026-12-24 05:55',
     title: '德文：字典的字也能拆解了',
     items: [
       { text: '德文拆解從站上自己整理的字擴大到字典裡的約 9,700 個字：拆法取自 Wiktionary 的詞源，一路拆到最小的塊，每塊附中文意思（少數冷門的塊是英文），例如 Zuständigkeitsbereich → zu・ständ・ig・keit・s・bereich。這些字標「字典拆解」，沒有逐字校對；字典也沒寫的才標「推測」。', to: '/de/lookup?q=Zust%C3%A4ndigkeitsbereich' },
