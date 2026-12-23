@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 30,
-    date: '2026-12-24 04:33',
+    date: '2026-12-24 04:36',
     title: '德文：內建字典與名詞性別預測',
     items: [
       { text: '德文有內建字典了（英文 Wiktionary，約 2.4 萬個常用詞，釋義是英文）：站上沒有拆解的字也查得到意思、名詞的性、屬格與複數（der Kater · des Katers · die Kater）、動詞三態與助動詞、n-Deklination、IPA 與詞源；不規則的變化形（Bücher、ging）會找回字典形。', to: '/de/lookup?q=Kater' },
