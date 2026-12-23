@@ -58,7 +58,7 @@ Ur+laub+s+an+spruch｜m ¨-e｜sprech｜特休天數、休假權利｜3 休假 (
 Krank+meld+ung｜f -en｜meld｜病假通報｜3 生病 (krank) ＋ 報告 (melden)｜Die Krankmeldung muss am ersten Tag vorliegen.｜病假須於第一天通報。
 Betrieb+s+rat｜m ¨-e｜rat｜企業職工委員會｜3 企業 (Betrieb) ＋ 委員會 (Rat)｜Der Betriebsrat muss vor jeder Kündigung angehört werden.｜每次解雇前，都必須徵詢職工委員會的意見。
 Tarif+ver+trag｜m ¨-e｜trag｜團體協約（薪資協議）｜3 薪資標準 (Tarif) ＋ 契約 (Vertrag)｜Der neue Tarifvertrag gilt für zwei Jahre.｜新的團體協約效期兩年。
-Sozial+ver+sicher+ung｜f -en｜sicher｜社會保險｜3 社會的 (sozial) ＋ 保險 (Versicherung：使安全 sicher)｜Die Beiträge zur Sozialversicherung steigen.｜社會保險費率上升。
+Sozial+ver+sicher+ung｜f ohne｜sicher｜社會保險｜3 社會的 (sozial) ＋ 保險 (Versicherung：使安全 sicher)｜Die Beiträge zur Sozialversicherung steigen.｜社會保險費率上升。
 Steuer+er+klär+ung｜f -en｜klar｜報稅、所得稅申報｜3 稅 (Steuer) ＋ 說明清楚 (erklären ← klar)｜Die Steuererklärung muss bis Ende Juli abgegeben werden.｜報稅須於七月底前完成。
 Lohn+ab+rechn+ung｜f -en｜rechn｜薪資單｜3 工資 (Lohn) ＋ 結算 (abrechnen)｜Auf der Lohnabrechnung stehen alle Abzüge.｜薪資單上列有所有扣除額。
 Arbeit+geb+er｜m -｜geb｜雇主｜3 給 (geben) 工作 (Arbeit) 的人｜Der Arbeitgeber zahlt die Hälfte der Beiträge.｜雇主負擔一半的保費。

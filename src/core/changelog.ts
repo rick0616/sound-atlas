@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 30,
+    date: '2026-12-24 04:36',
+    title: '德文：內建字典與名詞性別預測',
+    items: [
+      { text: '德文有內建字典了（英文 Wiktionary，約 2.4 萬個常用詞，釋義是英文）：站上沒有拆解的字也查得到意思、名詞的性、屬格與複數（der Kater · des Katers · die Kater）、動詞三態與助動詞、n-Deklination、IPA 與詞源；不規則的變化形（Bücher、ging）會找回字典形。', to: '/de/lookup?q=Kater' },
+      { text: '從字典加進單字卡的名詞一樣帶冠詞。站上有拆解的字，按「字典」展開屬格、三態、英文釋義、同一個基本動詞的前綴動詞和複合詞（Tag → Geburtstag）。', to: '/de/lookup?q=verstehen' },
+      { text: '新工具〈名詞性別預測〉：輸入名詞，看後綴或複合詞最後一個詞預測 der／die／das、這條規則在字典裡實際有多準、有哪些例外，再對照字典答案。', to: '/de/tools' },
+      { text: '〈名詞的性：看後綴〉的星等改用字典實測驗證：-ie 實測 98.7% 是陰性，從 ★★ 改為 ★★★；其他後綴的星等都和資料相符。', to: '/de/vocab/noun-gender' },
+    ],
+  },
+  {
     id: 29,
     date: '2026-12-24 04:17',
     title: '德文：拆字查詢、新聞與職場單字',

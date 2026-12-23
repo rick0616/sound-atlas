@@ -1,0 +1,25 @@
+de-dict.tsv and de-forms.tsv are derived from two sources:
+
+1. The German entries of the English Wiktionary (https://en.wiktionary.org/), as
+   extracted by Wiktextract (https://github.com/tatuylonen/wiktextract) and published
+   at https://kaikki.org/dictionary/German/. Wiktionary text is © Wiktionary
+   contributors and available under the Creative Commons Attribution-ShareAlike 4.0
+   licence (https://creativecommons.org/licenses/by-sa/4.0/) and the GNU Free
+   Documentation License. Author lists: the history page of each entry, e.g.
+   https://en.wiktionary.org/w/index.php?title=Tag&action=history
+
+2. The German word frequency list (OpenSubtitles 2018) from FrequencyWords by Hermit
+   Dave (https://github.com/hermitdave/FrequencyWords), content available under the
+   Creative Commons Attribution-ShareAlike 4.0 licence. It decides which words are kept
+   and their frequency rank.
+
+de-dict.tsv and de-forms.tsv are released under the Creative Commons
+Attribution-ShareAlike 4.0 International licence.
+
+Changes from the sources: only about 24,000 frequent lemmas (and the words the site's
+own German lists use) are kept; senses are cut to the first three English glosses,
+etymology to its first sentence; parts of speech are relabelled in Chinese; gender,
+genitive, plural, principal parts and comparison come from the headword lines;
+inflected forms are kept only where the frequency list has them; the plural of Leitzins
+is corrected to Leitzinsen. Rebuild with
+scripts/build_de_dict.py (its docstring lists the inputs).

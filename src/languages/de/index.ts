@@ -16,6 +16,7 @@ import { SUFFIX_SECTIONS } from './vocab/Suffixes';
 import PrefixTool from './tools/PrefixTool';
 import VerbPrepTopic from './topics/VerbPrepTopic';
 import DeclensionTool from './tools/DeclensionTool';
+import GenderTool from './tools/GenderTool';
 import { GRAMMAR_DECLENSION } from './grammar/declension';
 import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
@@ -26,6 +27,7 @@ import { WordBrief, WordDetail } from './Breakdown';
 import { FocusNews, FocusWork } from './vocab/FocusWords';
 import AffixTable from './vocab/AffixTable';
 import { FOCUS } from './focus';
+import { germanDictionary, germanPartsOfSpeech } from './dictionary';
 
 const enc = encodeURIComponent;
 
@@ -42,8 +44,10 @@ export const german: LanguageModule = {
   analyze: analyzeGerman,
   WordDetail,
   WordBrief,
-  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'Die Regierung kündigt neue Maßnahmen an.', 'Kirche', 'Universität'],
+  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
   lookupPlaceholder: '輸入德文單字、變化形、句子，或中文意思：Voraussetzung、Maßnahmen、前提',
+  dictionary: germanDictionary,
+  partsOfSpeech: germanPartsOfSpeech,
   rules: RULES_DE,
   grammar: [...GRAMMAR_DECLENSION, ...GRAMMAR_GOVERNMENT],
   vocab: [
@@ -103,6 +107,12 @@ export const german: LanguageModule = {
       title: '變格表',
       description: '輸入或選取名詞、冠詞與形容詞，一次列出四格單複數並標出訊號詞尾，附詞尾填空練習。',
       Component: DeclensionTool,
+    },
+    {
+      id: 'gender',
+      title: '名詞性別預測',
+      description: '輸入名詞，看後綴規則或複合詞的最後一個詞預測 der／die／das、這條規則在字典裡有多準與有哪些例外，再對照字典的答案與複數。',
+      Component: GenderTool,
     },
   ],
   articles: [

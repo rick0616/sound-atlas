@@ -253,7 +253,7 @@ export const NOUN_SUFFIXES: SuffixGroup[] = [
     suffix: 'ie',
     gender: 'f',
     result: 'die',
-    stars: 2,
+    stars: 3,
     note: '外來後綴，多對應英文 -y，重音常落在 -ie 上（長音 [iː]）；注意 das Genie（天才）是中性。',
     words: [
       fnoun('Energie', 'f', '-n', '能量、能源', { en: 'energy' }),

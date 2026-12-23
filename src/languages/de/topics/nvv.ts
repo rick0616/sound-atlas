@@ -141,7 +141,7 @@ export const NVV: Nvv[] = [
     phrase: 'zur Verfügung stellen',
     noun: N_VERFUEGUNG,
     verb: V_STELLEN,
-    simple: v('bereitstellen', 'bereitstellen', 'stell', '提供、準備好供使用', { gov: '+Akk', en: 'provide, make available', level: 'B2' }),
+    simple: v('bereitstellen', 'bereit|stellen', 'stell', '提供、準備好供使用', { gov: '+Akk', en: 'provide, make available', level: 'B2' }),
     gloss: '提供、讓……可供使用',
     register: '書面',
     example: ex(

@@ -201,7 +201,7 @@ th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 /* ---------- tools */
 .tool-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.3rem; box-shadow: var(--shadow); max-width: 46em; }
 .tool-card h2 { margin-top: 0.2rem; }
-.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.6rem; }
+.field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 0.6rem; min-width: 0; }
 .field span { font-size: 0.85rem; color: var(--muted); }
 
 /* ---------- drawer */
@@ -441,6 +441,10 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .hanja small { color: var(--muted); }
 .hj { color: var(--accent); font-family: 'PingFang TC', serif; }
 .etym { font-size: 0.92rem; color: var(--muted); }
+.dict-facts { margin: 0.4rem 0 0.6rem; display: grid; gap: 0.2rem; }
+.dict-facts > div { display: flex; gap: 0.6rem; align-items: baseline; }
+.dict-facts dt { flex: 0 0 3.5em; color: var(--muted); font-size: 0.85rem; }
+.dict-facts dd { margin: 0; }
 .senses { margin: 0.2rem 0 0.6rem; padding-left: 1.3rem; }
 .add-card { display: flex; gap: 0.5rem; margin: 1rem 0; flex-wrap: wrap; }
 .add-card input, .meaning-edit {
@@ -894,6 +898,8 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-word-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
 .de-word-text { font-size: 1.25rem; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
 .de-word-add { margin-left: auto; }
+.de-more { margin: 0.8rem 0; }
+.de-more > summary { cursor: pointer; font-weight: 600; }
 .de-word-gloss { font-size: 1.02rem; }
 .de-cover { width: 100%; margin-top: 0.4rem; padding: 0.6rem; font: inherit; font-size: 0.9rem; color: var(--muted); background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; cursor: pointer; }
 .de-affixes { display: grid; gap: 0.4rem; }

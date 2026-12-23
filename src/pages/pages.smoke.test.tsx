@@ -190,6 +190,8 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=Vorgesetzten')).toContain('</span>Vorgesetzte</span>');
     expect(render('/de/lookup?q=前提')).toContain('Voraussetzung');
     expect(render('/de/lookup?q=前提')).not.toContain('youglish');
+    // A dictionary form picked in the dictionary replaces the inflected form that was typed.
+    expect(render('/de/lookup?q=gehört&lemma=hören')).toContain('ˈhøːʁən');
     expect(render('/de/lookup?q=ruft')).toContain('要看句子裡的前綴');
     const sentence = render('/de/lookup?q=Die Regierung kündigt neue Maßnahmen an.');
     expect(sentence).toContain('逐詞查詢');
@@ -201,7 +203,7 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=Krankenversicherung')).toContain('推測');
     const html = render('/de/lookup?q=Schmetterling');
     expect(html).toContain('站上還沒有');
-    expect(html).toContain('加入單字卡');
+    expect(html).toContain('查詢詞源與聯想詞中');
   });
 
   it('news and work words list every theme with breakdown and example', () => {
