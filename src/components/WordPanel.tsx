@@ -81,7 +81,7 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
           )}
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
-          {info?.id && WordBrief ? <WordBrief id={info.id} /> : null}
+          {WordBrief && (info?.id || open.word.etymology) ? <WordBrief id={info?.id} etymology={open.word.etymology} /> : null}
           <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">

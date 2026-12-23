@@ -20,7 +20,7 @@ Outputs (UTF-8, tab-separated, one row per Wiktionary entry, most frequent lemma
 
   de-dict.tsv  lemma  part of speech (Chinese)  gender (m f n, m|n, pl for plural-only nouns)
                inflection  IPA  English senses (；between)  etymology (first sentence)
-               flags (, between)  frequency rank of the lemma (1 = most frequent)
+               flags (, between)  frequency rank of the lemma (1 = most frequent)  pieces (| between)
       Tag	名詞	m	Tages/Tags|Tage	taːk	day；…	Inherited from Middle High German tac, …		76
       verstehen	動詞		versteht|verstand|verstanden|haben	fɛɐ̯ˈʃteːən	to understand；…	…	st	120
     inflection: nouns  genitive singular (/ between variants) | plural ('-' when there is none)
@@ -28,6 +28,9 @@ Outputs (UTF-8, tab-separated, one row per Wiktionary entry, most frequent lemma
                 adjectives  comparative | superlative
     flags: weak (n-Deklination noun), adj (declined like an adjective: der Angestellte),
            sep (separable verb), st (strong verb), irr (irregular or mixed verb)
+    pieces: what the word is made of, one level deep, from the templates of its etymology, each with the
+            spelling it has in the word: zuständ=Zustand|-ig; über- prefix, -ig suffix, -s- linking sound.
+            Empty when the etymology names no parts or they do not spell the word.
   de-forms.tsv inflected form  lemmas (| between) — only forms the frequency list has, so that
                running text (lyrics) can find the dictionary form: verstand → verstehen.
 """
@@ -131,6 +134,152 @@ def etymology(d: dict) -> str:
     if len(t) > MAX_ETYM_CHARS:
         t = t[:MAX_ETYM_CHARS - 1].rsplit(' ', 1)[0] + '…'
     return t.replace('\t', ' ')
+
+
+#: Etymology templates that say what a word is made of; which of their parts are affixes when written without a hyphen.
+BUILT = {'af', 'affix', 'compound', 'com', 'com+', 'surf', 'surface analysis', 'univerbation', 'univ',
+         'prefix', 'pre', 'suffix', 'suf', 'confix', 'con'}
+#: … and those that name the one word it was made from: Ersatz ← ersetzen.
+FROM = {'deverbal', 'back-formation', 'back-form', 'backformation', 'bf'}
+LINKING = ('s', 'es', 'n', 'en', 'er', 'e', 'ens')
+UMLAUT = {'a': 'ä', 'o': 'ö', 'u': 'ü'}
+
+
+def template_parts(t: dict) -> tuple[list[str], str]:
+    """The parts a template lists, affixes with their hyphen (über-, -ung, -s-), and 'built', 'from' or ''."""
+    name, args = t.get('name', ''), t.get('args', {})
+    if args.get('1') != 'de':
+        return [], ''
+    k, kind = 2, 'built' if name in BUILT else 'from' if name in FROM else ''
+    if name in ('ety', 'etymon'):
+        how = re.sub(r'<.*', '', args.get('2', ''))
+        k, kind = 3, {':af': 'built', ':surf': 'built', ':deverbal': 'from', ':bf': 'from'}.get(how, '')
+    if not kind:
+        return [], ''
+    parts = []
+    while str(k) in args:
+        raw = args[str(k)]
+        k += 1
+        if raw.startswith(':'):  # a second derivation in the same template
+            break
+        word = re.sub(r'<.*', '', raw).strip()
+        if not word:
+            continue
+        # A part in another language (la:prae-), a phrase, a name in brackets: not a German piece.
+        if not re.fullmatch(r"-?[A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*-?", word):
+            return [], ''
+        parts.append(word)
+    if name in ('prefix', 'pre'):
+        parts = [p if p.endswith('-') else p + '-' for p in parts[:-1]] + parts[-1:]
+    elif name in ('suffix', 'suf'):
+        parts = parts[:1] + [p if p.startswith('-') else '-' + p for p in parts[1:]]
+    elif name in ('confix', 'con') and len(parts) > 1:
+        parts = [parts[0].rstrip('-') + '-'] + parts[1:-1] + ['-' + parts[-1].lstrip('-')]
+    return parts, kind
+
+
+#: Suffixes that replace a foreign ending: Klinik + -isch → klinisch, Protest(ieren) + -ant.
+FOREIGN = {'-isch', '-ieren', '-ist', '-ismus', '-ant', '-ent', '-ur', '-eur', '-ität', '-al', '-ell', '-iv',
+           '-age', '-ment', '-ik', '-ation', '-ion', '-ös', '-ose', '-or', '-ator'}
+
+
+def spellings(part: str, after: str | None, noun: bool) -> list[str]:
+    """How a part may be spelled inside a word, likeliest first: Zustand → zustand, zuständ; Schule → schul.
+    `after` is the next part, None at the end of the word, where only a verb inside a noun loses its ending (Gemetzel)."""
+    p = part.strip('-').lower()
+    if re.fullmatch('-.+-', part):
+        return [p, 'es'] if p == 's' else [p, 'en'] if p == 'n' else [p]
+    if part == '-en':  # kurbeln
+        return ['en', 'n']
+    if part.startswith('-') or part.endswith('-'):
+        return [p]
+    out = [p]
+    if after is not None or (noun and part.islower()):
+        for end in ('en', 'n') if after is None else ('en', 'n', 'e'):
+            if p.endswith(end) and len(p) - len(end) >= 2:
+                out.append(p[:-len(end)])
+    if after is not None:
+        if re.search(r'[^ei]e[lrn]$|[^ei]e[lr]n$', p):  # Übel, sauer: Säure, Wagen: Wagner, Verdunklung
+            out.append(re.sub(r'e([lrn])n?$', r'\1', p))
+        if p.endswith('end'):  # abwesend: Abwesenheit
+            out.append(p[:-1])
+        if part[0].isupper() and p.endswith('er'):  # Kranker: Krankenwagen
+            out += [p[:-1] + 'n'] + ([p[:-2]] if after == '-en-' else [])
+        if p.endswith('ien') and after in ('-isch', '-er'):  # Spanien
+            out.append(p[:-3])
+        if after in FOREIGN:
+            out += [p[:-len(end)] for end in ('ieren', 'ation', 'ion', 'ik', 'ie', 'us', 'um', 'a', 'o') if p.endswith(end) and len(p) - len(end) >= 3]
+    for q in list(out):
+        k = next((i for i in range(len(q) - 1, -1, -1) if q[i] in 'aouäöüi' or (q[i] == 'e' and i < len(q) - 2)), -1)
+        if k > 0 and q[k] == 'u' and q[k - 1] == 'a':
+            k -= 1
+        if k >= 0 and q[k] in UMLAUT:
+            out.append(q[:k] + UMLAUT[q[k]] + q[k + 1:])
+    return out
+
+
+def cut(word: str, parts: list[str]) -> list[str]:
+    """Where the parts stand in the word: Zustand + -ig in zuständig → zuständ=Zustand, -ig. A linking sound
+    the template leaves out is added (Hochzeit + Torte → Hochzeit, -s-, Torte). [] when they do not spell the word."""
+    low = word.lower()
+
+    def rest(k: int, at: int) -> list[str] | None:
+        if k == len(parts):
+            return [] if at == len(low) else None
+        part, after = parts[k], parts[k + 1] if k + 1 < len(parts) else None
+        for s in spellings(part, after, word[0].isupper()):
+            if not low.startswith(s, at) or (part == '-en' and s == 'n' and low[at - 1] not in 'lr'):
+                continue  # begrenzen is grenz + en, not Grenze + n
+            affix = part.startswith('-') or part.endswith('-')
+            token = part.replace(part.strip('-'), s) if affix else part if s == part.lower() else f'{s}={part}'
+            tail = rest(k + 1, at + len(s))
+            if tail is not None:
+                return [token, *tail]
+            if after is None and word[0].islower() and not affix:  # betonen: be- + Ton, the ending left out
+                if low[at + len(s):] == 'en' or (low[at + len(s):] == 'n' and s[-1] in 'lr'):
+                    return [token, f'-{low[at + len(s):]}']
+                if s[-1] == 'e' and low[at + len(s):] == 'n':
+                    return [f'{s[:-1]}={part}', '-en']
+            if after and not part.endswith('-') and not after.startswith('-'):
+                for link in LINKING:
+                    if low.startswith(link, at + len(s)):
+                        tail = rest(k + 1, at + len(s) + len(link))
+                        if tail is not None:
+                            return [token, f'-{link}-', *tail]
+        return None
+
+    return rest(0, 0) or []
+
+
+def pieces(d: dict) -> tuple[list[str], str]:
+    """What the word is made of, one level deep, as its etymology says: zuständ=Zustand, -ig;
+    or else the one word it was made from (Ersatz: ersetzen)."""
+    word = d['word']
+    came_from = ''
+    for t in d.get('etymology_templates', []):
+        parts, kind = template_parts(t)
+        if kind == 'built' and len(parts) > 1:
+            if parts[-1].endswith('-'):  # immer + dar-
+                parts[-1] = parts[-1].strip('-')
+            found = cut(word, parts)
+            if found:
+                # Redensart: Reden + -s + Art, a linking sound written like a suffix
+                return [f'{p}-' if p[1:] in LINKING and p[0] == '-' and nxt[:1] not in ('', '-') else p
+                        for p, nxt in zip(found, found[1:] + [''])], ''
+        elif kind == 'from' and len(parts) == 1 and parts[0].lower() != word.lower() and not came_from:
+            came_from = parts[0]
+    return [], came_from
+
+
+def from_verb(noun: str, verb: list[str]) -> list[str]:
+    """A noun made from a prefix verb keeps the prefix, whatever happens to the vowel: er-, setzen → Ersatz: er-, satz=setzen."""
+    if len(verb) != 2 or verb[1].startswith('-') or not noun[0].isupper():
+        return []
+    prefix, base = verb[0].strip('-').lower(), verb[1]
+    rest = noun[len(prefix):].lower()
+    if '=' in prefix or '=' in base or not noun.lower().startswith(prefix) or len(rest) < 3:
+        return []
+    return [f'{prefix}-', base if rest == base.lower() else f'{rest}={base}']
 
 
 def head_forms(d: dict, tag: str, without: tuple = (), table: tuple = ()) -> list[str]:
@@ -242,7 +391,7 @@ def site_words() -> set[str]:
     and the lines of focus/ (Sozial+ver+sicher+ung｜…)."""
     out = set()
     for p in (ROOT / 'src/languages/de').rglob('*.ts'):
-        if p.name.endswith('.test.ts'):
+        if p.name.endswith('.test.ts') or p.name == 'dictGlosses.ts':
             continue
         text = p.read_text(encoding='utf-8')
         found = re.findall(r"\btext: '([^' ]+)'", text) + re.findall(r"\b[a-z]\w*\('([^' ]{3,})', '", text)
@@ -258,7 +407,9 @@ def main(src: Path, freq_path: Path, out_dir: Path) -> None:
         if w and c.isdigit():
             freq.setdefault(w, int(c))
 
-    entries = []  # (lemma, pos, gender, inflection, ipa, senses, etym, flags)
+    entries = []  # (lemma, pos, gender, inflection, ipa, senses, etym, flags, pieces)
+    came_from: dict[int, str] = {}  # index in entries → the verb the noun was made from
+    verbs: dict[str, list[str]] = {}  # verb → its pieces
     forms_of: dict[str, set[str]] = defaultdict(set)  # lemma → its inflected forms
     form_entries: dict[str, set[str]] = defaultdict(set)  # form → lemmas, from form-of entries
     with src.open(encoding='utf-8') as fh:
@@ -292,7 +443,15 @@ def main(src: Path, freq_path: Path, out_dir: Path) -> None:
                 inf = adj_info(d)
             inf = CORRECTIONS.get((word, POS[pos]), inf)
             forms_of[word] |= table_forms(d) - {word}
-            entries.append((word, POS[pos], gender, inf, pick_ipa(d.get('sounds', [])), glosses, etymology(d), flags))
+            built, source = pieces(d)
+            if pos == 'verb' and built:
+                verbs.setdefault(word, built)
+            if source and not built:
+                came_from[len(entries)] = source
+            entries.append((word, POS[pos], gender, inf, pick_ipa(d.get('sounds', [])), glosses, etymology(d), flags, built))
+
+    for k, source in came_from.items():
+        entries[k][8].extend(from_verb(entries[k][0], verbs.get(source, [])))
 
     # How many lemmas claim each lowercase form, so a shared form (die, sein) is split between them.
     claims: dict[str, int] = defaultdict(int)
@@ -313,13 +472,21 @@ def main(src: Path, freq_path: Path, out_dir: Path) -> None:
     ranked = sorted((l for l in score if score[l] > 0), key=lambda l: (-score[l], l))
     chosen = set(ranked[:MAX_LEMMAS]) | (keep_site & set(score))
     rank = {l: k + 1 for k, l in enumerate(ranked)}
+    # Words the chosen ones are made of, however rare: Körperchen for Blutkörperchen.
+    parts_of: dict[str, set[str]] = defaultdict(set)
+    for e in entries:
+        parts_of[e[0]] |= {p.split('=')[-1] for p in e[8] if not p.startswith('-') and not p.endswith('-')} & score.keys()
+    todo = set(chosen)
+    while todo:
+        todo = set().union(*(parts_of[l] for l in todo)) - chosen
+        chosen |= todo
 
     rows = [e for e in entries if e[0] in chosen]
     rows.sort(key=lambda e: (rank.get(e[0], 10 ** 7), e[0]))
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / 'de-dict.tsv').open('w', encoding='utf-8') as out:
-        for lemma, pos, gender, inf, ipa, glosses, etym, flags in rows:
-            out.write('\t'.join([lemma, pos, gender, inf, ipa, '；'.join(glosses), etym, ','.join(flags), str(rank.get(lemma, ''))]) + '\n')
+        for lemma, pos, gender, inf, ipa, glosses, etym, flags, built in rows:
+            out.write('\t'.join([lemma, pos, gender, inf, ipa, '；'.join(glosses), etym, ','.join(flags), str(rank.get(lemma, '')), '|'.join(built)]) + '\n')
 
     # Running text → dictionary form, for the forms people actually meet.
     lemmas_of: dict[str, set[str]] = defaultdict(set)

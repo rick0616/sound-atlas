@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { WordPanelProvider } from '../components/WordPanel';
+import { loadDeDict, setDeDictLoader } from '../languages/de/dict';
 import Home from './Home';
 import LangHome from './LangHome';
 import Letters from './Letters';
@@ -199,11 +201,20 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=übersetzen&lemma=' + encodeURIComponent('V:über|setzen'))).toContain('ˈyːbɐˌzɛtsən');
   });
 
-  it('German lookup marks a guess, and says so when it knows nothing', () => {
-    expect(render('/de/lookup?q=Krankenversicherung')).toContain('推測');
-    const html = render('/de/lookup?q=Schmetterling');
-    expect(html).toContain('站上還沒有');
-    expect(html).toContain('查詢詞源與聯想詞中');
+  it('German lookup of a word outside the lists: from the dictionary, a guess, or nothing', async () => {
+    expect(render('/de/lookup?q=Schmetterling')).toContain('正在查字典');
+    const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
+    setDeDictLoader(async () => [read('de-dict.tsv'), read('de-forms.tsv')]);
+    await loadDeDict();
+    const built = render('/de/lookup?q=Tier%C3%A4rztinnen');
+    for (const t of ['字典拆解', '← <!-- -->Arzt', '動物']) expect(built).toContain(t);
+    expect(render('/de/lookup?q=Klimaschutzgesetz')).toContain('>推測</span>');
+    const none = render('/de/lookup?q=Legende');
+    expect(none).toContain('站上還沒有');
+    expect(none).toContain('查詢詞源與聯想詞中');
+    // Macht is a word of its own, not only a form of machen; picked, it stays that.
+    for (const url of ['/de/lookup?q=Macht', '/de/lookup?q=Macht&lemma=Macht']) expect(render(url)).toContain('「<span lang="de">Macht</span>」的拆解');
+    expect(render('/de/lookup?q=gefunden')).toContain('找到');
   });
 
   it('news and work words list every theme with breakdown and example', () => {

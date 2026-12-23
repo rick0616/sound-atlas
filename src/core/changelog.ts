@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 31,
+    date: '2026-12-24 05:50',
+    title: '德文：字典的字也能拆解了',
+    items: [
+      { text: '德文拆解從站上自己整理的字擴大到字典裡的約 9,700 個字：拆法取自 Wiktionary 的詞源，一路拆到最小的塊，每塊附中文意思（少數冷門的塊是英文），例如 Zuständigkeitsbereich → zu・ständ・ig・keit・s・bereich。這些字標「字典拆解」，沒有逐字校對；字典也沒寫的才標「推測」。', to: '/de/lookup?q=Zust%C3%A4ndigkeitsbereich' },
+      { text: '從字典加進單字卡的字會帶著彩色拆解，卡片列表和複習時都看得到。', to: '/de/lookup?q=Krankenwagen' },
+      { text: '查 Macht、Leben、enden 這類字，不再直接跳到 machen、leben、Ende：先顯示這個字本身，另外列出它也可能是哪個字的變化形。', to: '/de/lookup?q=Macht' },
+      { text: '很早就從拉丁語、古法語借進德語的字（Legende、Körper、schreiben）改標「早年借進德語的字」，不再標成德語固有詞。', to: '/de/lookup?q=Legende' },
+    ],
+  },
+  {
     id: 30,
     date: '2026-12-24 04:36',
     title: '德文：內建字典與名詞性別預測',

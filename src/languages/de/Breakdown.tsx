@@ -8,14 +8,16 @@ import { Link } from 'react-router-dom';
 import type { WordDetailProps } from '../../core/types';
 import { draftCard } from '../../core/cards';
 import { AddCardForm, DictionaryPanel, PosTags } from '../../components/DictionaryPanel';
+import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
 import {
-  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, sameSpelling, themeTitle, unfinished,
+  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, readPartsLine, sameSpelling, themeTitle, unfinished,
   type Entry, type Part,
 } from './breakdown';
 import { Article, DeWordChip } from './DeWordChip';
-import { deDictNow, lemmasFor, loadDeDict } from './dict';
-import { borrowed, cleanQuery } from './dictionary';
+import { deDictNow, entriesOf, lemmasFor, loadDeDict } from './dict';
+import { dictParts } from './dictParts';
+import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
 import type { Clarity } from './focus/format';
 import { afterArticle, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
@@ -77,14 +79,19 @@ export function Example({ e }: { e: Entry }) {
   ) : null;
 }
 
-/** Blocks and memory path only: drawer, card list, back of a card. */
-export function WordBrief({ id }: { id: string }) {
-  const e = pick('', id);
-  if (!e || (!isBuilt(e.parts) && !e.focus)) return null;
+/**
+ * Blocks and memory path only: drawer, card list, back of a card. A word that is
+ * only in the dictionary has no id; its pieces are read from the card's own line.
+ */
+export function WordBrief({ id, etymology }: { id?: string; etymology?: string }) {
+  const e = id ? pick('', id) : undefined;
+  const parts = e?.parts ?? (etymology ? readPartsLine(etymology) : null);
+  if (!parts) return etymology ? <div className="muted small">詞源：{etymology}</div> : null;
+  if (!isBuilt(parts) && !e?.focus) return null;
   return (
     <div className="de-brief">
-      {isBuilt(e.parts) ? <Blocks parts={e.parts} small /> : null}
-      <Memory e={e} />
+      {isBuilt(parts) ? <Blocks parts={parts} small /> : null}
+      {e ? <Memory e={e} /> : null}
     </div>
   );
 }
@@ -137,22 +144,59 @@ export function WordDetail(props: WordDetailProps) {
     );
   }
 
-  const open = id ? [] : unfinished(query, context?.sentence);
+  const known = id ? pick('', id) ?? find(id).find((x) => x.w.text === id) : undefined;
+  if (known) return <Detail {...props} e={known} />;
+  // Picked in the dictionary: a word the lists do not have.
+  if (id) return <Unlisted {...props} query={id} />;
+  const e = pick(query, undefined, context?.sentence);
+  if (!e) return <Unlisted {...props} />;
+  // Maßnahmen is Maßnahme and nothing else; Macht or enden may not be a form of machen or Ende.
+  const word = cleanQuery(query);
+  const same = e.w.text === word || /\s/.test(word) || (e.w.pos === 'N' && /^\p{Lu}/u.test(word));
+  return same ? <Detail {...props} e={e} /> : <Inflected {...props} e={e} />;
+}
+
+/** The dictionary, fetched when a component that needs it appears. */
+function useDict() {
+  const [dict, setDict] = useState(deDictNow);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    loadDeDict().then((d) => live && setDict(d), () => live && setFailed(true));
+    return () => { live = false; };
+  }, []);
+  return { dict, failed };
+}
+
+/** A word the lists only have as a form of another one, unless the dictionary knows it as a word of its own. */
+function Inflected({ e, ...props }: WordDetailProps & { e: Entry }) {
+  const { query, onPick, context } = props;
+  const { dict } = useDict();
+  const word = cleanQuery(query);
+  const open = unfinished(query, context?.sentence);
+  if (dict && dictFirst(dict, word, open.length ? undefined : e, context?.sentence)) return <Unlisted {...props} also={open.length ? open : [e]} />;
   if (open.length) {
     return (
       <>
-      <div className="dict-panel">
-        <h3>「{query.trim()}」要看句子裡的前綴</h3>
-        <p className="muted small">這可能是可分動詞拆開後的形式，前綴在句尾。貼上整句就能判斷；站上有這些：</p>
-        <Hits list={open} onPick={onPick} />
-      </div>
-      <Dictionary {...props} />
+        <div className="dict-panel">
+          <h3>「{query.trim()}」要看句子裡的前綴</h3>
+          <p className="muted small">這可能是可分動詞拆開後的形式，前綴在句尾。貼上整句就能判斷；站上有這些：</p>
+          <Hits list={open} onPick={onPick} />
+        </div>
+        <Dictionary {...props} />
       </>
     );
   }
-
-  const e = pick(query, id, context?.sentence);
-  return e ? <Detail {...props} e={e} /> : <Unlisted {...props} />;
+  return (
+    <>
+      {dict && onPick && entriesOf(dict, word).length ? (
+        <p className="muted small">
+          字典另外收了 <button type="button" className="link-btn" lang="de" onClick={() => onPick(word)}>{word}</button> 這個字。
+        </p>
+      ) : null}
+      <Detail {...props} e={e} />
+    </>
+  );
 }
 
 /** The built-in dictionary's entry; another word picked there is looked up by its spelling. */
@@ -162,7 +206,7 @@ function Dictionary({ lang, query, onPick, context, lemma, addCard }: WordDetail
 
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
-  // The dictionary is a 1.5 MB download: only on demand, the breakdown does not need it.
+  // The dictionary is a 1.6 MB download: only on demand, the breakdown does not need it.
   const [more, setMore] = useState(false);
   const pickButtons = (list: Entry[]) => list.map((x) => (
     <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
@@ -208,20 +252,15 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
 }
 
 /**
- * A word the site has no breakdown for. Its dictionary form may be in the lists
- * after all (irregular forms: ging → gehen); if not, the dictionary says what it
- * means and the pieces the site knows say how it may be built.
+ * A word the site's lists do not have. Its dictionary form may be there after all
+ * (irregular forms: ging → gehen); if not, the dictionary says what it means and
+ * its etymology what it is made of (dictParts.ts). Only when that says nothing
+ * are the pieces the site knows tried on it.
  */
-function Unlisted(props: WordDetailProps) {
-  const { lang, query, context } = props;
+function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] }) {
+  const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
-  const [dict, setDict] = useState(deDictNow);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let live = true;
-    loadDeDict().then((d) => live && setDict(d), () => live && setFailed(true));
-    return () => { live = false; };
-  }, []);
+  const { dict, failed } = useDict();
   const lemma = (dict && lemmasFor(dict, word)[0]) || word;
   const site = lemma !== word ? find(lemma).find((x) => x.w.text === lemma) : undefined;
   if (site) {
@@ -232,24 +271,41 @@ function Unlisted(props: WordDetailProps) {
       </>
     );
   }
+  const built = dict && dictParts(dict, lemma);
   // Legende is Latin, not leg + Ende.
-  const parts = dict && borrowed(dict, lemma) ? null : guess(lemma);
+  const parts = built ?? ((dict && !borrowed(dict, lemma)) || failed ? guess(lemma) : null);
+  const own = dict ? entriesOf(dict, lemma)[0] : undefined;
   const { meaning, ...card } = draftCard(lang, { text: word, gloss: '' });
   return (
     <>
+      {also.length && onPick ? (
+        <p className="muted small">
+          在句子裡也可能是這些字的變化形：
+          <span className="de-others">
+            {also.slice(0, 6).map((x) => <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick(x.key)}>{label(x)}</button>)}
+          </span>
+        </p>
+      ) : null}
       <div className="dict-panel">
         {parts ? (
           <>
             <div className="dict-head">
-              <h3 lang="de">{lemma}</h3>
-              <span className="de-clarity c-guess">推測</span>
+              <div>
+                <h3><Headword text={sayOf(own) ?? lemma} lang="de" /></h3>
+                {own ? <div className="gloss">{own.senses[0]}</div> : null}
+              </div>
+              <span className={`de-clarity ${built ? 'c-0' : 'c-guess'}`}>{built ? '字典拆解' : '推測'}</span>
             </div>
             <Blocks parts={parts} />
-            <p className="muted small">站上還沒有這個字。這是用認得的字拼出來的拆法，意思請看下面的字典。</p>
+            <p className="muted small">
+              {built ? '拆法來自 Wiktionary 的詞源，沒有逐字校對。' : '字典沒有寫這個字怎麼組成。這是用認得的字拼出來的拆法，可能不對。'}
+            </p>
             {families(parts).slice(0, 2).map((g) => <Family key={g.root.text} {...g} />)}
           </>
         ) : (
-          <p className="muted">站上還沒有「<span lang="de">{lemma}</span>」的拆解，意思請看下面的字典，一樣能加進單字卡。</p>
+          <p className="muted">
+            站上還沒有「<span lang="de">{lemma}</span>」的拆解{dict || failed ? '，意思請看下面的字典，一樣能加進單字卡。' : '，正在查字典…'}
+          </p>
         )}
         {failed ? <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} /> : null}
       </div>

@@ -6,7 +6,11 @@ import { cardWord, collectsCards, type Card } from '../core/cards';
 import { useWordPanel } from './WordPanel';
 
 /** What the language's lists know about a card's word; its sentence is left out, the card already says which word it is. */
-const cardInfo = (lang: LanguageModule, card: Card) => lang.cardFor?.({ ...cardWord(card), context: undefined });
+function cardInfo(lang: LanguageModule, card: Card) {
+  const info = lang.cardFor?.({ ...cardWord(card), context: undefined });
+  // A card with a part of speech was saved under its dictionary form: enden is not a form of das Ende.
+  return info && card.pos && info.lemma !== card.lemma ? undefined : info;
+}
 
 /** Opens a card's word: the lookup page, or the word drawer for a language without one. */
 export function CardLink({ lang, card, className, children }: { lang: LanguageModule; card: Card; className?: string; children: ReactNode }) {
@@ -30,8 +34,7 @@ export function CardLink({ lang, card, className, children }: { lang: LanguageMo
 /** Where a card's word comes from: its breakdown where the language has one, else the note kept on the card. */
 export function CardOrigin({ lang, card }: { lang: LanguageModule; card: Card }) {
   const { WordBrief } = lang;
-  const id = WordBrief && cardInfo(lang, card)?.id;
-  if (WordBrief && id) return <WordBrief id={id} />;
+  if (WordBrief) return <WordBrief id={cardInfo(lang, card)?.id} etymology={card.etymology} />;
   return card.etymology ? <div className="muted small">詞源：{card.etymology}</div> : null;
 }
 

@@ -355,4 +355,15 @@ export function partsLine(parts: Part[]): string {
     .join(' ＋ ');
 }
 
+/** The pieces `partsLine` wrote, for cards whose word is only in the dictionary; null for any other text. */
+export function readPartsLine(line: string): Part[] | null {
+  const parts: Part[] = [];
+  for (const x of line.split(' ＋ ')) {
+    const m = /^(-?)([a-zäöüß]+)(-?)（(?:([A-Za-zÄÖÜäöüß]+) (?=.*\p{Script=Han}))?(.*)）$/u.exec(x);
+    if (!m) return null;
+    parts.push({ text: m[2], kind: m[1] ? 'suf' : m[3] ? 'pre' : 'root', gloss: m[5], ...(m[4] ? { base: m[4] } : {}) });
+  }
+  return parts;
+}
+
 export const themeTitle = (id: string) => FOCUS_THEMES.find((t) => t.id === id)?.title;

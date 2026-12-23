@@ -134,7 +134,9 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
   const a = analyzeWithReading(lang, entry.lemma, entry.reading);
   const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
   // The same identity as a card from the word lists or the drawer (cards.ts wordKey).
-  const info = lang.cardFor?.({ text: entry.lemma, gloss: '', say: entry.say });
+  const found = lang.cardFor?.({ text: entry.lemma, gloss: '', say: entry.say });
+  // enden is not a form of das Ende.
+  const info = found?.lemma === entry.lemma ? found : undefined;
   const say = info ? info.say : entry.say;
   const card: CardDraft = {
     lang: lang.code,
@@ -147,8 +149,8 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
     roman: a && !a.unread ? a.romanization ?? '' : '',
     // Korean: the 漢字 behind the word; Japanese: another spelling (コーヒー → 珈琲).
     writing: entry.writingsLabel ? entry.writings[0] : sino ? entry.writings[0] : undefined,
-    etymology: entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
-      : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined,
+    etymology: entry.built ?? (entry.origin === 'loan' || entry.origin === 'native' ? entry.originLabel
+      : entry.chars.map((c) => `${c.char} ${c.meaning}`).join('／') || undefined),
     related: entry.related.flatMap((g) => g.words.slice(0, 3).map((w) => w.text)).slice(0, 8),
     sentence: context?.sentence,
     translation: context?.translation,

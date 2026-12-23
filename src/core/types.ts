@@ -18,6 +18,8 @@ export interface WordEntry {
   say?: string;
   /** Short label that tells it from another word with the same `text` and `say`: übersetzen 可分 (擺渡) / 不可分 (翻譯). */
   sense?: string;
+  /** How the word is built, one line, kept on cards; words from a dictionary, whose lists have no `CardInfo`. */
+  etymology?: string;
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
@@ -324,6 +326,8 @@ export interface DictEntry {
   gloss?: string;
   /** Shown and spoken on a card instead of `lemma`: der Kater. */
   say?: string;
+  /** How the word is built, one line, kept on cards as its etymology. */
+  built?: string;
   /** Pronunciation the dictionary gives, kept on cards in place of the analyser's. */
   pron?: string;
   /** Parts of speech of `lemma` in Chinese (名詞, 動詞, な形容詞…), most likely first. */
@@ -403,9 +407,9 @@ export interface LanguageModule {
   /** Topic pages (專題): history, North/South differences… */
   articles: Article[];
   externalLinks(text: string): ExternalLink[];
-  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. `id`: `CardInfo.id`. */
+  /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. `id`: `CardInfo.id`; a word without one is read from `etymology`. */
   WordDetail?: ComponentType<WordDetailProps>;
-  WordBrief?: ComponentType<{ id: string }>;
+  WordBrief?: ComponentType<{ id?: string; etymology?: string }>;
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /**

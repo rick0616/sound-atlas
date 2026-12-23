@@ -7,6 +7,8 @@
 import type { DictEntry, RelatedGroup, WordEntry } from '../../core/types';
 import { allWords } from './allWords';
 import { entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry, type DeGender } from './dict';
+import { detached, partsLine, type Entry } from './breakdown';
+import { dictParts } from './dictParts';
 import { glossLine, toEntry, type DeWord } from './lexicon';
 import { VERB_PREFIXES } from './prefixes';
 
@@ -23,6 +25,8 @@ const LANGS: Record<string, string> = {
 const LOAN = new RegExp(`(?:Borrowed|Learned borrowing|Semi-learned borrowing|Unadapted borrowing) from (${Object.keys(LANGS).sort((a, b) => b.length - a.length).join('|')})\\b`);
 const LATIN_FROM = /^From (Latin|Medieval Latin|New Latin|Late Latin|Ancient Greek|French|Italian|English)\b/;
 const NATIVE = /\b(Middle High German|Old High German|Proto-West Germanic|Proto-Germanic)\b/;
+// Old borrowings came through Old High German: Legende, Körper, schreiben.
+const EARLY = /^From (?:Middle|Old) (?:High|Low) German(?:(?!cognate|related|compare|akin|influence|reinforced|whence).)*?\bfrom (?:Ecclesiastical |Vulgar )?(Latin|Late Latin|Medieval Latin|Old French|Middle French|French|Italian|Ancient Greek)\b/i;
 const COMPOUND = /^(From |Compound of |Equivalent to )?\S+ \+ /;
 
 /** What kind of word the etymology says it is: 外來語 ← 英語, 德語固有詞, 合成或派生. */
@@ -30,6 +34,8 @@ export function originOf(etym: string): Pick<DictEntry, 'origin' | 'originLabel'
   const loan = etym.match(LOAN) ?? etym.match(LATIN_FROM);
   if (loan) return { origin: 'loan', originLabel: `外來語 ← ${LANGS[loan[1]]}`, loan: { lang: LANGS[loan[1]], word: '' } };
   if (COMPOUND.test(etym)) return { origin: 'native', originLabel: '德語構詞（複合或派生）' };
+  const early = etym.match(EARLY);
+  if (early && LANGS[early[1]]) return { origin: 'loan', originLabel: `早年借進德語的字 ← ${LANGS[early[1]]}`, loan: { lang: LANGS[early[1]], word: '' } };
   if (NATIVE.test(etym)) return { origin: 'native', originLabel: '德語固有詞' };
   return { origin: 'unknown', originLabel: etym ? '詞源見下方' : '詞源：字典沒有寫' };
 }
@@ -37,6 +43,28 @@ export function originOf(etym: string): Pick<DictEntry, 'origin' | 'originLabel'
 /** A loanword by its etymology, with no parts of its own given there: cutting it would invent a history. */
 export const borrowed = (d: DeDict, lemma: string) =>
   entriesOf(d, lemma).some((e) => /\b(Latin|Greek|French|Italian|Spanish|English|Dutch|Russian|Hebrew|Yiddish)\b/.test(e.etymology) && !/ \+ /.test(e.etymology));
+
+/** Past forms that are also, much more rarely, verbs of their own: suchten is what people did, not binge-gaming. */
+const PAST = new Set(['brachte', 'suchten', 'schliefen', 'begaben']);
+
+/**
+ * Is `word`, which the site's lists only have as a form of `e` or by another
+ * capital letter, more likely the dictionary's own word: Macht (machen), Leben
+ * (leben), enden (Ende), bekannt (bekennen)? Not gefunden (finden) or zeit (Zeit).
+ */
+export function dictFirst(d: DeDict, word: string, e?: Entry, sentence?: string): boolean {
+  const own = entriesOf(d, word);
+  if (!own.length || e?.w.text === word || PAST.has(word)) return false;
+  if (!e) return true;
+  // Sie sagt die Reise ab: the prefix is there.
+  if (sentence && detached(e.w).includes(word)) return false;
+  const capital = /^\p{Lu}/u.test(word);
+  const noun = e.w.pos === 'N';
+  if (capital && !noun) return own.some((x) => x.pos === '名詞') && !sentence?.replace(/^[^\p{L}]+/u, '').startsWith(word);
+  if (capital || e.w.text.toLowerCase() === word) return false;
+  if (noun || own.some((x) => x.pos === '動詞')) return true;
+  return own[0].rank < (entriesOf(d, e.w.text)[0]?.rank ?? Infinity);
+}
 
 const or = (xs: string[]) => xs.join('／');
 
@@ -128,14 +156,21 @@ function isWordStem(d: DeDict, head: string): boolean {
 }
 
 /** What a card shows and speaks: nouns with their article. */
-const sayOf = (e?: DeEntry) => (e?.pos === '名詞' && e.genders[0] ? withArticle(e) : undefined);
+export const sayOf = (e?: DeEntry) => (e?.pos === '名詞' && e.genders[0] ? withArticle(e) : undefined);
+
+/** How a dictionary word is built, one line for its card. */
+const builtLine = (d: DeDict, lemma: string) => {
+  const parts = dictParts(d, lemma);
+  return parts ? partsLine(parts) : undefined;
+};
 
 function asEntry(d: DeDict, lemma: string, site: Map<string, DeWord>): WordEntry {
   const w = site.get(lemma);
   if (w) return toEntry(w);
   const e = entriesOf(d, lemma)[0];
   const say = sayOf(e);
-  return { text: lemma, gloss: `${say ? `${say}：` : ''}${e?.senses[0]?.split(/[;；]/)[0] ?? ''}`, ...(say ? { say } : {}) };
+  const etymology = builtLine(d, lemma);
+  return { text: lemma, gloss: `${say ? `${say}：` : ''}${e?.senses[0]?.split(/[;；]/)[0] ?? ''}`, ...(say ? { say } : {}), ...(etymology ? { etymology } : {}) };
 }
 
 const byRank = (d: DeDict) => (a: string, b: string) => (entriesOf(d, a)[0]?.rank ?? Infinity) - (entriesOf(d, b)[0]?.rank ?? Infinity);
@@ -204,11 +239,12 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
   const lemma = lemmaIn ?? candidates[0] ?? word;
   const entries = entriesOf(d, lemma);
   const warnings: string[] = [];
-  if (!entries.length) warnings.push('內建字典（Wiktionary 約 2.4 萬個常用詞）沒有這個詞；可以用下方的 DWDS 或 Duden 查。');
+  if (!entries.length) warnings.push('內建字典（Wiktionary 約 2.5 萬個常用詞）沒有這個詞；可以用下方的 DWDS 或 Duden 查。');
   else if (lemma !== word && !lemmaIn) warnings.push(`「${word}」是 ${lemma} 的變化形。`);
   const etym = entries.find((e) => e.etymology)?.etymology ?? '';
   const siteWord = site().get(lemma);
   const say = sayOf(entries[0]);
+  const built = builtLine(d, lemma);
   const ipa = entries[0]?.ipa.replace(/\u0361/g, '');
   return {
     query: word,
@@ -222,6 +258,7 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
     sensesLabel: '釋義（英文 Wiktionary）',
     gloss: siteWord ? glossLine(siteWord) : undefined,
     ...(say ? { say } : {}),
+    ...(built ? { built } : {}),
     ...(ipa ? { pron: ipa } : {}),
     pos: [...new Set(entries.map((e) => e.pos))],
     facts: facts(entries),
