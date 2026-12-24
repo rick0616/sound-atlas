@@ -663,7 +663,7 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
             {cut ? <span className={`de-clarity ${cut.tag === '推測' ? 'c-guess' : 'c-0'}`}>{cut.tag}</span> : null}
           </div>
         </div>
-        {fresh ? null : <WorthLine worth={dictWorth(lemma, own.pos)} />}
+        {fresh || own.pos === '專有名詞' ? null : <WorthLine worth={dictWorth(lemma, own.pos)} loaded={!!more} />}
         {own.lemma !== word ? (
           <p className="muted small">「<span lang="de">{word}</span>」{fresh ? '應該是它的變化形' : <>是 <b lang="de">{own.lemma}</b> 的變化形</>}。</p>
         ) : null}

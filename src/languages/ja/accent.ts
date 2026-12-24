@@ -12,6 +12,7 @@
  * A word in isolation sounds the same for 平板 and 尾高; only the particle shows
  * the fall. Morae are counted as the pronunciation engine counts them (splitMorae).
  */
+import { dataUrl } from '../../core/dataUrl';
 import type { PitchCandidate } from '../../core/types';
 import { toHiragana } from './kana';
 import { splitMorae } from './pronounce';
@@ -57,10 +58,8 @@ export function parseAccentTsv(text: string): AccentData {
 
 // ------------------------------------------------------------------ loading
 
-const DATA_URL = `${import.meta.env.BASE_URL}data/ja-accent.tsv`;
-
 let loader: () => Promise<string> = async () => {
-  const r = await fetch(DATA_URL);
+  const r = await fetch(dataUrl('ja-accent.tsv'));
   if (!r.ok) throw new Error('音調資料載入失敗');
   return r.text();
 };

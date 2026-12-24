@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -75,10 +76,17 @@ function kuromojiDictPlugin(): Plugin {
   };
 }
 
+/** A hash of every file in public/data, for the addresses made by src/core/dataUrl.ts. */
+function dataVersions(): Record<string, string> {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public/data');
+  return Object.fromEntries(fs.readdirSync(dir).map((f) => [f, createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex').slice(0, 10)]));
+}
+
 // base './' keeps asset paths relative so the build works on GitHub Pages
 // (https://<user>.github.io/<repo>/) and on any static host. Routing uses HashRouter.
 export default defineConfig({
   base: './',
+  define: { __DATA_VERSIONS__: JSON.stringify(dataVersions()) },
   plugins: [react(), espeakDataPlugin(), kuromojiDictPlugin()],
   optimizeDeps: {
     exclude: ['@spelling-creator/spellophone'],

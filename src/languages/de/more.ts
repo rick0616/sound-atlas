@@ -9,6 +9,7 @@
  * Built by scripts/build_de_more.py, build_de_freq.py and build_de_examples.py.
  */
 import { useEffect, useState } from 'react';
+import { dataUrl } from '../../core/dataUrl';
 import { POS_LABEL, type DePos } from './lexicon';
 
 export interface MoreSynonym {
@@ -80,7 +81,7 @@ export const parseExamples = (text: string): Map<string, DictExample> =>
   new Map(cells(text).map(([lemma, pos, de, translation = '', tatoeba = '']) => [key(lemma, pos), { de, translation, tatoeba }]));
 
 const read = async (f: string) => {
-  const r = await fetch(`${import.meta.env.BASE_URL}data/${f}`);
+  const r = await fetch(dataUrl(f));
   if (!r.ok) throw new Error(`${f}: ${r.status}`);
   return r.text();
 };

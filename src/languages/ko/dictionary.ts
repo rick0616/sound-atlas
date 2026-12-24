@@ -4,6 +4,7 @@
  * related words from English Wiktionary (fetched live).
  */
 import type { CharGloss, DictEntry, RelatedGroup, WordEntry } from '../../core/types';
+import { dataUrl } from '../../core/dataUrl';
 import { dictionaryForm } from '../../core/explain';
 import { existingTitles, fetchSection, langName, parseSection, type WiktParsed } from '../../core/wiktionary';
 import { cleanWord, lemmaCandidates } from './lemma';
@@ -44,7 +45,7 @@ let hanjaPromise: Promise<HanjaData> | null = null;
 
 export function loadHanja(): Promise<HanjaData> {
   hanjaPromise ??= (async () => {
-    const url = (f: string) => new URL(`data/${f}`, document.baseURI).toString();
+    const url = (f: string) => new URL(dataUrl(f), document.baseURI).toString();
     const [w, c] = await Promise.all([fetch(url('ko-hanja-words.txt')), fetch(url('ko-hanja-chars.txt'))]);
     if (!w.ok || !c.ok) throw new Error('漢字資料載入失敗');
     return parseHanja(await w.text(), await c.text());

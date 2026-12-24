@@ -3,6 +3,7 @@
  * scripts/build_ja_dict.py into public/data/ja-dict.tsv and ja-kanji.tsv and
  * fetched once when the dictionary, the word drawer or the lyrics page needs them.
  */
+import { dataUrl } from '../../core/dataUrl';
 import { toHiragana } from './kana';
 
 export type JaOrigin = '' | '和' | '漢' | '外' | '混';
@@ -93,10 +94,8 @@ export function parseJaDict(dictText: string, kanjiText: string): JaDict {
   return { words, index, kanji, byChar };
 }
 
-const url = (f: string) => `${import.meta.env.BASE_URL}data/${f}`;
-
 let loader = async (): Promise<[string, string]> => {
-  const [d, k] = await Promise.all([fetch(url('ja-dict.tsv')), fetch(url('ja-kanji.tsv'))]);
+  const [d, k] = await Promise.all([fetch(dataUrl('ja-dict.tsv')), fetch(dataUrl('ja-kanji.tsv'))]);
   if (!d.ok || !k.ok) throw new Error('日文字典載入失敗');
   return [await d.text(), await k.text()];
 };
