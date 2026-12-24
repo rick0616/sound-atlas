@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { WordPanelProvider } from '../components/WordPanel';
 import { loadDeDict, setDeDictLoader } from '../languages/de/dict';
+import { deFugen } from '../languages/de/fugen';
 import { deExamples, deMore, deSite } from '../languages/de/more';
 import Home from './Home';
 import LangHome from './LangHome';
@@ -358,6 +359,27 @@ describe('pages render without crashing', () => {
       const short = render(url);
       for (const t of ['口語縮短', 'hast du', '/de/topics/umgangssprache?tab=swallowed']) expect(short, t).toContain(t);
     }
+  });
+
+  it('linking s: the questions, a word looked up, the words to learn, traps, practice', async () => {
+    const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
+    deFugen.setLoader(async () => read('de-fugen.tsv'));
+    expect(textOf(render('/de/topics/fugen-s'))).toContain('正在載入字典');
+    setDeDictLoader(async () => [read('de-dict.tsv'), read('de-forms.tsv')]);
+    await Promise.all([loadDeDict(), deFugen.get()]);
+    const rules = textOf(render('/de/topics/fugen-s'));
+    for (const t of ['Regierungs-', '一定加 s', 'Regierungschef', 'Schutzmaßnahme', '照順序問這 8 題']) expect(rules, t).toContain(t);
+    const odd = textOf(render('/de/topics/fugen-s?w=Umweltsschutz'));
+    for (const t of ['不是一般的寫法', '通常寫成 Umweltschutz']) expect(odd, t).toContain(t);
+    const verb = textOf(render('/de/topics/fugen-s?w=Arbeitgeber'));
+    for (const t of ['Arbeitgeber 本身是少數：不加', '這個字是例外']) expect(verb, t).toContain(t);
+    const words = textOf(render('/de/topics/fugen-s?tab=words'));
+    for (const t of ['Bundeskanzler', 'Völkerrecht', 'Hilfsmittel', '去掉 -e', 'Sicherheits-']) expect(words, t).toContain(t);
+    const traps = textOf(render('/de/topics/fugen-s?tab=traps'));
+    for (const t of ['Arbeit geben', 'Mitgliedstaat', '小兒科醫生', 'Arbeits- und Sozialministerium']) expect(traps, t).toContain(t);
+    const quiz = textOf(render('/de/topics/fugen-s?tab=quiz'));
+    expect(quiz).toContain('Regierung ＋ Krise');
+    expect(quiz).not.toContain('-ung 一定加 s。');
   });
 
   it('connectors: sets, the whole list, word order, practice, and the lookup', () => {

@@ -94,7 +94,7 @@ export interface Once<T> {
 }
 
 /** A file fetched once, when something first needs it; tests read it from disk. */
-function once<T>(file: string, parse: (text: string) => T): Once<T> {
+export function once<T>(file: string, parse: (text: string) => T): Once<T> {
   let promise: Promise<T> | null = null;
   let now: T | null = null;
   let load = () => read(file);

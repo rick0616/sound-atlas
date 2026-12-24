@@ -281,6 +281,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D16 ✅ | Claude | 例句補齊：站上每個字都有例句和中文（`focus/examples.ts`，介系詞搭配沿用 `verbPrep.ts` 的例句；測試要求每句都用到該字）。新增單字清單時要一併寫例句，否則測試不過。字典詞的例句在 `de-examples.tsv`（`build_de_examples.py`），新聞常見而語料沒有好句子的字寫在 `scripts/de_examples.txt`，會優先採用。值不值得背（`worth.ts`、`Worth.tsx`）：取新聞篇數與字幕名次較常見的一邊分級；語料少見但工作、生活需要的字列在 `NEEDED`，職場清單的字自動算在內，口語清單的字另標 `talk`。新增單字後要重跑 `build_de_freq.py` 和 `build_de_more.py`，否則新字沒有標示 | 4 | D14 |
 | D17 ✅ | Claude | 專題〈連接詞〉：`topics/connectors.ts` 一行一個（種類＋格＋語體｜平常說法｜意思｜英文｜用法｜例句），`topics/connectorPairs.ts` 是易混淆對照、動詞位置與練習。不在單字清單裡的經 `phrases.ts` 進入查詢、例句點字與單字卡（id 為 `P:c-<id>`），已在清單裡的（jedoch、angesichts）沿用原本的字，查詢頁多一段用法（`Connector.tsx`）。新聞篇數由 `scripts/count_de_connectors.py` 算；字形和別的用法分不開的在該行標 `*`，不顯示。改了字或別名要重跑 | 4 | D13 |
 | D18 ✅ | Claude | 句子本（`core/quotes.ts`）：貼上句子與網址、點回原文、抽骨架、仿寫、回譯，查單字時列出收過的句子 | 6 | D16 |
+| D20 ✅ | Claude | 專題〈複合名詞什麼時候加 s〉：`fugen.ts` 是規則（`FUGE_RULES`，照順序，第一個符合的算）、切複合詞與查詢；`topics/fugenWords.ts` 是八個問題、要背的詞、陷阱與練習，寫成 `Arbeit+s+platz｜工作崗位`。每題的百分比由 `topics/fugen.test.ts` 對 `public/data/de-fugen.tsv` 重算；改規則或重跑 `scripts/build_de_fugen.py` 後數字變了，測試會指出要改哪一個 | 4 | D13 |
 | D6 | Claude | 整篇閱讀：貼上文章，標出值得背但還沒收的字，邊讀邊收句子。詞形還原與可分動詞重組已由 `inText.ts` 完成；**不做德文歌詞**（使用者已 B2～C1，改做句子本 D18） | 6 | D18 |
 | D19 | Claude | 句子本延伸：句型依功能分類（讓步、對比、因果、引述、下結論）當寫作工具箱；新聞句換成口語；每週用收過的骨架寫短文 | 6 | D18 |
 

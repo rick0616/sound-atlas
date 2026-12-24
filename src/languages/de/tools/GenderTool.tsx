@@ -110,7 +110,7 @@ function Result({ d, word, wordLink }: { d: DeDict; word: string; wordLink: (t: 
             <span lang="de"> + {g.compound.head}</span>
             <span className="muted">　→ 性跟著最後一個詞 </span>
             {g.compound.genders.length ? <b lang="de">{arts(g.compound.genders)} {g.compound.head}</b> : null}
-            {g.compound.fuge ? <div className="muted small">中間的 -{g.compound.fuge}- 是連接音（Fugenelement），不屬於任何一個詞，也不影響性。</div> : null}
+            {g.compound.fuge ? <div className="muted small">中間的 -{g.compound.fuge}- 是連接音（Fugenelement），不屬於任何一個詞，也不影響性。<Link to={`/de/topics/fugen-s?w=${encodeURIComponent(g.compound.first)}`}>什麼時候要加？</Link></div> : null}
           </div>
         ) : null}
 

@@ -58,3 +58,8 @@ from Tatoeba (https://tatoeba.org, CC BY 2.0 FR; the authors are on the page of 
 https://tatoeba.org/sentences/show/<number>). Sentences without number and translation are from
 the German Wiktionary (CC BY-SA 4.0); those without number but with a translation were written
 for this site (`scripts/de_examples.txt`). Regenerate with `scripts/build_de_examples.py`.
+
+`de-fugen.tsv` (what about 3,800 German nouns put after them as the first word of a compound: noun, `i` if it is
+also a verb, then link:number of compounds:examples) is counted from the compounds of `de-dict.tsv` and the words
+of the tagesschau.de reports named above (words and counts only, no text). CC BY-SA 4.0, see `de-dict.LICENSE.txt`.
+Regenerate with `scripts/build_de_fugen.py` (its docstring says how to read it).

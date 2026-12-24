@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 50,
+    date: '2026-12-24 20:50',
+    title: '德文：複合名詞什麼時候加 s 的專題',
+    items: [
+      { text: '新專題：Arbeitsplatz 有 s、Haustür 沒有，怎麼判斷。照順序問 8 題，每一題都寫出有多準（用約 2.3 萬個複合詞數的）和例外。', to: '/de/topics/fugen-s' },
+      { text: '可以查任何一個字：輸入一個名詞、整個複合詞，或兩個要接起來的詞，會說要不要加、為什麼，並列出實際的複合詞；拼錯也會指出來。', to: '/de/topics/fugen-s?w=Umweltsschutz' },
+      { text: '45 個規則猜不到、又很常用的詞，例如 Staats-、Bundes-、Arbeits-、Hilfs-，可以整組加入單字卡。', to: '/de/topics/fugen-s?tab=words' },
+      { text: '容易弄錯的情況：Arbeitgeber 為什麼沒有 s、Landgericht 和 Landesgericht 差在哪、哪些字兩種寫法都有人用。最後有 40 題練習。', to: '/de/topics/fugen-s?tab=traps' },
+    ],
+  },
+  {
     id: 49,
     date: '2026-12-24 20:40',
     title: '句子本：同一篇文章的句子收在一起',
