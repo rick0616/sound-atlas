@@ -54,6 +54,35 @@ function inDays(now: number, days: number): number {
 
 const relearning = (s: Srs) => s.interval > 0;
 
+/** What Anki knows about one card (its `type`: 0 new, 1 learning, 2 review, 3 relearning). */
+export interface AnkiProgress {
+  type: number;
+  /** In days. */
+  interval: number;
+  /** Ease factor in permille: 2500. */
+  factor: number;
+  reps: number;
+  lapses: number;
+  /** When it was first and last answered. */
+  first: number;
+  last: number;
+}
+
+/** Progress made in Anki, to go on with here; undefined for a card never studied there. */
+export function fromAnki(a: AnkiProgress): Srs | undefined {
+  if (!a.type) return undefined;
+  const rest = { step: 0, ease: a.factor >= MIN_EASE * 1000 ? a.factor / 1000 : START_EASE, reps: a.reps, lapses: a.lapses, first: a.first };
+  if (a.type === 2 && a.interval > 0) return { ...rest, state: 'review', interval: a.interval, due: inDays(a.last, a.interval) };
+  const again = a.type === 3;
+  return { ...rest, state: 'learning', interval: again ? Math.max(1, a.interval) : 0, due: a.last + (again ? RELEARN_STEPS : LEARN_STEPS)[0] };
+}
+
+/** The study day a card was last answered, as far as its state tells. */
+export function lastStudied(s: Srs): number {
+  if (s.state === 'learning') return dayStart(s.due - RELEARN_STEPS[0]);
+  return inDays(s.due, -s.interval);
+}
+
 /** The card's state after answering `grade` at `now`. `undefined` is a new card. */
 export function answer(prev: Srs | undefined, grade: Grade, now: number): Srs {
   const s: Srs = prev
@@ -141,11 +170,12 @@ export interface Queue<T> {
  * What to study now: cards that are due (oldest due first), then new cards up
  * to the day's limit (oldest added first), then learning cards due within
  * LEARN_AHEAD so a session can finish without waiting out the last steps.
+ * `cards` can be some of them; the day's new cards are still counted over all.
  */
-export function queue<T extends Schedulable>(cards: T[], now: number, newPerDay: number): Queue<T> {
+export function queue<T extends Schedulable>(all: T[], now: number, newPerDay: number, cards: T[] = all): Queue<T> {
   const today = dayStart(now);
+  const startedToday = all.filter((c) => c.srs && c.srs.first >= today).length;
   const fresh = cards.filter((c) => !c.srs).sort((a, b) => a.createdAt - b.createdAt);
-  const startedToday = cards.filter((c) => c.srs && c.srs.first >= today).length;
   const newLeft = Math.max(0, Math.min(fresh.length, newPerDay - startedToday));
   const due = cards.filter((c) => c.srs && c.srs.due <= now).sort((a, b) => a.srs!.due - b.srs!.due);
   const learning = cards.filter((c) => c.srs?.state === 'learning').sort((a, b) => a.srs!.due - b.srs!.due);
