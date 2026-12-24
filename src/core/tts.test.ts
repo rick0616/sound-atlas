@@ -90,4 +90,22 @@ describe('tts Chinese locale separation', () => {
     expect(tts.getVoiceName('zh-HK')).toBe('Sin-ji');
     expect(tts.getVoiceName('zh-TW')).toBeNull();
   });
+
+  it('without a network picks a voice of the device, also in place of the chosen one', async () => {
+    const store = new Map([['sound-atlas:voice:de', 'Google Deutsch']]);
+    const voices = [makeVoice('Google Deutsch', 'de-DE', { localService: false }), makeVoice('Anna', 'de-DE')];
+    Object.assign(globalThis, {
+      localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: () => {}, removeItem: () => {} },
+      window: { speechSynthesis: { getVoices: () => voices, addEventListener: () => {}, cancel: () => {}, speak: () => {} } },
+    });
+    const tts = await import('./tts');
+    const online = vi.fn(() => true);
+    vi.stubGlobal('navigator', { get onLine() { return online(); } });
+    expect(tts.pickVoice('de-DE')?.name).toBe('Google Deutsch');
+    online.mockReturnValue(false);
+    expect(tts.pickVoice('de-DE')?.name).toBe('Anna');
+    voices.pop();
+    expect(tts.pickVoice('de-DE')?.name).toBe('Google Deutsch');
+    vi.unstubAllGlobals();
+  });
 });

@@ -90,6 +90,7 @@
   - 日文漢字詞用斷詞推測讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
 - **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本、單字卡、句子本與歌詞就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`、`data/songs.json`、`data/pieces.json`（詞塊的記憶救星）、`data/quotes.json`（句子本），每則筆記另存 `notes/<語言>/*.md`，每首歌（含逐行筆記）另存 `notes/歌詞/*.md`，句子本一種語言一個檔（`notes/句子/德文.md`）。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
+- **離線使用**：有網路時打開過一次，之後沒有網路也能打開網站、複習單字卡和句子；也能裝到手機主畫面。字典只存有單字卡或句子的語言，單字卡頁會寫存好了沒。
 - **使用說明與更新紀錄**：頁首「？說明」（`#/guide`）分四頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。有新的更新時「？說明」旁會出現小點，看過更新紀錄就消失。
 - **與 vid-translate 連動**：vid-translate 的韓文原文字幕可以直接點詞，跳到這裡的查詢頁（帶著整句、翻譯、影片時間）。網址格式：`#/ko/lookup?q=<詞>&ctx=<原句>&tr=<翻譯>&src=<出處>`，其他工具也能用。日文用 `#/ja/lookup`，漢字詞再加 `&r=<平假名讀音>`（vid-translate 那邊要把日文字幕也做成可點才會用到）。
 
@@ -129,6 +130,7 @@ src/
     quotes.ts         句子本：讀貼上的文字、點回原文的連結、骨架、回譯的逐字對照
     explain.ts        「原形」的唯一判準：抽屜、查詢頁、單字卡都用它
     dataUrl.ts        public/data 檔案的網址（帶內容雜湊）
+    offline.ts        離線：註冊 src/sw.js，請它存下有在複習的語言的字典
     changelog.ts      更新紀錄
     theme.ts、wiktionary.ts   深淺色；即時查英文 Wiktionary
   components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TapText 是每個字都能點的例句；TopicKit 是專題頁共用的例句列與篩選標籤；Pitch 是逐拍高低圖與查詢頁的音調區；Quiz、CardMemo、AnkiImport 是單字卡的填空、記憶救星與匯入）
@@ -192,6 +194,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - **單字卡**：有 `analyze`、`dictionary` 或 `cardFor` 的語言就能收卡。改 `cardFields` 或 `toAnkiTSV` 的版面時，`ankiImport.test.ts` 會檢查從這裡送出的卡片讀不讀得回來。
 - **例句點字**：要讓例句的每個字都能點，用 `TapText`（單字卡、複習、填空、德文例句都用它），斷詞在 `src/core/pieces.ts`，跟歌詞頁共用。德文由模組的 `wordIn` 照句子判斷：先看拆開的可分動詞和虛詞表，再查站上的字表與內建字典。
 - **填空**：`src/core/quiz.ts` 依複習次數輪流出題，對錯只用來建議評分。語言特有的部分（ä 打成 ae、變化形、性與複數、漢字的讀音）由模組的 `quiz` 提供，沒有也能考例句挖空和看意思寫字。
+- **離線**：`vite.config.ts` 的 `offlinePlugin` 把這次 build 的首頁和檔案清單填進 `src/sw.js`，輸出 `dist/sw.js`。有網路時首頁一律拿最新的（超過 3 秒才用存好的）；`public/data` 的網址帶雜湊，存一次就不再下載。開發伺服器不啟用，要試離線請用 `npm run build && npm run preview`。
 - **主題**：`Card.topics` 是使用者加的；沒加過就用字表的主題（`CardInfo.topics`，德文 24 組），後者不存進卡片。文章也不存：`sortArticles` 用卡片的例句對回句子本，找不到才用 `Card.source`。
 - **句子本**：`src/core/quotes.ts` 的 `readPaste` 分開句子和網址，`backLink` 用 `#:~:text=` 連回原文（只接受 http／https），`articlesOf` 把同一篇的句子收成一組，`patternOf` 取骨架，`highlights` 取標起來的字，`lastSource` 找下一句要沿用的出處，`compare` 逐字比對。
 

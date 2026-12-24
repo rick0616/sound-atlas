@@ -10,3 +10,6 @@ export function dataUrl(file: string): string {
   if (!v) throw new Error(`public/data/${file} does not exist`);
   return `${import.meta.env.BASE_URL}data/${file}?v=${v}`;
 }
+
+/** The data files of a language, without their licences. */
+export const dataFiles = (code: string): string[] => Object.keys(__DATA_VERSIONS__).filter((f) => f.startsWith(`${code}-`) && !f.includes('LICENSE'));

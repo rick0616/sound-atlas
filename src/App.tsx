@@ -24,6 +24,7 @@ import Notebook from './pages/Notebook';
 import Sync, { useSyncStatus } from './pages/Sync';
 import Guide, { NewDot } from './pages/Guide';
 import { useAutoSync } from './core/useAutoSync';
+import { useKeepOffline } from './core/offline';
 import { getConfig } from './core/sync';
 import { useTheme } from './core/theme';
 import { collectsCards, useCards } from './core/cards';
@@ -102,8 +103,12 @@ function Layout() {
   useAutoSync();
   const { lang } = useParams();
   const mod = getLanguage(lang);
-  const cardCount = useCards(mod?.code).length;
-  const quoteCount = useQuotes(mod?.code).length;
+  const cards = useCards();
+  const quotes = useQuotes();
+  const count = (list: { lang: string }[]) => (mod ? list.filter((x) => x.lang === mod.code).length : 0);
+  const [cardCount, quoteCount] = [count(cards), count(quotes)];
+  // The languages there is something to review in.
+  useKeepOffline(languages.map((l) => l.code).filter((c) => cards.some((x) => x.lang === c) || quotes.some((x) => x.lang === c)));
   const sections = mod
     ? [
         ...(mod.letterGroups.length ? [['letters', '字母']] : []),
