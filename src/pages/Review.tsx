@@ -6,7 +6,7 @@ import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../compone
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
-import { cut, loadQuiz, questionFor, saveQuiz, SUGGESTED, type QuizSettings } from '../core/quiz';
+import { cut, loadQuiz, questionFor, saveQuiz, suggest, type QuizSettings } from '../core/quiz';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
@@ -66,7 +66,7 @@ function Session() {
   const fresh = some.filter((c) => !c.srs).length;
   // Asked once per showing: what is loaded or edited meanwhile does not change the question under the reader.
   const question = useMemo(() => (lang && card && ready ? questionFor(lang, card, settings) : undefined), [lang, card?.id, undo.length, settings, ready]);
-  const suggested = question && answered ? SUGGESTED[answered.verdict] : 3;
+  const suggested = question && answered ? suggest(answered) : 3;
   // A question must not say its own answer.
   const say = !card || (!shown && (!ready || (question && question.kind !== 'noun'))) ? '' : !shown && question?.kind === 'noun' ? question.forms.text : cardFront(card);
 

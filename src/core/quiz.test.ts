@@ -4,7 +4,7 @@ import { allWords } from '../languages/de/allWords';
 import { loadDeDict, setDeDictLoader } from '../languages/de/dict';
 import { toEntry } from '../languages/de/lexicon';
 import { draftCard, loadCards, type Card } from './cards';
-import { checkNoun, checkText, cut, hintsOf, kindsOf, loadQuiz, questionFor, saveQuiz, type QuizKind } from './quiz';
+import { checkNoun, checkText, cut, hintsOf, kindsOf, letterHints, loadQuiz, questionFor, saveQuiz, suggest, type QuizKind } from './quiz';
 import { getLanguage } from './registry';
 
 const store = new Map<string, string>();
@@ -123,6 +123,29 @@ describe('checking what was typed', () => {
     expect(checkText(ja, 'いきます', '行きます', go)).toBe('right');
     expect(checkText(ja, 'いく', '行きます', go)).toBe('close');
     expect(checkText(ja, 'せんせい', '学校', school)).toBe('wrong');
+  });
+});
+
+describe('letters as a hint', () => {
+  const letters = (lang: string, answer: string, card = { lemma: answer, pron: '' }) => letterHints(getLanguage(lang)!, card, answer);
+
+  it('come one by one, and never the whole word', () => {
+    expect(letters('de', 'stelle')).toEqual(['s_____', 'st____', 'ste___', 'stel__', 'stell_']);
+    expect(letters('de', 'die Tür')).toEqual(['T__', 'Tü_']);
+    expect(letters('de', 'sich freuen auf')[0]).toBe('f_____ ___');
+    expect(letters('de', 'E-Mail').slice(0, 2)).toEqual(['E-____', 'E-M___']);
+    expect(letters('de', 'a')).toEqual([]);
+  });
+  it('are consonants first in Korean, and the reading in Japanese', () => {
+    expect(letters('ko', '학교')).toEqual(['ㅎ_', '학_', '학ㄱ']);
+    expect(letters('ko', '물')).toEqual(['ㅁ']);
+    expect(letters('ja', '学校', { lemma: '学校', pron: 'がっこう' })).toEqual(['が___', 'がっ__', 'がっこ_']);
+    expect(letters('ja', '行きます', { lemma: '行く', pron: 'いく' })[0]).toBe('い___');
+  });
+  it('lower the suggested grade of a right answer', () => {
+    expect(suggest({ verdict: 'right' })).toBe(3);
+    expect(suggest({ verdict: 'right', hinted: true })).toBe(2);
+    expect(suggest({ verdict: 'wrong', hinted: true })).toBe(1);
   });
 });
 
