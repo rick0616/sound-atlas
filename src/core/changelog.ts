@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 39,
-    date: '2026-12-24 11:10',
+    date: '2026-12-24 11:01',
     title: '單字卡：填空作答、依主題分類',
     items: [
       { text: '複習可以改成「填空」：把字打出來，不只是翻卡片。有三種題目輪流出：例句挖空、看意思寫字、德文名詞的性與複數（das Schachspiel, Schachspiele）。不想考的可以取消勾選。', to: '/de/cards' },
@@ -39,7 +39,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 38,
-    date: '2026-12-24 10:40',
+    date: '2026-12-24 11:01',
     title: '單字卡：從 Anki 匯入',
     items: [
       { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },
