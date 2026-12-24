@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MemoField, useMemoDraft } from '../components/CardMemo';
-import { QuoteText, SourceTag } from '../components/QuoteBits';
+import { QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
 import { SpeakButton } from '../components/Speak';
 import { download } from '../core/cards';
 import {
-  addQuotes, articlesOf, bookmarklet, cleanText, cleanUrl, correctionPrompt, importQuotes, loadQuotes, NEW_PER_DAY, patternOf, quoteKey, quotesMarkdown,
-  readPaste, removeQuote, reviewable, siteOf, sourceLine, updateQuote, useQuotes, WHY, WHYS, wordsOf, type Article, type Quote, type Why,
+  addQuotes, articleName, articlesOf, bookmarklet, cleanText, cleanUrl, clearSource, correctionPrompt, highlights, importQuotes, lastSource, loadQuotes, NEW_PER_DAY, paint,
+  patternOf, quoteKey, quotesMarkdown, readPaste, reasonsOf, removeQuote, reviewable, siteOf, sourceLine, updateQuote, useQuotes, WHY, whyAt, WHYS, wordsOf,
+  type Article, type Marks, type Quote, type Why,
 } from '../core/quotes';
 import { queue, statusLabel } from '../core/srs';
 import { newId } from '../core/store';
@@ -28,14 +29,40 @@ export default function Quotes() {
   return id ? <One key={id} lang={lang} id={id} /> : <List key={lang.code} lang={lang} />;
 }
 
-function WhyPick({ value, onChange }: { value: Why[]; onChange: (w: Why[]) => void }) {
+/**
+ * 為什麼收這句: a reason is picked like a pen, then the words that are the reason are
+ * tapped with it. Without `text` (several sentences at once) there is nothing to tap.
+ */
+function Reasons({ lang, text = '', why, marks, onChange }: { lang: LanguageModule; text?: string; why: Why[]; marks?: Marks; onChange: (why: Why[], marks?: Marks) => void }) {
+  const [picked, setPen] = useState<Why>();
+  const pen = picked && why.includes(picked) ? picked : undefined;
+  const at = whyAt(marks);
+  const pick = (w: Why) => {
+    if (w !== pen) {
+      setPen(w);
+      if (!why.includes(w)) onChange(WHYS.filter((x) => x === w || why.includes(x)), marks);
+      return;
+    }
+    const left = why.filter((x) => x !== w);
+    setPen(left[0]);
+    onChange(left, marks && { ...marks, [w]: undefined });
+  };
   return (
-    <div className="tag-row why-pick" role="group" aria-label="好在哪">
-      <span className="small muted">好在哪</span>
-      {WHYS.map((w) => {
-        const on = value.includes(w);
-        return <button key={w} type="button" className={`tag ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(WHYS.filter((x) => (x === w ? !on : value.includes(x))))}>{WHY[w]}</button>;
-      })}
+    <div className="why-pick">
+      <div className="tag-row" role="group" aria-label="為什麼收這句">
+        <span className="small muted">為什麼收這句</span>
+        {WHYS.map((w) => <button key={w} type="button" className={`tag why-tag ${why.includes(w) ? `hl-${w}` : ''} ${w === pen ? 'pen' : ''}`} aria-pressed={why.includes(w)} onClick={() => pick(w)}>{WHY[w]}</button>)}
+      </div>
+      {!text ? null : pen ? (
+        <>
+          <p className="small muted">點句子裡的字，標成「{WHY[pen]}」。再點一次「{WHY[pen]}」就拿掉。</p>
+          <div className="slots" lang={lang.code}>
+            {wordsOf(text).map((w, k) => (/[\p{L}\p{N}]/u.test(w)
+              ? <button key={k} type="button" className={`slot ${at.has(k) ? `hl hl-${at.get(k)}` : ''}`} aria-pressed={at.has(k)} title={at.has(k) ? WHY[at.get(k)!] : undefined} onClick={() => onChange(why, paint(marks, k, pen))}>{w}</button>
+              : <span key={k}>{w}</span>))}
+          </div>
+        </>
+      ) : <p className="small muted">選一個，再點句子裡的字標起來，複習時一眼就看得到。</p>}
     </div>
   );
 }
@@ -48,13 +75,16 @@ const Translate = ({ lang, text }: { lang: LanguageModule; text: string }) => (
 
 /** `given`: what came with the address, from the bookmarklet or another tool. */
 function Keep({ lang, given, onSaved }: { lang: LanguageModule; given: { text: string; url: string; title: string }; onSaved: () => void }) {
+  const quotes = useQuotes(lang.code);
   const [text, setText] = useState(given.text);
-  const [url, setUrl] = useState(given.url);
-  const [source, setSource] = useState(given.title);
-  /** Where the last sentence was from, kept for the next one of the same article. */
-  const [carried, setCarried] = useState(false);
+  /** Where this sentence is from, as given or typed (`named`: the name was); until then where the last one was, also after leaving the page. */
+  const [own, setOwn] = useState<{ url: string; source: string; named: boolean } | undefined>(() => (
+    given.text || given.url || given.title ? { url: given.url, source: given.title || articleName(quotes, given.url) || '', named: !!given.title } : undefined
+  ));
+  const last = lastSource(quotes);
+  const { url = '', source = '' } = own ?? last ?? {};
   const [translation, setTranslation] = useState('');
-  const [why, setWhy] = useState<Why[]>([]);
+  const [{ why, marks }, setReasons] = useState<{ why: Why[]; marks?: Marks }>({ why: [] });
   const [split, setSplit] = useState(false);
   const [picked, setPicked] = useState<Set<number>>(new Set());
   const [msg, setMsg] = useState<ReactNode>('');
@@ -69,14 +99,26 @@ function Keep({ lang, given, onSaved }: { lang: LanguageModule; given: { text: s
   /** The rest of the form comes with a sentence to keep. */
   const typed = !!text.trim();
 
-  /** An address that came with the text is that text's: the last article's name does not go with it. */
-  const from = (address?: string) => {
-    if (!address || address === url) return;
-    setUrl(address);
-    if (carried) setSource('');
-    setCarried(false);
+  /** Another address is another article: it has the name that was kept with it, not the last one's. */
+  const setUrl = (to: string, keep = !!own?.named) => setOwn({ url: to, source: keep ? source : articleName(quotes, to) ?? '', named: keep });
+  const from = (address?: string) => { if (address && address !== url) setUrl(address); };
+  const change = (t: string) => {
+    setText(t);
+    setPicked(new Set());
+    setMsg('');
+    const next = readPaste(t);
+    // Another number of words: the marked ones are no longer where they were.
+    if (marks && wordsOf(next.text).length !== wordsOf(read.text).length) setReasons({ why });
+    from(next.url);
   };
-  const change = (t: string) => { setText(t); setPicked(new Set()); setMsg(''); from(readPaste(t).url); };
+  const articles = useMemo(() => articlesOf(quotes).filter((a) => a.title), [quotes]);
+  /** Articles to choose from while the source is not this sentence's own. */
+  const recent = own && (url || source) ? [] : articles.filter((a) => own || !a.quotes.some((x) => x.id === last?.id)).slice(0, 3);
+  const choose = (a: Article) => {
+    const name = a.quotes.find((x) => x.source?.trim())?.source ?? '';
+    setOwn({ url: a.url ?? '', source: name, named: !a.url });
+  };
+  const forget = () => { if (!own && last) clearSource(last.id); setOwn({ url: '', source: '', named: false }); };
   const paste = (e: ClipboardEvent<HTMLTextAreaElement>) => {
     // Into an empty field: the address goes where it belongs. Otherwise it is an ordinary edit.
     if (text.trim()) return;
@@ -87,7 +129,7 @@ function Keep({ lang, given, onSaved }: { lang: LanguageModule; given: { text: s
     from(p.url);
   };
   const save = () => {
-    const fresh = addQuotes(chosen.map((t) => ({ lang: lang.code, text: t, url: address, source, why, ...(many ? {} : { translation }) })));
+    const fresh = addQuotes(chosen.map((t) => ({ lang: lang.code, text: t, url: address, source, why, ...(many ? {} : { translation, marks }) })));
     const known = chosen.length - fresh.length;
     setMsg(fresh.length ? (
       <>
@@ -99,8 +141,8 @@ function Keep({ lang, given, onSaved }: { lang: LanguageModule; given: { text: s
     setText('');
     setPicked(new Set());
     setTranslation('');
-    setWhy([]);
-    setCarried(true);
+    setReasons({ why: [] });
+    setOwn(undefined);
     onSaved();
     box.current?.focus();
   };
@@ -133,19 +175,26 @@ function Keep({ lang, given, onSaved }: { lang: LanguageModule; given: { text: s
       )}
       {typed ? (
         <>
+          <Reasons lang={lang} text={many ? undefined : chosen[0]} why={why} marks={marks} onChange={(w, m) => setReasons({ why: w, marks: m })} />
           <div className="paste-meta">
-            <label className="field"><span>原文網址</span><input inputMode="url" value={url} placeholder={read.url ?? 'https://…'} onChange={(e) => setUrl(e.target.value)} aria-invalid={badUrl} /></label>
-            <label className="field"><span>文章或雜誌名</span><input value={source} onChange={(e) => { setSource(e.target.value); setCarried(false); }} placeholder="例如 Deutsch perfekt 5/2026" /></label>
+            <label className="field"><span>原文網址</span><input inputMode="url" value={url} placeholder={read.url ?? 'https://…'} onChange={(e) => setUrl(e.target.value, own?.named || (!!source && !url))} aria-invalid={badUrl} /></label>
+            <label className="field"><span>文章或雜誌名</span><input value={source} onChange={(e) => setOwn({ url, source: e.target.value, named: !!e.target.value })} placeholder="例如 Deutsch perfekt 5/2026" /></label>
           </div>
           {badUrl ? <p className="small quote-warn">這個網址讀不懂，請從瀏覽器網址列整串複製，或先留空。</p> : null}
-          <WhyPick value={why} onChange={setWhy} />
+          {!own && last ? <p className="small muted">出處沿用上一句的。不是同一篇？<button type="button" className="link-btn" onClick={forget}>清掉</button></p> : null}
+          {recent.length ? (
+            <div className="tag-row recent-articles">
+              <span className="small muted">{url || source ? '改成最近收過的' : '最近收過的'}</span>
+              {recent.map((a) => <button key={a.id} type="button" className="tag" title={[a.title, siteOf(a.url)].filter(Boolean).join('・')} onClick={() => choose(a)}>{a.title}</button>)}
+            </div>
+          ) : null}
           <div className="row">
             <button className="btn primary" disabled={!chosen.length || badUrl}>{many ? `存 ${chosen.length} 句` : '存進句子本'}</button>
           </div>
         </>
       ) : null}
       {!typed && (url || source) ? (
-        <p className="small muted">下一句的出處：{sourceLine({ url, source }) || url}<button type="button" className="link-btn" onClick={() => { setUrl(''); setSource(''); }}>清掉</button></p>
+        <p className="small muted">下一句的出處：{sourceLine({ url, source }) || url}<button type="button" className="link-btn" onClick={forget}>清掉</button></p>
       ) : null}
       <p className="small quote-saved" role="status">{msg}</p>
     </form>
@@ -289,10 +338,10 @@ function Row({ lang, quote: x, now, within }: { lang: LanguageModule; quote: Quo
         {pattern ? <div className="quote-pattern" lang={lang.code}>{pattern}</div> : null}
         <div className="row">
           {within ? <SourceTag quote={x} title={x.source !== within.title} label="這一句" /> : <SourceTag quote={x} title />}
-          {x.why?.map((w) => <span key={w} className="tag static">{WHY[w]}</span>)}
+          <ReasonTags lang={lang} quote={x} />
           {x.own?.length ? <span className="small muted">仿寫 {x.own.length} 句</span> : null}
           <span className={`card-status ${x.srs && x.srs.due <= now ? 'due' : ''}`}>{x.translation ? (x.srs ? statusLabel(x.srs, now) : '還沒練') : '缺中文'}</span>
-          <Link className="small-link" to={`/${lang.code}/quotes/${x.id}`}>{pattern ? '骨架・仿寫 →' : '抽骨架・仿寫 →'}</Link>
+          <Link className="small-link" to={`/${lang.code}/quotes/${x.id}`}>{highlights(x).length ? '' : '標重點・'}{pattern ? '骨架' : '抽骨架'}・仿寫 →</Link>
         </div>
       </div>
     </div>
@@ -312,6 +361,7 @@ function One({ lang, id }: { lang: LanguageModule; id: string }) {
       <div className="row"><SourceTag quote={q} title /></div>
       <Field label="中文" saved={q.translation} placeholder="寫下這句的意思，才能練回譯" save={(t) => updateQuote(id, { translation: t || undefined })} />
       {q.translation ? null : <p><Translate lang={lang} text={q.text} /></p>}
+      <Reasons lang={lang} text={q.text} why={reasonsOf(q).map((r) => r.why)} marks={q.marks} onChange={(why, marks) => updateQuote(id, { why, marks })} />
 
       <h2>1. 抽出骨架</h2>
       <Pattern lang={lang} quote={q} />
@@ -321,7 +371,6 @@ function One({ lang, id }: { lang: LanguageModule; id: string }) {
       <p className="muted">{q.translation ? <>已排進回譯：看中文寫回{lang.name}，再和原句逐字對照。<Link to={`/${lang.code}/quotes/review?id=${id}`}>現在練這一句 →</Link></> : '補上中文之後就會排進回譯。'}</p>
 
       <h2>出處與筆記</h2>
-      <WhyPick value={q.why ?? []} onChange={(why) => updateQuote(id, { why })} />
       <Details quote={q} />
       <p><button className="btn danger" onClick={() => { if (confirm('刪除這一句？仿寫的句子也會一起刪掉。')) { removeQuote(id); nav(`/${lang.code}/quotes`); } }}>刪除這一句</button></p>
     </article>

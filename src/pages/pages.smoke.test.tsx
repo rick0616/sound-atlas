@@ -430,12 +430,15 @@ describe('pages render without crashing', () => {
     for (const t of ['Es bleibt offen.', 'https://www.zeit.de/a', 'Titel']) expect(given, t).toContain(t);
 
     const text = 'Der Vorschlag stößt auf breite Zustimmung.';
-    const quote = { id: 'q1', lang: 'de', createdAt: 0, text, translation: '提案獲得廣泛贊同。', url: 'https://www.tagesschau.de/a.html', source: 'Streit', why: ['phrase'], slots: [0, 1, 4, 5] };
+    const quote = { id: 'q1', lang: 'de', createdAt: 0, text, translation: '提案獲得廣泛贊同。', url: 'https://www.tagesschau.de/a.html', source: 'Streit', why: ['phrase'], marks: { phrase: [2, 3, 5] }, slots: [0, 1, 4, 5] };
     store.set('sound-atlas:quotes', JSON.stringify([quote, { ...quote, id: 'q2', text: 'Es bleibt offen.', url: 'javascript:alert(1)', translation: undefined }]));
     const list = render('/de/quotes');
     expect(list).toMatch(/<a class="tag static source-tag" href="https:\/\/www\.tagesschau\.de\/a\.html#:~:text=[^"]*" target="_blank" rel="noopener noreferrer"/);
     expect(list).not.toContain('javascript:');
     for (const t of ['↗ tagesschau.de', '… stößt auf ….', '1 句還沒有中文', '開始回譯']) expect(seen(list), t).toContain(t);
+    // The words it was kept for stand out, and can still be looked up.
+    expect(list).toContain('<mark class="hl hl-phrase">stößt</mark>');
+    expect(seen(list)).toContain('搭配stößt auf … Zustimmung');
     // Two of one article are listed under its title, the latest article open and the others closed.
     const more = (id: string, text: string, url: string, createdAt: number) => ({ ...quote, id, text, url, createdAt, source: undefined });
     store.set('sound-atlas:quotes', JSON.stringify([
@@ -452,6 +455,7 @@ describe('pages render without crashing', () => {
     expect(render('/de/quotes/none')).toContain('找不到這一句');
     const front = render('/de/quotes/review');
     expect(front).toContain('提案獲得廣泛贊同。');
+    expect(seen(front)).toContain('這句要記的是搭配');
     // The question does not say its answer.
     for (const t of ['Zustimmung', 'stößt', 'tagesschau']) expect(front, t).not.toContain(t);
     // A card made from the sentence leads back to the page, too.

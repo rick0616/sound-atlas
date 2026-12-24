@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 52,
+    date: '2026-12-24 21:45',
+    title: '句子本：標出為什麼收這句',
+    items: [
+      { text: '收句子時，選單字、搭配、連接詞、文法或語氣，再點句子裡的字，就會標上顏色。列表和回譯都一眼看得到；以前收的句子也能補標。', to: '/de/quotes' },
+      { text: '回譯先提示這句要記的是哪一種，寫完再顯示是哪個字。', to: '/de/quotes/review' },
+      { text: '網址和文章名會沿用上一句的，離開頁面或重新整理也不會不見。也可以點最近收過的文章直接帶入。', to: '/de/quotes' },
+    ],
+  },
+  {
     id: 51,
     date: '2026-12-24 21:30',
     title: '德文：deshalb 和 weshalb、dabei 和 wobei 差在哪',

@@ -75,7 +75,8 @@
   - 兩用前綴與重音（übersetzen 的兩種唸法、兩個意思）、母音交替名詞（ziehen → Zug → Anzug）。
   - 動詞＋介系詞、Nomen-Verb-Verbindungen（eine Entscheidung treffen）。
 - **句子本**（`#/de/quotes`）：把讀到的好句子連同網址貼進來。
-  - 可以點回原文那一句；同一篇文章的句子收成一組。
+  - 可以點回原文那一句；同一篇文章的句子收成一組。收下一句時，網址和文章名會沿用上一句的。
+  - 標出是為了哪個單字、搭配、連接詞或文法收這句，列表和複習時一眼就看得到。
   - 標出能換掉的字，剩下的就是骨架，拿來仿寫；也能看中文寫回德文，再跟原句逐字比對。
   - 查單字時會列出你收過、有這個字的句子。
   - 其他工具可以用 `#/de/quotes?text=<句子>&url=<網址>&title=<文章名>` 帶進來。
@@ -192,7 +193,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - **例句點字**：要讓例句的每個字都能點，用 `TapText`（單字卡、複習、填空、德文例句都用它），斷詞在 `src/core/pieces.ts`，跟歌詞頁共用。德文由模組的 `wordIn` 照句子判斷：先看拆開的可分動詞和虛詞表，再查站上的字表與內建字典。
 - **填空**：`src/core/quiz.ts` 依複習次數輪流出題，對錯只用來建議評分。語言特有的部分（ä 打成 ae、變化形、性與複數、漢字的讀音）由模組的 `quiz` 提供，沒有也能考例句挖空和看意思寫字。
 - **主題**：`Card.topics` 是使用者加的；沒加過就用字表的主題（`CardInfo.topics`，德文 24 組），後者不存進卡片。
-- **句子本**：`src/core/quotes.ts` 的 `readPaste` 分開句子和網址，`backLink` 用 `#:~:text=` 連回原文（只接受 http／https），`articlesOf` 把同一篇的句子收成一組，`patternOf` 取骨架，`compare` 逐字比對。
+- **句子本**：`src/core/quotes.ts` 的 `readPaste` 分開句子和網址，`backLink` 用 `#:~:text=` 連回原文（只接受 http／https），`articlesOf` 把同一篇的句子收成一組，`patternOf` 取骨架，`highlights` 取標起來的字，`lastSource` 找下一句要沿用的出處，`compare` 逐字比對。
 
 ### 新增語言
 

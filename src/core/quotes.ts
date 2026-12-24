@@ -10,10 +10,12 @@ import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
 import type { LanguageModule } from './types';
 
-/** 好在哪: what the sentence was kept for. */
-export type Why = 'words' | 'phrase' | 'build' | 'tone';
-export const WHY: Record<Why, string> = { words: '用字', phrase: '搭配', build: '句構', tone: '語氣' };
+/** 為什麼收這句: what the sentence was kept for. */
+export type Why = 'words' | 'phrase' | 'link' | 'build' | 'tone';
+export const WHY: Record<Why, string> = { words: '單字', phrase: '搭配', link: '連接詞', build: '文法', tone: '語氣' };
 export const WHYS = Object.keys(WHY) as Why[];
+/** The words that are the reason, by their places in `wordsOf(text)`. A word has one reason. */
+export type Marks = Partial<Record<Why, number[]>>;
 
 export interface Quote extends Stored {
   lang: string;
@@ -25,6 +27,7 @@ export interface Quote extends Stored {
   /** The article or magazine, by name: Deutsch perfekt 5/2026. */
   source?: string;
   why?: Why[];
+  marks?: Marks;
   note?: string;
   /** Places in `wordsOf(text)` of the words that could be others; the rest is the pattern. */
   slots?: number[];
@@ -131,7 +134,7 @@ const plain = (s = '') => s.replace(/\s+/g, ' ').trim().toLowerCase();
 const TITLE = 4;
 
 /** What sentences of one article share: its address, or the site and the title when it has several (m.zeit.de); without an address, the name. */
-function articleKeys(q: Quote): string[] {
+function articleKeys(q: Pick<Quote, 'url' | 'source'>): string[] {
   const url = q.url && cleanUrl(q.url);
   const name = plain(q.source);
   if (!url) return name ? [`name:${name}`] : [];
@@ -177,9 +180,32 @@ export function articlesOf(quotes: Quote[]): Article[] {
   });
 }
 
+/** The name kept with an article: given once, it is there for its other sentences. */
+export function articleName(quotes: Quote[], url: string): string | undefined {
+  const [page] = articleKeys({ url });
+  return page?.startsWith('page:') ? quotes.find((q) => q.source?.trim() && articleKeys(q).includes(page))?.source : undefined;
+}
+
+/** So long the next sentence is taken to be from where the last one was. */
+const SAME_READING = 24 * 3_600_000;
+/** Which sentence's source the reader has cleared. */
+const CLEARED = 'sound-atlas:quote-source-cleared';
+
+/** Where the latest sentence was from, for the next one of the same article. */
+export function lastSource(quotes: Quote[], now = Date.now()): Pick<Quote, 'id' | 'url' | 'source'> | undefined {
+  if (!quotes.length) return undefined;
+  const q = quotes.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
+  if (!(q.url || q.source) || now - q.createdAt > SAME_READING) return undefined;
+  try { if (localStorage.getItem(CLEARED) === q.id) return undefined; } catch { /* no localStorage */ }
+  return q;
+}
+export function clearSource(id: string) {
+  try { localStorage.setItem(CLEARED, id); } catch { /* no localStorage */ }
+}
+
 // ------------------------------------------------------------------ saving
 
-type Draft = Pick<Quote, 'lang' | 'text'> & Partial<Pick<Quote, 'translation' | 'url' | 'source' | 'why' | 'note'>>;
+type Draft = Pick<Quote, 'lang' | 'text'> & Partial<Pick<Quote, 'translation' | 'url' | 'source' | 'why' | 'marks' | 'note'>>;
 
 /** The same sentence, whatever its spaces, quotation marks and capitals. */
 export const quoteKey = (q: Pick<Quote, 'lang' | 'text'>) => `${q.lang}|${clean(q.text).toLowerCase()}`;
@@ -199,18 +225,19 @@ export function addQuotes(drafts: Draft[]): Quote[] {
     for (const k of ['translation', 'source', 'note'] as const) if (d[k]?.trim()) q[k] = d[k].trim();
     if (url) q.url = url;
     if (d.why?.length) q.why = d.why;
+    if (d.marks && Object.keys(d.marks).length) q.marks = d.marks;
     fresh.push(q);
   }
   if (fresh.length) saveQuotes([...fresh, ...list]);
   return fresh;
 }
 
-/** Change a sentence. Another number of words puts the blanks in other places, so they are taken out. */
+/** Change a sentence. Another number of words puts the blanks and the marked words in other places, so they are taken out. */
 export function updateQuote(id: string, patch: Partial<Omit<Quote, 'id'>>): Quote | undefined {
   const old = loadQuotes().find((q) => q.id === id);
   if (!old) return undefined;
   const moved = patch.text !== undefined && wordsOf(patch.text).length !== wordsOf(old.text).length;
-  return store.update(id, { ...patch, ...(moved ? { slots: undefined } : {}) });
+  return store.update(id, { ...patch, ...(moved ? { slots: undefined, marks: undefined } : {}) });
 }
 
 // ------------------------------------------------------------------ pattern
@@ -232,6 +259,46 @@ export function patternOf(q: Pick<Quote, 'text' | 'slots'>): string {
     else out.push(`${lead}…${tail}`);
   });
   return out.join(' ');
+}
+
+// ------------------------------------------------------------------ the words it was kept for
+
+/** The reason each marked word is marked with, by its place. */
+export const whyAt = (marks: Marks = {}) => new Map(WHYS.flatMap((w) => (marks[w] ?? []).map((k): [number, Why] => [k, w])));
+
+/** Mark the word at `k`, or with the same reason again unmark it. */
+export function paint(marks: Marks | undefined, k: number, why: Why): Marks {
+  const at = whyAt(marks);
+  if (at.get(k) === why) at.delete(k); else at.set(k, why);
+  const out: Marks = {};
+  for (const [place, w] of [...at].sort((a, b) => a[0] - b[0])) (out[w] ??= []).push(place);
+  return out;
+}
+
+export interface Highlight { from: number; to: number; why: Why }
+
+/** The stretches of the text to highlight: words in a row are one, without the punctuation around them. */
+export function highlights(q: Pick<Quote, 'text' | 'marks'>): Highlight[] {
+  const at = whyAt(q.marks);
+  const out: (Highlight & { last: number })[] = [];
+  [...q.text.matchAll(/\S+/g)].forEach((m, k) => {
+    const why = at.get(k);
+    const word = /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u.exec(m[0]);
+    if (!why || !word) return;
+    const from = m.index + word.index;
+    const to = from + word[0].length;
+    const before = out[out.length - 1];
+    if (before?.why === why && before.last === k - 1) Object.assign(before, { to, last: k });
+    else out.push({ from, to, why, last: k });
+  });
+  return out.map(({ from, to, why }) => ({ from, to, why }));
+}
+
+/** Why it was kept, and with which words: 連接詞 zwar … aber. `words` is '' for a reason that is the whole sentence's. */
+export function reasonsOf(q: Pick<Quote, 'text' | 'marks' | 'why'>): { why: Why; words: string }[] {
+  const list = highlights(q);
+  return WHYS.filter((w) => q.why?.includes(w) || list.some((h) => h.why === w))
+    .map((why) => ({ why, words: list.filter((h) => h.why === why).map((h) => q.text.slice(h.from, h.to)).join(' … ') }));
 }
 
 // ------------------------------------------------------------------ writing it back
@@ -368,12 +435,15 @@ export function quotesMarkdown(name: string, quotes: Quote[]): string {
   for (const q of quotes) {
     const pattern = patternOf(q);
     const url = q.url && cleanUrl(q.url);
+    const reasons = reasonsOf(q);
     const label = (sourceLine(q) || '').replace(/[[\]\\]/g, '\\$&');
-    out.push(`> ${q.text}`, '');
+    // ==…== is a highlight in Obsidian.
+    const text = highlights(q).reduceRight((t, h) => `${t.slice(0, h.from)}==${t.slice(h.from, h.to)}==${t.slice(h.to)}`, q.text);
+    out.push(`> ${text}`, '');
     if (q.translation) out.push(q.translation, '');
     const facts = [
       ...(pattern ? [`骨架：${pattern}`] : []),
-      ...(q.why?.length ? [`好在：${q.why.map((w) => WHY[w]).filter(Boolean).join('、')}`] : []),
+      ...(reasons.length ? [`為什麼收：${reasons.map((r) => [WHY[r.why], r.words].filter(Boolean).join(' ')).join('；')}`] : []),
       ...(q.note ? [`筆記：${q.note.replace(/\s*\n\s*/g, '；')}`] : []),
       ...(q.own ?? []).map((o) => `仿寫：${o.text}`),
       ...(label ? [`出處：${url ? `[${label}](<${url}>)` : label}`] : []),

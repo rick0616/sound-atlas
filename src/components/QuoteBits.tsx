@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Card } from '../core/cards';
-import { backLink, quoteKey, siteOf, sourceLine, useQuotes, useQuotesWith, type Quote } from '../core/quotes';
+import { backLink, highlights, quoteKey, reasonsOf, siteOf, sourceLine, useQuotes, useQuotesWith, WHY, type Quote } from '../core/quotes';
 import type { LanguageModule } from '../core/types';
 import { TapText } from './TapText';
 
@@ -19,8 +19,17 @@ export function SourceTag({ quote, title, label }: { quote: Quote; title?: boole
   );
 }
 
+/** The sentence with the words it was kept for highlighted. */
 export function QuoteText({ lang, quote }: { lang: LanguageModule; quote: Quote }) {
-  return <span lang={lang.code}><TapText lang={lang} text={quote.text} translation={quote.translation} source={sourceLine(quote) || undefined} /></span>;
+  const spans = highlights(quote).map((h) => ({ ...h, className: `hl hl-${h.why}` }));
+  return <span lang={lang.code}><TapText lang={lang} text={quote.text} translation={quote.translation} source={sourceLine(quote) || undefined} spans={spans} /></span>;
+}
+
+/** 連接詞 weshalb: what the sentence was kept for. `secret`: without the words, where they are the answer. */
+export function ReasonTags({ lang, quote, secret }: { lang: LanguageModule; quote: Quote; secret?: boolean }) {
+  return reasonsOf(quote).map(({ why, words }) => (
+    <span key={why} className={`tag static why-tag hl-${why}`}>{WHY[why]}{words && !secret ? <b lang={lang.code}>{words}</b> : null}</span>
+  ));
 }
 
 /** Where a card's sentence is from: the page itself, when the sentence is in the 句子本. */

@@ -1057,7 +1057,26 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .quote-split { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.9rem; justify-items: start; }
 .quote-split label { display: flex; gap: 0.5rem; align-items: baseline; cursor: pointer; }
 .quote-help { margin: 0.8rem 0 1.2rem; }
-.why-pick { align-items: center; margin: 0.4rem 0 0.8rem; }
+.why-pick { margin: 0.6rem 0 1rem; }
+.why-pick .tag-row { align-items: center; gap: 0.35rem; }
+.why-pick p { margin: 0.3rem 0 0.5rem; }
+/* 為什麼收這句: one colour per reason, for its tag and its words. */
+.hl-words { --h: #e0a800; }
+.hl-phrase { --h: #3c9d4e; }
+.hl-link { --h: #2f7fe0; }
+.hl-build { --h: #a552d6; }
+.hl-tone { --h: #e0702a; }
+mark.hl, .quotes mark.hl, .slot.hl { color: inherit; background: color-mix(in srgb, var(--h) 32%, transparent); }
+mark.hl, .quotes mark.hl { padding: 0.1rem 0; border-radius: 3px; box-shadow: 0 2px 0 var(--h); }
+.slot.hl { border-color: var(--h); }
+.why-tag[class*=' hl-'] { background: color-mix(in srgb, var(--h) 24%, transparent); border-color: transparent; color: var(--ink); }
+.why-tag.pen { border-color: var(--h); box-shadow: 0 0 0 1px var(--h); font-weight: 600; }
+.why-tag b { margin-left: 0.35rem; }
+.kept { font-weight: 700; border-bottom: 3px solid var(--h, currentColor); }
+.quote-reasons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.35rem; margin: 0.5rem 0; }
+.quote-reasons .tag { font-size: 0.9rem; }
+.recent-articles { align-items: center; margin-bottom: 0.7rem; }
+.recent-articles .tag { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .source { display: inline-flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
 .source-tag { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); white-space: nowrap; }
 .source-tag:hover { background: var(--accent-soft); text-decoration: none; }
