@@ -4,7 +4,7 @@ import { german } from '../languages/de';
 import { setDeDictLoader } from '../languages/de/dict';
 import { deMore } from '../languages/de/more';
 import {
-  addQuotes, backLink, bookmarklet, cleanText, cleanUrl, compare, correctionPrompt, loadQuotes, patternOf, quotesMarkdown, quotesWith,
+  addQuotes, articlesOf, backLink, bookmarklet, cleanText, cleanUrl, compare, correctionPrompt, loadQuotes, patternOf, quotesMarkdown, quotesWith,
   readPaste, reviewable, reviewQuote, scoreOf, siteOf, sourceLine, suggestGrade, updateQuote, type Quote,
 } from './quotes';
 
@@ -147,5 +147,31 @@ describe('out of the site', () => {
     const [at, query] = opened.split('?');
     expect(at).toBe('https://x.io/atlas/#/de/quotes');
     expect(Object.fromEntries(new URLSearchParams(query))).toEqual({ text: TEXT, url: PAGE, title: 'Streit & Haushalt' });
+  });
+});
+
+describe('sentences of one article', () => {
+  const ids = (list: Partial<Quote>[]) => articlesOf(list.map((q, k) => quote({ id: String(k), createdAt: -k, ...q }))).map((a) => a.quotes.map((q) => q.id).join(''));
+  const TITLE = 'Streit um den Haushalt';
+  it('go together by address, whatever comes after the page', () => {
+    expect(ids([{ url: PAGE }, { url: 'https://www.zeit.de/a' }, { url: `${PAGE}?utm_source=x` }, { url: `${PAGE}#kommentare` }, { url: `http://m.tagesschau.de/inland/haushalt-100.html/#:~:text=Der` }])).toEqual(['0234', '1']);
+    expect(ids([{ url: 'https://a.de/x?id=1' }, { url: 'https://a.de/x?id=2' }])).toEqual(['0', '1']);
+  });
+  it('go together by title on one site, but not by the name of a newspaper', () => {
+    expect(ids([{ url: 'https://zeit.de/a', source: TITLE }, { url: 'https://zeit.de/amp/a', source: 'Streit um  den haushalt' }, { url: 'https://faz.net/a', source: TITLE }])).toEqual(['01', '2']);
+    expect(ids([{ url: 'https://nzz.ch/a', source: 'Neue Zürcher Zeitung' }, { url: 'https://nzz.ch/b', source: 'Neue Zürcher Zeitung' }])).toEqual(['0', '1']);
+    // The third has the address of one and the title of the other.
+    expect(ids([{ url: 'https://zeit.de/a' }, { url: 'https://zeit.de/b', source: TITLE }, { url: 'https://zeit.de/a', source: TITLE }])).toEqual(['012']);
+  });
+  it('go together by the magazine without an address; one from nowhere stays alone', () => {
+    expect(ids([{ source: 'Deutsch perfekt 5/2026' }, {}, { source: 'deutsch perfekt 5/2026 ' }, { source: 'Deutsch perfekt 6/2026' }, {}])).toEqual(['02', '1', '3', '4']);
+    expect(ids([{ url: 'https://www.zeit.de/', source: 'Eins' }, { url: 'https://www.zeit.de', source: 'Zwei' }])).toEqual(['0', '1']);
+  });
+  it('are named by a title one of them has, or by the end of the address', () => {
+    const [a] = articlesOf([quote({ id: 'new', createdAt: 2, url: `${PAGE}#:~:text=Der` }), quote({ id: 'old', createdAt: 1, url: PAGE, source: TITLE })]);
+    expect(a).toMatchObject({ id: 'old', title: TITLE, url: PAGE });
+    expect(articlesOf([quote({ url: PAGE })])[0].title).toBe('…/haushalt-100.html');
+    expect(articlesOf([quote({ url: 'https://a.de/%E0%A4%A' })])[0].title).toBe('…/%E0%A4%A');
+    expect(articlesOf([quote({ url: 'javascript:alert(1)' })])[0]).not.toHaveProperty('url');
   });
 });

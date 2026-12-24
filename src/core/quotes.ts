@@ -115,6 +115,68 @@ export function backLink(q: Pick<Quote, 'text' | 'url'>): string | undefined {
   return at ? `${url}${url.includes('#') ? '' : '#'}:~:text=${at}` : url;
 }
 
+// ------------------------------------------------------------------ sentences of one article
+
+export interface Article {
+  /** The oldest sentence's: the same when others are added. */
+  id: string;
+  title: string;
+  url?: string;
+  /** In the order given. */
+  quotes: Quote[];
+}
+
+const plain = (s = '') => s.replace(/\s+/g, ' ').trim().toLowerCase();
+/** From this many words on, a name is an article's and not a newspaper's (Neue Zürcher Zeitung). */
+const TITLE = 4;
+
+/** What sentences of one article share: its address, or the site and the title when it has several (m.zeit.de); without an address, the name. */
+function articleKeys(q: Quote): string[] {
+  const url = q.url && cleanUrl(q.url);
+  const name = plain(q.source);
+  if (!url) return name ? [`name:${name}`] : [];
+  const { pathname, search, hash } = new URL(pageOf(url));
+  const page = pathname.replace(/\/+$/, '') + search + (/^#[/!]/.test(hash) ? hash : '');
+  const titled = `title:${siteOf(url)} ${name}`;
+  // A site's front page is no article: there only the title tells.
+  if (!page) return [titled];
+  return [`page:${siteOf(url)}${page}`, ...(wordsOf(name).length >= TITLE ? [titled] : [])];
+}
+
+/** The address without the sentence in it. */
+const pageOf = (url: string) => url.replace(/#?:~:.*$/, '');
+
+/** For an article that was given no title: the end of its address. */
+function pageName(url: string): string {
+  const last = new URL(url).pathname.split('/').filter(Boolean).pop();
+  if (!last) return siteOf(url)!;
+  try { return `…/${decodeURIComponent(last)}`; } catch { return `…/${last}`; }
+}
+
+/** The sentences by article, in the order given; one from nowhere is on its own. */
+export function articlesOf(quotes: Quote[]): Article[] {
+  const up = new Map<string, string>();
+  const root = (k: string): string => { let r = k; while (up.has(r)) r = up.get(r)!; return r; };
+  const keys = quotes.map(articleKeys);
+  for (const [first, ...more] of keys) for (const k of more) if (root(k) !== root(first)) up.set(root(k), root(first));
+  const groups = new Map<string, Quote[]>();
+  quotes.forEach((q, i) => {
+    const k = keys[i].length ? root(keys[i][0]) : `id:${q.id}`;
+    const list = groups.get(k);
+    if (list) list.push(q); else groups.set(k, [q]);
+  });
+  return [...groups.values()].map((list) => {
+    const address = list.map((q) => q.url && cleanUrl(q.url)).find(Boolean);
+    const url = address ? pageOf(address) : undefined;
+    return {
+      id: list.reduce((a, b) => (b.createdAt < a.createdAt ? b : a)).id,
+      title: list.find((q) => q.source?.trim())?.source ?? (url ? pageName(url) : ''),
+      ...(url ? { url } : {}),
+      quotes: list,
+    };
+  });
+}
+
 // ------------------------------------------------------------------ saving
 
 type Draft = Pick<Quote, 'lang' | 'text'> & Partial<Pick<Quote, 'translation' | 'url' | 'source' | 'why' | 'note'>>;

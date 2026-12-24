@@ -6,13 +6,14 @@ import { backLink, quoteKey, siteOf, sourceLine, useQuotes, useQuotesWith, type 
 import type { LanguageModule } from '../core/types';
 import { TapText } from './TapText';
 
-/** ↗ tagesschau.de: back to the page, at the sentence. A magazine without an address is only named. */
-export function SourceTag({ quote, title }: { quote: Quote; title?: boolean }) {
+/** ↗ tagesschau.de: back to the page, at the sentence. A magazine without an address is only named. `label` stands for the site where that is already said. */
+export function SourceTag({ quote, title, label }: { quote: Quote; title?: boolean; label?: string }) {
   const href = backLink(quote);
+  if (!href && label) return null;
   if (!href) return quote.source ? <span className="tag static">{quote.source}</span> : null;
   return (
     <span className="source">
-      <a className="tag static source-tag" href={href} target="_blank" rel="noopener noreferrer" title={`回到原文${quote.source ? `：${quote.source}` : ''}`}>↗ {siteOf(quote.url)}</a>
+      <a className="tag static source-tag" href={href} target="_blank" rel="noopener noreferrer" title={`回到原文${quote.source ? `：${quote.source}` : ''}`}>↗ {label ?? siteOf(quote.url)}</a>
       {title && quote.source ? <small className="muted">{quote.source}</small> : null}
     </span>
   );
