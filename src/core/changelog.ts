@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 32,
-    date: '2026-12-24 06:32',
+    date: '2026-12-24 08:29',
     title: '德文：拆新聞裡的複合詞',
     items: [
       { text: '字典沒收的複合詞也能拆了：Haushaltsplanung → Haushalt 預算＋-s-＋Planung 規劃，先看由哪些詞組成，再拆到最小的塊，並照最後一個詞標出冠詞和複數（die Haushaltsplanung）。輸入複數或變格的形式會還原。這些都標「推測」。', to: '/de/lookup?q=Haushaltsplanungen' },
