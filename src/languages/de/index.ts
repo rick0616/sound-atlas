@@ -21,6 +21,8 @@ import { GRAMMAR_DECLENSION } from './grammar/declension';
 import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
+import SynonymsTopic from './topics/SynonymsTopic';
+import { SYNONYM_SETS } from './topics/synonymWords';
 import { analyzeGerman } from './pronounce';
 import { RULES_DE } from './rules';
 import { piecesOf, WordBrief, WordDetail } from './Breakdown';
@@ -45,8 +47,8 @@ export const german: LanguageModule = {
   WordDetail,
   WordBrief,
   piecesOf,
-  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'announce', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
-  lookupPlaceholder: '輸入德文、句子，或中英文意思：Voraussetzung、前提、announce',
+  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'verzögern', 'zur Verfügung stellen', 'make a decision', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'announce', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
+  lookupPlaceholder: '輸入德文單字、片語、句子，或中英文意思：Voraussetzung、前提、announce',
   dictionary: germanDictionary,
   partsOfSpeech: germanPartsOfSpeech,
   rules: RULES_DE,
@@ -130,6 +132,13 @@ export const german: LanguageModule = {
       native: 'Verwechslungsgefahr',
       summary: `整理 ${CONFUSABLES.length} 組 B2 常混淆的前綴與近義動詞，抓住每組差別並附填空例句練習。`,
       Component: ConfusablesTopic,
+    },
+    {
+      id: 'synonyms',
+      title: '近義詞：verzögern、sich verspäten、verschieben 怎麼分',
+      native: 'Synonyme',
+      summary: `新聞和職場常見的 ${SYNONYM_SETS.length} 組近義詞，每組一句話講怎麼分，每個字附用法和例句，可以整組加入單字卡。`,
+      Component: SynonymsTopic,
     },
     {
       id: 'two-way',

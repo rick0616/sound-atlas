@@ -9,22 +9,15 @@ import type { CardInfo, WordEntry } from '../../core/types';
 import { allWords } from './allWords';
 import { formIn, isBuilt, partsLine, pick, sure } from './breakdown';
 import { glossLine, headword, morphLabel, POS_LABEL, senseOf, toEntry, unmorph, verbParts, wordId, type DeWord } from './lexicon';
+import { phraseById, phrases } from './phrases';
 import { CONFUSABLES } from './topics/confusables';
-import { NVV, type Nvv } from './topics/nvv';
+import { synonymsOf } from './topics/synonyms';
 import { VERB_PREPS } from './topics/verbPrep';
 
 const MAX_RELATED = 8;
 
 /** How a card tells words apart (core/cards.ts wordKey). */
 export const entryKey = (e: Pick<WordEntry, 'text' | 'say' | 'sense'>) => `${e.text}|${e.say ?? ''}|${e.sense ?? ''}`;
-
-const CASE = { akk: 'Akk', dat: 'Dat' } as const;
-
-/** A fixed phrase as one word: zur Verfügung stellen. */
-export function nvvEntry(n: Nvv): WordEntry {
-  const bits = [n.gloss, n.prep && n.prepCase ? `${n.prep} +${CASE[n.prepCase]}` : '', n.verb.aux === 'sein' ? '完成式 sein' : ''];
-  return { text: n.phrase, gloss: bits.filter(Boolean).join('｜'), en: n.en };
-}
 
 /** The part before the base: Um in der Umzug, ver in verstehen. */
 const firstPrefix = (w: DeWord) => {
@@ -63,13 +56,13 @@ function build(): Index {
     const e = toEntry(v.word, true);
     const others = (v.contrast ?? []).flatMap((id) => byId.get(id) ?? []).map((x) => toEntry(x.word, true));
     const related = [...others, ...(v.related ?? []).map((w) => toEntry(w, true))].map((x) => x.say ?? x.text);
-    // The site's example shows the verb, not always this preposition.
-    const { example: _, ...rest } = describe(v.word, e);
-    ix.info.set(entryKey(e), { ...rest, related: unique(related, e.say) });
+    ix.info.set(entryKey(e), { ...describe(v.word, e), related: unique(related, e.say) });
   }
-  for (const n of NVV) {
-    const e = nvvEntry(n);
-    ix.info.set(entryKey(e), { lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, related: n.simple ? [headword(n.simple)] : [] });
+  for (const { id, entry: e, nvv, examples: [example] } of phrases()) {
+    const info = ix.info.get(entryKey(e));
+    // The example of the word alone does not always have this preposition.
+    if (info) ix.info.set(entryKey(e), { ...info, id, example });
+    else ix.info.set(entryKey(e), { id, lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, example, related: nvv?.simple ? [headword(nvv.simple)] : [] });
   }
   return ix;
 }
@@ -84,7 +77,7 @@ function built(w: DeWord): Pick<CardInfo, 'id' | 'etymology' | 'example'> {
   const b = pick('', id);
   if (!b) return {};
   const line = [isBuilt(b.parts) ? partsLine(b.parts) : '', b.focus?.hint ?? ''].filter(Boolean).join('｜');
-  const ex = b.focus?.ex;
+  const { ex } = b;
   return {
     id,
     ...(line ? { etymology: line } : {}),
@@ -106,7 +99,7 @@ const describe = (w: DeWord, e: WordEntry): Omit<CardInfo, 'related'> => ({
 
 /**
  * The words worth seeing next to this one, nearest first: its twin spelled the
- * same (übersetzen（不可分）), those it is easily confused with, the same prefix in another word class (umziehen – der Umzug),
+ * same (übersetzen（不可分）), those it is easily confused with, its near-synonyms, the same prefix in another word class (umziehen – der Umzug),
  * the same word class, then the rest of the family.
  */
 function family(w: DeWord): string[] {
@@ -116,8 +109,10 @@ function family(w: DeWord): string[] {
   const self = headword(w);
   const sense = senseOf(w);
   const twins = kin.filter((k) => headword(k) === self && senseOf(k) !== sense).map((k) => `${self}（${senseOf(k) ?? POS_LABEL[k.pos]}）`);
+  const entry = pick('', wordId(w));
   const nearest = [
     ...(confusable.get(entryKey(toEntry(w))) ?? []),
+    ...(entry ? synonymsOf(entry) : []).flatMap((g) => g.members.map((m) => m.e.w)),
     ...(prefix ? kin.filter((k) => k.pos !== w.pos && firstPrefix(k) === prefix) : []),
     ...kin.filter((k) => k.pos === w.pos),
     ...kin,
@@ -130,7 +125,7 @@ const bare = (text: string) => /^(?:der|die|das|sich) (\S+)$/.exec(text)?.[1];
 
 export function germanCard(word: WordEntry): CardInfo | undefined {
   const { words, byText, info } = index();
-  const known = info.get(entryKey(word));
+  const known = info.get(entryKey(phraseById(word.text)?.entry ?? word));
   if (known) return known;
   const plain = !word.say && !word.sense;
   const cardOf = (w: DeWord): CardInfo => ({ ...describe(w, toEntry(w)), related: family(w) });

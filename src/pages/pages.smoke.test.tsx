@@ -212,6 +212,20 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=Unabhängigkeit')).not.toContain('用英文找');
   });
 
+  it('German lookup takes phrases, and tells near-synonyms apart', () => {
+    const phrase = render('/de/lookup?q=Entscheidung%20treffen');
+    for (const t of ['eine Entscheidung treffen', 'make a decision', '單一動詞', '加入單字卡', '逐詞查詢']) expect(phrase, t).toContain(t);
+    expect(render('/de/lookup?q=freuen&lemma=P:freuen-auf')).toContain('look forward to');
+    expect(render('/de/lookup?q=zur%20Verf%C3%BCgung')).toContain('zur Verfügung stehen');
+    expect(render('/de/lookup?q=Das%20Gesetz%20tritt%20morgen%20in%20Kraft.')).toContain('這裡用到的片語');
+    expect(render('/de/lookup?q=make%20a%20decision')).toContain('eine Entscheidung treffen');
+    expect(render('/de/lookup?q=生效')).toContain('in Kraft treten');
+    expect(render('/de/lookup?q=Entscheidung')).toContain('片語與固定搭配');
+    const word = render('/de/lookup?q=verz%C3%B6gern');
+    for (const t of ['近義詞', '怎麼分', 'verspäten', '/de/topics/synonyms?set=delay']) expect(word, t).toContain(t);
+    expect(render('/de/lookup?q=hervorheben')).toContain('意思相近');
+  });
+
   it('German lookup of a word outside the lists: from the dictionary, a guess, or nothing', async () => {
     expect(render('/de/lookup?q=Schmetterling')).toContain('正在查字典');
     const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');

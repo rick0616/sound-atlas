@@ -8,6 +8,7 @@
 import { allWords } from './allWords';
 import { FOCUS, FOCUS_THEMES } from './focus';
 import type { FocusWord } from './focus/format';
+import { SYNONYM_EXAMPLES, SYNONYM_WORDS } from './topics/synonymWords';
 import { LINKS, PREFIXES, ROOTS, SUFFIXES, type Affix } from './focus/pieces';
 import { headword, isAdjNoun, parseMorph, pluralOf, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
@@ -28,6 +29,8 @@ export interface Entry {
   w: DeWord;
   parts: Part[];
   focus?: FocusWord;
+  /** An example sentence, from the news and work words or the near-synonyms. */
+  ex?: { de: string; zh: string };
 }
 
 const byForm = (list: Affix[]) => new Map(list.flatMap((a) => a.forms.map((f) => [f, a] as const)));
@@ -120,13 +123,15 @@ export function inflected(w: DeWord): string[] {
 function data() {
   if (cache) return cache;
   const focus = new Map(FOCUS.map((f) => [wordId(f.w), f]));
+  const splits = new Map(SYNONYM_WORDS.map((s) => [wordId(s.w), s.split]));
   const byKey = new Map<string, Entry>();
   // Focus words first: their split is finer and their gloss is written for this page.
   for (const w of [...FOCUS.map((f) => f.w), ...allWords()]) {
     const key = wordId(w);
     if (byKey.has(key)) continue;
     const f = focus.get(key);
-    byKey.set(key, { key, w, parts: partsOf(f?.split ?? w.morph, w.pos), ...(f ? { focus: f } : {}) });
+    const ex = f?.ex ?? SYNONYM_EXAMPLES.get(key) ?? SYNONYM_EXAMPLES.get(headword(w));
+    byKey.set(key, { key, w, parts: partsOf(f?.split ?? splits.get(key) ?? w.morph, w.pos), ...(f ? { focus: f } : {}), ...(ex ? { ex } : {}) });
   }
   const list = [...byKey.values()];
   const byText = new Map<string, Entry[]>();
@@ -224,18 +229,19 @@ export const pick = (query: string, id?: string, sentence?: string): Entry | und
 export const formIn = (e: Entry, sentence: string): string | undefined =>
   (sentence.match(/[A-Za-zÄÖÜäöüß]+/g) ?? []).find((t) => find(t).includes(e));
 
+/** How well a meaning fits Chinese `q`: 3 the whole meaning, 2 part of one, 1 only inside a remark in brackets, 0 not at all. */
+export function meaningScore(gloss: string, q: string): number {
+  if (!q || !gloss.includes(q)) return 0;
+  const plain = gloss.replace(/（[^）]*）/g, '');
+  return plain.split(/[、；，／]/).some((x) => x.trim() === q) ? 3 : plain.includes(q) ? 2 : 1;
+}
+
 /** Search by Chinese meaning: 前提 → Voraussetzung. Exact meanings first. */
 export function findByMeaning(zh: string, limit = 24): Entry[] {
   const q = zh.trim();
-  if (!q) return [];
-  // The whole meaning, then part of one, then only inside a remark in brackets.
-  const score = (g: string) => {
-    const plain = g.replace(/（[^）]*）/g, '');
-    return plain.split(/[、；，／]/).some((x) => x.trim() === q) ? 3 : plain.includes(q) ? 2 : 1;
-  };
   return entries()
-    .map((e) => ({ e, s: score(e.w.gloss) * 2 + (e.focus ? 1 : 0), hit: e.w.gloss.includes(q) }))
-    .filter((x) => x.hit)
+    .map((e) => ({ e, s: meaningScore(e.w.gloss, q) * 2 + (e.focus ? 1 : 0) }))
+    .filter((x) => x.s > 1)
     .sort((a, b) => b.s - a.s)
     .slice(0, limit)
     .map((x) => x.e);

@@ -25,8 +25,10 @@ import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, pieceEnglish } from './dictParts';
 import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
 import type { Clarity } from './focus/format';
-import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
+import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
+import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
+import { PhraseHits, SameMeaning, SynonymBrief, SynonymSection } from './Related';
 import { FALSE_FRIENDS } from './vocab/english';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
@@ -134,20 +136,31 @@ export function Memory({ e }: { e: Entry }) {
   ) : null;
 }
 
-export function Example({ e }: { e: Entry }) {
-  return e.focus ? (
+function Sentence({ de, zh }: { de: string; zh: string }) {
+  return (
     <div className="de-example">
-      <SpeakButton text={e.focus.ex.de} lang="de-DE" />
+      <SpeakButton text={de} lang="de-DE" />
       <div>
-        <div lang="de">{e.focus.ex.de}</div>
-        <div className="muted small">{e.focus.ex.zh}</div>
+        <div lang="de">{de}</div>
+        <div className="muted small">{zh}</div>
       </div>
     </div>
-  ) : null;
+  );
 }
 
+export function Example({ e }: { e: Entry }) {
+  return e.ex ? <Sentence {...e.ex} /> : null;
+}
+
+/** The word an id names; for a phrase the one its pieces are shown of. */
+const wordOf = (id?: string): Entry | undefined => {
+  if (!id) return undefined;
+  const p = phraseById(id);
+  return pick('', p ? wordId(p.word) : id);
+};
+
 const briefParts = ({ id, etymology }: { id?: string; etymology?: string }) =>
-  (id ? pick('', id)?.parts : undefined) ?? (etymology ? readPartsLine(etymology) : null);
+  wordOf(id)?.parts ?? (etymology ? readPartsLine(etymology) : null);
 
 /** The pieces `WordBrief` shows for a card, for its export. */
 export const piecesOf = (word: { id?: string; etymology?: string }) => {
@@ -156,18 +169,19 @@ export const piecesOf = (word: { id?: string; etymology?: string }) => {
 };
 
 /**
- * Blocks and memory path only: drawer, card list, back of a card. A word that is
+ * Blocks, memory path and near-synonyms in short: drawer, card list, back of a card. A word that is
  * only in the dictionary has no id; its pieces are read from the card's own line.
  */
 export function WordBrief({ id, etymology }: { id?: string; etymology?: string }) {
-  const e = id ? pick('', id) : undefined;
+  const e = wordOf(id);
+  const nvv = id ? phraseById(id)?.nvv : undefined;
   const parts = briefParts({ id, etymology });
   if (!parts) return etymology ? <div className="muted small">詞源：{etymology}</div> : null;
-  if (!isBuilt(parts) && !e?.focus) return null;
   return (
     <div className="de-brief">
+      {nvv ? <p className="small muted"><span lang="de">{headword(nvv.noun)}</span> {nvv.noun.gloss} ＋ <span lang="de">{nvv.verb.text}</span></p> : null}
       {isBuilt(parts) ? <Blocks parts={parts} small /> : <RootMemo part={parts[0]} />}
-      {e ? <Memory e={e} /> : null}
+      {e ? <><Memory e={e} />{nvv ? null : <SynonymBrief e={e} />}</> : null}
     </div>
   );
 }
@@ -213,11 +227,30 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
   const { query, id, phrase, onPick, context } = props;
   if (CJK.test(query) && !id) {
     const hits = findByMeaning(query);
+    const fixed = phrasesByMeaning(query);
     return (
       <div className="dict-panel">
         <h3>意思是「{query.trim()}」的德文</h3>
-        {hits.length ? <Hits list={hits} onPick={onPick} /> : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
+        {hits.length ? <Hits list={hits} onPick={onPick} /> : null}
+        {fixed.length ? <><h4>片語與固定搭配</h4><PhraseHits list={fixed} onPick={onPick} /></> : null}
+        {hits.length || fixed.length ? null : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
       </div>
+    );
+  }
+
+  const typed = !id && /\s/.test(query.trim()) ? findPhrases(query) : undefined;
+  const fixed = id ? phraseById(id) : typed?.exact;
+  if (fixed) return <><PhraseDetail {...props} p={fixed} />{children}</>;
+  const parts = typed && (typed.list.length ? typed.list : phrasesIn(query));
+  if (parts?.length) {
+    return (
+      <>
+        <div className="dict-panel">
+          <h3>{typed!.list.length ? `含有「${query.trim()}」的片語` : '這裡用到的片語'}</h3>
+          <PhraseHits list={parts} onPick={onPick} />
+        </div>
+        {children}
+      </>
     );
   }
 
@@ -230,14 +263,14 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
   // A word clicked in a German sentence is German.
   const en = context?.sentence ? undefined : englishQuery(query);
   if (en && !e) {
-    if (en.asks || findByEnglish(en).some((x) => x.exact)) return <ByEnglish query={query} onPick={onPick} />;
+    if (en.asks || [...findByEnglish(en), ...phrasesByEnglish(en)].some((x) => x.exact)) return <ByEnglish query={query} onPick={onPick} />;
     // A German sentence is not worth the download.
     const words = query.trim().split(/\s+/);
     if (!phrase || (words.length < 5 && !words.every((w) => find(w).length))) return <Either {...props}>{children}</Either>;
   }
   if (phrase) return <>{children}</>;
   if (!e) return <><Unlisted {...props} />{children}</>;
-  // Maßnahmen is Maßnahme and nothing else; Macht or enden may not be a form of machen or Ende.
+  // Maßnahmen is Maßnahme and nothing else; Macht or falls may not be a form of machen or Fall.
   const word = cleanQuery(query);
   const same = e.w.text === word || /\s/.test(word) || (e.w.pos === 'N' && /^\p{Lu}/u.test(word));
   return (
@@ -275,6 +308,10 @@ function ByEnglish({ query, onPick, inside }: { query: string; onPick?: (id: str
     const shown = new Set(site.map((x) => x.hit.w.text));
     return q ? best(dictByEnglish(dict, q).filter((x) => !shown.has(x.hit.lemma))) : [];
   }, [dict, query, site]);
+  const fixed = useMemo(() => { const q = englishQuery(query); return q ? best(phrasesByEnglish(q), 6) : []; }, [query]);
+  // make a decision: eine Entscheidung treffen before words that only have a part of it.
+  const fixedLeads = !site.some((x) => x.exact) && fixed.some((x) => x.exact);
+  const fixedHits = fixed.length ? <><h4>片語與固定搭配</h4><PhraseHits list={fixed.map((x) => x.hit)} onPick={onPick} /></> : null;
   // interest rate: Zinssatz before Leitzins (key interest rate).
   const dictLeads = !site.some((x) => x.exact) && more.some((x) => x.exact);
   const text = englishQuery(query)?.text ?? '';
@@ -287,12 +324,14 @@ function ByEnglish({ query, onPick, inside }: { query: string; onPick?: (id: str
       <h3>英文「<span lang="en">{query.trim()}</span>」的德文</h3>
       {trap ? <p className="small">小心長得像的 {to(wordId(trap.word), headword(trap.word))}：意思是「{trap.word.gloss}」，不是 <span lang="en">{trap.looksLike}</span>。</p> : null}
       {own ? <p className="muted small">德文也有 {to(own, own)} 這個字。</p> : null}
-      {site.length && !dictLeads ? <Hits list={site.map((x) => x.hit)} onPick={onPick} /> : null}
-      {more.length ? <>{site.length && !dictLeads ? <h4>字典裡還有</h4> : null}<DictHits found={more} onPick={onPick} /></> : null}
+      {fixedLeads ? fixedHits : null}
+      {site.length && !dictLeads ? <>{fixedLeads ? <h4>單字</h4> : null}<Hits list={site.map((x) => x.hit)} onPick={onPick} /></> : null}
+      {fixedLeads ? null : fixedHits}
+      {more.length ? <>{(site.length && !dictLeads) || fixed.length ? <h4>字典裡還有</h4> : null}<DictHits found={more} onPick={onPick} /></> : null}
       {site.length && dictLeads ? <><h4>站上相近的字</h4><Hits list={site.map((x) => x.hit)} onPick={onPick} /></> : null}
       {!dict && !failed ? <p className="muted small">正在查字典…</p> : null}
       {failed ? <p className="muted small">字典載入失敗，這裡只有站上的單字。</p> : null}
-      {dict && !site.length && !more.length ? <p className="muted">找不到這個意思的德文。換一個英文說法，或輸入中文試試。</p> : null}
+      {dict && !site.length && !more.length && !fixed.length ? <p className="muted">找不到這個意思的德文。換一個英文說法，或輸入中文試試。</p> : null}
     </div>
   );
 }
@@ -378,6 +417,44 @@ function Dictionary({ lang, query, onPick, context, lemma, addCard }: WordDetail
   return <DictionaryPanel lang={lang} query={query} lemma={lemma} onLemma={(l) => onPick?.(l)} context={context} addCard={addCard} />;
 }
 
+/** zur Verfügung stellen, sich freuen auf: what it means, what it is made of, how it is used. */
+function PhraseDetail({ p, lang, query, onPick, context }: WordDetailProps & { p: Phrase }) {
+  const { nvv, word } = p;
+  const e = pick('', wordId(word))!;
+  const simple = simpleOf(p);
+  const { meaning, ...card } = draftCard(lang, p.entry);
+  const others = phrasesWith(e).filter((x) => x !== p);
+  const to = (w: DeWord) => <button type="button" className="link-btn" lang="de" onClick={() => onPick?.(wordId(w))}>{headword(w)}</button>;
+  return (
+    <div className="dict-panel de-detail">
+      <div className="dict-head">
+        <div>
+          <div className="lemma"><span lang="de">{p.text}</span><SpeakButton text={p.text} lang={lang.ttsLang} /></div>
+          <PosTags pos={nvv ? '片語' : POS_LABEL[word.pos]} />
+          <div className="gloss">{p.gloss}</div>
+          {p.en ? <div className="en" lang="en">{p.en}</div> : null}
+          <div className="muted small" lang="de">{[p.gov, nvv ? (nvv.verb.aux === 'sein' ? '完成式 sein' : '') : word.pos === 'V' ? forms({ ...word, gov: undefined }) : ''].filter(Boolean).join('｜')}</div>
+        </div>
+        <div className="de-tags">
+          {nvv ? <span className={`kind-badge ${nvv.register === '書面' ? 'k-form' : 'k-same'}`}>{nvv.register}</span> : null}
+          <Link className="small-link" to={`/${lang.code}/topics/${nvv ? 'nvv' : 'verb-prep'}`}>{nvv ? '名詞＋功能動詞' : '動詞＋介系詞'}</Link>
+        </div>
+      </div>
+      {nvv ? (
+        <p className="small de-phrase-of">
+          {to(nvv.noun)} <span className="muted">{nvv.noun.gloss}</span> ＋ {to(nvv.verb)}
+          {simple ? <><br />單一動詞：{to(simple.w)} <span className="muted">{simple.w.gloss}{nvv.passive ? '（片語帶被動意思）' : ''}</span></> : null}
+        </p>
+      ) : <p className="small de-phrase-of">這個字本身：{to(word)}</p>}
+      {isBuilt(e.parts) ? <Blocks key={p.id} parts={e.parts} small /> : null}
+      {p.examples.map((x) => <Sentence key={x.text} de={x.text} zh={x.translation} />)}
+      <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      {others.length ? <div className="example-set"><h4>同一個字的其他搭配</h4><PhraseHits list={others} onPick={onPick} /></div> : null}
+      {nvv ? null : <SynonymSection e={e} onPick={onPick} />}
+    </div>
+  );
+}
+
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
   // The dictionary is a 2 MB download: only on demand, the breakdown does not need it.
@@ -388,6 +465,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { w, focus } = e;
   const others = [...new Set([...sameSpelling(e), ...find(query, context?.sentence)])].filter((x) => x !== e).slice(0, 6);
   const { meaning, ...card } = draftCard(lang, toEntry(w));
+  const fixed = phrasesWith(e);
   return (
     <>
     <div className="dict-panel de-detail">
@@ -421,6 +499,8 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       <Memory e={e} />
       <Example e={e} />
       <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      <SynonymSection e={e} onPick={onPick} />
+      {fixed.length ? <div className="example-set"><h4>片語與固定搭配</h4><PhraseHits key={e.key} list={fixed} onPick={onPick} /></div> : null}
       {families(e.parts, e).map((g) => <Family key={g.root.text + wordId(w)} {...g} />)}
     </div>
     <details className="de-more" onToggle={(x) => setMore(x.currentTarget.open)}>
@@ -479,6 +559,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
   // Legende is Latin, not leg + Ende.
   const parts = built ?? ((dict && !borrowed(dict, lemma)) || failed ? guess(lemma) : null);
   const own = dict ? entriesOf(dict, lemma)[0] : undefined;
+  const pos = (Object.keys(POS_LABEL) as DePos[]).find((k) => POS_LABEL[k] === own?.pos);
   const { meaning, ...card } = draftCard(lang, { text: word, gloss: '' });
   return (
     <>
@@ -511,6 +592,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
             站上還沒有「<span lang="de">{lemma}</span>」的拆解{dict || failed ? '，意思請看下面的字典，一樣能加進單字卡。' : '，正在查字典…'}
           </p>
         )}
+        {own && pos ? <SameMeaning w={{ pos, en: own.senses[0], gloss: WORD_GLOSS.get(lemma) }} /> : null}
         {failed ? <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} /> : null}
       </div>
       <Dictionary {...props} />

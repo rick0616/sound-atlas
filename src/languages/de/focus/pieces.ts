@@ -328,7 +328,7 @@ kurz｜kürzen kürz｜短的｜short｜curt
 laden｜lad｜邀請、裝載｜load; invite｜laden
 Lager｜lagern｜營地｜camp, store｜lair
 Land｜lande｜土地、國家｜land, country｜land
-lassen｜lass verlässig｜讓、留下｜let, leave｜let
+lassen｜lass läss verlässig｜讓、留下｜let, leave｜let
 Last｜lasten｜負擔｜load, burden
 erlauben｜laub｜允許｜allow
 laufen｜lauf läuf｜跑｜run｜leap
@@ -355,7 +355,7 @@ lösen｜lös｜解開、鬆開｜loosen, solve｜loosen
 machen｜mach｜做｜make, do｜make
 mahnen｜mahn｜告誡、催促｜urge, warn
 malen｜maler｜畫｜paint
-Mangel｜｜缺乏｜lack
+Mangel｜mängel｜缺乏｜lack
 Mann｜｜男人；（一隊的）人｜man｜man
 Marsch｜｜行軍｜march｜march
 Maß｜｜尺度、尺寸｜measure｜mete
@@ -376,7 +376,7 @@ Nachbar｜｜鄰居｜neighbor｜neighbor
 nehmen｜nehm nahme｜拿、取｜take
 Neid｜｜忌妒｜envy
 neu｜neuer｜新的｜new｜new
-Not｜｜困境、短缺｜need, emergency｜need
+Not｜nöt｜困境、短缺｜need, emergency｜need
 offen｜öffent öffentlichen öffn｜公開的、開著的｜open｜open
 Opfer｜｜犧牲者｜victim, sacrifice
 orientieren｜orient｜定方向｜orient｜orient
@@ -396,7 +396,7 @@ rechnen｜rechn｜計算｜calculate｜reckon
 Recht｜｜法律、權利｜right, law｜right
 reden｜｜說話｜talk
 Regel｜｜規則｜rule｜rule
-regen｜｜動、激動｜stir, move
+regen｜reg｜動、激動｜stir, move
 regieren｜regier｜治理｜govern
 reiben｜reib｜摩擦｜rub
 reichen｜reich｜遞、達到｜reach, hand｜reach
@@ -442,11 +442,11 @@ schützen｜schutz｜保護｜protect
 schweigen｜schweig｜沉默｜be silent
 schwemmen｜schwemm｜沖刷｜wash, flood｜swim
 schwinden｜schwenden｜消失｜dwindle, vanish
-schwer｜schweren｜重的、困難的｜heavy, difficult
+schwer｜schweren schwier｜重的、困難的｜heavy, difficult
 schwierig｜｜困難的｜difficult
 schwingen｜schwung｜擺盪｜swing｜swing
 Schaden｜schädigen｜損害｜damage｜scathe
-Geschäft｜schäft schäftigen｜事務、生意（來自 schaffen）｜business
+Geschäft｜schäft schäftigt schäftigen｜事務、生意（來自 schaffen）｜business
 scharf｜schärfen｜尖銳的｜sharp｜sharp
 schätzen｜schätz｜估計、看重｜estimate, value
 schütteln｜schütter｜搖晃｜shake
@@ -467,11 +467,11 @@ spielen｜spieler｜玩｜play
 sprechen｜sprech sprach spruch spruchs spräch｜說｜speak｜speak
 Staat｜｜國家｜state｜state
 Stadt｜städt｜城市｜city｜stead
-stehen｜stand ständ ständig verstanden｜站、處於｜stand｜stand
+stehen｜stand ständ ständig standen verstanden｜站、處於｜stand｜stand
 staunen｜staunt｜驚訝｜be amazed
 stecken｜｜插｜stick, put in｜stick
 steigen｜steig stieg｜爬、登｜climb, rise｜stair
-stellen｜stell stelle｜（直立）放；位置、職缺｜put, place
+stellen｜stell stelle gestellt｜（直立）放；位置、職缺｜put, place
 sterben｜sterb｜死｜die｜starve
 Steuer｜｜稅｜tax
 stechen｜stich｜刺；（比賽）加賽分勝負｜prick, stab｜stitch
@@ -537,12 +537,12 @@ Weile｜weil｜一段時間｜while｜while
 weisen｜weis｜指、指示｜point, show｜wise
 weit｜weiten｜寬的、遠的｜wide, far｜wide
 Welt｜｜世界｜world｜world
-wenden｜wend wand｜轉｜turn｜wend
+wenden｜wend wand wende｜轉｜turn｜wend
 werben｜werb｜爭取、招攬｜court, advertise
 werfen｜wurf｜丟｜throw｜warp
 Werk｜｜工作、作品、工廠｜work, plant｜work
 Wert｜｜價值｜worth, value｜worth
-Wesen｜｜本質；（某領域的）體系｜essence; system
+Wesen｜wesent｜本質；（某領域的）體系｜essence; system
 Wette｜wett｜較量、打賭｜bet｜wager
 Wetter｜｜天氣｜weather｜weather
 wichtig｜｜重要的｜important｜weighty
@@ -589,7 +589,7 @@ gewähren｜währ｜給予（古義「使成真」）｜grant
 weigern｜weiger｜不肯｜refuse
 doppelt｜doppel｜雙倍的｜double｜double
 ändern｜änder｜改變｜change｜other
-Ding｜ding｜事情（古義「談判、集會」）｜thing｜thing
+Ding｜ding dings｜事情（古義「談判、集會」）｜thing｜thing
 Furcht｜fürcht｜害怕｜fear｜fright
 Auge｜eig｜眼睛（Ereignis 古義「出現在眼前」）｜eye｜eye
 dürfen｜darf｜需要（古義）；可以｜need (old); may
@@ -601,7 +601,7 @@ Jahr｜jahre｜年｜year｜year
 springen｜sprung sprüng｜跳｜jump｜spring
 hier｜｜這裡｜here｜here
 wo｜｜在哪裡｜where｜where
-meinen｜meint｜認為｜think, mean｜mean
+meinen｜mein meint｜認為｜think, mean｜mean
 scheinen｜schein｜看起來｜seem, shine｜shine
 Wille｜will｜意願｜will｜will
 Seite｜seit｜邊、面｜side｜side
@@ -609,8 +609,44 @@ messen｜mess｜量｜measure｜mete
 letzt｜｜最後的｜last｜last
 ohne｜｜沒有｜without
 hin｜｜往那邊｜there (away)
-nah｜nahe｜近的｜near｜near
+nah｜nahe nächst｜近的｜near｜near
 zu｜｜往、到｜to｜to
+spät｜｜晚的｜late
+steigern｜｜提升（讓它往上爬 steigen）｜increase｜stair
+sinken｜｜下沉｜sink｜sink
+senken｜senk｜使下沉（sinken 的使動）｜lower｜sink
+reduzieren｜｜減少（同源字，看英文）｜reduce｜reduce
+kontrollieren｜｜檢查；控制（同源字）｜control｜control
+garantieren｜｜保證（同源字）｜guarantee｜guarantee
+nutzen｜｜利用、用處｜use
+passieren｜｜經過（法文 passer）→ 發生｜pass｜pass
+geschehen｜｜發生（Geschichte「歷史」和它同源）｜happen
+nicht｜｜不、沒有（使成為「沒有」）｜not｜not
+reklamieren｜｜（拉丁文「大聲反對」）投訴｜complain, object｜reclaim
+sammeln｜samml｜收集、聚集｜collect, gather
+Honorar｜｜酬勞（同源字：表示敬意的錢）｜fee｜honorarium
+Gebühr｜｜該付的錢｜fee, due
+Firma｜｜公司（同源字）｜company, firm｜firm
+Konzern｜｜企業集團（同源字，意思不同）｜corporate group｜concern
+Hürde｜｜跨欄、障礙｜hurdle｜hurdle
+Punkt｜｜點｜point｜point
+Zweck｜｜目的｜purpose
+Termin｜｜約定的時間（拉丁文「界限」）｜appointment, date｜term
+Attentat｜｜刺殺行動（同源字：企圖）｜assassination attempt｜attempt
+kompliziert｜｜複雜的（同源字）｜complicated｜complicated
+zur｜｜zu der 的縮寫：在、到｜at the, to the
+Moment｜momentan｜片刻、此刻｜moment｜moment
+wärts｜wärt｜朝向（像 vorwärts 往前）｜-ward｜-ward
+sofort｜｜馬上｜immediately
+weichen｜weich｜讓開、偏離｜yield, give way
+effizient｜｜有效率的（同源字）｜efficient｜efficient
+doch｜jedoch｜但是、還是｜but, still｜though
+alle｜aller｜全部｜all｜all
+noch｜dennoch｜還、仍然｜still, yet
+trotz｜｜不顧、儘管｜despite
+Burg｜bürg｜城堡（住在城裡的人 → 市民）｜castle｜borough
+knapp｜｜少到剛剛好、不夠｜scarce, tight
+ander｜anders｜別的、另一個｜other｜other
 `;
 
 export interface Root {
