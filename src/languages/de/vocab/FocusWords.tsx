@@ -1,4 +1,4 @@
-/** 新聞單字 and 職場單字: words by theme, each with its breakdown, memory path and example. */
+/** 新聞單字, 職場單字 and 口語單字: words by theme, each with its breakdown, memory path and example. */
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AddSet } from '../../../components/AddSet';
@@ -105,3 +105,4 @@ function FocusWords({ area }: { area: FocusArea }) {
 
 export const FocusNews = () => <FocusWords area="news" />;
 export const FocusWork = () => <FocusWords area="work" />;
+export const FocusTalk = () => <FocusWords area="talk" />;

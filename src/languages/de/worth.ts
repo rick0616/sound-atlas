@@ -9,14 +9,18 @@ import { deSite, moreOf, type Often } from './more';
 /** Reports the numbers were counted in. */
 export const REPORTS = 21847;
 
-/** From must-know to skip; `work` is a word one needs at work or in daily life that both sources hardly have. */
-export type Level = 'basic' | 'first' | 'good' | 'read' | 'rare' | 'work' | 'plain';
+/**
+ * From must-know to skip. Words both sources hardly have are not all rare: `work` is one needed at work or
+ * in daily life, `talk` one of the spoken words, which subtitles tone down.
+ */
+export type Level = 'basic' | 'first' | 'good' | 'read' | 'rare' | 'work' | 'talk' | 'plain';
 
 export const LEVELS: Record<Level, { label: string; advice: string }> = {
   basic: { label: '基礎字', advice: '最常用的一千字之一，多半早就會了。' },
   first: { label: '優先背', advice: '很常見，先背這種。' },
   good: { label: '值得背', advice: '常見，B2～C1 該會。' },
   work: { label: '值得背', advice: '新聞和影集少見，但工作或生活上用得到。' },
+  talk: { label: '口語字', advice: '新聞和字幕少見，但聊天常聽到。先求聽得懂，要不要用看場合。' },
   plain: { label: '看懂就好', advice: '不常見，不過拆開就懂，不用特別背。' },
   read: { label: '看懂就好', advice: '不算常見，讀到時看得懂就好。' },
   rare: { label: '少見', advice: '新聞和影集都很少見，可以先跳過，除非你剛好用得到。' },
@@ -31,7 +35,7 @@ export const NEEDED = new Set(`
 `.trim().split(/\s+/));
 
 /** Best first, for sorting. */
-const ORDER: Level[] = ['basic', 'first', 'good', 'work', 'read', 'plain', 'rare'];
+const ORDER: Level[] = ['basic', 'first', 'good', 'work', 'talk', 'read', 'plain', 'rare'];
 
 export interface Worth extends Often {
   level: Level;
@@ -58,7 +62,7 @@ export function worthOf(e: Entry): Worth | undefined {
   const seldom = level === 'read' || level === 'rare';
   return {
     ...often,
-    level: seldom && work ? 'work' : seldom && e.focus?.clarity === 3 ? 'plain' : level,
+    level: seldom && work ? 'work' : seldom && e.focus?.area === 'talk' ? 'talk' : seldom && e.focus?.clarity === 3 ? 'plain' : level,
     ...(sameSpelling(e).some((x) => x !== e && x.w.text === e.w.text) ? { shared: true } : {}),
   };
 }

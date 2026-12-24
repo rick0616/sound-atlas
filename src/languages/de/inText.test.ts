@@ -56,6 +56,17 @@ describe('a word tapped in a German sentence', () => {
     expect(await said('Bitte', 'Ich habe eine Bitte.')).toBe('die Bitte');
   });
 
+  it('is known when speech has shortened it, and particles are not what the dictionary says first', async () => {
+    expect(await said('Haste', 'Haste mal Feuer?')).toBe('hast du');
+    expect(await said('mitm', 'Ich fahr mitm Rad.')).toBe('mit dem');
+    expect(await said("gibt's", "Das gibt's doch nicht!")).toBe('gibt es');
+    // The apostrophe is not part of what is tapped; ne? is another word.
+    expect(await said('ne', "Hast du 'ne Idee?")).toBe('eine');
+    expect(await zh('ne', 'Du kommst auch, ne?')).toContain('對吧');
+    expect(await zh('halt', 'So ist er halt.')).toContain('就是這樣');
+    expect(await said('Weiß', 'Weiß ich nicht.')).toBe('wissen');
+  });
+
   it('is reflexive only beside a pronoun, and names the other words it could be', async () => {
     expect(await said('entscheidet', 'Das Gericht entscheidet morgen.')).toBe('entscheiden');
     const both = (await germanWordIn('gestanden', 'Er hat die Tat gestanden.'))!;

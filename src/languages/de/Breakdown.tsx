@@ -23,17 +23,20 @@ import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry 
 import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
 import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
-import type { Clarity } from './focus/format';
+import type { Clarity, FocusArea } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
 import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
+import { REGISTER, REPLY_GROUPS, type Reply } from './topics/replies';
 import { FALSE_FRIENDS } from './vocab/english';
+import { shortForm } from './functionWords';
 import { EntryWorth, WorthLine, WorthTag } from './Worth';
 import { dictWorth } from './worth';
 
 const CJK = /\p{Script=Han}/u;
+
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
@@ -149,7 +152,7 @@ export function Example({ e }: { e: Entry }) {
 const wordOf = (id?: string): Entry | undefined => {
   if (!id) return undefined;
   const p = phraseById(id);
-  return pick('', p ? wordId(p.word) : id);
+  return p && !p.word ? undefined : pick('', p?.word ? wordId(p.word) : id);
 };
 
 const briefParts = ({ id, etymology }: { id?: string; etymology?: string }) =>
@@ -270,9 +273,27 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
     );
   }
 
-  const typed = !id && /\s/.test(query.trim()) ? findPhrases(query) : undefined;
+  const short = shortForm(query);
+  if (short && (!id || id === short.full.text)) {
+    return (
+      <>
+        <div className="dict-panel de-detail">
+          <div className="lemma"><span lang="de">{short.form}</span><SpeakButton text={short.form.replace(/^'/, '')} lang={props.lang.ttsLang} /></div>
+          <p>口語縮短的說法，寫完整是 <b lang="de">{short.full.text}</b> <SpeakButton text={short.full.text} lang={props.lang.ttsLang} /></p>
+          <div className="gloss">{short.full.gloss}</div>
+          <div className="en" lang="en">{short.full.en}</div>
+          <Link className="small-link" to={`/${props.lang.code}/topics/umgangssprache?tab=swallowed`}>其他被吞掉的字 →</Link>
+        </div>
+        {children}
+      </>
+    );
+  }
+
+  // Jein and Doch! are replies too, but a word the lists have comes first: Quatsch, stimmt.
+  const typed = !id && (/\s/.test(query.trim()) || !find(query).length) ? findPhrases(query) : undefined;
   const fixed = id ? phraseById(id) : typed?.exact;
-  if (fixed) return <><PhraseDetail {...props} p={fixed} />{children}</>;
+  if (fixed?.reply) return <><ReplyDetail {...props} p={fixed} r={fixed.reply} />{children}</>;
+  if (fixed?.word) return <><PhraseDetail {...props} p={fixed} word={fixed.word} />{children}</>;
   const parts = typed && (typed.list.length ? typed.list : phrasesIn(query));
   if (parts?.length) {
     return (
@@ -453,8 +474,8 @@ function Dictionary({ lang, query, onPick, context, lemma, addCard }: WordDetail
 }
 
 /** zur Verfügung stellen, sich freuen auf: what it means, what it is made of, how it is used. */
-function PhraseDetail({ p, lang, query, onPick, context }: WordDetailProps & { p: Phrase }) {
-  const { nvv, word } = p;
+function PhraseDetail({ p, word, lang, query, onPick, context }: WordDetailProps & { p: Phrase; word: DeWord }) {
+  const { nvv } = p;
   const e = pick('', wordId(word))!;
   const simple = simpleOf(p);
   const { meaning, ...card } = draftCard(lang, p.entry);
@@ -490,6 +511,33 @@ function PhraseDetail({ p, lang, query, onPick, context }: WordDetailProps & { p
   );
 }
 
+/** Kein Ding!: what it means, who one can say it to, and the line it answers. */
+function ReplyDetail({ p, r, lang, query, context }: WordDetailProps & { p: Phrase; r: Reply }) {
+  const { meaning, ...card } = draftCard(lang, p.entry);
+  return (
+    <div className="dict-panel de-detail">
+      <div className="dict-head">
+        <div>
+          <div className="lemma"><span lang="de">{p.text}</span><SpeakButton text={p.text} lang={lang.ttsLang} /></div>
+          <PosTags pos="片語" />
+          <div className="gloss">{p.gloss}</div>
+          <div className="en" lang="en">{p.en}</div>
+        </div>
+        <div className="de-tags">
+          <span className="badge" title={REGISTER[r.register].desc}>{REGISTER[r.register].label}</span>
+          <Link className="small-link" to={`/${lang.code}/topics/umgangssprache?group=${r.group}`}>口語接話・{REPLY_GROUPS.find((g) => g.id === r.group)!.title}</Link>
+        </div>
+      </div>
+      <Sentence de={r.a.de} zh={r.a.zh} />
+      <Sentence de={r.b.de} zh={r.b.zh} />
+      {r.note ? <p className="muted small">{r.note}</p> : null}
+      <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+    </div>
+  );
+}
+
+const AREA: Record<FocusArea, string> = { news: '新聞', work: '職場', talk: '口語' };
+
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
   const pickButtons = (list: Entry[]) => list.map((x) => (
@@ -517,7 +565,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
           {focus ? <ClarityTag level={focus.clarity} /> : null}
           {focus ? (
             <Link className="small-link" to={`/${lang.code}/vocab/${focus.area}?theme=${focus.theme}`}>
-              {focus.area === 'news' ? '新聞' : '職場'}・{themeTitle(focus.theme)}
+              {AREA[focus.area]}・{themeTitle(focus.theme)}
             </Link>
           ) : null}
         </div>

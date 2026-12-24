@@ -58,7 +58,7 @@ const worth = (d: DeDict, lemma: string, form: string) =>
 export async function germanWordIn(text: string, sentence = ''): Promise<TappedWord | undefined> {
   // Without the second file there is only no Chinese for words the site does not have.
   const [d] = await Promise.all([loadDeDict(), deMore.get().catch(() => null)]);
-  const form = cleanQuery(text);
+  const form = cleanQuery(text).replace(/’/g, "'");
   const first = beginsSentence(sentence, form);
   const site = (e: Entry): WordEntry => toEntry(e.w);
   const word = (lemma: string): WordEntry => {
@@ -69,7 +69,8 @@ export async function germanWordIn(text: string, sentence = ''): Promise<TappedW
 
   const verb = splitVerb(d, form, sentence);
   if (verb) return { word: word(verb), others: [] };
-  const small = functionWord(form, first);
+  // A tap leaves out the apostrophe: Hast du 'ne Idee?
+  const small = (/^n(?:e|en|em|er)?$/.test(form) && /'n/.test(sentence.replace(/’/g, "'")) ? functionWord(`'${form}`, false) : undefined) ?? functionWord(form, first);
   if (small) return { word: small, others: [] };
 
   // entscheidet is sich entscheiden only beside a pronoun.

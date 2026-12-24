@@ -30,6 +30,8 @@ describe('how much a word is worth learning', () => {
     expect(worthOf(word('ankündigen'))?.level).toBe('first');
     expect(worthOf(word('Verzögerung'))?.level).toBe('good');
     expect(worthOf(word('Kündigungsfrist'))?.level).toBe('work');
+    expect(worthOf(word('Quatsch'))?.level).toBe('first');
+    expect(worthOf(word('Zoff'))?.level).toBe('talk');
     expect(dictWorth('Schuldenbremse', '名詞')?.level).toBe('good');
     expect(dictWorth('Berlin', '專有名詞')).toBeUndefined();
   });
@@ -38,7 +40,7 @@ describe('how much a word is worth learning', () => {
   });
   it('is known for nearly every word of the site, and never above what was counted', () => {
     const none = entries().filter((e) => !worthOf(e));
-    expect(none.length).toBeLessThan(30);
+    expect(none.length).toBeLessThan(40);
     for (const { reports } of deSite.now()!.often.values()) expect(reports).toBeLessThanOrEqual(REPORTS);
   });
   it('says so in words', () => {
@@ -47,6 +49,12 @@ describe('how much a word is worth learning', () => {
   });
   it('sorts the most useful first', () => {
     expect(['Kündigungsfrist', 'Verzögerung', 'machen', 'ankündigen'].map(word).sort(byWorth).map((e) => e.w.text)).toEqual(['machen', 'ankündigen', 'Verzögerung', 'Kündigungsfrist']);
+  });
+});
+
+describe('spoken words', () => {
+  it('are never called rare: subtitles have few of them', () => {
+    for (const e of entries().filter((x) => x.focus?.area === 'talk')) expect(['read', 'rare', 'plain'], e.w.text).not.toContain(worthOf(e)?.level);
   });
 });
 

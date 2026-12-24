@@ -136,7 +136,6 @@ V:mit|machen｜Bei der Umfrage haben über tausend Personen mitgemacht.｜有一
 V:mit|arbeiten｜Sie hat an der Studie als Statistikerin mitgearbeitet.｜她以統計專家的身分參與了這項研究。
 V:mit|be+stimmen｜Die Beschäftigten wollen bei den Arbeitszeiten mitbestimmen.｜員工希望能一起決定工作時間。
 V:mit|fühlen｜Ich kann gut mitfühlen, wie schwer diese Zeit für dich ist.｜我能感受到這段時間對你有多難熬。
-V:mit|kriegen｜Hast du mitgekriegt, dass die Kantine morgen zu ist?｜你有聽說明天員工餐廳不開嗎？
 V:nach|laufen｜Der Hund läuft jedem Fahrrad nach.｜那隻狗看到腳踏車就追。
 V:nach|folgen｜Im Sommer folgt ihr ein jüngerer Kollege im Amt nach.｜夏天將由一位較年輕的同事接任她的職位。
 V:nach|machen｜Kinder machen alles nach, was Erwachsene tun.｜大人做什麼，小孩都會模仿。
@@ -167,7 +166,7 @@ V:zu|lassen｜Die Behörde hat das neue Medikament zugelassen.｜主管機關核
 V:weg|gehen｜Bitte geh nicht weg, ich brauche deine Hilfe.｜請別走開，我需要你幫忙。
 V:weg|fahren｜Über Ostern fahren viele Familien weg.｜復活節期間許多家庭開車出門。
 V:weg|laufen｜Der Dieb lief weg, als die Polizei kam.｜警察一來，小偷就跑了。
-V:weg|werfen｜Werfen Sie den Kassenbon bitte nicht weg.｜請不要把收據丟掉。
+V:weg|werfen｜Werfen Sie die Quittung bitte nicht weg.｜請不要把收據丟掉。
 V:weg|nehmen｜Die Maschinen nehmen den Menschen nicht die Arbeit weg.｜機器不會搶走人的工作。
 V:weg|räumen｜Nach der Besprechung räumte er die Tassen weg.｜會後他把杯子收走。
 V:weg|lassen｜Diesen Absatz können wir im Bericht weglassen.｜報告裡這一段可以省略。
@@ -186,7 +185,6 @@ V:hin|legen｜Leg den Vertrag bitte einfach auf meinen Tisch hin.｜合約直接
 V:hin|fallen｜Der Junge ist hingefallen und hat sich am Knie verletzt.｜那個男孩跌倒，膝蓋受傷了。
 V:hin|deuten｜Alle Daten deuten auf eine schwache Konjunktur hin.｜所有數據都顯示景氣疲弱。
 V:hin|nehmen｜Die Beschäftigten wollen die Kürzungen nicht einfach hinnehmen.｜員工不願就這樣接受刪減。
-V:hin|kriegen｜Keine Sorge, das kriegen wir bis morgen hin.｜別擔心，我們明天之前搞得定。
 V:stehen｜Vor dem Rathaus stehen heute viele Menschen.｜今天市政廳前面站著很多人。
 V:ver+stehen｜Ich verstehe nicht, warum der Antrag abgelehnt wurde.｜我不明白申請為什麼被拒絕。
 V:be+stehen｜Zwischen den beiden Fällen besteht ein Zusammenhang.｜這兩起案件之間有關聯。
@@ -365,7 +363,7 @@ V:be+kennen｜Der Angeklagte bekannte vor Gericht seine Schuld.｜被告在法�
 V:sich be+kennen｜Beide Länder bekennen sich zu den gemeinsamen Klimazielen.｜兩國都表態支持共同的氣候目標。
 V:wieder|er+kennen｜Nach dem Umbau habe ich das Büro kaum wiedererkannt.｜改裝之後，我差點認不出那間辦公室。
 V:an|er+kennen｜Mein Abschluss wurde in Deutschland ohne Probleme anerkannt.｜我的學歷在德國順利獲得承認。
-V:sich aus|kennen｜Frau Yilmaz kennt sich mit Steuerfragen sehr gut aus.｜耶爾馬茲女士很懂稅務問題。
+V:sich aus|kennen｜Meine Kollegin kennt sich mit Steuerfragen sehr gut aus.｜我同事很懂稅務問題。
 V:ab|er+kennen｜Die Universität hat ihm den Doktortitel aberkannt.｜大學撤銷了他的博士學位。
 V:zu|er+kennen｜Die Jury erkannte der jungen Autorin den ersten Preis zu.｜評審把首獎頒給那位年輕作家。
 V:raten｜Ärzte raten zu einer Impfung vor dem Winter.｜醫生建議在冬天前接種疫苗。
@@ -548,7 +546,7 @@ V:durch+fahren｜Der Zug durchfährt auf der Strecke drei Länder.｜這班火�
 V:durch+setzen｜Der Text ist mit englischen Fachwörtern durchsetzt.｜這篇文章夾雜著許多英文術語。
 V:über+zeugen｜Ihre Argumente haben den Richter überzeugt.｜她的論點說服了法官。
 V:über|kochen｜Pass auf, die Milch kocht gleich über!｜小心，牛奶快要溢出來了！
-V:um|tauschen｜Mit Kassenbon können Sie die Ware umtauschen.｜憑收據可以換貨。
+V:um|tauschen｜Mit der Quittung können Sie die Ware umtauschen.｜憑收據可以換貨。
 V:um+armen｜Die beiden Präsidenten umarmten sich vor den Kameras.｜兩位總統在鏡頭前擁抱。
 V:unter+scheiden｜Die beiden Modelle unterscheiden sich nur im Preis.｜這兩款機型只差在價格。
 V:durch|lesen｜Lesen Sie den Vertrag vor der Unterschrift genau durch.｜簽名前請把合約仔細讀完。
@@ -1045,7 +1043,6 @@ A:offen｜Die Frage der Finanzierung ist noch offen.｜資金的問題還沒有�
 N:Waffe｜Bei der Kontrolle fand die Polizei eine Waffe.｜警方在盤查時發現一件武器。
 A:scharf｜Die Opposition übt scharfe Kritik an dem Vorhaben.｜反對黨對這項計畫提出尖銳的批評。
 V:springen｜Mehrere Bewohner sprangen aus dem Fenster.｜好幾名住戶從窗戶跳下。
-V:spinnen｜Früher spann man die Wolle zu Hause.｜以前的人在家裡紡羊毛。
 V:machen｜Wir machen heute etwas früher Schluss.｜我們今天早一點下班。
 N:Woche｜In einer Woche beginnt die Fußball-WM.｜一個星期後世界盃足球賽就開打。
 N:Milch｜Die Bauern bekommen für ihre Milch zu wenig Geld.｜酪農賣牛奶拿到的錢太少。
@@ -1089,7 +1086,6 @@ A:schmal｜Die Straße ist zu schmal für zwei Busse.｜那條路太窄，兩輛
 N:Schmied｜Im Dorf gibt es noch einen echten Schmied.｜村裡還有一位真正的鐵匠。
 V:schmieren｜Unbekannte schmierten Parolen an die Wand.｜有不明人士在牆上亂塗標語。
 V:schmelzen｜Die Gletscher schmelzen schneller als erwartet.｜冰河融化得比預期快。
-V:schmeißen｜Er schmiss den Brief ungelesen in den Papierkorb.｜他信沒看就扔進垃圾桶。
 N:Schnee｜Auf den Bergen liegt schon Schnee.｜山上已經積雪了。
 N:Schnecke｜Eine Schnecke braucht für einen Meter mehrere Minuten.｜蝸牛爬一公尺要好幾分鐘。
 N:Schnauze｜Der Hund hat eine weiße Schnauze.｜那隻狗的嘴鼻部是白的。
@@ -1163,7 +1159,6 @@ N:Handy｜Lassen Sie Ihr Handy bitte in der Tasche.｜請把手機留在包包�
 Adv:also｜Der Zug fällt aus, also nehmen wir den Bus.｜火車停駛，所以我們搭公車。
 Adv:bald｜Die Ergebnisse werden bald veröffentlicht.｜結果很快就會公布。
 N:Hose｜Die Hose ist mir zu lang.｜這條褲子對我來說太長。
-N:Mist｜So ein Mist, der Drucker ist schon wieder kaputt!｜真糟糕，印表機又壞了！
 N:Rat｜Auf den Rat der Ärzte sagte sie die Reise ab.｜她聽從醫生的建議，取消了旅行。
 A:brav｜Die Kinder waren während der Fahrt sehr brav.｜孩子們在路上很乖。
 N:Ver+füg+ung｜Für das Projekt stehen zwei Millionen Euro zur Verfügung.｜這個專案有兩百萬歐元可用。
@@ -1197,7 +1192,7 @@ V:spielen｜Am Samstag spielt Bayern gegen Dortmund.｜拜仁星期六對上多�
 V:üben｜Vor der Präsentation übte er vor dem Spiegel.｜簡報前他對著鏡子練習。
 N:Weiger+ung｜Seine Weigerung, Fragen zu beantworten, überraschte alle.｜他拒絕回答問題，讓大家很意外。
 N:Er+örter+ung｜Nach langer Erörterung stimmte der Rat ab.｜經過長時間討論後，議會進行表決。
-N:Reklamation｜Bei einer Reklamation brauchen Sie den Kassenbon.｜要辦理退換貨需要收據。
+N:Reklamation｜Bei einer Reklamation brauchen Sie die Quittung.｜要辦理退換貨需要收據。
 `;
 
 export const EXAMPLES = new Map(LINES.trim().split('\n').map((line) => {
