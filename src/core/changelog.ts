@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 36,
-    date: '2026-12-24 10:03',
+    date: '2026-12-24 10:00',
     title: '德文查詢：用英文找德文',
     items: [
       { text: '單字查詢可以直接打英文：announce 會列出 ankündigen、verkünden，再補上字典裡的其他說法。片語也可以，例如 interest rate。', to: '/de/lookup?q=announce' },
