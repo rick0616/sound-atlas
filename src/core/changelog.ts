@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 49,
+    date: '2026-12-24 20:40',
+    title: '句子本：同一篇文章的句子收在一起',
+    items: [
+      { text: '同一篇文章收了兩句以上，會自動收成一組，點標題展開或收起。紙本雜誌沒有網址，用雜誌名和期數分組。', to: '/de/quotes' },
+      { text: '標題旁的「↗」打開整篇文章，每句的「↗ 這一句」跳到那一句。搜尋時，有符合句子的文章會自動展開。', to: '/de/quotes' },
+    ],
+  },
+  {
     id: 48,
     date: '2026-12-24 20:20',
     title: '修正：點德文例句裡的字，名詞和形容詞不再變成動詞',

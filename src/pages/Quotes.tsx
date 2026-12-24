@@ -6,8 +6,8 @@ import { QuoteText, SourceTag } from '../components/QuoteBits';
 import { SpeakButton } from '../components/Speak';
 import { download } from '../core/cards';
 import {
-  addQuotes, bookmarklet, cleanText, cleanUrl, correctionPrompt, importQuotes, loadQuotes, NEW_PER_DAY, patternOf, quoteKey, quotesMarkdown,
-  readPaste, removeQuote, reviewable, siteOf, sourceLine, updateQuote, useQuotes, WHY, WHYS, wordsOf, type Quote, type Why,
+  addQuotes, articlesOf, bookmarklet, cleanText, cleanUrl, correctionPrompt, importQuotes, loadQuotes, NEW_PER_DAY, patternOf, quoteKey, quotesMarkdown,
+  readPaste, removeQuote, reviewable, siteOf, sourceLine, updateQuote, useQuotes, WHY, WHYS, wordsOf, type Article, type Quote, type Why,
 } from '../core/quotes';
 import { queue, statusLabel } from '../core/srs';
 import { newId } from '../core/store';
@@ -17,6 +17,8 @@ import { useLang } from './useLang';
 const enc = encodeURIComponent;
 /** Sentences listed at a time. */
 const PAGE = 50;
+/** Articles opened or closed by hand, until the site is left: back from a sentence, the list is as it was. */
+const folds = new Map<string, boolean>();
 
 export default function Quotes() {
   const lang = useLang();
@@ -176,11 +178,22 @@ function List({ lang }: { lang: LanguageModule }) {
   const [why, setWhy] = useState<Why>();
   const [shown, setShown] = useState(PAGE);
   const [msg, setMsg] = useState('');
+  const [, redraw] = useState(0);
   const file = useRef<HTMLInputElement>(null);
 
   const needle = q.trim().toLowerCase();
   const found = quotes.filter((x) => (!why || x.why?.includes(why))
     && (!needle || [x.text, x.translation, x.source, x.url, x.note, patternOf(x), ...(x.own ?? []).map((o) => o.text)].some((t) => t?.toLowerCase().includes(needle))));
+  const hits = new Set(found);
+  const articles = articlesOf(quotes).map((a) => ({ ...a, hits: a.quotes.filter((x) => hits.has(x)) })).filter((a) => a.hits.length);
+  let room = shown;
+  const page = articles.filter((a) => { const fits = room > 0; room -= a.hits.length; return fits; });
+  const rest = found.length - page.reduce((n, a) => n + a.hits.length, 0);
+  // Open to begin with: the latest article, and with a filter on every one that has a match.
+  const filter = needle || why ? `${why ?? ''}|${needle}|` : '';
+  const latest = articles.find((a) => a.quotes.length > 1)?.id;
+  const isOpen = (id: string) => folds.get(filter + id) ?? (!!filter || id === latest);
+  const toggle = (id: string) => { folds.set(filter + id, !isOpen(id)); redraw((n) => n + 1); };
   const now = Date.now();
   const ready = reviewable(quotes);
   const due = queue(ready, now, NEW_PER_DAY);
@@ -240,15 +253,33 @@ function List({ lang }: { lang: LanguageModule }) {
       {msg ? <p className="banner">{msg}</p> : null}
 
       <div className="card-list">
-        {found.slice(0, shown).map((x) => <Row key={x.id} lang={lang} quote={x} now={now} />)}
-        {found.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, found.length - shown)} 句</button> : null}
+        {page.map((a) => (a.quotes.length > 1
+          ? <Group key={a.id} lang={lang} article={a} hits={a.hits} open={isOpen(a.id)} onToggle={() => toggle(a.id)} now={now} />
+          : <Row key={a.id} lang={lang} quote={a.quotes[0]} now={now} />))}
+        {rest ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再多顯示一些（還有 {rest} 句）</button> : null}
       </div>
       {quotes.length && !found.length ? <p className="empty">沒有符合的句子。</p> : null}
     </section>
   );
 }
 
-function Row({ lang, quote: x, now }: { lang: LanguageModule; quote: Quote; now: number }) {
+/** Sentences of one article under its title, which opens and closes them. */
+function Group({ lang, article: a, hits, open, onToggle, now }: { lang: LanguageModule; article: Article; hits: Quote[]; open: boolean; onToggle: () => void; now: number }) {
+  const due = reviewable(a.quotes).filter((x) => x.srs && x.srs.due <= now).length;
+  return (
+    <section className="article">
+      <div className="article-head">
+        <button type="button" className="article-toggle" aria-expanded={open} onClick={onToggle}><span aria-hidden="true">{open ? '▾' : '▸'}</span><span>{a.title}</span></button>
+        {a.url ? <a className="tag static source-tag" href={a.url} target="_blank" rel="noopener noreferrer" title="打開整篇文章">↗ {siteOf(a.url)}</a> : null}
+        <span className="small muted">{hits.length < a.quotes.length ? `${a.quotes.length} 句中 ${hits.length} 句符合` : `${a.quotes.length} 句`}{due ? `・${due} 句待複習` : ''}</span>
+      </div>
+      {open ? hits.map((x) => <Row key={x.id} lang={lang} quote={x} now={now} within={a} />) : null}
+    </section>
+  );
+}
+
+/** `within`: the article it is listed under, which already says where it is from. */
+function Row({ lang, quote: x, now, within }: { lang: LanguageModule; quote: Quote; now: number; within?: Article }) {
   const pattern = patternOf(x);
   return (
     <div className="card-row">
@@ -257,7 +288,7 @@ function Row({ lang, quote: x, now }: { lang: LanguageModule; quote: Quote; now:
         {x.translation ? <div className="muted">{x.translation}</div> : null}
         {pattern ? <div className="quote-pattern" lang={lang.code}>{pattern}</div> : null}
         <div className="row">
-          <SourceTag quote={x} title />
+          {within ? <SourceTag quote={x} title={x.source !== within.title} label="這一句" /> : <SourceTag quote={x} title />}
           {x.why?.map((w) => <span key={w} className="tag static">{WHY[w]}</span>)}
           {x.own?.length ? <span className="small muted">仿寫 {x.own.length} 句</span> : null}
           <span className={`card-status ${x.srs && x.srs.due <= now ? 'due' : ''}`}>{x.translation ? (x.srs ? statusLabel(x.srs, now) : '還沒練') : '缺中文'}</span>
