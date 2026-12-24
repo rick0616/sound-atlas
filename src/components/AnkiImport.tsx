@@ -51,6 +51,7 @@ export function AnkiImport({ lang, deck: sentTo }: {
   const [maps, setMaps] = useState<Mapping[]>([]);
   const [studiedOnly, setStudiedOnly] = useState(false);
   const [withProgress, setWithProgress] = useState(true);
+  const [withTags, setWithTags] = useState(true);
   const [done, setDone] = useState<ImportResult & { elsewhere: string }>();
 
   const run = async (what: string, job: () => Promise<void>) => {
@@ -86,6 +87,8 @@ export function AnkiImport({ lang, deck: sentTo }: {
   const all = useMemo(() => (notes ? [...notes.own, ...notes.groups.flatMap((g, k) => mappedWords(g, maps[k] ?? {}))] : []), [notes, maps]);
   const studied = all.filter((w) => w.srs).length;
   const words = studiedOnly && studied ? all.filter((w) => w.srs) : all;
+  /** The learner's own tags; topics of cards sent from here always come back. */
+  const tags = [...new Set(all.flatMap((w) => (w.own ? [] : w.topics ?? [])))];
 
   /** 德文 1 張、日文 2 張: cards that go to another language than this page's. */
   const elsewhere = (codes: string[]) => {
@@ -96,7 +99,7 @@ export function AnkiImport({ lang, deck: sentTo }: {
   const ownElsewhere = notes ? elsewhere(notes.own.map((w) => wordLang(w, lang.code))) : '';
 
   const save = () => run('匯入中…', async () => {
-    const drafts = await draftsFromAnki(withProgress ? words : words.map((w) => ({ ...w, srs: undefined })), lang.code, setBusy);
+    const drafts = await draftsFromAnki(words.map((w) => ({ ...w, ...(withProgress ? {} : { srs: undefined }), ...(withTags || w.own ? {} : { topics: undefined }) })), lang.code, setBusy);
     const result = importDrafts(drafts);
     setDone({ ...result, elsewhere: elsewhere(result.added.map((c) => c.lang)) });
     setNotes(undefined);
@@ -155,10 +158,11 @@ export function AnkiImport({ lang, deck: sentTo }: {
               {words.length > PREVIEW ? <p className="small muted">…還有 {words.length - PREVIEW} 個</p> : null}
             </div>
           ) : null}
-          {studied ? (
+          {studied || tags.length ? (
             <p className="anki-options">
-              <label><input type="checkbox" checked={withProgress} onChange={(e) => setWithProgress(e.target.checked)} /> 帶著 Anki 的複習進度</label>
-              {studied < all.length ? <label><input type="checkbox" checked={studiedOnly} onChange={(e) => setStudiedOnly(e.target.checked)} /> 只匯入在 Anki 學過的（{studied} 個）</label> : null}
+              {tags.length ? <label><input type="checkbox" checked={withTags} onChange={(e) => setWithTags(e.target.checked)} /> 把 Anki 的標籤當成主題（{clip(tags.join('、'), 40)}）</label> : null}
+              {studied ? <label><input type="checkbox" checked={withProgress} onChange={(e) => setWithProgress(e.target.checked)} /> 帶著 Anki 的複習進度</label> : null}
+              {studied && studied < all.length ? <label><input type="checkbox" checked={studiedOnly} onChange={(e) => setStudiedOnly(e.target.checked)} /> 只匯入在 Anki 學過的（{studied} 個）</label> : null}
             </p>
           ) : null}
           <div className="toolbar">

@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { cardEnglish } from '../components/CardWord';
 import { allWords } from '../languages/de/allWords';
 import { toEntry } from '../languages/de/lexicon';
 import { nvvEntry } from '../languages/de/phrases';
@@ -7,7 +6,7 @@ import { NVV } from '../languages/de/topics/nvv';
 import { VERB_PREPS } from '../languages/de/topics/verbPrep';
 import { deckQuery, draftFromAnki, draftsFromAnki, importDrafts, mergeDrafts, readAnkiDeck, readAnkiFile, undoImport, type AnkiDraft } from './ankiImport';
 import { fieldText, guessMapping, mappedWords, parseAnkiText, sortNotes, type AnkiWord } from './ankiNotes';
-import { ANKI_FIELDS, ANKI_MODEL, cardFields, cardFront, cardKey, draftCard, loadCards, saveCards, toAnkiTSV, type Card } from './cards';
+import { ANKI_FIELDS, ANKI_MODEL, cardEnglish, cardFields, cardFront, cardKey, draftCard, loadCards, saveCards, toAnkiTSV, type Card } from './cards';
 import { getLanguage } from './registry';
 import { answer, dayStart, fromAnki, lastStudied, type Srs } from './srs';
 import type { WordEntry } from './types';

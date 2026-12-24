@@ -6,6 +6,7 @@
  */
 import { ANKI_FIELDS } from './cards';
 import type { Srs } from './srs';
+import { topicsFromTags } from './topics';
 
 /** One Anki note as read: its fields are HTML. */
 export interface RawNote {
@@ -29,6 +30,7 @@ export interface AnkiWord {
   roman?: string;
   pos?: string;
   meaning: string;
+  definition?: string;
   memo?: string;
   writing?: string;
   etymology?: string;
@@ -39,6 +41,8 @@ export interface AnkiWord {
   translation?: string;
   source?: string;
   tags: string[];
+  /** What the tags say it is about. */
+  topics?: string[];
   srs?: Srs;
   /** Sent to Anki from this site. */
   own?: boolean;
@@ -135,25 +139,26 @@ function ownFields(n: RawNote): OwnFields | 'unread' | undefined {
 }
 
 function ownWord(f: OwnFields, n: RawNote): AnkiWord {
-  // Built by cardFields: word （sense）, [pron] roman, 〔pos〕meaning + 記憶救星, 漢字 + etymology.
+  // Built by cardFields: word （sense）, [pron] roman, 〔pos〕meaning + 解釋 + 記憶救星, 漢字 + etymology.
   const [, word, sense] = /^(.*\S) （([^）]*)）$/.exec(oneLine(f.Word)) ?? [, oneLine(f.Word)];
   const [, pron, roman] = /^\[(.*)\] ?(.*)$/.exec(oneLine(f.Pronunciation)) ?? [];
   const [head, ...memo] = fieldText(f.Meaning).split(/\n?記憶救星：/);
-  const [, pos, meaning] = /^(?:〔([^〕]*)〕)?(.*)$/s.exec(head)!;
+  const [, pos, meaning, definition] = /^(?:〔([^〕]*)〕)?(.*?)(?:(?:^|\n)解釋：([^\n]*))?$/s.exec(head)!;
   const hj = /^\s*<span class="?hj"?>(.*?)<\/span>(.*)$/is.exec(f.Etymology ?? '');
   const etymology = oneLine(hj ? hj[2] : f.Etymology);
   const text = {
-    sense, pron, roman, pos,
+    sense, pron, roman, pos, definition,
     memo: memo.join('記憶救星：'),
     writing: oneLine(hj?.[1]), etymology,
     sentence: oneLine(f.Sentence), form: boldForm(f.Sentence),
     translation: oneLine(f.Translation), source: oneLine(f.Source),
   };
+  const topics = topicsFromTags(n.tags, true);
   return {
     word, meaning: meaning.split('\n').join('；'),
     ...Object.fromEntries(Object.entries(text).filter(([, v]) => v)),
     related: oneLine(f.Related).split('、').filter(Boolean),
-    tags: n.tags, ...(n.srs ? { srs: n.srs } : {}), own: true,
+    tags: n.tags, ...(topics.length ? { topics } : {}), ...(n.srs ? { srs: n.srs } : {}), own: true,
   };
 }
 
@@ -178,7 +183,7 @@ export function sortNotes(notes: RawNote[]): AnkiNotes {
 // ------------------------------------------------------------------ the learner's own notes
 
 export const ROLES = [
-  ['word', '單字'], ['pron', '讀音'], ['meaning', '意思'], ['sentence', '例句'], ['translation', '例句翻譯'], ['memo', '記憶救星'],
+  ['word', '單字'], ['pron', '讀音'], ['meaning', '意思'], ['meaning2', '另一種語言的意思'], ['definition', '原文解釋'], ['sentence', '例句'], ['translation', '例句翻譯'], ['memo', '記憶救星'],
 ] as const;
 export type Role = (typeof ROLES)[number][0];
 /** Which field (by position) holds what. */
@@ -193,6 +198,7 @@ const NAMES: [Role | null, RegExp][] = [
   ['sentence', /sentence|example|context|例句|例文|예문|beispiel|satz/i],
   ['pron', /reading|kana|furigana|pronun|\bipa\b|romaji|發音|发音|讀音|读音|假名|読み|よみ|발음|aussprache/i],
   ['memo', /mnemonic|memo|hint|記憶|记忆|聯想/i],
+  ['definition', /defini|erklärung|erläuterung|解釋|解释|定義|語釈|풀이|정의/i],
   ['meaning', /meaning|defini|gloss|transl|english|chinese|意思|釋義|释义|中文|英文|意味|뜻|bedeutung|übersetzung/i],
   ['word', /word|vocab|expression|term|lemma|korean|hangul|japanese|kanji|german|deutsch|wort|單字|单词|單詞|韓文|日文|德文|漢字|단어|한국어|単語/i],
 ];
@@ -232,6 +238,7 @@ export function guessMapping(g: NoteGroup, lang: string): Mapping {
     if (!hit) return;
     const [role] = hit;
     if (!role) taken.add(k);
+    else if (role === 'meaning' && map.meaning !== undefined) put('meaning2', k);
     else if (role !== 'word' || fits(k)) put(role, k);
   });
   if (map.word === undefined) {
@@ -245,6 +252,11 @@ export function guessMapping(g: NoteGroup, lang: string): Mapping {
   if (word === undefined) return {};
   put('sentence', free().find((k) => foreign(k) >= 0.6 && holds(word, k)));
   const { sentence = -1 } = map;
+  // Beside a Chinese meaning a definition is one in the language itself; alone, it is the meaning.
+  if (map.meaning === undefined && map.definition !== undefined && !free().some((k) => (sentence < 0 || k < sentence) && foreign(k) < 0.6 && share(k, (s) => HAN.test(s)) >= 0.5)) {
+    map.meaning = map.definition;
+    delete map.definition;
+  }
   const chinese = (ks: number[]) => ks.find((k) => share(k, (s) => HAN.test(s)) >= 0.5 && foreign(k) < 0.6) ?? ks[0];
   // The meaning stands before the sentence, whose translation follows it.
   put('meaning', chinese(free().filter((k) => k < sentence)) ?? chinese(free()));
@@ -261,7 +273,9 @@ export function mappedWords(g: NoteGroup, map: Mapping): AnkiWord[] {
     const front = oneLine(n.fields[word]);
     if (!front) return [];
     const furigana = reading(front) !== written(front) ? reading(front) : '';
+    const topics = topicsFromTags(n.tags, false);
     const text = {
+      definition: oneLine(at('definition')),
       pron: reading(oneLine(at('pron'))).replace(/^\[(.*)\]$/, '$1') || furigana,
       memo: fieldText(at('memo')),
       sentence: written(oneLine(at('sentence'))),
@@ -269,9 +283,9 @@ export function mappedWords(g: NoteGroup, map: Mapping): AnkiWord[] {
       translation: oneLine(at('translation')),
     };
     return [{
-      word: written(front), meaning: oneLine(at('meaning'), '；'),
+      word: written(front), meaning: [at('meaning'), at('meaning2')].map((f) => oneLine(f, '；')).filter(Boolean).join('；'),
       ...Object.fromEntries(Object.entries(text).filter(([, v]) => v)),
-      tags: n.tags, ...(n.srs ? { srs: n.srs } : {}),
+      tags: n.tags, ...(topics.length ? { topics } : {}), ...(n.srs ? { srs: n.srs } : {}),
     }];
   });
 }

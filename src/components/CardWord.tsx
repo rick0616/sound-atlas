@@ -2,21 +2,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../core/types';
-import { cardWord, collectsCards, type Card } from '../core/cards';
+import { cardEnglish, cardInfo, cardWord, collectsCards, type Card } from '../core/cards';
 import { useWordPanel } from './WordPanel';
-
-/** What the language's lists know about a card's word; its sentence is left out, the card already says which word it is. */
-export function cardInfo(lang: LanguageModule, card: Card) {
-  const info = lang.cardFor?.({ ...cardWord(card), context: undefined });
-  // A card with a part of speech was saved under its dictionary form: enden is not a form of das Ende.
-  return info && card.pos && info.lemma !== card.lemma ? undefined : info;
-}
-
-/** The card's word in English, from the language's lists; '' when they have none or the card's own meaning says it. */
-export function cardEnglish(lang: LanguageModule, card: Card): string {
-  const en = cardInfo(lang, card)?.en ?? '';
-  return en && !card.meaning.toLowerCase().includes(en.split('（')[0].toLowerCase()) ? en : '';
-}
 
 export function CardEnglish({ lang, card }: { lang: LanguageModule; card: Card }) {
   const en = cardEnglish(lang, card);

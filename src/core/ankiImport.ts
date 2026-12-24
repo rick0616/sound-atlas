@@ -99,6 +99,9 @@ export function draftFromAnki(lang: LanguageModule, w: AnkiWord, pieceLines: Set
 
   const memo = w.memo?.split('\n').filter((l) => !(w.own && pieceLines.has(l))).join('\n');
   if (memo) d.memo = memo;
+  if (w.definition) d.definition = w.definition;
+  // Topics the site sorts the word under are looked up, not kept.
+  if (w.topics && w.topics.join() !== (known ? info.topics : undefined)?.join()) d.topics = w.topics;
   // The site's example went to Anki as the sentence: it is still the site's.
   if (w.sentence && squeeze(w.sentence) !== squeeze(d.example?.text)) {
     d.sentence = w.sentence;
@@ -145,6 +148,8 @@ function fill(c: Card, d: AnkiDraft): Partial<Card> {
   const out: Partial<Card> = {};
   if (!c.meaning && d.meaning) out.meaning = d.meaning;
   if (!c.memo && d.memo) out.memo = d.memo;
+  if (!c.definition && d.definition) out.definition = d.definition;
+  if (!c.topics && d.topics) out.topics = d.topics;
   if (!c.sentence && d.sentence && squeeze(d.sentence) !== squeeze(c.example?.text)) Object.assign(out, { sentence: d.sentence, word: d.word });
   if (d.translation && !c.translation && squeeze(out.sentence ?? c.sentence) === squeeze(d.sentence)) out.translation = d.translation;
   if (d.srs && (!c.srs || lastStudied(d.srs) > lastStudied(c.srs))) out.srs = c.srs ? { ...d.srs, first: Math.min(c.srs.first, d.srs.first) } : d.srs;

@@ -7,7 +7,7 @@
  */
 import type { CardInfo, WordEntry } from '../../core/types';
 import { allWords } from './allWords';
-import { formIn, isBuilt, partsLine, pick, sure } from './breakdown';
+import { formIn, isBuilt, partsLine, pick, sure, themeTitle } from './breakdown';
 import { glossLine, headword, morphLabel, POS_LABEL, senseOf, toEntry, unmorph, verbParts, wordId, type DeWord } from './lexicon';
 import { phraseById, phrases } from './phrases';
 import { CONFUSABLES } from './topics/confusables';
@@ -76,17 +76,20 @@ const index = () => (cache ??= build());
 
 const unique = (list: string[], self?: string) => [...new Set(list)].filter((t) => t !== self).slice(0, MAX_RELATED);
 
-/** How the word is built, its memory path and its example. */
-function built(w: DeWord): Pick<CardInfo, 'id' | 'etymology' | 'example'> {
+/** How the word is built, its memory path, its example and the theme it is listed under. */
+function built(w: DeWord): Pick<CardInfo, 'id' | 'etymology' | 'example' | 'topics'> {
   const id = wordId(w);
   const b = pick('', id);
   if (!b) return {};
   const line = [isBuilt(b.parts) ? partsLine(b.parts) : '', b.focus?.hint ?? ''].filter(Boolean).join('｜');
   const { ex } = b;
+  // 新聞動詞：宣布、強調、駁斥 and 新聞動詞（二）：政策與行動 → 新聞動詞
+  const topic = b.focus && themeTitle(b.focus.theme)?.replace(/(?:（.）)?：.*$|（.）$/, '');
   return {
     id,
     ...(line ? { etymology: line } : {}),
     ...(ex ? { example: { text: ex.de, translation: ex.zh, form: formIn(b, ex.de) } } : {}),
+    ...(topic ? { topics: [topic] } : {}),
   };
 }
 

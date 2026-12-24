@@ -170,11 +170,12 @@ export interface Queue<T> {
  * What to study now: cards that are due (oldest due first), then new cards up
  * to the day's limit (oldest added first), then learning cards due within
  * LEARN_AHEAD so a session can finish without waiting out the last steps.
+ * `cards` can be some of them; the day's new cards are still counted over all.
  */
-export function queue<T extends Schedulable>(cards: T[], now: number, newPerDay: number): Queue<T> {
+export function queue<T extends Schedulable>(all: T[], now: number, newPerDay: number, cards: T[] = all): Queue<T> {
   const today = dayStart(now);
+  const startedToday = all.filter((c) => c.srs && c.srs.first >= today).length;
   const fresh = cards.filter((c) => !c.srs).sort((a, b) => a.createdAt - b.createdAt);
-  const startedToday = cards.filter((c) => c.srs && c.srs.first >= today).length;
   const newLeft = Math.max(0, Math.min(fresh.length, newPerDay - startedToday));
   const due = cards.filter((c) => c.srs && c.srs.due <= now).sort((a, b) => a.srs!.due - b.srs!.due);
   const learning = cards.filter((c) => c.srs?.state === 'learning').sort((a, b) => a.srs!.due - b.srs!.due);

@@ -78,6 +78,25 @@ describe('pages render without crashing', () => {
   ];
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
+  it('review asks for the missing word, and keeps it out of the page; a topic narrows the cards', () => {
+    const srs = { state: 'review', due: 0, interval: 1, ease: 2.5, reps: 1, lapses: 0, first: 0, last: 0 };
+    const card = { lang: 'ko', pron: '', roman: '', related: [], createdAt: 0, updatedAt: 0, srs };
+    store.set('sound-atlas:cards', JSON.stringify([
+      { ...card, id: 'q1', word: '학교', lemma: '학교', meaning: '學校', sentence: '학교에서 공부해요.', topics: ['地點'] },
+      { ...card, id: 'q2', word: '물', lemma: '물', meaning: '水' },
+    ]));
+    store.set('sound-atlas:quiz', '{"on":true}');
+    const html = render('/ko/cards/review?topic=地點');
+    expect(html).toContain('填入句子裡缺的字');
+    expect(html).toContain('에서 공부해요.');
+    expect(html).not.toContain('학교');
+    expect(html).toMatch(/複習 (?:<!-- -->)?1</);
+    const list = render('/ko/cards?topic=地點');
+    expect(list).toContain('開始複習');
+    expect(list.match(/class="card-row/g)).toHaveLength(1);
+    store.clear();
+  });
+
   it('Japanese lookup shows the IPA line and asks for kana when given 漢字', () => {
     expect(render('/ja/lookup?q=さんぽ')).toContain('sampo');
     expect(render('/ja/lookup?q=学校')).toContain('看不出讀音');

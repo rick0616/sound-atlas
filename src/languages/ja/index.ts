@@ -22,6 +22,7 @@ import { VOCAB_JA } from './vocab';
 import { WORDS } from './words';
 import { analyzeJapanese } from './pronounce';
 import { pitchJapanese } from './accent';
+import { quizJapanese } from './quiz';
 import { loadTokenizer, readingOf } from './tokenizer';
 import { loadJaDict } from './dict';
 import { explainJapanese, grammarInJapanese, segmentJapanese } from './explain';
@@ -51,6 +52,7 @@ export const japanese: LanguageModule = {
   partsOfSpeech: japanesePartsOfSpeech,
   loadExplainData: () => Promise.all([loadTokenizer(), loadJaDict()]).then(() => undefined),
   readingOf,
+  quiz: quizJapanese,
   segment: segmentJapanese,
   explainDataSize: '約 20 MB',
   lookupSamples: ['はし', 'がっこう', 'せんせい', 'さんぽ', 'ほんや', 'きって', 'です', 'こんにちは', 'わたしは がくせいです', 'ラーメン', 'きんえん', '学校', '飲んでいます', '私は毎朝コーヒーを飲みます'],

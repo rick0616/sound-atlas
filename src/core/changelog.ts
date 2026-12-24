@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 39,
+    date: '2026-12-24 11:10',
+    title: '單字卡：填空作答、依主題分類',
+    items: [
+      { text: '複習可以改成「填空」：把字打出來，不只是翻卡片。有三種題目輪流出：例句挖空、看意思寫字、德文名詞的性與複數（das Schachspiel, Schachspiele）。不想考的可以取消勾選。', to: '/de/cards' },
+      { text: '答完會標出對錯並建議評分，最後由你決定。大小寫不計較；德文的 ä 可以打 ae，冠詞和 sich 可以省略；日文的漢字可以用假名回答。' },
+      { text: '單字卡可以依主題列出和複習。德文的新聞、職場單字自動帶主題（政治與選舉、求職與面試…）；其他卡片自己加，勾選多張可以一起分類。', to: '/de/cards' },
+      { text: '從 Anki 匯入時，標籤可以當成主題，也能一起帶入中英文兩種意思和原文解釋；送到 Anki 時主題會變成標籤。', to: '/de/cards' },
+    ],
+  },
+  {
     id: 38,
     date: '2026-12-24 10:40',
     title: '單字卡：從 Anki 匯入',

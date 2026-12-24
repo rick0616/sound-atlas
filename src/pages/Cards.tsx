@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, cardEnglish, cardInfo, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
 import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
-import { cardEnglish, CardEnglish, cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
+import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
+import { QuizPick } from '../components/Quiz';
+import { CardTopics, TopicForm, TopicNames, TopicPick } from '../components/Topics';
 import { importPieceMemos, loadPieceMemos, usePieceMemos, type PieceMemo } from '../core/pieceMemos';
+import { loadQuiz, saveQuiz } from '../core/quiz';
 import { queue, statusLabel } from '../core/srs';
+import { sortTopics, withTopic } from '../core/topics';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
@@ -32,17 +36,23 @@ export default function Cards() {
   const [shown, setShown] = useState(PAGE);
   const file = useRef<HTMLInputElement>(null);
   const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
+  const [quiz, setQuiz] = useState(loadQuiz);
+  const [params, setParams] = useSearchParams();
+  const topics = useMemo(() => (lang ? sortTopics(lang, cards) : undefined), [lang, cards]);
   useCardPos(lang, cards);
-  if (!lang) return <Navigate to="/" replace />;
+  if (!lang || !topics) return <Navigate to="/" replace />;
 
   const now = Date.now();
-  const q = queue(cards, now, perDay);
-  const toStudy = q.newCount + q.reviewCount + cards.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
+  // A topic that lost its last card is no longer there to pick.
+  const topic = topics.list.find((t) => t.topic === params.get('topic'))?.topic ?? null;
+  const some = withTopic(cards, topics, topic);
+  const q = queue(cards, now, perDay, some);
+  const toStudy = q.newCount + q.reviewCount + some.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
 
-  const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : cards;
-  const scope = picked.size ? `選取的 ${picked.size} 張` : `全部 ${cards.length} 張`;
+  const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : some;
+  const scope = picked.size ? `選取的 ${picked.size} 張` : topic ? `「${topic}」${some.length} 張` : `全部 ${cards.length} 張`;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  /** With what is looked up for a card and not kept on it: the English, and the learner's lines for the pieces of the word. */
+  /** With what is looked up for a card and not kept on it: the English, the topics, and the learner's lines for the pieces of the word. */
   const forAnki = () => chosen.map((c) => {
     const lines = (lang.piecesOf?.({ id: cardInfo(lang, c)?.id, etymology: c.etymology }) ?? []).flatMap((p) => {
       const m = pieceMemos.find((x) => x.id === p.id);
@@ -50,7 +60,7 @@ export default function Cards() {
     });
     const en = cardEnglish(lang, c);
     return {
-      ...c,
+      ...c, topics: topics.of.get(c.id),
       ...(en ? { meaning: [c.meaning, en].filter(Boolean).join('｜') } : {}),
       ...(lines.length ? { memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : {}),
     };
@@ -97,13 +107,16 @@ export default function Cards() {
             <span className="n-learn">學習中 {q.learningCount}</span>
             <span className="n-review">待複習 {q.reviewCount}</span>
           </p>
-          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
+          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review${topic ? `?topic=${encodeURIComponent(topic)}` : ''}`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
           <label className="small muted">
             每日新卡{' '}
             <input type="number" min={0} max={999} value={perDay} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); setPerDay(n); setNewPerDay(lang.code, n); }} /> 張
           </label>
+          <QuizPick lang={lang} value={quiz} onChange={(s) => { setQuiz(s); saveQuiz(s); }} />
         </div>
       ) : null}
+      <TopicPick topics={topics} all={cards.length} value={topic} onChange={(t) => { setParams(t === null ? {} : { topic: t }, { replace: true }); setPicked(new Set()); setShown(PAGE); }} />
+      <TopicNames topics={topics} />
 
       <div className="toolbar">
         <label className="field inline">
@@ -123,12 +136,21 @@ export default function Cards() {
           <button className="btn danger" onClick={() => { if (confirm(`刪除 ${picked.size} 張卡片？`)) { removeCards([...picked]); setPicked(new Set()); } }}>刪除選取</button>
         ) : null}
       </div>
+      {cards.length ? (
+        <div className="toolbar pick-bar">
+          <span className="small muted">
+            {picked.size ? <>選了 {picked.size} 張 <button type="button" className="link-btn" onClick={() => setPicked(new Set())}>取消選取</button></> : '勾選卡片可以一起分類、送出或刪除。'}
+            {picked.size < some.length ? <button type="button" className="link-btn" onClick={() => setPicked(new Set(some.map((c) => c.id)))}>全選 {some.length} 張</button> : null}
+          </span>
+          {picked.size ? <TopicForm lang={lang} ids={[...picked]} onDone={() => setPicked(new Set())} /> : null}
+        </div>
+      ) : null}
       {msg ? <p className="banner">{msg}</p> : null}
       {importing ? <AnkiImport key={lang.code} lang={lang} deck={deck} /> : null}
 
       {cards.length ? (
         <div className="card-list">
-          {cards.slice(0, shown).map((c) => (
+          {some.slice(0, shown).map((c) => (
             <div key={c.id} className={`card-row ${picked.has(c.id) ? 'picked' : ''}`}>
               <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={`選取 ${cardFront(c)}`} />
               <div className="card-main">
@@ -144,14 +166,16 @@ export default function Cards() {
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
                 <CardEnglish lang={lang} card={c} />
                 <CardOrigin lang={lang} card={c} />
+                {c.definition ? <div className="small" lang={lang.code}>{c.definition}</div> : null}
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 <CardSentence card={c} />
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
+                <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []} />
               </div>
             </div>
           ))}
-          {cards.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, cards.length - shown)} 張（還有 {cards.length - shown} 張）</button> : null}
+          {some.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, some.length - shown)} 張（還有 {some.length - shown} 張）</button> : null}
         </div>
       ) : (
         <NoCards lang={lang} />
