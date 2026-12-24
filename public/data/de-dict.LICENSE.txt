@@ -30,7 +30,7 @@ scripts/build_de_dict.py (its docstring lists the inputs).
 de-more.tsv and de-site.tsv are derived from three editions of Wiktionary, as extracted
 by Wiktextract and published at https://kaikki.org/ :
 
-  * the German Wiktionary (https://de.wiktionary.org/): near-synonyms and example sentences;
+  * the German Wiktionary (https://de.wiktionary.org/): near-synonyms;
   * the Chinese Wiktionary (https://zh.wiktionary.org/): Chinese meanings of German words;
   * the English Wiktionary (https://en.wiktionary.org/): the translation tables, which put
     German and Chinese words side by side.
@@ -42,6 +42,24 @@ Creative Commons Attribution-ShareAlike 4.0 International licence.
 
 Changes from the sources: up to three short Chinese meanings are chosen for each word,
 converted to the characters and wording used in Taiwan with OpenCC (Apache-2.0) and a
-word list; synonyms are limited to six per word and to words of de-dict.tsv; one
-sentence per word is kept, only those without a cited source. Rebuild with
+word list; synonyms are limited to six per word and to words of de-dict.tsv. Rebuild with
 scripts/build_de_more.py (its docstring lists the inputs).
+
+The last two columns of both files say how often a word is used. The first is the number of
+reports it is in, out of 21,847 reports of tagesschau.de from 2018 to 2023
+(https://huggingface.co/datasets/bjoernp/tagesschau-2018-2023); nothing of their text is
+included. The second is its rank in the FrequencyWords list named above (CC BY-SA 4.0), with
+the inflected forms of a word added up. Rebuild with scripts/build_de_freq.py.
+
+de-examples.tsv has one example sentence per word, from three sources:
+
+  * Tatoeba (https://tatoeba.org/): sentences with a number in the last column, and their
+    Chinese and English translations. © the contributors named on the page of each sentence,
+    https://tatoeba.org/sentences/show/<number>, Creative Commons Attribution 2.0 France
+    (https://creativecommons.org/licenses/by/2.0/fr/). Some Chinese translations are those of
+    the English sentence; simplified characters were converted with OpenCC.
+  * The German Wiktionary (https://de.wiktionary.org/): sentences without number and
+    translation, only those without a cited source. CC BY-SA 4.0 and GFDL, as above.
+  * Sentences written for this site: those without number that have a translation.
+
+Rebuild with scripts/build_de_examples.py.

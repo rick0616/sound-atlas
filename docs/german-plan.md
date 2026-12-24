@@ -278,6 +278,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D13 ✅ | Claude | 片語查詢（`phrases.ts`）：把 `nvv.ts` 和 `verbPrep.ts` 併成一份清單，id 為 `P:<原 id>`，用德文、中文、英文都能查，也從整句裡找出名詞＋動詞片語；卡片帶例句。近義詞：每組在 `topics/synonymData.ts`，格式是「@id｜中文｜英文、!怎麼分、字｜用法｜例句｜翻譯」，其他清單沒有的字列在同一個檔案最後，由 `synonymWords.ts` 登記到 `allWords.ts`；沒有寫到的字由 `sameMeaning` 找英文相同、中文也有共同字的，畫面上標明是自動找的 | 4 | D12 |
 | D14 ✅ | Claude | 近義詞補名詞：每組動詞、形容詞多一行 `=die Verzögerung 延誤｜…`，`nounSets` 讓名詞頁也顯示同一組。字典補充檔 `de-more.tsv`／`de-site.tsv`（`build_de_more.py`、`more.ts`）：中文意思、近義詞、例句。Wiktionary 的近義詞收得很寬（arbeiten → wirken），所以 `sharesMeaning` 要求中文有共同的字才列；站上 2,076 個字裡約 1,490 個有近義詞可看。外來字（`focus/loanRoots.ts`）：約 490 個詞根加固定字尾，沒列到的詞根用釋義裡拼法相近的英文字認（`foreignParts`），長得像的列在 `NOT_LOAN`。字典的字改用 `DictDetail`，版面和站上的字相同 | 4 | D13 |
 | D15 ✅ | Claude | 口語：`focus/talk.ts`（第三個 `FocusArea`）、專題〈口語德文〉與〈Denglisch〉。接話在 `topics/replies.ts`，一行一句「接話｜意思｜英文｜對誰說 1–3｜對方的話｜中文｜整句回答｜中文」，經 `phrases.ts` 進入查詢與單字卡（id 也是 `P:<id>`，沒有拆解的主詞，所以 `Phrase.word` 可省略）。英文來的詞幹不照德文規則唸，列在 `pronounce.ts` 的 `STEM_IPA`。Denglisch 的變化形與性由測試和字典核對 | 5 | D13 |
+| D16 ✅ | Claude | 例句補齊：站上每個字都有例句和中文（`focus/examples.ts`，介系詞搭配沿用 `verbPrep.ts` 的例句；測試要求每句都用到該字）。新增單字清單時要一併寫例句，否則測試不過。字典詞的例句在 `de-examples.tsv`（`build_de_examples.py`），新聞常見而語料沒有好句子的字寫在 `scripts/de_examples.txt`，會優先採用。值不值得背（`worth.ts`、`Worth.tsx`）：取新聞篇數與字幕名次較常見的一邊分級；語料少見但工作、生活需要的字列在 `NEEDED`，職場清單的字自動算在內，口語清單的字另標 `talk`。新增單字後要重跑 `build_de_freq.py` 和 `build_de_more.py`，否則新字沒有標示 | 4 | D14 |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：

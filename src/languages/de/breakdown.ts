@@ -7,10 +7,12 @@
  */
 import { allWords } from './allWords';
 import { FOCUS, FOCUS_THEMES } from './focus';
+import { EXAMPLES } from './focus/examples';
 import type { FocusWord } from './focus/format';
 import { SYNONYM_EXAMPLES, SYNONYM_WORDS } from './topics/synonymWords';
 import { loanEnding, loanPrefix, loanRoot, loanStem } from './focus/loanRoots';
 import { LINKS, PREFIXES, ROOTS, SUFFIXES, type Affix } from './focus/pieces';
+import { VERB_PREPS } from './topics/verbPrep';
 import { headword, isAdjNoun, parseMorph, pluralOf, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 
@@ -34,7 +36,7 @@ export interface Entry {
   w: DeWord;
   parts: Part[];
   focus?: FocusWord;
-  /** An example sentence, from the news and work words or the near-synonyms. */
+  /** An example sentence; every word has one. */
   ex?: { de: string; zh: string };
 }
 
@@ -137,13 +139,14 @@ function data() {
   if (cache) return cache;
   const focus = new Map(FOCUS.map((f) => [wordId(f.w), f]));
   const splits = new Map(SYNONYM_WORDS.map((s) => [wordId(s.w), s.split]));
+  const prepExamples = new Map(VERB_PREPS.map(({ word, examples: [x] }) => [wordId(word), { de: x.sentence, zh: x.gloss }]));
   const byKey = new Map<string, Entry>();
   // Focus words first: their split is finer and their gloss is written for this page.
   for (const w of [...FOCUS.map((f) => f.w), ...allWords()]) {
     const key = wordId(w);
     if (byKey.has(key)) continue;
     const f = focus.get(key);
-    const ex = f?.ex ?? SYNONYM_EXAMPLES.get(key) ?? SYNONYM_EXAMPLES.get(headword(w));
+    const ex = f?.ex ?? SYNONYM_EXAMPLES.get(key) ?? SYNONYM_EXAMPLES.get(headword(w)) ?? EXAMPLES.get(key) ?? prepExamples.get(key);
     const parts = partsOf(f?.split ?? splits.get(key) ?? w.morph, w.pos);
     byKey.set(key, { key, w, parts: (parts.length === 1 && loanParts(w.text)) || parts, ...(f ? { focus: f } : {}), ...(ex ? { ex } : {}) });
   }

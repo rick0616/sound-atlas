@@ -4,7 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { WordPanelProvider } from '../components/WordPanel';
 import { loadDeDict, setDeDictLoader } from '../languages/de/dict';
-import { deMore, deSite } from '../languages/de/more';
+import { deExamples, deMore, deSite } from '../languages/de/more';
 import Home from './Home';
 import LangHome from './LangHome';
 import Letters from './Letters';
@@ -285,7 +285,8 @@ describe('pages render without crashing', () => {
     setDeDictLoader(async () => [read('de-dict.tsv'), read('de-forms.tsv')]);
     deMore.setLoader(async () => read('de-more.tsv'));
     deSite.setLoader(async () => read('de-site.tsv'));
-    await Promise.all([loadDeDict(), deMore.get(), deSite.get()]);
+    deExamples.setLoader(async () => read('de-examples.tsv'));
+    await Promise.all([loadDeDict(), deMore.get(), deSite.get(), deExamples.get()]);
     const built = render('/de/lookup?q=Tier%C3%A4rztinnen');
     for (const t of ['字典拆解', '← <!-- -->Arzt', '動物']) expect(built).toContain(t);
     // In no dictionary: read from the words it is made of, or left alone.
@@ -305,6 +306,13 @@ describe('pages render without crashing', () => {
     // Macht is a word of its own, not only a form of machen; picked, it stays that.
     for (const url of ['/de/lookup?q=Macht', '/de/lookup?q=Macht&lemma=Macht']) expect(render(url)).toMatch(/<span class="de-art g-f">die<\/span>(?: |<!-- -->)+Macht/);
     expect(render('/de/lookup?q=gefunden')).toContain('找到');
+    // Is it worth learning, and a sentence, for the site's words and the dictionary's.
+    const site = render('/de/lookup?q=beantworten');
+    for (const t of ['de-worth-tag', '新聞：約每', '名）', 'de-example']) expect(site, t).toContain(t);
+    const news = render('/de/lookup?q=Schuldenbremse');
+    for (const t of ['de-worth-tag', '執政聯盟為了舉債上限爭論不休。']) expect(news, t).toContain(t);
+    expect(render('/de/lookup?q=fl%C3%BCchten')).toContain('tatoeba.org');
+    expect(render('/de/lookup?q=%E5%BB%B6%E8%AA%A4')).toContain('de-worth-tag');
     // English that only the dictionary knows; a German phrase stays one.
     const become = render('/de/lookup?q=become');
     for (const t of ['小心長得像的', 'bekommen', 'werden']) expect(become, t).toContain(t);

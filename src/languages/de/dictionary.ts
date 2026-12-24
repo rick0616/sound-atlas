@@ -13,7 +13,7 @@ import { WORD_GLOSS } from './dictGlosses';
 import { dictParts, foreignParts } from './dictParts';
 import { glossLine, toEntry, type DeWord } from './lexicon';
 import { shortSense } from './byEnglish';
-import { deMore, moreOf } from './more';
+import { deExamples, deMore, exampleOf, moreOf } from './more';
 import { VERB_PREFIXES } from './prefixes';
 import { nounSets } from './topics/synonyms';
 
@@ -289,6 +289,8 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
   } catch {
     throw new Error('德文字典載入失敗，請稍後再試。');
   }
+  // The site's own words have their sentences already.
+  if (!site().has(lemmaIn ?? lemmasFor(d, cleanQuery(query))[0])) await deExamples.get().catch(() => null);
   return dictionaryEntry(d, query, lemmaIn);
 }
 
@@ -308,6 +310,8 @@ export function dictionaryEntry(d: DeDict, query: string, lemmaIn?: string): Dic
   if (zh && zh === moreOf(lemma, entries[0]?.pos)?.zh) warnings.push('中文意思取自 Wiktionary，沒有逐字校對。');
   const say = sayOf(entries[0]);
   const built = builtLine(d, lemma);
+  const ex = exampleOf(lemma, entries[0]?.pos);
+  const form = ex?.de.match(/[\p{L}-]+/gu)?.find((t) => lemmasFor(d, t).includes(lemma));
   const ipa = entries[0]?.ipa.replace(/\u0361/g, '');
   return {
     query: word,
@@ -322,6 +326,7 @@ export function dictionaryEntry(d: DeDict, query: string, lemmaIn?: string): Dic
     gloss: siteWord ? glossLine(siteWord) : zh,
     ...(say ? { say } : {}),
     ...(built ? { built } : {}),
+    ...(ex ? { example: { text: ex.de, translation: ex.translation, ...(form ? { form } : {}) } } : {}),
     ...(ipa ? { pron: ipa } : {}),
     pos: [...new Set(entries.map((e) => e.pos))],
     facts: facts(entries),

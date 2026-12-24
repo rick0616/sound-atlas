@@ -27,11 +27,16 @@ import type { Clarity, FocusArea } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
-import { deMore, moreOf } from './more';
-import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
+import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
+import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
 import { REGISTER, REPLY_GROUPS, type Reply } from './topics/replies';
 import { FALSE_FRIENDS } from './vocab/english';
 import { shortForm } from './functionWords';
+import { EntryWorth, WorthLine, WorthTag } from './Worth';
+import { dictWorth } from './worth';
+
+const CJK = /\p{Script=Han}/u;
+
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
@@ -172,7 +177,7 @@ export function WordBrief({ id, etymology }: { id?: string; etymology?: string }
     <div className="de-brief">
       {nvv ? <p className="small muted"><span lang="de">{headword(nvv.noun)}</span> {nvv.noun.gloss} ＋ <span lang="de">{nvv.verb.text}</span></p> : null}
       {isBuilt(parts) ? <Blocks parts={parts} small /> : <RootMemo part={parts[0]} />}
-      {e ? <><Memory e={e} />{nvv ? null : <SynonymBrief e={e} />}</> : null}
+      {e ? <><Memory e={e} />{nvv ? null : <><SynonymBrief e={e} /><EntryWorth e={e} /></>}</> : null}
     </div>
   );
 }
@@ -246,13 +251,12 @@ function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }
           <b lang="de"><Article w={x.w} />{x.w.pos === 'N' ? afterArticle(x.w) : label(x)}</b>
           <span>{x.w.gloss} {x.w.en ? <span className="en" lang="en">{englishOf(x.w)}</span> : null}</span>
           {isBuilt(x.parts) ? <small className="muted" lang="de">{x.parts.map((p) => p.text).join('·')}</small> : null}
+          <EntryWorth e={x} tag />
         </button>
       ))}
     </div>
   );
 }
-
-const CJK = /\p{Script=Han}/u;
 
 export function WordDetail({ children, ...props }: WordDetailProps) {
   const { query, id, phrase, onPick, context } = props;
@@ -336,11 +340,13 @@ function DictHits({ found, onPick }: { found: Found<DeEntry>[]; onPick?: (id: st
   return (
     <div className="de-hits">
       {found.map(({ hit, sense }) => {
-        const zh = onSite(hit.lemma)?.w.gloss ?? chineseOf(hit.lemma, hit.pos);
+        const site = onSite(hit.lemma);
+        const zh = site?.w.gloss ?? chineseOf(hit.lemma, hit.pos);
         return (
           <button key={hit.lemma} type="button" className="de-hit" onClick={() => onPick?.(hit.lemma)}>
             <b><Headword text={sayOf(hit) ?? hit.lemma} lang="de" /></b>
             <span>{zh ? `${zh} ` : null}<span className="en" lang="en">{shortSense(sense)}</span></span>
+            {site ? <EntryWorth e={site} tag /> : <WorthTag worth={dictWorth(hit.lemma, hit.pos)} />}
           </button>
         );
       })}
@@ -564,6 +570,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
           ) : null}
         </div>
       </div>
+      <EntryWorth e={e} />
       {others.length && onPick ? <p className="muted small">也可能是：<span className="de-others">{pickButtons(others)}</span></p> : null}
       {isBuilt(e.parts) ? <Blocks key={e.key} parts={e.parts} /> : (
         <>
@@ -617,22 +624,29 @@ function cutOf(d: DeDict, lemma: string): Cut | null {
   return parts && { tag: '推測', parts, note: '字典沒有寫這個字怎麼組成。這是用認得的字拼出來的拆法，可能不對。' };
 }
 
+function ExampleSource({ ex }: { ex: DictExample }) {
+  if (ex.tatoeba) return <>例句：<a href={`https://tatoeba.org/zh-tw/sentences/show/${ex.tatoeba}`} target="_blank" rel="noreferrer">Tatoeba #{ex.tatoeba}</a></>;
+  return ex.translation ? null : <>例句：Wiktionary，沒有翻譯</>;
+}
+
 /** A word only the dictionary has, shown like the site's own: `fresh` for one it lacks, too, made of words it knows. */
 function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: DeDict; lemma: string; fresh?: NewWord }) {
   const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
   const more = deMore.now();
-  const entry = useMemo(() => dictionaryEntry(dict, word, fresh ? undefined : lemma), [dict, word, lemma, fresh, more]);
+  const sentences = useOnce(deExamples);
+  const entry = useMemo(() => dictionaryEntry(dict, word, fresh ? undefined : lemma), [dict, word, lemma, fresh, more, sentences]);
   const cut = useMemo(() => (fresh ? wordsCut(fresh, '字典沒有收這個字。') : cutOf(dict, lemma)), [dict, lemma, fresh, more]);
   const own = fresh?.entry ?? entriesOf(dict, lemma)[0];
   const extra = fresh ? undefined : moreOf(lemma, own.pos);
+  const ex = fresh ? undefined : exampleOf(lemma, own.pos);
   const zh = fresh ? undefined : chineseOf(lemma, own.pos);
   const pos = (Object.keys(POS_LABEL) as DePos[]).find((k) => POS_LABEL[k] === own.pos);
   const noun = pos === 'N' ? lemma : undefined;
   const say = sayOf(own) ?? own.lemma;
   const line = pos === 'N' ? nounLine(own) : pos === 'V' ? verbLine(own) : '';
   const en = [...new Set(own.senses.slice(0, 2).map((x) => shortSense(x)))].filter(Boolean).join('; ');
-  const from = [cut?.tag === '字典拆解' ? '拆法' : '', extra?.zh === zh && zh ? '中文意思' : '', extra?.example ? '例句' : ''].filter(Boolean).join('、');
+  const from = [cut?.tag === '字典拆解' ? '拆法' : '', extra?.zh === zh && zh ? '中文意思' : ''].filter(Boolean).join('、');
   return (
     <>
       <div className="dict-panel de-detail">
@@ -649,6 +663,7 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
             {cut ? <span className={`de-clarity ${cut.tag === '推測' ? 'c-guess' : 'c-0'}`}>{cut.tag}</span> : null}
           </div>
         </div>
+        {fresh ? null : <WorthLine worth={dictWorth(lemma, own.pos)} />}
         {own.lemma !== word ? (
           <p className="muted small">「<span lang="de">{word}</span>」{fresh ? '應該是它的變化形' : <>是 <b lang="de">{own.lemma}</b> 的變化形</>}。</p>
         ) : null}
@@ -660,7 +675,7 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
           {cut ? cut.note : '這個字沒有拆解：字典沒有寫它由哪些部分組成。'}
           {from ? `${from}取自 Wiktionary，沒有逐字校對。` : ''}
         </p>
-        {extra?.example ? <Sentence de={extra.example} /> : null}
+        {ex ? <Sentence de={ex.de} zh={ex.translation} source={<ExampleSource ex={ex} />} /> : null}
         <AddCard lang={lang} entry={entry} context={context} />
         {pos ? (
           <>

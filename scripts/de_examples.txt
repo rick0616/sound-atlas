@@ -1,0 +1,791 @@
+# Example sentences written for this site: dictionary words that turn up often in the news or at work and that
+# neither Tatoeba nor Wiktionary has a good, translated sentence for. build_de_examples.py puts them first.
+# word｜sentence｜Chinese
+Corona-Pandemie｜Seit der Corona-Pandemie arbeiten viele von zu Hause.｜新冠疫情以來，很多人在家工作。
+EU-Kommission｜Die EU-Kommission schlägt strengere Regeln vor.｜歐盟執委會提議更嚴格的規定。
+Verteidigungsministerium｜Das Verteidigungsministerium bestätigte den Angriff.｜國防部證實了這次攻擊。
+Kriegsbeginn｜Seit Kriegsbeginn haben Millionen das Land verlassen.｜開戰以來，數百萬人離開了該國。
+humanitär｜Die humanitäre Lage in der Stadt ist katastrophal.｜那座城市的人道情況十分悲慘。
+Mitgliedsstaat｜Jeder Mitgliedsstaat muss dem Vertrag zustimmen.｜每個成員國都必須同意這項條約。
+Bundesverband｜Der Bundesverband warnt vor steigenden Kosten.｜全國聯合會警告成本上升。
+Bundeswirtschaftsminister｜Der Bundeswirtschaftsminister traf Vertreter der Industrie.｜聯邦經濟部長會見了工業界代表。
+Lockdown｜Im Lockdown blieben fast alle Geschäfte geschlossen.｜封城期間，幾乎所有商店都關門。
+Menschenrechte｜Der Bericht kritisiert die Lage der Menschenrechte.｜這份報告批評人權狀況。
+Tage｜Die Verhandlungen dauerten drei Tage.｜談判持續了三天。
+Pläne｜Die Pläne der Regierung stoßen auf Kritik.｜政府的計畫引來批評。
+Zahlen｜Die neuen Zahlen überraschten selbst Experten.｜新的數據連專家都感到意外。
+gerne｜Ich helfe Ihnen gerne weiter.｜我很樂意幫您。
+stimmt｜Stimmt, das hatte ich vergessen.｜對，我忘了這件事。
+bitte｜Einen Moment bitte, ich verbinde Sie.｜請稍候，我幫您轉接。
+weniger｜In diesem Jahr kamen weniger Besucher als erwartet.｜今年的訪客比預期少。
+schlimmer｜Die Folgen sind schlimmer als befürchtet.｜後果比擔心的更嚴重。
+Premierministerin｜Die Premierministerin kündigte ihren Rücktritt an.｜首相宣布辭職。
+Verbraucherin｜Für Verbraucherinnen und Verbraucher wird Strom billiger.｜對消費者來說，電費會變便宜。
+zumal｜Der Umbau lohnt sich kaum, zumal das Geld fehlt.｜改建幾乎不划算，何況又沒有錢。
+Koalitionspartner｜Der kleinere Koalitionspartner lehnt den Vorschlag ab.｜較小的執政夥伴反對這項提議。
+Bruttoinlandsprodukt｜Das Bruttoinlandsprodukt ist leicht gesunken.｜國內生產毛額略為下降。
+Amtskollege｜Der Außenminister trifft heute seinen französischen Amtskollegen.｜外交部長今天會見法國外長。
+Bundesfinanzminister｜Der Bundesfinanzminister will neue Schulden vermeiden.｜聯邦財政部長想避免新的債務。
+umgerechnet｜Das Haus kostet umgerechnet zwei Millionen Euro.｜那棟房子換算起來要兩百萬歐元。
+Einsatzkraft｜Hunderte Einsatzkräfte suchen nach den Vermissten.｜數百名救援人員正在搜尋失蹤者。
+Generalstab｜Der Generalstab meldet heftige Kämpfe im Osten.｜總參謀部通報東部戰況激烈。
+AKW｜Das letzte AKW wurde im April abgeschaltet.｜最後一座核電廠在四月關閉。
+Videobotschaft｜In einer Videobotschaft bat er um weitere Hilfe.｜他在影片談話中請求更多援助。
+Steuern｜Viele Firmen zahlen im Ausland weniger Steuern.｜許多公司在國外繳比較少的稅。
+Kanzlerin｜Die Kanzlerin traf sich mit den Ministerpräsidenten.｜總理會見了各邦邦長。
+Lockerung｜Die Wirtschaft fordert eine Lockerung der Regeln.｜企業界要求放寬規定。
+Ausweitung｜Experten warnen vor einer Ausweitung des Konflikts.｜專家警告衝突可能擴大。
+Bundesinnenministerium｜Das Bundesinnenministerium plant mehr Kontrollen.｜聯邦內政部計畫增加檢查。
+Wirtschaftsministerium｜Das Wirtschaftsministerium senkt seine Prognose.｜經濟部調降預測。
+umkämpft｜Der Markt für Elektroautos ist hart umkämpft.｜電動車市場競爭激烈。
+Verschiebung｜Die Opposition kritisiert die Verschiebung der Wahl.｜反對黨批評選舉延期。
+Verfassungsschutz｜Der Verfassungsschutz beobachtet die Gruppe seit Jahren.｜憲法保護局多年來一直監控該團體。
+Annexion｜Die Annexion der Halbinsel verstößt gegen das Völkerrecht.｜併吞該半島違反國際法。
+Justizminister｜Der Justizminister stellt heute den Entwurf vor.｜司法部長今天提出草案。
+Neuinfektion｜Die Zahl der Neuinfektionen geht zurück.｜新增感染人數正在減少。
+Vorstandschef｜Der Vorstandschef verteidigt den Abbau von Stellen.｜執行長為裁減職位辯護。
+Stromnetz｜Das Stromnetz muss dringend ausgebaut werden.｜電網急需擴建。
+Nachrichten｜Abends sehe ich immer die Nachrichten.｜我晚上總是看新聞。
+Gasspeicher｜Die Gasspeicher sind zu neunzig Prozent gefüllt.｜天然氣儲槽已裝滿九成。
+Nichtregierungsorganisation｜Eine Nichtregierungsorganisation versorgt die Flüchtlinge.｜一個非政府組織照顧那些難民。
+Fraktionschef｜Der Fraktionschef verlangt eine schnelle Entscheidung.｜黨團主席要求盡快決定。
+Versorgungssicherheit｜Die Versorgungssicherheit ist auch im Winter garantiert.｜冬天的供應安全也有保障。
+beziffern｜Der Schaden lässt sich noch nicht beziffern.｜損失還無法估算。
+prorussisch｜Prorussische Separatisten kontrollieren das Gebiet.｜親俄分離主義者控制該地區。
+Repräsentantenhaus｜Das Repräsentantenhaus stimmte dem Gesetz zu.｜眾議院通過了該法案。
+Staatssekretär｜Der Staatssekretär vertritt heute den Minister.｜國務祕書今天代表部長出席。
+Strafmaßnahme｜Die EU droht mit weiteren Strafmaßnahmen.｜歐盟揚言採取更多制裁。
+EU-Außenbeauftragte｜Die EU-Außenbeauftragte reist in die Region.｜歐盟外交高級代表前往該地區。
+Nachfolge｜Um die Nachfolge des Chefs gibt es Streit.｜為了老闆的接班人選起了爭執。
+vermehrt｜Seit dem Sommer kommt es vermehrt zu Einbrüchen.｜夏天以來，竊盜案越來越多。
+Gegenoffensive｜Die Gegenoffensive kommt nur langsam voran.｜反攻進展緩慢。
+eingeschränkt｜Der Flugverkehr ist heute stark eingeschränkt.｜今天空中交通大受限制。
+Versorger｜Der Versorger erhöht zum Januar die Strompreise.｜供電公司一月起調漲電價。
+anschließend｜Anschließend beantwortete die Ministerin Fragen.｜之後部長回答了問題。
+Schützenpanzer｜Das Land liefert vierzig Schützenpanzer.｜該國提供四十輛步兵戰車。
+klimafreundlich｜Die Bahn gilt als besonders klimafreundlich.｜火車被視為特別環保。
+Kriegspartei｜Beide Kriegsparteien melden hohe Verluste.｜交戰雙方都通報傷亡慘重。
+Wirtschaftsforschung｜Das Institut für Wirtschaftsforschung erwartet eine Rezession.｜經濟研究所預期會出現衰退。
+Zeitenwende｜Der Kanzler sprach von einer Zeitenwende.｜總理談到「時代的轉捩點」。
+Staatskonzern｜Der Staatskonzern stoppt seine Lieferungen.｜那家國營集團停止供貨。
+Sondervermögen｜Das Sondervermögen soll die Armee modernisieren.｜這筆特別基金要用來讓軍隊現代化。
+Kohlekraftwerk｜Das alte Kohlekraftwerk geht wieder ans Netz.｜那座老舊燃煤電廠重新併網發電。
+Bundesverkehrsminister｜Der Bundesverkehrsminister verspricht pünktlichere Züge.｜聯邦交通部長承諾讓火車更準時。
+völkerrechtswidrig｜Viele Staaten verurteilen den Angriff als völkerrechtswidrig.｜許多國家譴責這次攻擊違反國際法。
+Teuerungsrate｜Die Teuerungsrate liegt über drei Prozent.｜通膨率超過百分之三。
+Binnenmarkt｜Der europäische Binnenmarkt erleichtert den Handel.｜歐洲單一市場讓貿易更方便。
+Beteiligte｜Alle Beteiligten wollen den Streit schnell beenden.｜所有相關人士都想盡快結束爭端。
+Infizierte｜Infizierte sollen fünf Tage zu Hause bleiben.｜感染者應該在家待五天。
+Altersgruppe｜In dieser Altersgruppe steigen die Zahlen besonders stark.｜這個年齡層的數字上升得特別快。
+stationieren｜Die NATO will mehr Truppen im Osten stationieren.｜北約想在東部駐紮更多部隊。
+Untersuchungsausschuss｜Der Untersuchungsausschuss befragt heute den früheren Minister.｜調查委員會今天質詢前部長。
+Landgericht｜Das Landgericht verurteilte ihn zu drei Jahren Haft.｜地方法院判他三年徒刑。
+strukturell｜Das Defizit hat strukturelle Ursachen.｜赤字有結構性的原因。
+inhaftieren｜Mehrere Journalisten wurden ohne Anklage inhaftiert.｜好幾名記者未經起訴就遭到監禁。
+Fraktionsvorsitzender｜Ein Fraktionsvorsitzender spricht für alle Abgeordneten seiner Partei.｜黨團主席代表全黨議員發言。
+Befragter｜Nur jeder dritte Befragte ist mit der Arbeit der Regierung zufrieden.｜只有三分之一的受訪者對政府的表現滿意。
+Drittstaat｜Die Ware kommt über einen Drittstaat in die EU.｜貨物經由第三國進入歐盟。
+Schuldenbremse｜Die Koalition streitet über die Schuldenbremse.｜執政聯盟為了舉債上限爭論不休。
+Sanktionspaket｜Die EU hat ein neues Sanktionspaket beschlossen.｜歐盟通過了一套新的制裁方案。
+Journalistin｜Die Journalistin berichtet seit Jahren aus Kriegsgebieten.｜那位女記者多年來從戰區報導。
+boomen｜Das Geschäft mit Wärmepumpen boomt.｜熱泵生意正熱。
+Militärexperte｜Der Militärexperte rechnet mit einem langen Krieg.｜那位軍事專家預計戰爭會拖很久。
+Wahlkreis｜In diesem Wahlkreis gewann überraschend die Opposition.｜反對黨在這個選區意外獲勝。
+Preisdeckel｜Der Preisdeckel für Öl gilt seit Dezember.｜石油價格上限從十二月起生效。
+Mehrkosten｜Die Mehrkosten trägt der Steuerzahler.｜多出來的費用由納稅人負擔。
+Getreideexport｜Der Getreideexport über das Schwarze Meer läuft wieder.｜經黑海的穀物出口已經恢復。
+Wissenschaftlerin｜Die Wissenschaftlerin forscht über neue Impfstoffe.｜那位女科學家研究新疫苗。
+Privathaushalt｜Auch Privathaushalte müssen Energie sparen.｜一般家庭也必須節約能源。
+klimaschädlich｜Klimaschädliche Heizungen sollen ersetzt werden.｜破壞氣候的暖氣設備應該汰換。
+Handelspartner｜China ist ein wichtiger Handelspartner.｜中國是重要的貿易夥伴。
+Bundesministerium｜Das Bundesministerium fördert das Projekt mit zwei Millionen Euro.｜該聯邦部會以兩百萬歐元補助這個計畫。
+Nutzerin｜Viele Nutzerinnen klagen über die neue App.｜許多女性使用者抱怨新的應用程式。
+Gesamtjahr｜Für das Gesamtjahr erwartet der Konzern weniger Gewinn.｜集團預期全年獲利會減少。
+Neuregelung｜Die Neuregelung gilt ab dem kommenden Jahr.｜新規定從明年起適用。
+Klimapolitik｜Tausende demonstrierten für eine bessere Klimapolitik.｜數千人示威要求更好的氣候政策。
+Panzerhaubitze｜Eine Panzerhaubitze kann sehr weit schießen.｜自走砲的射程很遠。
+Bürgergeld｜Das Bürgergeld wird im Januar erhöht.｜公民津貼一月調漲。
+Umweltschützer｜Umweltschützer protestieren gegen den Bau.｜環保人士抗議這項工程。
+Inzidenz｜Die Inzidenz sinkt seit einer Woche.｜感染率已經下降一星期。
+Rechtsextremist｜Die Polizei nahm mehrere Rechtsextremisten fest.｜警方逮捕了好幾名極右派分子。
+Oppositionelle｜Viele Oppositionelle leben inzwischen im Exil.｜許多異議人士如今流亡海外。
+Gaspreisbremse｜Die Gaspreisbremse entlastet Millionen Haushalte.｜天然氣價格上限減輕了數百萬家庭的負擔。
+Bundeshaushalt｜Im Bundeshaushalt fehlen mehrere Milliarden Euro.｜聯邦預算短缺好幾十億歐元。
+Bundesinnenminister｜Der Bundesinnenminister fordert schärfere Gesetze.｜聯邦內政部長要求更嚴格的法律。
+LNG｜Das Schiff bringt LNG aus Katar.｜那艘船載運來自卡達的液化天然氣。
+final｜Die finale Entscheidung fällt erst im Mai.｜最後的決定要到五月才會出爐。
+Regierungsbildung｜Die Regierungsbildung zieht sich seit Monaten hin.｜組閣已經拖了好幾個月。
+rechtspopulistisch｜Die rechtspopulistische Partei legt in den Umfragen zu.｜那個右翼民粹政黨民調上升。
+Luftalarm｜In der Nacht gab es im ganzen Land Luftalarm.｜夜裡全國響起空襲警報。
+geimpft｜Fast alle Pflegekräfte sind bereits geimpft.｜幾乎所有護理人員都已接種疫苗。
+Volkswirt｜Der Volkswirt erwartet sinkende Zinsen.｜那位經濟學家預期利率會下降。
+Oppositionspolitiker｜Der Oppositionspolitiker sitzt seit Jahren in Haft.｜那位反對派政治人物多年來一直在坐牢。
+BKA｜Das BKA warnt vor neuen Betrugsmethoden.｜聯邦刑事局警告有新的詐騙手法。
+Staatsanleihe｜Die Zinsen für Staatsanleihen steigen weiter.｜公債利率持續上升。
+Entwarnung｜Nach einer Stunde gab die Feuerwehr Entwarnung.｜一小時後消防隊宣布解除警報。
+Drohnenangriff｜Bei dem Drohnenangriff wurde ein Lager zerstört.｜一座倉庫在無人機攻擊中被毀。
+Antworten｜Auf viele Fragen gibt es noch keine Antworten.｜許多問題還沒有答案。
+Flüchtlingspolitik｜Über die Flüchtlingspolitik wird in Europa heftig gestritten.｜歐洲對難民政策爭論激烈。
+Strafverfolgung｜Die Strafverfolgung im Internet ist oft schwierig.｜網路犯罪往往很難追訴。
+Falschinformation｜Falschinformationen verbreiten sich im Netz sehr schnell.｜假訊息在網路上散播得非常快。
+Zollunion｜In einer Zollunion gibt es keine Zölle zwischen den Mitgliedern.｜在關稅同盟中，成員之間沒有關稅。
+Infektionsgeschehen｜Das Infektionsgeschehen ist regional sehr verschieden.｜各地疫情差異很大。
+verfassungswidrig｜Das Gericht erklärte das Gesetz für verfassungswidrig.｜法院宣告該法律違憲。
+berechtigen｜Die Karte berechtigt zum kostenlosen Eintritt.｜憑這張卡可以免費入場。
+Ermittlungsverfahren｜Die Staatsanwaltschaft leitete ein Ermittlungsverfahren ein.｜檢察機關展開偵查程序。
+Ausgangslage｜Die Ausgangslage hat sich völlig verändert.｜起始條件已經完全改變。
+Migrationspolitik｜Die Parteien streiten über die Migrationspolitik.｜各政黨為移民政策爭執。
+Mehrfachraketenwerfer｜Die Armee setzt Mehrfachraketenwerfer ein.｜軍隊使用多管火箭砲。
+Gesamtzahl｜Die Gesamtzahl der Opfer ist noch unklar.｜罹難總人數仍不清楚。
+öffentlich-rechtlich｜Die öffentlich-rechtlichen Sender werden durch Gebühren finanziert.｜公共電視臺靠收視費維持。
+Bereitstellung｜Die Bereitstellung der Daten dauert mehrere Tage.｜提供資料需要好幾天。
+Massenprotest｜Die Massenproteste dauern bereits seit Wochen an.｜大規模抗議已經持續好幾週。
+Basispunkt｜Die Bank senkt den Zins um 25 Basispunkte.｜銀行降息二十五個基點。
+Einflussnahme｜Der Sender wehrt sich gegen politische Einflussnahme.｜電視臺抗拒政治干預。
+Klimaneutralität｜Bis zur Klimaneutralität ist es noch ein weiter Weg.｜離氣候中和還有很長的路要走。
+Aussetzung｜Die Aussetzung der Zahlungen trifft viele Familien hart.｜暫停付款重創許多家庭。
+rückwirkend｜Die Lohnerhöhung gilt rückwirkend ab Januar.｜加薪追溯自一月起生效。
+Cyberangriff｜Nach einem Cyberangriff waren die Server offline.｜遭到網路攻擊後，伺服器離線。
+Bundesanwaltschaft｜Die Bundesanwaltschaft hat Anklage erhoben.｜聯邦檢察署已提起公訴。
+BGH｜Der BGH entscheidet im Herbst über den Fall.｜聯邦最高法院將於秋天裁定此案。
+extremistisch｜Die Behörde stuft den Verein als extremistisch ein.｜主管機關把該協會列為極端組織。
+Vermögensverwalter｜Der Vermögensverwalter rät zu sicheren Anlagen.｜那位資產管理人建議穩健的投資。
+Bundesagentur｜Die Bundesagentur für Arbeit meldet weniger Arbeitslose.｜聯邦就業局通報失業人數減少。
+verfassungsrechtlich｜Es gibt verfassungsrechtliche Bedenken gegen das Gesetz.｜這項法律有違憲疑慮。
+Rechtspopulist｜Bei der Wahl legten die Rechtspopulisten zu.｜右翼民粹派在選舉中得票增加。
+Generalsekretärin｜Die Generalsekretärin leitet den Wahlkampf der Partei.｜祕書長領導該黨的選戰。
+Arbeiterpartei｜Die Arbeiterpartei liegt in den Umfragen vorn.｜工黨在民調中領先。
+Elektromobilität｜Der Konzern setzt voll auf Elektromobilität.｜那家集團全力押注電動車。
+Rückführung｜Die Rückführung abgelehnter Asylbewerber ist schwierig.｜遣返申請遭拒的庇護申請人很困難。
+Inkrafttreten｜Mit Inkrafttreten des Gesetzes ändert sich vieles.｜法律生效後，許多事情會改變。
+umgekehrt｜Bei uns ist es genau umgekehrt.｜我們這裡剛好相反。
+Fernverkehr｜Der Streik trifft vor allem den Fernverkehr.｜罷工主要影響長途交通。
+EU-Kommissar｜Der EU-Kommissar droht mit einer Strafe.｜歐盟執行委員揚言開罰。
+Abgeordnetenhaus｜Das Abgeordnetenhaus wählt heute einen neuen Präsidenten.｜眾議院今天選出新議長。
+Risikogruppe｜Ältere Menschen gehören zur Risikogruppe.｜年長者屬於高風險族群。
+Freihandelsabkommen｜Über das Freihandelsabkommen wird seit Jahren verhandelt.｜自由貿易協定已談判多年。
+rechtsradikal｜Rechtsradikale Parolen wurden an die Wand gesprüht.｜牆上被噴上極右派標語。
+Staatengemeinschaft｜Die Staatengemeinschaft muss schneller handeln.｜國際社會必須更快行動。
+Festlegung｜Eine Festlegung auf einen Termin gibt es noch nicht.｜日期還沒有定下來。
+Mutterkonzern｜Der Mutterkonzern übernimmt die Schulden der Tochter.｜母公司承擔子公司的債務。
+Desinformationskampagne｜Die Regierung warnt vor einer Desinformationskampagne.｜政府警告有人發動假訊息攻勢。
+Rechtslage｜Die Rechtslage ist nicht eindeutig.｜法律狀況並不明確。
+Verwerfung｜Der Zollstreit führt zu Verwerfungen an den Märkten.｜關稅爭端造成市場動盪。
+Landesverband｜Der Landesverband der Partei wählt eine neue Spitze.｜該黨邦黨部選出新的領導人。
+Generalstaatsanwalt｜Der Generalstaatsanwalt prüft die Vorwürfe.｜檢察總長正在審查這些指控。
+Generalbundesanwalt｜Der Generalbundesanwalt hat den Fall übernommen.｜聯邦檢察總長接手此案。
+hybrid｜Viele Firmen arbeiten inzwischen hybrid.｜許多公司現在採混合辦公。
+Start-up｜Das Start-up sucht neue Investoren.｜那家新創公司在尋找新的投資人。
+Militärgeheimdienst｜Der Militärgeheimdienst äußerte sich nicht dazu.｜軍事情報局對此不予置評。
+Vertrauter｜Ein enger Vertrauter des Präsidenten wurde entlassen.｜總統的一名親信遭到解職。
+Inlandsgeheimdienst｜Der Inlandsgeheimdienst hatte vor dem Anschlag gewarnt.｜國內情報機構曾在攻擊前提出警告。
+Industrienation｜Die Industrienationen wollen ärmeren Ländern helfen.｜工業國家想幫助較貧窮的國家。
+getrennt｜Die Eltern leben seit einem Jahr getrennt.｜父母已經分居一年。
+Generator｜Bei Stromausfall startet der Generator automatisch.｜停電時發電機會自動啟動。
+engagiert｜Wir suchen eine engagierte Kollegin für den Vertrieb.｜我們在找一位積極投入的業務同事。
+Karten｜Die Karten für das Finale waren sofort ausverkauft.｜決賽的票馬上就賣完了。
+Krankenstation｜Die Krankenstation ist rund um die Uhr besetzt.｜醫務室二十四小時都有人。
+Maschinenraum｜Im Maschinenraum des Schiffes brach ein Feuer aus.｜船的機房起火了。
+weiter｜Die Preise steigen weiter.｜物價持續上漲。
+wegen｜Wegen des Streiks fallen viele Flüge aus.｜因為罷工，許多航班取消。
+später｜Können wir das später besprechen?｜我們可以晚點再談嗎？
+damit｜Er spart Geld, um sich damit ein Auto zu kaufen.｜他存錢，想用這筆錢買車。
+daran｜Daran hat niemand gedacht.｜沒有人想到這一點。
+davon｜Davon habe ich noch nie gehört.｜這件事我從來沒聽說過。
+dafür｜Dafür haben wir leider keine Zeit.｜可惜我們沒有時間做這件事。
+dabei｜Der Chef war bei dem Gespräch nicht dabei.｜老闆沒有參加那次談話。
+darüber｜Darüber müssen wir noch einmal reden.｜這件事我們還得再談一次。
+früher｜Der frühere Minister arbeitet nun für einen Konzern.｜那位前部長現在在一家集團工作。
+geschickt｜Sie hat sehr geschickt verhandelt.｜她談判得非常有技巧。
+eher｜Das ist eher unwahrscheinlich.｜這比較不可能。
+geschlossen｜Das Büro ist über die Feiertage geschlossen.｜辦公室假日期間不開放。
+entschieden｜Der Verband ist entschieden gegen die Steuer.｜協會堅決反對這項稅。
+vermisst｜Seit dem Unglück werden noch zwölf Menschen vermisst.｜事故發生後仍有十二人失蹤。
+Daten｜Die Firma speichert alle Daten in der Cloud.｜公司把所有資料存在雲端。
+Ministerin｜Die Ministerin kündigte eine Reform an.｜部長宣布要改革。
+beschlossen｜Die beschlossenen Maßnahmen gelten ab Montag.｜已決議的措施星期一起生效。
+Mitarbeiterin｜Eine Mitarbeiterin der Bank schöpfte Verdacht.｜一名銀行女職員起了疑心。
+Linke｜Die Linke fordert höhere Steuern für Reiche.｜左翼黨要求對富人課更高的稅。
+Standort｜Der Konzern schließt den Standort in Köln.｜那家集團要關閉科隆的據點。
+Drohne｜Eine Drohne überflog in der Nacht den Flughafen.｜夜裡有一架無人機飛越機場。
+beteiligt｜An dem Unfall waren drei Autos beteiligt.｜那場車禍牽涉到三輛車。
+Perspektive｜Junge Menschen brauchen eine berufliche Perspektive.｜年輕人需要職涯前景。
+wiederum｜Das wiederum führt zu höheren Preisen.｜這又導致價格上漲。
+Szenario｜Im schlimmsten Szenario steigen die Preise um zehn Prozent.｜最壞的情況下，價格會漲一成。
+Sprecherin｜Eine Sprecherin der Polizei bestätigte den Einsatz.｜警方女發言人證實了這次行動。
+strategisch｜Der Hafen hat eine große strategische Bedeutung.｜那座港口具有重大的戰略意義。
+angewiesen｜Viele Familien sind auf Unterstützung angewiesen.｜許多家庭仰賴補助。
+Plattform｜Die Plattform löschte Tausende falsche Konten.｜該平臺刪除了數千個假帳號。
+damalig｜Der damalige Kanzler lehnte das Angebot ab.｜當時的總理拒絕了這項提議。
+Verteidigungsminister｜Der Verteidigungsminister besucht heute die Truppen.｜國防部長今天視察部隊。
+Infrastruktur｜Deutschland muss mehr in seine Infrastruktur investieren.｜德國必須在基礎建設上投資更多。
+Solidarität｜Die Solidarität mit den Opfern ist groß.｜各界對受害者的聲援很踴躍。
+Pipeline｜Durch die Pipeline fließt seit gestern kein Gas mehr.｜那條管線從昨天起不再輸送天然氣。
+jeweilig｜Die Regeln hängen vom jeweiligen Land ab.｜規定要看各個國家而定。
+Analyst｜Viele Analysten hatten mit mehr Gewinn gerechnet.｜許多分析師原本預期獲利更高。
+einstufen｜Die Behörde stuft die Gefahr als gering ein.｜主管機關把風險評為低。
+Außenministerin｜Die Außenministerin trifft morgen in Brüssel ein.｜外交部長明天抵達布魯塞爾。
+unterdessen｜Unterdessen gehen die Kämpfe weiter.｜與此同時，戰鬥仍在持續。
+teils｜Die Vorwürfe sind teils berechtigt, teils übertrieben.｜這些指責有些合理，有些誇大。
+Kreml｜Der Kreml wies die Vorwürfe zurück.｜克里姆林宮否認這些指控。
+Sicherheitskraft｜Sicherheitskräfte haben das Gebäude umstellt.｜維安人員包圍了那棟建築。
+Sanktion｜Die Sanktionen treffen vor allem die Banken.｜制裁主要衝擊銀行。
+Energieversorgung｜Die Energieversorgung ist für den Winter gesichert.｜冬天的能源供應有保障。
+Vorfeld｜Im Vorfeld des Gipfels gab es Proteste.｜高峰會之前就有抗議活動。
+Anbieter｜Wir haben den Anbieter gewechselt, um Geld zu sparen.｜我們為了省錢換了業者。
+Bürgerin｜Viele Bürgerinnen und Bürger wollen mitreden.｜許多市民希望能表達意見。
+Vorgabe｜Die Vorgaben aus Brüssel müssen umgesetzt werden.｜布魯塞爾的規定必須落實。
+jüngst｜Die Preise sind jüngst wieder gestiegen.｜物價最近又上漲了。
+Betreiber｜Der Betreiber der Anlage schweigt zu den Vorwürfen.｜設施營運商對指控保持沉默。
+Ukrainer｜Viele Ukrainer haben in Polen Arbeit gefunden.｜許多烏克蘭人在波蘭找到了工作。
+Nutzer｜Die App hat weltweit Millionen Nutzer.｜那個應用程式在全球有數百萬使用者。
+Bundeskanzlerin｜Die Bundeskanzlerin wird vom Bundestag gewählt.｜聯邦總理由聯邦議院選出。
+Gesundheitsminister｜Der Gesundheitsminister plant eine Reform der Kliniken.｜衛生部長計畫改革醫院。
+Angriffskrieg｜Der Angriffskrieg hat die Weltordnung verändert.｜這場侵略戰爭改變了世界秩序。
+Bundesamt｜Das Bundesamt veröffentlicht heute neue Zahlen.｜聯邦統計局今天公布新數據。
+Bundestag｜Der Bundestag stimmt heute über das Gesetz ab.｜聯邦議院今天表決這項法律。
+Energiepreis｜Die Energiepreise belasten viele Betriebe.｜能源價格讓許多企業負擔沉重。
+Gaslieferung｜Die Gaslieferungen wurden ohne Ankündigung gestoppt.｜天然氣供應無預警停止。
+Geflüchteter｜Die Stadt sucht Wohnungen für Geflüchtete.｜市政府在替難民找住處。
+Koalitionsvertrag｜Das steht so nicht im Koalitionsvertrag.｜聯合執政協議裡不是這樣寫的。
+Medienbericht｜Laut Medienberichten soll der Minister zurücktreten.｜據媒體報導，部長將辭職。
+Migration｜Die Migration ist ein zentrales Thema im Wahlkampf.｜移民是選戰的核心議題。
+Mitgliedstaat｜Nicht alle Mitgliedstaaten sind mit dem Plan einverstanden.｜並非所有成員國都同意這個計畫。
+Nachrichtenagentur｜Das meldete die Nachrichtenagentur am Abend.｜通訊社在晚間報導了這則消息。
+Parteichef｜Der Parteichef übernimmt die Verantwortung für die Niederlage.｜黨主席為敗選負責。
+Prozentpunkt｜Die Partei verlor fast fünf Prozentpunkte.｜該黨流失了將近五個百分點。
+Regierungschef｜Die Regierungschefs treffen sich in Brüssel.｜各國政府首長在布魯塞爾會面。
+Vorjahr｜Im Vorjahr war der Gewinn noch höher.｜前一年的獲利還比較高。
+Wirtschaftsminister｜Der Wirtschaftsminister rechnet mit einem Aufschwung.｜經濟部長預期景氣會好轉。
+seit｜Seit Montag gelten neue Regeln.｜星期一起適用新規定。
+dazu｜Haben Sie dazu noch Fragen?｜關於這點您還有問題嗎？
+darum｜Der Zug hatte Verspätung, darum komme ich erst jetzt.｜火車誤點，所以我現在才到。
+dank｜Dank der neuen Software sparen wir viel Zeit.｜多虧新軟體，我們省下很多時間。
+gefragt｜Fachkräfte sind überall gefragt.｜專業人才到處都很搶手。
+schuld｜Wer ist an dem Fehler schuld?｜這個錯誤是誰造成的？
+dagegen｜Die Opposition stimmte dagegen.｜反對黨投了反對票。
+Chefin｜Meine Chefin hat den Urlaub genehmigt.｜我主管批准了休假。
+erledigt｜Der Fall ist damit erledigt.｜這件事就這樣處理完了。
+verschwunden｜Seit gestern ist der Verdächtige verschwunden.｜嫌犯從昨天起失蹤。
+Akte｜Die Akte liegt noch beim Anwalt.｜檔案還在律師那裡。
+Richterin｜Die Richterin verkündete am Nachmittag das Urteil.｜法官下午宣布判決。
+angetan｜Die Kundin war von dem Entwurf sehr angetan.｜顧客很喜歡這份設計稿。
+vertraut｜Mit dem Programm bin ich noch nicht vertraut.｜我對這個程式還不熟。
+OP｜Nach der OP muss er sich zwei Wochen schonen.｜手術後他得休養兩個星期。
+Bürgermeisterin｜Die Bürgermeisterin eröffnete die neue Bibliothek.｜市長為新圖書館揭幕。
+gelassen｜Der Trainer reagierte gelassen auf die Kritik.｜教練冷靜地回應批評。
+aufgeregt｜Vor der Prüfung war ich sehr aufgeregt.｜考試前我非常緊張。
+Patientin｜Die Patientin konnte das Krankenhaus schon verlassen.｜那位女病人已經可以出院。
+angestellt｜Sie arbeitet als angestellte Ärztin in einer Klinik.｜她在醫院擔任受雇醫師。
+Kohle｜Der Strom kommt noch zu einem Drittel aus Kohle.｜仍有三分之一的電力來自煤炭。
+Baron｜Der Baron verkaufte sein Schloss an die Stadt.｜那位男爵把城堡賣給市政府。
+Zone｜In dieser Zone darf man nur dreißig fahren.｜這個區域限速三十。
+Timing｜Das Timing der Ankündigung war ungünstig.｜宣布的時機不太好。
+Koordinate｜Der Pilot gab die Koordinaten durch.｜飛行員通報了座標。
+Sensor｜Ein Sensor misst ständig die Temperatur.｜感測器持續測量溫度。
+Hauptquartier｜Im Hauptquartier der NATO berieten die Generäle.｜將領們在北約總部商討。
+verbunden｜Mit dem Umzug sind hohe Kosten verbunden.｜搬遷伴隨著高額費用。
+verwendet｜Die verwendeten Materialien sind umweltfreundlich.｜使用的材料很環保。
+Sektor｜Im privaten Sektor sind die Löhne höher.｜民間部門的薪資比較高。
+Abschaum｜Er nannte die Täter öffentlich Abschaum.｜他公開罵那些嫌犯是人渣。
+Funkgerät｜Die Polizisten sprachen über Funkgerät miteinander.｜警察用無線電互相通話。
+verschlossen｜Die Tür war von innen verschlossen.｜門從裡面鎖上了。
+Autopsie｜Die Autopsie soll die Todesursache klären.｜驗屍應可釐清死因。
+Frequenz｜Der Bus fährt nun in einer höheren Frequenz.｜公車現在班次更密集。
+Apartment｜Für die Projektzeit mietet die Firma ein Apartment.｜專案期間公司租了一間套房。
+Camp｜In dem Camp leben Tausende Geflüchtete.｜那個營區住著數千名難民。
+Marge｜Die Margen im Einzelhandel sind sehr klein.｜零售業的利潤非常微薄。
+buchstäblich｜Das Geld ist buchstäblich verbrannt.｜那些錢真的是燒掉了。
+Vorgesetzte｜Sprechen Sie zuerst mit Ihrer Vorgesetzten.｜請先和您的主管談。
+vereint｜Mit vereinten Kräften konnten sie das Feuer löschen.｜他們同心協力撲滅了火。
+Police｜Bitte halten Sie die Nummer Ihrer Police bereit.｜請準備好您的保單號碼。
+Tief｜Die Aktie fiel auf ein neues Tief.｜那支股票跌到新低。
+Visier｜Die Ermittler haben die Bande seit Monaten im Visier.｜調查人員鎖定那個幫派好幾個月了。
+Trauma｜Der Krieg hinterlässt bei vielen Kindern ein Trauma.｜戰爭在許多孩子心中留下創傷。
+Staffel｜Die neue Staffel der Serie startet im Herbst.｜影集新一季在秋天開播。
+Kompanie｜Die Kompanie wurde in den Osten verlegt.｜那個連隊被調往東部。
+Monitor｜Am Arbeitsplatz nutze ich zwei Monitore.｜我上班時用兩個螢幕。
+Ironie｜Die Ironie in seiner Antwort war kaum zu überhören.｜他回答裡的諷刺很難聽不出來。
+Volltreffer｜Mit dem neuen Produkt gelang der Firma ein Volltreffer.｜公司靠新產品大獲成功。
+Portal｜Das Portal bündelt alle offenen Stellen.｜該入口網站彙整所有職缺。
+taktisch｜Der Rückzug hatte rein taktische Gründe.｜撤退純粹是戰術考量。
+genügend｜Es sind noch genügend Plätze frei.｜還有足夠的空位。
+Politikerin｜Die Politikerin will wieder kandidieren.｜那位女政治人物想再度參選。
+Massaker｜Überlebende berichteten von einem Massaker.｜倖存者講述了那場大屠殺。
+Attentäter｜Der Attentäter handelte vermutlich allein.｜攻擊者可能是單獨犯案。
+kassieren｜Die Bank kassiert für jede Überweisung Gebühren.｜那家銀行每筆轉帳都收手續費。
+Jubel｜Nach dem Sieg war der Jubel groß.｜勝利後歡聲雷動。
+gelungen｜Die Überraschung ist wirklich gelungen.｜這個驚喜真的很成功。
+hergestellt｜Die in Asien hergestellten Teile sind billiger.｜亞洲製造的零件比較便宜。
+Ortszeit｜Das Erdbeben ereignete sich um drei Uhr Ortszeit.｜地震發生在當地時間三點。
+Partnerschaft｜Die beiden Städte verbindet eine lange Partnerschaft.｜兩座城市長期締結夥伴關係。
+Terror｜Die Bevölkerung lebt in ständiger Angst vor Terror.｜民眾一直生活在恐怖攻擊的恐懼中。
+exklusiv｜Die Zeitung führte ein exklusives Interview mit der Zeugin.｜報社獨家專訪了那位證人。
+Razzia｜Bei einer Razzia wurden Waffen gefunden.｜警方突襲搜索時發現了武器。
+Vermittlung｜Dank seiner Vermittlung reden beide Seiten wieder miteinander.｜多虧他居中協調，雙方又開始對話。
+zugelassen｜Das Mittel ist in der EU nicht zugelassen.｜這種藥劑在歐盟未獲核准。
+geregelt｜Bei uns gibt es klar geregelte Arbeitszeiten.｜我們公司的工時規定得很清楚。
+chaotisch｜Am Flughafen herrschten chaotische Zustände.｜機場一片混亂。
+Quote｜Die Firma hat eine Quote für Frauen eingeführt.｜公司實施了女性保障名額。
+Bewohnerin｜Eine Bewohnerin des Hauses rief die Feuerwehr.｜一名女住戶打電話叫了消防隊。
+abriegeln｜Die Polizei riegelte das Viertel ab.｜警方封鎖了那個街區。
+befürchtet｜Der befürchtete Einbruch blieb aus.｜擔心的暴跌沒有發生。
+Küstenwache｜Die Küstenwache rettete zwanzig Menschen.｜海岸防衛隊救起二十人。
+Siedlung｜Am Stadtrand entsteht eine neue Siedlung.｜市郊正在興建新的住宅區。
+vordringen｜Die Truppen sind bis zur Hauptstadt vorgedrungen.｜部隊已推進到首都。
+belegt｜Alle Betten auf der Station sind belegt.｜病房的床位全滿。
+Demo｜Zu der Demo kamen mehrere Tausend Menschen.｜有好幾千人來參加示威。
+Gottesdienst｜Zum Gedenken fand ein Gottesdienst statt.｜為了悼念舉行了一場禮拜。
+Sabotage｜Die Ermittler gehen von Sabotage aus.｜調查人員認為是蓄意破壞。
+Manöver｜An dem Manöver nehmen zehntausend Soldaten teil.｜有一萬名士兵參加演習。
+Miliz｜Eine bewaffnete Miliz kontrolliert die Stadt.｜一支武裝民兵控制了該城。
+Einwohnerin｜Eine Einwohnerin des Dorfes filmte das Unwetter.｜一名女村民拍下了暴風雨。
+Entschädigung｜Die Opfer fordern eine Entschädigung.｜受害者要求賠償。
+Abwehr｜Das Land bittet um Raketen zur Abwehr von Drohnen.｜該國請求提供飛彈來防禦無人機。
+Justizministerium｜Das Justizministerium prüft den Antrag.｜司法部正在審查申請。
+Präsenz｜Die Polizei erhöht ihre Präsenz am Bahnhof.｜警方在車站加強巡邏。
+Eigentümer｜Der Eigentümer will das Haus verkaufen.｜屋主想賣掉房子。
+koordinieren｜Eine Kollegin koordiniert die Termine.｜由一位同事協調時程。
+Söldner｜Auf beiden Seiten kämpfen Söldner.｜雙方都有傭兵參戰。
+GmbH｜Die beiden Gründer führen die GmbH gemeinsam.｜兩位創辦人共同經營這家有限公司。
+Redaktion｜Die Redaktion überprüft jede Quelle.｜編輯部會查證每個消息來源。
+Manipulation｜Die Opposition spricht von Manipulation der Wahl.｜反對派說選舉遭到操縱。
+Vorrang｜Die Sicherheit hat immer Vorrang.｜安全永遠優先。
+belastet｜Der Streit hat das Verhältnis der Länder belastet.｜這場爭端讓兩國關係緊張。
+deckeln｜Die Regierung will die Mieten deckeln.｜政府想替房租設上限。
+Blockade｜Die Blockade der Häfen treibt die Preise.｜港口遭封鎖推高了價格。
+Nachweis｜Für den Rabatt brauchen Sie einen Nachweis.｜要享折扣需要提出證明。
+legitim｜Das ist eine legitime Frage.｜這是個合理的問題。
+Boom｜Der Boom auf dem Wohnungsmarkt ist vorbei.｜房市的榮景已經結束。
+Vertretung｜Während meines Urlaubs übernimmt Frau Koch die Vertretung.｜我休假期間由科赫女士代理。
+Bewertung｜Die Bewertung der Firma liegt bei zwei Milliarden.｜那家公司的估值是二十億。
+Kundin｜Die Kundin möchte das Gerät zurückgeben.｜那位顧客想退回這臺機器。
+Slogan｜Der Slogan der Kampagne ist kurz und klar.｜這波宣傳的標語簡短明瞭。
+fokussieren｜Wir fokussieren uns auf das Kerngeschäft.｜我們專注於核心業務。
+Luftangriff｜Bei einem Luftangriff wurde ein Krankenhaus getroffen.｜一家醫院在空襲中被擊中。
+Komponente｜Wichtige Komponenten kommen aus China.｜重要的零組件來自中國。
+gezielt｜Die Hacker griffen gezielt Behörden an.｜駭客鎖定政府機關攻擊。
+Rubel｜Der Rubel verliert weiter an Wert.｜盧布持續貶值。
+virtuell｜Das Treffen findet virtuell statt.｜會議以線上方式進行。
+Statement｜Die Ministerin gab ein kurzes Statement ab.｜部長發表了簡短聲明。
+Appell｜Der Appell richtet sich an alle Bürger.｜這項呼籲是對全體市民說的。
+Einmischung｜Die Regierung verbittet sich jede Einmischung.｜政府不容任何干涉。
+Insider｜Laut Insidern steht der Verkauf kurz bevor.｜據內部人士透露，出售案即將成局。
+symbolisch｜Der Besuch hat vor allem symbolische Bedeutung.｜這次訪問主要具有象徵意義。
+Schwelle｜Die Inflation liegt knapp über der Schwelle von zwei Prozent.｜通膨略高於百分之二的門檻。
+Journal｜Das Journal veröffentlichte die Studie im Mai.｜該期刊五月發表了那份研究。
+Turbulenz｜Die Turbulenzen an den Börsen halten an.｜股市的動盪仍在持續。
+Zurückhaltung｜Beide Seiten wurden zur Zurückhaltung aufgerufen.｜各界呼籲雙方克制。
+Untersuchungshaft｜Der Verdächtige sitzt in Untersuchungshaft.｜嫌犯目前羈押中。
+amtierend｜Der amtierende Präsident tritt noch einmal an.｜現任總統將再度參選。
+Vorlage｜Für die Präsentation gibt es eine Vorlage.｜簡報有範本可用。
+Schrecken｜Die Passagiere kamen mit dem Schrecken davon.｜乘客虛驚一場，平安無事。
+Kandidatur｜Sie gab gestern ihre Kandidatur bekannt.｜她昨天宣布參選。
+positionieren｜Die Partei will sich neu positionieren.｜該黨想重新定位自己。
+Neustart｜Beide Länder hoffen auf einen Neustart ihrer Beziehungen.｜兩國都希望關係重新開始。
+bündeln｜Wir sollten unsere Kräfte bündeln.｜我們應該集中力量。
+gerichtlich｜Er will gerichtlich gegen die Kündigung vorgehen.｜他想透過法律途徑對抗解雇。
+Expertin｜Die Expertin warnt vor voreiligen Schlüssen.｜那位女專家警告不要太早下結論。
+Verweis｜Sie lehnte ab, mit Verweis auf die hohen Kosten.｜她以成本過高為由拒絕了。
+konventionell｜Konventionelle Waffen reichen dafür nicht aus.｜傳統武器不足以應付。
+amtlich｜Das amtliche Ergebnis wird morgen erwartet.｜官方結果預計明天公布。
+Format｜Speichern Sie die Datei bitte in einem anderen Format.｜請把檔案存成另一種格式。
+Bundespolizei｜Die Bundespolizei kontrolliert die Grenze.｜聯邦警察在邊界執行檢查。
+Agenda｜Das Thema steht heute ganz oben auf der Agenda.｜這個議題今天排在議程最前面。
+Wartung｜Wegen Wartung ist die Seite heute Nacht nicht erreichbar.｜因維護作業，網站今晚無法連線。
+definiert｜Das Projekt hat klar definierte Ziele.｜這個專案有明確訂定的目標。
+kollektiv｜Sicherheit ist eine kollektive Aufgabe.｜安全是集體的責任。
+Annäherung｜Der Besuch soll eine Annäherung ermöglichen.｜這次訪問希望能拉近雙方距離。
+Verteilung｜Um die Verteilung der Gelder gibt es Streit.｜經費怎麼分配引起爭執。
+Dynamik｜Die Proteste entwickelten eine eigene Dynamik.｜抗議活動發展出自己的動能。
+Nordosten｜Im Nordosten wird starker Schneefall erwartet.｜東北部預計會有大雪。
+Berichterstattung｜Die Berichterstattung über den Prozess war einseitig.｜對那場審判的報導很片面。
+abwickeln｜Die Firma wickelt den Auftrag bis März ab.｜公司會在三月前處理完這筆訂單。
+auswerten｜Wir müssen die Umfrage noch auswerten.｜我們還得分析問卷結果。
+Mediziner｜Mediziner raten zu einer Impfung.｜醫學專家建議接種疫苗。
+verlagern｜Der Konzern verlagert die Produktion nach Ungarn.｜那家集團把生產移到匈牙利。
+letztere｜Die letztere Lösung ist deutlich billiger.｜後面這個方案便宜很多。
+Account｜Für den Zugang brauchen Sie einen eigenen Account.｜您需要自己的帳號才能登入。
+Report｜Der Report erscheint einmal im Jahr.｜這份報告一年出版一次。
+Erreger｜Der Erreger breitet sich über die Luft aus.｜這種病原體透過空氣傳播。
+Waffenruhe｜Beide Seiten einigten sich auf eine Waffenruhe.｜雙方同意停火。
+Stärkung｜Ziel ist die Stärkung der europäischen Industrie.｜目標是強化歐洲工業。
+österreichisch｜Der österreichische Kanzler reist nach Berlin.｜奧地利總理前往柏林。
+Kriegsgebiet｜Der Reporter berichtet live aus dem Kriegsgebiet.｜記者從戰區現場報導。
+zurückhaltend｜Die Anleger bleiben zurückhaltend.｜投資人仍持觀望態度。
+Chefredakteur｜Der Chefredakteur entschuldigte sich für den Artikel.｜總編輯為那篇文章道歉。
+operativ｜Das operative Geschäft läuft gut.｜營運狀況良好。
+Umstellung｜Die Umstellung auf das neue System dauert Wochen.｜轉換到新系統要好幾個星期。
+Mandat｜Die Partei gewann hundert Mandate.｜該黨贏得一百個席次。
+Wiederherstellung｜Die Wiederherstellung der Daten ist gelungen.｜資料成功救回來了。
+Gräueltat｜Der Bericht dokumentiert zahlreiche Gräueltaten.｜報告記錄了許多暴行。
+begründet｜Es gibt einen begründeten Verdacht.｜有合理的懷疑。
+Rentnerin｜Die Rentnerin fiel auf Betrüger herein.｜那位退休婦人被騙了。
+Gefährdung｜Eine Gefährdung der Bevölkerung besteht nicht.｜對民眾沒有危害。
+Integration｜Sprache ist wichtig für die Integration.｜語言對融入社會很重要。
+Überlastung｜Pflegekräfte klagen über ständige Überlastung.｜護理人員抱怨長期超時過勞。
+Dienstagabend｜Am Dienstagabend kam es zu einem Stromausfall.｜星期二晚上發生停電。
+Raffinerie｜In der Raffinerie brach ein Feuer aus.｜煉油廠發生火災。
+Transformation｜Die digitale Transformation kostet viel Geld.｜數位轉型要花很多錢。
+Einstieg｜Der Einstieg in den Beruf fiel ihr leicht.｜她很順利就踏入職場。
+Kundgebung｜Die Kundgebung verlief friedlich.｜那場集會和平落幕。
+Import｜Der Import von Kaffee ist teurer geworden.｜進口咖啡變貴了。
+Innenminister｜Der Innenminister verteidigt den Einsatz der Polizei.｜內政部長為警方的行動辯護。
+Innenministerin｜Die Innenministerin fordert mehr Personal.｜內政部長要求增加人力。
+Volumen｜Das Volumen des Auftrags liegt bei fünf Millionen Euro.｜這筆訂單的金額是五百萬歐元。
+Pressemitteilung｜Das teilte die Firma in einer Pressemitteilung mit.｜公司在新聞稿中這樣說明。
+Aufhebung｜Die Aufhebung des Verbots ist umstritten.｜解除禁令一事有爭議。
+Auswertung｜Die Auswertung der Daten dauert noch an.｜資料分析仍在進行。
+Logistik｜In der Logistik fehlen Tausende Fahrer.｜物流業缺少數千名司機。
+Gesundheitsbehörde｜Die Gesundheitsbehörde meldet neue Fälle.｜衛生主管機關通報新病例。
+Wasserversorgung｜Die Wasserversorgung ist in vielen Orten zusammengebrochen.｜許多地方的供水已經中斷。
+abrutschen｜In der Tabelle ist der Verein weiter abgerutscht.｜那支球隊在積分榜上繼續下滑。
+Größenordnung｜Verluste in dieser Größenordnung hatte niemand erwartet.｜沒有人料到損失會這麼大。
+Bekenntnis｜Beide Staaten erneuerten ihr Bekenntnis zum Frieden.｜兩國重申對和平的承諾。
+Transparenz｜Kritiker fordern mehr Transparenz.｜批評者要求更透明。
+ihrerseits｜Die Firma hat ihrerseits Klage eingereicht.｜那家公司也提出告訴。
+rechtskräftig｜Das Urteil ist noch nicht rechtskräftig.｜判決尚未定讞。
+zeitgleich｜Beide Veranstaltungen finden zeitgleich statt.｜兩場活動同時舉行。
+Verbleib｜Über seinen Verbleib im Amt wird heute entschieden.｜他是否留任今天會決定。
+Auszahlung｜Die Auszahlung erfolgt am Monatsende.｜款項在月底發放。
+Index｜Der Index stieg um zwei Prozent.｜指數上漲百分之二。
+Rechtsstreit｜Der Rechtsstreit zieht sich seit Jahren hin.｜這場官司拖了好幾年。
+Devise｜Dem Land gehen die Devisen aus.｜該國的外匯快用完了。
+Konsument｜Die Konsumenten halten ihr Geld zusammen.｜消費者捨不得花錢。
+Montagabend｜Am Montagabend spricht der Kanzler im Fernsehen.｜總理星期一晚上會在電視上談話。
+pragmatisch｜Wir brauchen eine pragmatische Lösung.｜我們需要一個務實的解決方案。
+Mittwochabend｜Am Mittwochabend tagt der Ausschuss.｜委員會星期三晚上開會。
+Dekret｜Der Präsident unterzeichnete das Dekret.｜總統簽署了命令。
+Vermögenswert｜Russische Vermögenswerte wurden eingefroren.｜俄羅斯的資產遭到凍結。
+eindringlich｜Forscher warnen eindringlich vor den Folgen.｜研究人員強烈警告後果。
+Umbau｜Der Umbau des Bahnhofs dauert drei Jahre.｜車站改建要三年。
+Gewalttat｜Die Zahl der Gewalttaten nimmt zu.｜暴力事件的數量在增加。
+explizit｜Das steht explizit im Vertrag.｜這點在合約裡寫得很明確。
+jahrzehntelang｜Nach jahrzehntelangem Streit gibt es endlich Frieden.｜爭執數十年後終於和平了。
+Metropole｜In der Metropole leben zehn Millionen Menschen.｜那座大都會住著一千萬人。
+Subvention｜Die Bauern protestieren gegen den Abbau der Subventionen.｜農民抗議削減補貼。
+Inland｜Die Nachfrage im Inland bleibt schwach.｜國內需求依然疲弱。
+Befragte｜Die meisten Befragten sind mit ihrer Arbeit zufrieden.｜大多數受訪者對工作滿意。
+Wiederaufnahme｜Beide Seiten hoffen auf eine Wiederaufnahme der Gespräche.｜雙方都希望恢復會談。
+Tarif｜Der neue Tarif gilt für alle Beschäftigten.｜新的薪資協議適用於所有員工。
+Eindämmung｜Maßnahmen zur Eindämmung des Virus wurden verlängert.｜防堵病毒的措施延長了。
+nordöstlich｜Die Stadt liegt nordöstlich von Berlin.｜那座城市位於柏林東北方。
+Einhaltung｜Die Behörde überwacht die Einhaltung der Regeln.｜主管機關監督規定是否遵守。
+vernetzen｜Die Geräte sind miteinander vernetzt.｜這些設備彼此連線。
+Machtkampf｜In der Partei tobt ein Machtkampf.｜黨內正上演權力鬥爭。
+Resolution｜Die Resolution wurde mit großer Mehrheit angenommen.｜決議以壓倒性多數通過。
+Rückhalt｜Der Minister verliert den Rückhalt seiner Partei.｜部長正失去黨內的支持。
+vertraglich｜Die Lieferzeit ist vertraglich festgelegt.｜交貨時間在合約中明訂。
+Gastronomie｜In der Gastronomie fehlen viele Arbeitskräfte.｜餐飲業非常缺人手。
+Landeskriminalamt｜Das Landeskriminalamt hat die Ermittlungen übernommen.｜邦刑事局接手調查。
+Rendite｜Hohe Rendite bedeutet hohes Risiko.｜高報酬就代表高風險。
+Stahlwerk｜Tausende arbeiten in dem alten Stahlwerk.｜有數千人在那座老鋼鐵廠工作。
+Beschaffung｜Die Beschaffung neuer Waffen dauert Jahre.｜採購新武器需要好幾年。
+Konsens｜Über das Ziel besteht ein breiter Konsens.｜對這個目標有廣泛的共識。
+Neutralität｜Die Schweiz hält an ihrer Neutralität fest.｜瑞士堅守中立。
+Zivilbevölkerung｜Die Zivilbevölkerung leidet am meisten.｜受苦最深的是平民。
+Ansteckung｜Masken schützen vor einer Ansteckung.｜口罩可以防止感染。
+Vorreiter｜Das Land gilt als Vorreiter beim Klimaschutz.｜該國被視為氣候保護的先驅。
+ableiten｜Daraus lässt sich kein Anspruch ableiten.｜從中無法推導出任何請求權。
+vehement｜Der Verein wehrt sich vehement gegen die Pläne.｜協會強烈反對這些計畫。
+Reservist｜Das Land hat dreihunderttausend Reservisten einberufen.｜該國徵召了三十萬名後備軍人。
+Kubikmeter｜Das Lager fasst eine Million Kubikmeter Gas.｜那座儲槽可容納一百萬立方公尺的天然氣。
+Sparte｜Der Konzern will seine schwächste Sparte verkaufen.｜那家集團想賣掉表現最差的部門。
+ansässig｜Viele Banken sind in Frankfurt ansässig.｜許多銀行設在法蘭克福。
+Erhebung｜Laut einer Erhebung sinkt die Armut.｜根據一項調查，貧窮人口正在減少。
+Staatsoberhaupt｜Mehrere Staatsoberhäupter kommen zum Gipfel.｜有好幾位國家元首出席高峰會。
+Ausreise｜Den Aktivisten wurde die Ausreise verweigert.｜那些活動人士被禁止出境。
+Gesetzgeber｜Hier muss der Gesetzgeber handeln.｜這裡需要立法機關採取行動。
+Neubau｜Der Neubau der Klinik verzögert sich.｜醫院新建工程延誤了。
+Sicherheitsrat｜Der Sicherheitsrat kommt heute zu einer Sitzung zusammen.｜安理會今天召開會議。
+Wirksamkeit｜Die Wirksamkeit des Impfstoffs ist hoch.｜這款疫苗的效力很高。
+zwischenzeitlich｜Zwischenzeitlich war der Flughafen gesperrt.｜機場一度關閉。
+androhen｜Die Gewerkschaft droht weitere Streiks an.｜工會揚言繼續罷工。
+aufstocken｜Die Firma will ihr Personal aufstocken.｜公司打算增加人手。
+eigens｜Für das Projekt wurde eigens ein Team gegründet.｜為了這個專案特地成立了一個團隊。
+gleichwohl｜Der Plan ist teuer, gleichwohl gibt es keine Alternative.｜計畫雖然昂貴，卻沒有別的選擇。
+unrechtmäßig｜Er hat das Geld unrechtmäßig erhalten.｜他非法拿到那筆錢。
+Hilfsorganisation｜Hilfsorganisationen verteilen Lebensmittel.｜救援組織正在發放食物。
+Börsengang｜Der Börsengang ist für den Herbst geplant.｜預計秋天上市。
+Aufsehen｜Der Fall erregte weltweit Aufsehen.｜那起案件引起全世界關注。
+Soldatin｜Die Soldatin war mehrmals im Auslandseinsatz.｜那位女兵多次派駐海外。
+Abnehmer｜Für das Gas gibt es genug Abnehmer.｜天然氣不愁沒有買家。
+Krankenkasse｜Die Krankenkasse übernimmt die Kosten.｜健康保險會負擔費用。
+Kita｜Die Kita bleibt wegen des Streiks geschlossen.｜托兒所因罷工而關閉。
+Vizekanzler｜Der Vizekanzler vertritt den Kanzler auf dem Gipfel.｜副總理代表總理出席高峰會。
+Beben｜Das Beben war noch in der Hauptstadt zu spüren.｜連首都都感覺得到地震。
+abbilden｜Auf dem Foto sind drei Männer abgebildet.｜照片上有三名男子。
+Aktivistin｜Die Aktivistin wurde mehrmals verhaftet.｜那位女性活動人士多次被捕。
+Organisator｜Die Organisatoren rechnen mit zehntausend Besuchern.｜主辦單位預計有一萬名訪客。
+Abkehr｜Der Plan bedeutet eine Abkehr von der bisherigen Politik.｜這個計畫代表背離過去的政策。
+Abschreibung｜Hohe Abschreibungen belasten das Ergebnis.｜高額的資產減損拖累了業績。
+Aggressor｜Der Aggressor muss sich zurückziehen.｜侵略者必須撤退。
+Akteur｜Alle Akteure müssen an einen Tisch.｜所有參與者都必須坐下來談。
+Ampelkoalition｜Die Ampelkoalition zerbrach im November.｜「紅綠燈」聯盟在十一月瓦解。
+Amtsinhaber｜Der Amtsinhaber gewann mit knappem Vorsprung.｜現任者以些微差距獲勝。
+Asylantrag｜Sie hat in Deutschland einen Asylantrag gestellt.｜她在德國提出了庇護申請。
+Aufarbeitung｜Die Aufarbeitung des Skandals hat erst begonnen.｜對那起醜聞的檢討才剛開始。
+Aufsichtsbehörde｜Die Aufsichtsbehörde verhängte eine hohe Strafe.｜監管機關開出高額罰款。
+Autobauer｜Der Autobauer kürzt die Löhne.｜那家車廠要減薪。
+Autohersteller｜Viele Autohersteller leiden unter den Zöllen.｜許多汽車製造商受關稅之苦。
+BIP｜Das BIP stieg im zweiten Quartal leicht an.｜第二季國內生產毛額小幅成長。
+Besatzer｜Die Bewohner leisten Widerstand gegen die Besatzer.｜居民抵抗占領者。
+Bundesbürger｜Die Bundesbürger sparen wieder mehr.｜德國民眾又開始多存錢。
+Bundesgerichtshof｜Der Bundesgerichtshof hob das Urteil auf.｜聯邦最高法院撤銷了判決。
+Bundeskriminalamt｜Das Bundeskriminalamt fahndet nach dem Täter.｜聯邦刑事局正在追緝嫌犯。
+Bundespräsident｜Der Bundespräsident unterschrieb das Gesetz.｜聯邦總統簽署了法律。
+Bundesrat｜Der Bundesrat muss dem Gesetz noch zustimmen.｜法案還需要聯邦參議院同意。
+Bundestagsabgeordnete｜Eine Bundestagsabgeordnete verlässt ihre Fraktion.｜一名聯邦議員退出黨團。
+Bundestagswahl｜Die nächste Bundestagswahl findet im Herbst statt.｜下一次聯邦議院選舉在秋天舉行。
+Bundesverfassungsgericht｜Das Bundesverfassungsgericht stoppte die Reform.｜聯邦憲法法院擋下了這項改革。
+Christdemokrat｜Die Christdemokraten liegen in den Umfragen vorn.｜基民黨在民調中領先。
+Datenschutz｜Der Datenschutz hat bei uns einen hohen Stellenwert.｜我們非常重視個資保護。
+Dienstleister｜Ein externer Dienstleister betreut unsere IT.｜由外部服務商管理我們的資訊系統。
+Digitalisierung｜Die Digitalisierung der Behörden geht zu langsam voran.｜政府機關的數位化進展太慢。
+Dividende｜Der Konzern zahlt dieses Jahr keine Dividende.｜那家集團今年不發股利。
+Dunkelziffer｜Die Dunkelziffer dürfte deutlich höher liegen.｜實際的黑數恐怕高出許多。
+Düngemittel｜Der Preis für Düngemittel hat sich verdoppelt.｜肥料的價格漲了一倍。
+EU-weit｜Es gibt noch keine EU-weite Regelung.｜目前還沒有全歐盟適用的規定。
+Eckpunkt｜Die Koalition einigte sich auf die Eckpunkte der Reform.｜執政聯盟就改革要點達成共識。
+Einbuße｜Viele Betriebe melden hohe Einbußen.｜許多企業通報嚴重虧損。
+Einfuhr｜Die Einfuhr der Waren wurde gestoppt.｜這些商品已停止進口。
+Emission｜Die Emissionen müssen bis dahin um die Hälfte sinken.｜在那之前，排放量必須減半。
+Energiesicherheit｜Energiesicherheit ist zu einem wichtigen Thema geworden.｜能源安全已成為重要議題。
+Energieträger｜Wasserstoff gilt als Energieträger der Zukunft.｜氫被視為未來的能源載體。
+Europawahl｜Bei der Europawahl sank die Beteiligung.｜歐洲議會選舉的投票率下降。
+Fallzahl｜Die Fallzahlen steigen seit Wochen.｜病例數已經連續上升好幾週。
+Finanzmarkt｜Die Finanzmärkte reagierten nervös auf die Nachricht.｜金融市場對這則消息反應緊張。
+Flüssiggas｜Deutschland importiert mehr Flüssiggas aus den USA.｜德國從美國進口更多液化天然氣。
+Gaskraftwerk｜Die neuen Gaskraftwerke sollen Schwankungen ausgleichen.｜新的燃氣電廠應可平衡供電波動。
+Geimpfter｜Für Geimpfte galten damals andere Regeln.｜當時接種疫苗的人適用不同規定。
+Geldpolitik｜Die Bank bleibt bei ihrer strengen Geldpolitik.｜央行維持緊縮的貨幣政策。
+Geschäftsjahr｜Das Geschäftsjahr endet im September.｜會計年度在九月結束。
+Geschäftsmodell｜Das alte Geschäftsmodell funktioniert nicht mehr.｜舊的商業模式已經行不通。
+Gesetzesänderung｜Dafür wäre eine Gesetzesänderung nötig.｜這需要修法。
+Grenzkontrolle｜An der Grenzkontrolle gab es lange Staus.｜邊境檢查站大排長龍。
+Grenzschutz｜Die EU will den Grenzschutz verstärken.｜歐盟想加強邊境防護。
+Grenzwert｜Die Grenzwerte für Stickoxide werden oft überschritten.｜氮氧化物的上限值常常超標。
+Grundsicherung｜Viele Rentner sind auf Grundsicherung angewiesen.｜許多退休人士仰賴基本生活補助。
+Gruppierung｜Hinter dem Anschlag steckt eine radikale Gruppierung.｜攻擊的幕後是一個激進團體。
+Handlungsbedarf｜Die Ministerin sieht dringenden Handlungsbedarf.｜部長認為迫切需要採取行動。
+Herkunftsland｜Viele können nicht in ihr Herkunftsland zurück.｜許多人回不了自己的母國。
+Hilfsgut｜Die ersten Hilfsgüter sind eingetroffen.｜第一批救援物資已經抵達。
+Hochdruck｜Das Team arbeitet mit Hochdruck an einer Lösung.｜團隊正全力尋找解決辦法。
+Höchststand｜Der Goldpreis erreichte einen neuen Höchststand.｜金價創下新高。
+Infektionszahl｜Die Infektionszahlen sinken langsam.｜感染人數慢慢下降。
+Innenraum｜In Innenräumen gilt ein Rauchverbot.｜室內禁止吸菸。
+Islamist｜Der Islamist wurde zu lebenslanger Haft verurteilt.｜那名伊斯蘭極端分子被判終身監禁。
+Jahresbeginn｜Seit Jahresbeginn sind die Preise deutlich gestiegen.｜年初以來物價明顯上漲。
+Jahreswechsel｜Zum Jahreswechsel ändern sich viele Regeln.｜新的一年許多規定會改變。
+Kampfjet｜Zwei Kampfjets stiegen sofort auf.｜兩架戰機立即升空。
+Kampfpanzer｜Die Regierung zögert bei der Lieferung von Kampfpanzern.｜政府對提供主戰車猶豫不決。
+Katastrophenschutz｜Der Katastrophenschutz warnt vor Hochwasser.｜防災單位發布淹水警告。
+Kilowattstunde｜Eine Kilowattstunde kostet nun über vierzig Cent.｜現在一度電要四十多分。
+Klimakrise｜Die Klimakrise bedroht vor allem arme Länder.｜氣候危機主要威脅貧窮國家。
+Klimaziel｜Das Land wird seine Klimaziele verfehlen.｜該國將無法達成氣候目標。
+Knackpunkt｜Der Knackpunkt der Gespräche ist das Geld.｜會談的癥結在於錢。
+Kohleausstieg｜Der Kohleausstieg ist für 2038 geplant.｜預計在 2038 年淘汰燃煤。
+Kurznachrichtendienst｜Das schrieb er auf einem Kurznachrichtendienst.｜他在短訊平臺上這樣寫。
+Landesregierung｜Die Landesregierung will die Gebühren abschaffen.｜邦政府想取消這些費用。
+Landtagswahl｜Bei der Landtagswahl gab es eine Überraschung.｜邦議會選舉爆出冷門。
+Laufzeit｜Der Vertrag hat eine Laufzeit von zwei Jahren.｜合約期限為兩年。
+Lieferengpass｜Bei vielen Medikamenten gibt es Lieferengpässe.｜許多藥品供貨短缺。
+Luftabwehr｜Die Luftabwehr schoss mehrere Raketen ab.｜防空部隊擊落了好幾枚飛彈。
+Marktanteil｜Der Hersteller verliert weiter Marktanteile.｜那家製造商持續流失市占率。
+Marschflugkörper｜Ein Marschflugkörper traf das Kraftwerk.｜一枚巡弋飛彈擊中發電廠。
+Maskenpflicht｜Die Maskenpflicht in Zügen wurde aufgehoben.｜火車上的口罩令已經解除。
+Menschenrechtsorganisation｜Die Menschenrechtsorganisation kritisiert das Urteil.｜那個人權組織批評這項判決。
+Menschenrechtsverletzung｜Der Bericht nennt schwere Menschenrechtsverletzungen.｜報告指出嚴重侵犯人權的情形。
+Militärbündnis｜Das Land will dem Militärbündnis beitreten.｜該國想加入軍事同盟。
+Misstrauensvotum｜Der Premier hat das Misstrauensvotum überstanden.｜首相挺過了不信任投票。
+Mobilisierung｜Nach der Mobilisierung flohen viele Männer.｜動員令發布後，許多男性逃離。
+Mobilität｜Die Mobilität der Zukunft ist elektrisch.｜未來的交通是電動的。
+Narrativ｜Die Regierung verbreitet ihr eigenes Narrativ.｜政府散布自己的一套說法。
+Neuwahl｜Die Opposition fordert sofortige Neuwahlen.｜反對黨要求立即重新選舉。
+Normalisierung｜Eine Normalisierung der Beziehungen ist nicht in Sicht.｜關係正常化還遙遙無期。
+Notenbank｜Die Notenbank hat den Leitzins gesenkt.｜央行調降了基準利率。
+Notunterkunft｜Hunderte verbrachten die Nacht in Notunterkünften.｜數百人在臨時收容所過夜。
+Oberlandesgericht｜Das Oberlandesgericht bestätigte das Urteil.｜邦高等法院維持原判。
+Oligarch｜Die Jacht des Oligarchen wurde beschlagnahmt.｜那位寡頭的遊艇遭到扣押。
+Oppositionsführer｜Der Oppositionsführer rief zu Protesten auf.｜反對黨領袖號召抗議。
+Ortschaft｜In den kleinen Ortschaften fährt kaum ein Bus.｜小村鎮幾乎沒有公車。
+Parlamentarier｜Die Parlamentarier debattierten bis Mitternacht.｜議員們辯論到半夜。
+Parteifreund｜Selbst Parteifreunde kritisieren den Minister.｜連同黨同志都批評那位部長。
+Parteitag｜Auf dem Parteitag wird ein neuer Vorsitzender gewählt.｜黨代表大會上將選出新主席。
+Parteivorsitzende｜Die Parteivorsitzende stellt sich zur Wiederwahl.｜黨主席將競選連任。
+Politikwissenschaftler｜Der Politikwissenschaftler erwartet ein knappes Ergebnis.｜那位政治學者預期結果會很接近。
+Polizeiangabe｜Nach Polizeiangaben waren zehntausend Menschen auf der Straße.｜據警方表示，有一萬人走上街頭。
+Preiserhöhung｜Die Kunden müssen mit Preiserhöhungen rechnen.｜顧客要有漲價的心理準備。
+Prüfstand｜Alle Ausgaben kommen auf den Prüfstand.｜所有支出都要重新檢討。
+Rahmenbedingung｜Die Wirtschaft braucht bessere Rahmenbedingungen.｜企業需要更好的整體條件。
+Raketenangriff｜Bei dem Raketenangriff starben zwei Menschen.｜飛彈攻擊造成兩人死亡。
+Referendum｜Das Referendum über die Verfassung scheiterte.｜修憲公投沒有通過。
+Regierungschefin｜Die Regierungschefin stellt heute ihr Kabinett vor.｜女總理今天公布內閣名單。
+Regierungskoalition｜Die Regierungskoalition ist zerbrochen.｜執政聯盟已經瓦解。
+Regierungsmitglied｜Mehrere Regierungsmitglieder traten zurück.｜好幾位政府成員辭職。
+Regierungspartei｜Die Regierungspartei verlor die absolute Mehrheit.｜執政黨失去了絕對多數。
+Regierungssprecher｜Der Regierungssprecher wollte das nicht kommentieren.｜政府發言人不願評論此事。
+Rückenwind｜Das Ergebnis gibt der Partei Rückenwind.｜這個結果為該黨帶來助力。
+Rückeroberung｜Die Armee meldet die Rückeroberung der Stadt.｜軍隊通報已奪回該城。
+Rüstungsindustrie｜Die Rüstungsindustrie verdient an dem Krieg.｜軍火工業靠戰爭賺錢。
+Sanierung｜Die Sanierung der Brücke kostet Millionen.｜整修那座橋要花數百萬。
+Schieflage｜Der Konzern ist in finanzielle Schieflage geraten.｜那家集團陷入財務困境。
+Schutzmaßnahme｜Die Schutzmaßnahmen reichen nicht aus.｜防護措施還不夠。
+Sommerpause｜Das Parlament geht heute in die Sommerpause.｜國會今天開始夏季休會。
+Sondersitzung｜Der Rat kommt zu einer Sondersitzung zusammen.｜理事會召開特別會議。
+Spitzenkandidat｜Der Spitzenkandidat tritt heute in Köln auf.｜首席候選人今天在科隆造勢。
+Spritpreis｜Die Spritpreise sind an Ostern besonders hoch.｜復活節期間油價特別高。
+Staatsgebiet｜Die Rakete landete auf polnischem Staatsgebiet.｜那枚飛彈落在波蘭境內。
+Staatspräsident｜Der Staatspräsident löste das Parlament auf.｜總統解散了國會。
+Stabilisierung｜Die Hilfe dient der Stabilisierung der Region.｜這些援助是為了穩定該地區。
+Stadtwerke｜Die Stadtwerke erhöhen im Januar die Preise.｜市營事業公司一月要漲價。
+Steuersenkung｜Die Steuersenkung hilft vor allem Familien.｜減稅主要幫助家庭。
+Streitpunkt｜Größter Streitpunkt bleibt die Rente.｜最大的爭議點仍是退休金。
+Stromerzeugung｜Bei der Stromerzeugung spielt Wind eine große Rolle.｜風力在發電上扮演重要角色。
+Teuerung｜Die Teuerung trifft ärmere Haushalte am stärksten.｜物價上漲對較貧困的家庭衝擊最大。
+Umstieg｜Der Umstieg auf die Bahn soll billiger werden.｜改搭火車應該會變得更便宜。
+Verfassungsgericht｜Das Verfassungsgericht erklärte die Wahl für ungültig.｜憲法法院宣告選舉無效。
+Verfügbarkeit｜Bitte prüfen Sie die Verfügbarkeit der Räume.｜請確認會議室是否可用。
+Verhandlungstisch｜Beide Seiten kehren an den Verhandlungstisch zurück.｜雙方重回談判桌。
+Verkehrsminister｜Der Verkehrsminister will mehr Geld für die Bahn.｜交通部長想為鐵路爭取更多經費。
+Verschlechterung｜Ärzte befürchten eine Verschlechterung der Versorgung.｜醫生擔心醫療照護會惡化。
+Verschärfung｜Die Polizei begrüßt die Verschärfung des Gesetzes.｜警方樂見法律變嚴。
+Videokonferenz｜Die Minister berieten in einer Videokonferenz.｜部長們以視訊會議商討。
+Virologe｜Der Virologe rechnet mit einer neuen Welle.｜那位病毒學家預期會有新一波疫情。
+Volkspartei｜Die großen Volksparteien verlieren an Bedeutung.｜大型全民政黨的影響力下滑。
+Vorjahreszeitraum｜Im Vorjahreszeitraum lag der Umsatz höher.｜去年同期的營業額比較高。
+Vormonat｜Im Vergleich zum Vormonat sank die Inflation.｜通膨比上個月下降。
+Votum｜Das Votum fiel einstimmig aus.｜表決結果一致通過。
+Völkerrecht｜Der Angriff verstößt gegen das Völkerrecht.｜這次攻擊違反國際法。
+Warnstreik｜Die Gewerkschaft hat zu Warnstreiks aufgerufen.｜工會號召了警告性罷工。
+Wegfall｜Durch den Wegfall der Zölle werden Waren billiger.｜取消關稅後商品會變便宜。
+Weitergabe｜Die Weitergabe der Daten ist verboten.｜禁止把資料轉給他人。
+Wettbewerber｜Unsere Wettbewerber sind deutlich billiger.｜我們的競爭對手便宜很多。
+Wirtschaftsleistung｜Die Wirtschaftsleistung ist erneut geschrumpft.｜經濟產出再度萎縮。
+Wärmepumpe｜Viele Hausbesitzer wollen eine Wärmepumpe einbauen.｜許多屋主想裝熱泵。
+Zinserhöhung｜Die Zinserhöhung verteuert Kredite.｜升息讓貸款變貴。
+Zivilgesellschaft｜Eine starke Zivilgesellschaft schützt die Demokratie.｜強大的公民社會能保護民主。
+abendlich｜Der abendliche Berufsverkehr ist besonders stark.｜傍晚的下班車潮特別擁擠。
+abfedern｜Der Staat will die hohen Preise abfedern.｜國家想緩解高物價的衝擊。
+abmildern｜Das Hilfspaket soll die Folgen abmildern.｜這套紓困方案應可減輕影響。
+angrenzen｜Das Land grenzt im Norden an Russland an.｜該國北方與俄羅斯接壤。
+anknüpfen｜Der neue Trainer will an alte Erfolge anknüpfen.｜新教練想延續過去的成功。
+antisemitisch｜Die Zahl antisemitischer Straftaten steigt.｜反猶犯罪的數量在上升。
+ausloten｜Beide Seiten loten einen Kompromiss aus.｜雙方在試探妥協的可能。
+autonom｜Autonome Autos sind noch nicht zugelassen.｜自駕車尚未獲准上路。
+autoritär｜Das autoritäre Regime unterdrückt jede Kritik.｜那個威權政權壓制一切批評。
+außenpolitisch｜Außenpolitisch verfolgt das Land einen neuen Kurs.｜該國在外交上採取新路線。
+befeuern｜Die hohen Kosten befeuern den Streit.｜高昂的成本讓爭執火上加油。
+befristen｜Mein Vertrag ist auf ein Jahr befristet.｜我的合約是一年期的。
+bezahlbar｜Es fehlt an bezahlbarem Wohnraum.｜負擔得起的住宅不足。
+bilateral｜Am Rande des Gipfels gab es bilaterale Gespräche.｜高峰會期間舉行了雙邊會談。
+brisant｜Die Zeitung veröffentlichte brisante Dokumente.｜報紙刊出了極具爆炸性的文件。
+bürokratisch｜Das Verfahren ist viel zu bürokratisch.｜程序太官僚了。
+demonstrativ｜Die Abgeordneten verließen demonstrativ den Saal.｜議員們故意離席以示抗議。
+deutschlandweit｜Deutschlandweit fehlen Tausende Lehrkräfte.｜全德國缺少數千名教師。
+dreistellig｜Der Schaden liegt im dreistelligen Millionenbereich.｜損失達上億。
+einbestellen｜Das Außenministerium bestellte den Botschafter ein.｜外交部召見了大使。
+entgegenwirken｜Die Regierung will dem Fachkräftemangel entgegenwirken.｜政府想設法改善人才短缺。
+europaweit｜Europaweit gelten nun gleiche Regeln.｜現在全歐洲適用相同的規定。
+faktisch｜Faktisch ist die Partei schon gespalten.｜該黨實際上已經分裂。
+festschreiben｜Das Ziel wurde im Vertrag festgeschrieben.｜這個目標已明訂在條約裡。
+flächendeckend｜Schnelles Internet gibt es noch nicht flächendeckend.｜高速網路還沒有全面普及。
+formal｜Der Antrag wurde aus formalen Gründen abgelehnt.｜申請因形式上的理由遭到駁回。
+geldpolitisch｜Der Rat trifft heute eine geldpolitische Entscheidung.｜理事會今天要做貨幣政策的決定。
+geopolitisch｜Die geopolitische Lage bleibt angespannt.｜地緣政治局勢依然緊張。
+gleichnamig｜Der Film beruht auf dem gleichnamigen Roman.｜這部電影改編自同名小說。
+gravierend｜Bei der Kontrolle fand man gravierende Mängel.｜檢查時發現了嚴重的缺失。
+ideologisch｜Die Debatte wird sehr ideologisch geführt.｜這場辯論充滿意識形態。
+informell｜Vor dem Gipfel gab es ein informelles Treffen.｜高峰會前有一場非正式會面。
+inhaltlich｜Inhaltlich hat sich an dem Entwurf wenig geändert.｜草案在內容上沒什麼改變。
+intensivieren｜Beide Länder wollen ihre Zusammenarbeit intensivieren.｜兩國想加強合作。
+islamistisch｜Die Polizei vermutet ein islamistisches Motiv.｜警方懷疑有伊斯蘭極端主義動機。
+kommunal｜Viele kommunale Kliniken machen Verluste.｜許多公立地方醫院虧損。
+konjunkturell｜Die konjunkturelle Lage hat sich verschlechtert.｜景氣狀況惡化了。
+landwirtschaftlich｜Viele landwirtschaftliche Betriebe geben auf.｜許多農場經營不下去。
+logistisch｜Der Umzug war eine logistische Herausforderung.｜那次搬遷是物流上的挑戰。
+mehrheitlich｜Das Parlament stimmte mehrheitlich dafür.｜國會多數投票贊成。
+militant｜Militante Gruppen griffen den Posten an.｜武裝激進團體攻擊了那個哨所。
+milliardenschwer｜Die Regierung plant ein milliardenschweres Hilfspaket.｜政府規劃了數十億的紓困方案。
+mittelfristig｜Mittelfristig wollen wir ins Ausland expandieren.｜我們打算在中期拓展到海外。
+mittelständisch｜Viele mittelständische Betriebe suchen Nachfolger.｜許多中型企業在找接班人。
+mittragen｜Die Partei will den Kompromiss nicht mittragen.｜該黨不願支持這項妥協。
+monieren｜Die Prüfer monierten fehlende Belege.｜稽核人員指出缺少憑證。
+nennenswert｜Nennenswerte Schäden gab es nicht.｜沒有值得一提的損害。
+neuerlich｜Die neuerliche Verzögerung kostet viel Geld.｜這次再度延誤要花很多錢。
+oppositionell｜Oppositionelle Medien wurden verboten.｜反對派媒體遭到查禁。
+ostdeutsch｜Die ostdeutschen Länder holen wirtschaftlich auf.｜德東各邦在經濟上逐漸趕上。
+parteiintern｜Der Vorschlag ist parteiintern umstritten.｜這項提議在黨內有爭議。
+pauschal｜Man darf nicht alle pauschal verurteilen.｜不能一概而論地譴責所有人。
+personell｜Es gibt personelle Veränderungen im Vorstand.｜董事會有人事變動。
+populistisch｜Kritiker nennen die Forderung populistisch.｜批評者說這項要求是民粹。
+ratifizieren｜Das Parlament muss das Abkommen noch ratifizieren.｜國會還需要批准這項協定。
+rechtsextrem｜Die Polizei ermittelt gegen eine rechtsextreme Gruppe.｜警方正在調查一個極右派團體。
+sanktionieren｜Die EU will Verstöße künftig härter sanktionieren.｜歐盟今後要更嚴厲地制裁違規。
+schwächeln｜Die Konjunktur schwächelt seit Monaten.｜景氣已經疲弱好幾個月。
+solidarisch｜Viele Kollegen zeigten sich mit den Streikenden solidarisch.｜許多同事聲援罷工者。
+sozialdemokratisch｜Die sozialdemokratische Partei wählt eine neue Spitze.｜社民黨選出新的領導層。
+stationär｜Der Patient muss stationär behandelt werden.｜病人必須住院治療。
+tendenziell｜Die Preise steigen tendenziell weiter.｜價格大致上會繼續上漲。
+territorial｜Es geht um territoriale Ansprüche.｜這牽涉到領土主張。
+thematisieren｜Die Serie thematisiert Gewalt in der Familie.｜那部影集探討家庭暴力。
+unverhältnismäßig｜Das Gericht hielt die Strafe für unverhältnismäßig.｜法院認為處罰過重。
+verifizieren｜Die Angaben lassen sich nicht unabhängig verifizieren.｜這些說法無法獨立查證。
+vielerorts｜Vielerorts fehlt es an Trinkwasser.｜許多地方缺乏飲用水。
+völkerrechtlich｜Völkerrechtlich gehört das Gebiet zur Ukraine.｜依國際法，該地區屬於烏克蘭。
+zeitnah｜Wir melden uns zeitnah bei Ihnen.｜我們會盡快與您聯絡。
+zuspitzen｜Die Lage an der Grenze spitzt sich zu.｜邊境局勢日益緊張。
+zweistellig｜Die Firma wächst seit Jahren zweistellig.｜公司多年來都有兩位數的成長。
+überschaubar｜Die Kosten bleiben überschaubar.｜費用仍在可掌握的範圍內。
+das｜Das ist eine gute Frage.｜這是個好問題。
+mein｜Mein Zug fährt um acht.｜我的火車八點開。
+dein｜Ist das dein Schlüssel?｜這是你的鑰匙嗎？
+danke｜Danke, das war sehr hilfreich.｜謝謝，幫了大忙。
+ins｜Am Wochenende gehen wir ins Museum.｜我們週末要去博物館。
+einiges｜Seitdem hat sich einiges verändert.｜從那之後變了不少。
+voller｜Der Saal war voller Menschen.｜大廳裡滿滿都是人。
+Vergewaltigung｜Der Mann steht wegen Vergewaltigung vor Gericht.｜那名男子因強暴罪受審。
+vergewaltigen｜Der Täter soll mehrere Frauen vergewaltigt haben.｜嫌犯涉嫌強暴多名女性。
+sexuell｜Die Firma geht gegen sexuelle Belästigung vor.｜公司對性騷擾採取行動。
+nackt｜Mit nackten Füßen lief er durch den Schnee.｜他光著腳走過雪地。
+Selbstmord｜Das Buch hilft Angehörigen nach einem Selbstmord.｜那本書幫助自殺者的親友走出傷痛。
+Jude｜Viele Juden mussten damals aus Deutschland fliehen.｜當時許多猶太人不得不逃離德國。
+Nazi｜Sein Großvater hatte gegen die Nazis gekämpft.｜他祖父曾對抗納粹。
+rassistisch｜Der Verein verurteilt die rassistischen Beleidigungen.｜球隊譴責種族歧視的辱罵。
+Pentagon｜Das Pentagon bestätigte den Abzug der Truppen.｜五角大廈證實撤軍。
+Beteiligter｜Kein Beteiligter wollte sich dazu äußern.｜沒有任何當事人願意對此表態。
+Kriegführung｜Drohnen verändern die moderne Kriegführung.｜無人機改變了現代戰爭的打法。
+Vizechef｜Der Vizechef der Partei kritisiert den Beschluss.｜該黨副主席批評這項決議。
+Niederland｜In den Niederlanden fahren viele mit dem Rad zur Arbeit.｜在荷蘭，很多人騎腳踏車上班。
+umkämpfen｜Die Stadt ist seit Wochen heftig umkämpft.｜那座城市數週來戰況激烈。
+AG｜Die AG will in diesem Jahr neue Aktien ausgeben.｜那家股份公司今年打算發行新股。
+twittern｜Der Präsident twitterte schon am frühen Morgen.｜總統一大早就在推特上發文。
+raten｜Ärzte raten zu mehr Bewegung.｜醫生建議多運動。
+Palästinenser｜Viele Palästinenser sind auf Hilfe angewiesen.｜許多巴勒斯坦人仰賴援助。
+Israeli｜Der Israeli lebt seit zehn Jahren in Berlin.｜那位以色列人在柏林住了十年。
+Jerusalem｜Die Altstadt von Jerusalem zieht viele Besucher an.｜耶路撒冷舊城吸引許多遊客。
+Antisemitismus｜Die Stadt will Antisemitismus an Schulen bekämpfen.｜市政府想在學校對抗反猶主義。
+Terrorist｜Die Polizei nahm den mutmaßlichen Terroristen fest.｜警方逮捕了那名涉嫌的恐怖分子。
+Islamismus｜Das Projekt klärt Jugendliche über Islamismus auf.｜那項計畫向青少年說明伊斯蘭極端主義。
+Extremismus｜Der Staat muss gegen jeden Extremismus vorgehen.｜國家必須對抗任何形式的極端主義。
+Existenzrecht｜Beide Staaten erkennen ihr Existenzrecht gegenseitig an.｜兩國互相承認對方的生存權。
+Westjordanland｜Im Westjordanland kam es erneut zu Unruhen.｜約旦河西岸再度發生動亂。
+Nationalstaat｜Der Nationalstaat verliert in Europa an Bedeutung.｜民族國家在歐洲的重要性下降。
+Ungeimpfter｜Für Ungeimpfte war damals ein Test nötig.｜當時沒接種疫苗的人必須做檢測。
+Corona｜Wegen Corona fiel das Konzert aus.｜音樂會因為新冠疫情取消。
+Bundeskanzler｜Der Bundeskanzler hält heute eine Rede im Parlament.｜聯邦總理今天在國會發表演說。
+Merkel｜Angela Merkel regierte sechzehn Jahre lang.｜梅克爾執政了十六年。
+Sozialismus｜Er hat ein Buch über den Sozialismus geschrieben.｜他寫了一本談社會主義的書。
+krankhaft｜Seine Eifersucht ist schon krankhaft.｜他的嫉妒已經到了病態的程度。
+pathologisch｜Der Arzt fand keine pathologischen Veränderungen.｜醫生沒有發現病理變化。
+mental｜Der Beruf ist körperlich und mental anstrengend.｜這份工作在體力和心理上都很累。
+zugleich｜Sie ist Ärztin und zugleich Autorin.｜她是醫生，同時也是作家。
+Gift｜Das Gift dieser Schlange ist sehr gefährlich.｜這種蛇的毒液非常危險。
+beichten｜Er beichtete seiner Frau, dass er das Geld verloren hatte.｜他向妻子坦承把錢弄丟了。
+lesbisch｜Das lesbische Paar hat letztes Jahr geheiratet.｜那對女同志伴侶去年結婚了。
+schwul｜Der Minister ist schwul und spricht offen darüber.｜那位部長是同志，也公開談論此事。
+Verbrechen｜Die Polizei konnte das Verbrechen schnell aufklären.｜警方很快就偵破了那起犯罪。
+Todesurteil｜Das Gericht hob das Todesurteil wieder auf.｜法院撤銷了死刑判決。
+dumm｜Das war eine dumme Entscheidung.｜那是個愚蠢的決定。
+Angebot｜Wir haben Ihr Angebot erhalten und prüfen es.｜我們已收到您的報價，正在評估。
+entdecken｜Forscher haben eine neue Tierart entdeckt.｜研究人員發現了新的動物物種。

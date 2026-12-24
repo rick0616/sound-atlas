@@ -157,6 +157,7 @@ export function AddCard({ lang, entry, context }: { lang: LanguageModule; entry:
     sentence: context?.sentence,
     translation: context?.translation,
     source: context?.source,
+    example: info?.example ?? entry.example,
   };
   return <AddCardForm card={card} initialMeaning={defaultMeaning(entry)} />;
 }

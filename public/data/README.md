@@ -40,10 +40,21 @@ the OpenSubtitles 2018 frequency list of FrequencyWords
 `de-dict.LICENSE.txt`. These two files are released under CC BY-SA 4.0. Regenerate with
 `scripts/build_de_dict.py` (its docstring lists the inputs).
 
-`de-more.tsv` (Chinese meaning, near-synonyms and a German example sentence for the
-lemmas of `de-dict.tsv`) and `de-site.tsv` (near-synonyms of the words in the site's own
+`de-more.tsv` (Chinese meaning, near-synonyms and frequency for the lemmas of
+`de-dict.tsv`) and `de-site.tsv` (near-synonyms and frequency of the words in the site's own
 lists) are derived from the German, Chinese and English Wiktionary as extracted by
 Wiktextract (https://kaikki.org/, © Wiktionary contributors, CC BY-SA 4.0), with
 characters converted by OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0). They are
 released under CC BY-SA 4.0, see `de-dict.LICENSE.txt`, and have not been proofread.
+The last two columns, made by `scripts/build_de_freq.py`, are the number of tagesschau.de
+reports a word is in, out of 21,847 of 2018–2023
+(https://huggingface.co/datasets/bjoernp/tagesschau-2018-2023; counts only, no text), and its
+rank in the FrequencyWords list of film subtitles.
 Regenerate with `scripts/build_de_more.py` (its docstring lists the inputs).
+
+`de-examples.tsv` (one sentence each for about 26,500 lemmas of `de-dict.tsv`: lemma, part of
+speech, sentence, Chinese or else English translation, number of the sentence in Tatoeba) is
+from Tatoeba (https://tatoeba.org, CC BY 2.0 FR; the authors are on the page of each sentence,
+https://tatoeba.org/sentences/show/<number>). Sentences without number and translation are from
+the German Wiktionary (CC BY-SA 4.0); those without number but with a translation were written
+for this site (`scripts/de_examples.txt`). Regenerate with `scripts/build_de_examples.py`.

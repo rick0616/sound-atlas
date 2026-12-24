@@ -2,7 +2,7 @@
  * What belongs next to a word: fixed phrases it is used in (phrases.ts) and
  * near-synonyms with what sets them apart (topics/synonyms.ts).
  */
-import { useEffect, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
@@ -12,7 +12,7 @@ import { useLang } from '../../pages/useLang';
 import { find, type Entry } from './breakdown';
 import { Article, DeAddSet, DeWordChip, DictWordChip } from './DeWordChip';
 import { afterArticle, type DePos, type DeWord } from './lexicon';
-import { deSite, siteSynonyms, type Once } from './more';
+import { deSite, siteSynonyms, useOnce } from './more';
 import type { Phrase } from './phrases';
 import { nounSets, sameMeaning, sharesMeaning, synonymsOf, type SynonymGroup, type SynonymNoun } from './topics/synonyms';
 
@@ -23,15 +23,19 @@ function Name({ w }: { w: DeWord }) {
   return <b lang="de"><Article w={w} />{w.refl ? <span className="muted">sich </span> : null}{afterArticle(w)}</b>;
 }
 
-/** An example sentence; a tap on a word explains it. */
-export function Sentence({ de, zh }: { de: string; zh?: string }) {
+/**
+ * An example sentence; a tap on a word explains it. `zh` is its translation, English
+ * where a dictionary word has no Chinese one; `source` says where the sentence is from.
+ */
+export function Sentence({ de, zh, source }: { de: string; zh?: string; source?: ReactNode }) {
   const lang = useLang();
   return (
     <div className="de-example">
       <SpeakButton text={de} lang="de-DE" />
       <div>
         <div lang="de">{lang ? <TapText lang={lang} text={de} translation={zh} /> : de}</div>
-        {zh ? <div className="muted small">{zh}</div> : null}
+        {zh ? <div className="muted small" lang={/\p{Script=Han}/u.test(zh) ? undefined : 'en'}>{zh}</div> : null}
+        {source ? <div className="muted de-source">{source}</div> : null}
       </div>
     </div>
   );
@@ -106,17 +110,6 @@ function Synonyms({ group, self, noun, onPick }: { group: SynonymGroup; self?: E
       <DeAddSet words={group.members.map((m) => m.e.w)} />
     </div>
   );
-}
-
-/** A data file that is fetched when a page needs it; null until it is there, and for good when it cannot be had. */
-export function useOnce<T>(file: Once<T>): T | null {
-  const [data, setData] = useState(file.now);
-  useEffect(() => {
-    let live = true;
-    file.get().then((d) => live && setData(d), () => undefined);
-    return () => { live = false; };
-  }, [file]);
-  return data;
 }
 
 const SIMILAR_SHOWN = 8;
