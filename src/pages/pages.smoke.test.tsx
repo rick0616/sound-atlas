@@ -437,7 +437,7 @@ describe('pages render without crashing', () => {
     expect(list).not.toContain('javascript:');
     for (const t of ['↗ tagesschau.de', '… stößt auf ….', '1 句還沒有中文', '開始回譯']) expect(seen(list), t).toContain(t);
     // The words it was kept for stand out, and can still be looked up.
-    expect(list).toContain('<mark class="hl hl-phrase">stößt</mark>');
+    expect(list).toMatch(/<mark class="hl" style="[^"]*--why-phrase[^"]*">stößt<\/mark>/);
     expect(seen(list)).toContain('搭配stößt auf … Zustimmung');
     // Two of one article are listed under its title, the latest article open and the others closed.
     const more = (id: string, text: string, url: string, createdAt: number) => ({ ...quote, id, text, url, createdAt, source: undefined });

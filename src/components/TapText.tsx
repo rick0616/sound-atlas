@@ -1,5 +1,5 @@
 /** An example sentence whose words can be tapped: hear one and read about it in the drawer, without leaving the page. */
-import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useMemo, useState, type CSSProperties, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { piecesOf, type Piece } from '../core/pieces';
 import type { LanguageModule } from '../core/types';
 import { startExplainData, useExplainData } from './useExplainData';
@@ -35,7 +35,7 @@ export function TapText({ lang, text, translation, source, parts, word = '', spa
   parts?: string[] | null;
   word?: string;
   /** Stretches of the text to mark, each in its own way; instead of `parts` and `word`. */
-  spans?: { from: number; to: number; className: string }[];
+  spans?: { from: number; to: number; className: string; style?: CSSProperties }[];
   /** The marked word cannot be tapped: its meaning is what the card asks. */
   locked?: boolean;
   /** Shown in place of the marked word, which is what the reader has to find; the drawer then does not quote the sentence. */
@@ -47,7 +47,7 @@ export function TapText({ lang, text, translation, source, parts, word = '', spa
   const pieces = useMemo(() => piecesOf(lang, text), [lang, text, status]);
 
   let end = 0;
-  const marks: { from: number; to: number; className?: string }[] = spans ?? (word ? (parts ?? []).slice(0, -1).map((p) => { const from = end + p.length; return { from, to: (end = from + word.length) }; }) : []);
+  const marks: { from: number; to: number; className?: string; style?: CSSProperties }[] = spans ?? (word ? (parts ?? []).slice(0, -1).map((p) => { const from = end + p.length; return { from, to: (end = from + word.length) }; }) : []);
   /** The text from `a` to `b` with the marks in it. */
   const slice = (a: number, b: number): ReactNode[] => {
     const out: ReactNode[] = [];
@@ -56,7 +56,7 @@ export function TapText({ lang, text, translation, source, parts, word = '', spa
       const [from, to] = [Math.max(m.from, a), Math.min(m.to, b)];
       if (from >= to) continue;
       out.push(text.slice(at, from));
-      if (m.className) out.push(<mark key={from} className={m.className}>{text.slice(from, to)}</mark>);
+      if (m.className) out.push(<mark key={from} className={m.className} style={m.style}>{text.slice(from, to)}</mark>);
       else if (blank === undefined) out.push(<b key={from}>{text.slice(from, to)}</b>);
       // A blank for several words stands where the first one does.
       else if (from === m.from) out.push(<span key={from}>{blank}</span>);

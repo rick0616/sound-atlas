@@ -80,16 +80,24 @@ describe('keeping sentences', () => {
 });
 
 describe('the words it was kept for', () => {
-  const words = (q: Quote) => highlights(q).map((h) => [h.why, q.text.slice(h.from, h.to)]);
+  const words = (q: Quote) => highlights(q).map((h) => [h.whys.join('+'), q.text.slice(h.from, h.to)]);
   it('are one stretch when in a row, without the punctuation around them', () => {
     expect(words(quote({ marks: { link: [3, 8], phrase: [2, 4, 5, 6] } }))).toEqual([['phrase', 'stößt'], ['link', 'zwar'], ['phrase', 'auf breite Zustimmung'], ['link', 'aber']]);
     expect(words(quote({ text: 'Es („so der Rat“)  bleibt.', marks: { tone: [1, 2, 3], words: [4] } }))).toEqual([['tone', 'so der Rat'], ['words', 'bleibt']]);
     expect(highlights(quote({ marks: { words: [99] } }))).toEqual([]);
   });
-  it('have one reason each; the same again takes it off', () => {
+  it('can have several reasons, also a word within a phrase', () => {
+    const both = quote({ text: 'Sie hat eine Entscheidung getroffen, die überrascht.', marks: { phrase: [2, 3, 4], words: [4] } });
+    expect(words(both)).toEqual([['phrase', 'eine Entscheidung '], ['words+phrase', 'getroffen']]);
+    expect(reasonsOf(both)).toEqual([{ why: 'words', words: 'getroffen' }, { why: 'phrase', words: 'eine Entscheidung getroffen' }]);
+    expect(quotesMarkdown('德文', [both])).toContain('> Sie hat ==eine Entscheidung getroffen==, die');
+    expect(words({ ...both, marks: { words: [3], phrase: [2, 3, 4] } })).toEqual([['phrase', 'eine '], ['words+phrase', 'Entscheidung'], ['phrase', ' getroffen']]);
+  });
+  it('take a reason and, with the same again, lose it', () => {
     const one = paint(paint(undefined, 8, 'link'), 3, 'link');
     expect(one).toEqual({ link: [3, 8] });
-    expect(paint(one, 3, 'build')).toEqual({ link: [8], build: [3] });
+    expect(paint(one, 3, 'build')).toEqual({ link: [3, 8], build: [3] });
+    expect(paint(paint(one, 3, 'build'), 3, 'link')).toEqual({ link: [8], build: [3] });
     expect(paint(paint(one, 3, 'link'), 8, 'link')).toEqual({});
   });
   it('are named with the reason, also one without words', () => {

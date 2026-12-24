@@ -1,8 +1,8 @@
 /** Parts of the 句子本 shown on other pages too: where a sentence is from, and the kept sentences that have a word. */
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { Card } from '../core/cards';
-import { backLink, highlights, quoteKey, reasonsOf, siteOf, sourceLine, useQuotes, useQuotesWith, WHY, type Quote } from '../core/quotes';
+import { backLink, highlights, quoteKey, reasonsOf, siteOf, sourceLine, useQuotes, useQuotesWith, WHY, type Quote, type Why } from '../core/quotes';
 import type { LanguageModule } from '../core/types';
 import { TapText } from './TapText';
 
@@ -19,9 +19,18 @@ export function SourceTag({ quote, title, label }: { quote: Quote; title?: boole
   );
 }
 
+/** The colours of a word's reasons: a line for each under it, and with `fill` the background shared between them. */
+export function hlStyle(whys: Why[], fill = true, line = 2): CSSProperties {
+  const band = (w: Why, k: number) => `color-mix(in srgb, var(--why-${w}) 32%, transparent) ${(k / whys.length) * 100}% ${((k + 1) / whys.length) * 100}%`;
+  return {
+    ...(fill ? { background: `linear-gradient(${whys.map(band).join(', ')})` } : {}),
+    boxShadow: whys.map((w, k) => `0 ${line * (k + 1)}px 0 var(--why-${w})`).join(', '),
+  };
+}
+
 /** The sentence with the words it was kept for highlighted. */
 export function QuoteText({ lang, quote }: { lang: LanguageModule; quote: Quote }) {
-  const spans = highlights(quote).map((h) => ({ ...h, className: `hl hl-${h.why}` }));
+  const spans = highlights(quote).map((h) => ({ ...h, className: 'hl', style: hlStyle(h.whys) }));
   return <span lang={lang.code}><TapText lang={lang} text={quote.text} translation={quote.translation} source={sourceLine(quote) || undefined} spans={spans} /></span>;
 }
 

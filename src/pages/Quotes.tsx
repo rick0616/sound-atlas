@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MemoField, useMemoDraft } from '../components/CardMemo';
-import { QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
+import { hlStyle, QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
 import { SpeakButton } from '../components/Speak';
 import { download } from '../core/cards';
 import {
@@ -55,10 +55,10 @@ function Reasons({ lang, text = '', why, marks, onChange }: { lang: LanguageModu
       </div>
       {!text ? null : pen ? (
         <>
-          <p className="small muted">點句子裡的字，標成「{WHY[pen]}」。再點一次「{WHY[pen]}」就拿掉。</p>
+          <p className="small muted">點句子裡的字，標成「{WHY[pen]}」；同一個字可以標好幾種。再點一次「{WHY[pen]}」就全部拿掉。</p>
           <div className="slots" lang={lang.code}>
             {wordsOf(text).map((w, k) => (/[\p{L}\p{N}]/u.test(w)
-              ? <button key={k} type="button" className={`slot ${at.has(k) ? `hl hl-${at.get(k)}` : ''}`} aria-pressed={at.has(k)} title={at.has(k) ? WHY[at.get(k)!] : undefined} onClick={() => onChange(why, paint(marks, k, pen))}>{w}</button>
+              ? <button key={k} type="button" className={`slot ${at.has(k) ? 'hl' : ''}`} style={at.has(k) ? hlStyle(at.get(k)!) : undefined} aria-pressed={!!at.get(k)?.includes(pen)} title={at.get(k)?.map((x) => WHY[x]).join('、')} onClick={() => onChange(why, paint(marks, k, pen))}>{w}</button>
               : <span key={k}>{w}</span>))}
           </div>
         </>

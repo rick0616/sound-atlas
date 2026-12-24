@@ -14,7 +14,7 @@ import type { LanguageModule } from './types';
 export type Why = 'words' | 'phrase' | 'link' | 'build' | 'tone';
 export const WHY: Record<Why, string> = { words: '單字', phrase: '搭配', link: '連接詞', build: '文法', tone: '語氣' };
 export const WHYS = Object.keys(WHY) as Why[];
-/** The words that are the reason, by their places in `wordsOf(text)`. A word has one reason. */
+/** The words that are the reason, by their places in `wordsOf(text)`. A word can have several reasons. */
 export type Marks = Partial<Record<Why, number[]>>;
 
 export interface Quote extends Stored {
@@ -263,42 +263,53 @@ export function patternOf(q: Pick<Quote, 'text' | 'slots'>): string {
 
 // ------------------------------------------------------------------ the words it was kept for
 
-/** The reason each marked word is marked with, by its place. */
-export const whyAt = (marks: Marks = {}) => new Map(WHYS.flatMap((w) => (marks[w] ?? []).map((k): [number, Why] => [k, w])));
-
-/** Mark the word at `k`, or with the same reason again unmark it. */
-export function paint(marks: Marks | undefined, k: number, why: Why): Marks {
-  const at = whyAt(marks);
-  if (at.get(k) === why) at.delete(k); else at.set(k, why);
-  const out: Marks = {};
-  for (const [place, w] of [...at].sort((a, b) => a[0] - b[0])) (out[w] ??= []).push(place);
-  return out;
+/** The reasons each marked word is marked with, by its place. */
+export function whyAt(marks: Marks = {}): Map<number, Why[]> {
+  const at = new Map<number, Why[]>();
+  for (const w of WHYS) for (const k of marks[w] ?? []) at.set(k, [...(at.get(k) ?? []), w]);
+  return at;
 }
 
-export interface Highlight { from: number; to: number; why: Why }
+/** Mark the word at `k`, or with the same reason again unmark it; its other reasons stay. */
+export function paint(marks: Marks = {}, k: number, why: Why): Marks {
+  const { [why]: old = [], ...rest } = marks;
+  const places = old.includes(k) ? old.filter((x) => x !== k) : [...old, k].sort((a, b) => a - b);
+  return places.length ? { ...rest, [why]: places } : rest;
+}
 
-/** The stretches of the text to highlight: words in a row are one, without the punctuation around them. */
-export function highlights(q: Pick<Quote, 'text' | 'marks'>): Highlight[] {
-  const at = whyAt(q.marks);
-  const out: (Highlight & { last: number })[] = [];
-  [...q.text.matchAll(/\S+/g)].forEach((m, k) => {
-    const why = at.get(k);
-    const word = /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u.exec(m[0]);
-    if (!why || !word) return;
+interface Stretch { from: number; to: number }
+
+/** Where the words at these places stand: words in a row are one stretch, without the punctuation around them. */
+function stretches(text: string, places: Iterable<number> = []): Stretch[] {
+  const on = new Set(places);
+  const out: (Stretch & { last: number })[] = [];
+  [...text.matchAll(/\S+/g)].forEach((m, k) => {
+    const word = on.has(k) ? /[\p{L}\p{N}](?:.*[\p{L}\p{N}])?/u.exec(m[0]) : null;
+    if (!word) return;
     const from = m.index + word.index;
     const to = from + word[0].length;
     const before = out[out.length - 1];
-    if (before?.why === why && before.last === k - 1) Object.assign(before, { to, last: k });
-    else out.push({ from, to, why, last: k });
+    if (before?.last === k - 1) Object.assign(before, { to, last: k });
+    else out.push({ from, to, last: k });
   });
-  return out.map(({ from, to, why }) => ({ from, to, why }));
+  return out.map(({ from, to }) => ({ from, to }));
+}
+
+export interface Highlight extends Stretch { whys: Why[] }
+
+/** The text to highlight, cut where a reason begins or ends: in eine Entscheidung treffen, a phrase, treffen can be a word to learn as well. */
+export function highlights(q: Pick<Quote, 'text' | 'marks'>): Highlight[] {
+  const all = WHYS.flatMap((why) => stretches(q.text, q.marks?.[why]).map((s) => ({ ...s, why })));
+  const cuts = [...new Set(all.flatMap((s) => [s.from, s.to]))].sort((a, b) => a - b);
+  return cuts.slice(1)
+    .map((to, i) => ({ from: cuts[i], to, whys: all.filter((s) => s.from <= cuts[i] && s.to >= to).map((s) => s.why) }))
+    .filter((h) => h.whys.length);
 }
 
 /** Why it was kept, and with which words: 連接詞 zwar … aber. `words` is '' for a reason that is the whole sentence's. */
 export function reasonsOf(q: Pick<Quote, 'text' | 'marks' | 'why'>): { why: Why; words: string }[] {
-  const list = highlights(q);
-  return WHYS.filter((w) => q.why?.includes(w) || list.some((h) => h.why === w))
-    .map((why) => ({ why, words: list.filter((h) => h.why === why).map((h) => q.text.slice(h.from, h.to)).join(' … ') }));
+  return WHYS.map((why) => ({ why, words: stretches(q.text, q.marks?.[why]).map((s) => q.text.slice(s.from, s.to)).join(' … ') }))
+    .filter((r) => r.words || q.why?.includes(r.why));
 }
 
 // ------------------------------------------------------------------ writing it back
@@ -438,7 +449,7 @@ export function quotesMarkdown(name: string, quotes: Quote[]): string {
     const reasons = reasonsOf(q);
     const label = (sourceLine(q) || '').replace(/[[\]\\]/g, '\\$&');
     // ==…== is a highlight in Obsidian.
-    const text = highlights(q).reduceRight((t, h) => `${t.slice(0, h.from)}==${t.slice(h.from, h.to)}==${t.slice(h.to)}`, q.text);
+    const text = stretches(q.text, whyAt(q.marks).keys()).reduceRight((t, h) => `${t.slice(0, h.from)}==${t.slice(h.from, h.to)}==${t.slice(h.to)}`, q.text);
     out.push(`> ${text}`, '');
     if (q.translation) out.push(q.translation, '');
     const facts = [
