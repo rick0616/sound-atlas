@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 33,
-    date: '2026-12-24 09:06',
+    date: '2026-12-24 09:04',
     title: '單字卡：記憶救星',
     items: [
       { text: '每張單字卡多了「記憶救星」：寫一句自己的聯想，複習翻到答案時會和拆解一起出現。韓文、日文、德文都能用。', to: '/de/cards' },
