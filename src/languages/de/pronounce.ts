@@ -152,7 +152,6 @@ for (const [prep, ipa] of Object.entries({
   FUNC[(vowel ? 'wor' : 'wo') + prep] = vowel ? `voˈʁ${ipa}` : `voˈ${ipa}`;
 }
 
-/** Words the rules read wrongly (mostly loanwords). */
 /** Letter names, for abbreviations that are spelled out: EU [eːˈʔuː]. */
 const LETTER: Record<string, string> = {
   A: 'aː', B: 'beː', C: 'tseː', D: 'deː', E: 'eː', F: 'ɛf', G: 'ɡeː', H: 'haː', I: 'iː', J: 'jɔt', K: 'kaː', L: 'ɛl', M: 'ɛm', N: 'ɛn', O: 'oː', P: 'peː',
@@ -173,9 +172,20 @@ function abbreviation(word: string): string | null {
   return names.slice(0, -1).join('') + 'ˈ' + names.at(-1)!.replace('ˈ', '');
 }
 
+/** Words the rules read wrongly (mostly loanwords). */
 const OVERRIDE: Record<string, string> = {
+  // Connectors: made of two words, but most stress the second one. Checked against Wiktionary.
+  jedoch: 'jeˈdɔx', hingegen: 'hɪnˈɡeːɡən', wohingegen: 'voːhɪnˈɡeːɡən', demgegenüber: 'ˈdeːmˌɡeːɡənˈʔyːbɐ', indes: 'ɪnˈdɛs', indessen: 'ɪnˈdɛsən', wiederum: 'ˈviːdəʁʊm', stattdessen: 'ʃtatˈdɛsən',
+  einerseits: 'ˈaɪ̯nɐˌzaɪ̯ts', andererseits: 'ˈandəʁɐˌzaɪ̯ts', gleichwohl: 'ˌɡlaɪ̯çˈvoːl', nichtsdestotrotz: 'ˌnɪçtsdɛstoˈtʁɔts', nichtsdestoweniger: 'ˌnɪçtsdɛstoˈveːnɪɡɐ', alledem: 'aləˈdeːm', immerhin: 'ˈɪmɐˈhɪn',
+  wenngleich: 'vɛnˈɡlaɪ̯ç', obgleich: 'ɔpˈɡlaɪ̯ç', zumal: 'tsuˈmaːl', zuletzt: 'tsuˈlɛtst', aufgrund: 'aʊ̯fˈɡʁʊnt', infolge: 'ɪnˈfɔlɡə', infolgedessen: 'ɪnfɔlɡəˈdɛsən', zufolge: 'tsuˈfɔlɡə',
+  daher: 'ˈdaːˌheːɐ̯', seither: 'ˌzaɪ̯tˈheːɐ̯', somit: 'zoˈmɪt', mithin: 'mɪtˈhɪn', demnach: 'ˈdeːmˌnaːx', sodass: 'zoˈdas', sofern: 'zoˈfɛʁn', solange: 'zoˈlaŋə', sowohl: 'zoˈvoːl',
+  weshalb: 'vɛsˈhalp', weswegen: 'vɛsˈveːɡən', woraufhin: 'voʁaʊ̯fˈhɪn', daraufhin: 'daʁaʊ̯fˈhɪn', andernfalls: 'ˈandɐnˌfals', ansonsten: 'anˈzɔnstən', indem: 'ɪnˈdeːm', insofern: 'ɪnˈzoːfɛʁn', insoweit: 'ɪnˈzoːvaɪ̯t', inwiefern: 'ɪnviˈfɛʁn', inwieweit: 'ɪnviˈvaɪ̯t',
+  mithilfe: 'mɪtˈhɪlfə', anhand: 'anˈhant', anstelle: 'anˈʃtɛlə', anstatt: 'anˈʃtat', zugunsten: 'tsuˈɡʊnstən', zulasten: 'tsuˈlastən', zuliebe: 'tsuˈliːbə', vonseiten: 'fɔnˈzaɪ̯tən', inmitten: 'ɪnˈmɪtən', fernab: 'fɛʁnˈʔap', mitsamt: 'mɪtˈzamt', nebst: 'neːpst',
+  zunächst: 'tsuˈnɛːçst', zuvor: 'tsuˈfoːɐ̯', inzwischen: 'ɪnˈtsvɪʃən', mittlerweile: 'mɪtlɐˈvaɪ̯lə', unterdessen: 'ʊntɐˈdɛsən', währenddessen: 'vɛːʁəntˈdɛsən', zugleich: 'tsuˈɡlaɪ̯ç',
+  zudem: 'tsuˈdeːm', überdies: 'yːbɐˈdiːs', obendrein: 'ˌoːbənˈdʁaɪ̯n', gleichermaßen: 'ˈɡlaɪ̯çɐˈmaːsən', insbesondere: 'ɪnsbəˈzɔndəʁə', zumindest: 'tsuˈmɪndəst', letztendlich: 'lɛtstˈʔɛntlɪç', kurzum: 'kʊʁtsˈʔʊm',
+  hierzu: 'hiːɐ̯ˈtsuː', hierbei: 'hiːɐ̯ˈbaɪ̯', diesbezüglich: 'ˈdiːsbəˌtsyːklɪç', hinaus: 'hɪˈnaʊ̯s', hinweg: 'hɪnˈvɛk', hinzu: 'hɪnˈtsuː', voran: 'foˈʁan', gegenteil: 'ˈɡeːɡənˌtaɪ̯l', vorfeld: 'ˈfoːɐ̯ˌfɛlt', endeffekt: 'ˈɛntʔɛˌfɛkt',
   asylbewerber: 'aˈzyːlbəˌvɛʁbɐ', zivilist: 'tsiviˈlɪst', urteil: 'ˈʊʁtaɪ̯l', vorurteil: 'ˈfoːɐ̯ʔʊʁˌtaɪ̯l',
-  demnach: 'ˈdeːmˌnaːx', zufolge: 'tsuˈfɔlɡə', mittlerweile: 'ˈmɪtlɐˈvaɪ̯lə', vorab: 'foːɐ̯ˈʔap', unternehmen: 'ˌʊntɐˈneːmən',
+  vorab: 'foːɐ̯ˈʔap', unternehmen: 'ˌʊntɐˈneːmən',
   überschwemmung: 'ˌyːbɐˈʃvɛmʊŋ', befürworten: 'bəˈfyːɐ̯ˌvɔʁtən', verursachen: 'fɛɐ̯ˈʔuːɐ̯ˌzaxən', gegebenenfalls: 'ɡəˈɡeːbənənˌfals',
   ohnehin: 'ˌoːnəˈhɪn', womöglich: 'voˈmøːklɪç', vorerst: 'ˌfoːɐ̯ˈʔeːɐ̯st', nahezu: 'ˈnaːəˈtsuː', möglicherweise: 'ˈmøːklɪçɐˈvaɪ̯zə',
   gewährleisten: 'ɡəˈvɛːɐ̯ˌlaɪ̯stən', beurteilung: 'bəˈʔʊʁˌtaɪ̯lʊŋ', benachteiligen: 'bəˈnaːxˌtaɪ̯lɪɡən',

@@ -10,6 +10,8 @@ import { allWords } from './allWords';
 import { formIn, isBuilt, partsLine, pick, sure, themeTitle } from './breakdown';
 import { glossLine, headword, morphLabel, POS_LABEL, senseOf, toEntry, unmorph, verbParts, wordId, type DeWord } from './lexicon';
 import { phraseById, phrases } from './phrases';
+import { setsOf } from './topics/connectorPairs';
+import { kindLabel } from './topics/connectors';
 import { CONFUSABLES } from './topics/confusables';
 import { nounSets, synonymsOf } from './topics/synonyms';
 import { VERB_PREPS } from './topics/verbPrep';
@@ -63,10 +65,11 @@ function build(): Index {
     ix.info.set(entryKey(e), { ...describe(v.word, e), related: unique(related, e.say) });
     said(e);
   }
-  for (const { id, entry: e, nvv, reply, examples: [example] } of phrases()) {
+  for (const { id, entry: e, nvv, reply, connector, examples: [example] } of phrases()) {
     const info = ix.info.get(entryKey(e));
     // The example of the word alone does not always have this preposition.
     if (info) ix.info.set(entryKey(e), { ...info, id, example });
+    else if (connector) ix.info.set(entryKey(e), { id, lemma: e.text, pos: [kindLabel(connector)], meaning: e.gloss, en: e.en, example, related: unique(setsOf(connector).flatMap((s) => s.rows.map((r) => r.word)), e.text), topics: ['連接詞'] });
     else ix.info.set(entryKey(e), { id, lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, example, related: nvv?.simple ? [headword(nvv.simple)] : [], ...(reply ? { topics: ['口語接話'] } : {}) });
   }
   return ix;

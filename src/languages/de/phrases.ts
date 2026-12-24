@@ -1,14 +1,16 @@
 /**
  * Fixed phrases as something to look up: noun + verb (eine Entscheidung treffen,
  * topics/nvv.ts), words learned with their preposition (sich freuen auf,
- * topics/verbPrep.ts) and spoken replies (Kein Ding!, topics/replies.ts). Found
- * by German, Chinese or English; each is one card.
+ * topics/verbPrep.ts), spoken replies (Kein Ding!, topics/replies.ts) and the
+ * connectors no word list has (mit Blick auf, hingegen, topics/connectors.ts).
+ * Found by German, Chinese or English; each is one card.
  */
 import type { CardExample, WordEntry } from '../../core/types';
 import { find, inflected, meaningScore, pick, sure, type Entry } from './breakdown';
 import { search, type EnglishQuery, type Found } from './byEnglish';
 import { ARTICLE, toEntry, unmorph, wordId, type DeWord } from './lexicon';
 import { NVV, type Nvv } from './topics/nvv';
+import { connectorEntry, connectorOf, CONNECTORS, formOfConnector, type Connector } from './topics/connectors';
 import { formOfReply, REPLIES, type Reply } from './topics/replies';
 import { VERB_PREPS, type VerbPrep } from './topics/verbPrep';
 
@@ -23,11 +25,12 @@ export interface Phrase {
   en: string;
   /** auf +Akk */
   gov?: string;
-  /** The word whose pieces are shown: the noun, or the word with the preposition. A reply has none. */
+  /** The word whose pieces are shown: the noun, or the word with the preposition. A reply or connector has none. */
   word?: DeWord;
   examples: CardExample[];
   nvv?: Nvv;
   reply?: Reply;
+  connector?: Connector;
   /** Lowercase words of the phrase, without articles and sich. */
   tokens: string[];
 }
@@ -84,8 +87,31 @@ function ofReply(r: Reply): Phrase {
   };
 }
 
+function ofConnector(c: Connector): Phrase {
+  return {
+    id: `P:c-${c.id}`, entry: connectorEntry(c), text: c.text, gloss: c.gloss, en: c.en, connector: c, ...(c.gov ? { gov: c.gov } : {}),
+    examples: c.examples.map((x) => { const form = formOfConnector(c, x.de); return { text: x.de, translation: x.zh, ...(form ? { form } : {}) }; }),
+    tokens: tokensOf(c.text),
+  };
+}
+
+const CONNECTING = ['Adv', 'P', 'A'];
+
+/** The entry of a connector that is in the word lists, too: jedoch, angesichts, entsprechend. */
+const listed = (c: Connector): Entry | undefined => find(c.text).find((e) => e.w.text === c.text && CONNECTING.includes(e.w.pos));
+
+/** The other way round: what the topic of connectors has on a word of the lists. */
+export const connectorAt = (e: Entry): Connector | undefined => (CONNECTING.includes(e.w.pos) ? CONNECTORS.find((c) => c.text === e.w.text) : undefined);
+
+/** A connector as cards take it: the word of the lists if there is one, so that nobody collects it twice. */
+export const connectorWord = (c: Connector): WordEntry => { const e = listed(c); return e ? toEntry(e.w) : connectorEntry(c); };
+
 let list: Phrase[] | null = null;
-export const phrases = (): Phrase[] => (list ??= [...NVV.map(ofNvv), ...VERB_PREPS.map(ofVerbPrep), ...REPLIES.map(ofReply)]);
+export const phrases = (): Phrase[] =>
+  (list ??= [...NVV.map(ofNvv), ...VERB_PREPS.map(ofVerbPrep), ...REPLIES.map(ofReply), ...CONNECTORS.filter((c) => !listed(c)).map(ofConnector)]);
+
+/** The connector typed or tapped, by any of its spellings, unless it is in the word lists. */
+export const connectorPhrase = (typed: string): Phrase | undefined => { const c = connectorOf(typed); return c && phraseById(`P:c-${c.id}`); };
 
 let byId: Map<string, Phrase> | null = null;
 export const phraseById = (id: string): Phrase | undefined =>
@@ -135,8 +161,9 @@ const replyFor = (query: string): Phrase | undefined =>
  * otherwise phrases that have every word of it (zur Verfügung).
  */
 export function findPhrases(query: string): { exact?: Phrase; list: Phrase[] } {
-  const reply = replyFor(query);
-  if (reply) return { exact: reply, list: [reply] };
+  // doch is „aber“, Doch! a reply.
+  const fixed = [connectorPhrase(query), replyFor(query)].filter((p) => p !== undefined);
+  if (fixed.length) return { exact: fixed.find((p) => p.text === query.trim()) ?? fixed[fixed.length - 1], list: fixed };
   const q = tokensOf(query);
   if (q.length < 2 || !q.some((t) => NOUN_LIKE.test(t))) return { list: [] };
   const hits = phrases().filter((p) => q.every((t) => p.tokens.includes(t) || p.nvv?.prep === t));
@@ -159,12 +186,13 @@ const telling = (text: string) => text.split(' ').length > 2 || / \p{Lu}/u.test(
 
 /**
  * Phrases a sentence uses: Er stellt uns das Auto zur Verfügung. The noun of a noun-verb
- * phrase must stand there, and a form of its verb; a reply must stand there word for word.
+ * phrase must stand there, and a form of its verb; a reply or connector must stand there word for word.
  */
 export function phrasesIn(sentence: string): Phrase[] {
   const tokens: string[] = sentence.toLowerCase().match(/\p{L}+/gu) ?? [];
   const whole = ` ${said(sentence)} `;
-  return phrases().filter(({ nvv, reply }) => {
+  return phrases().filter(({ nvv, reply, connector, text }) => {
+    if (connector) return / /.test(text) && !text.includes('…') && Boolean(formOfConnector(connector, sentence));
     if (reply) return telling(reply.text) && whole.includes(` ${said(reply.text)} `);
     if (!nvv) return false;
     const part = nounPart(nvv).toLowerCase().split(' ');

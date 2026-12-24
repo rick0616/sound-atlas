@@ -360,6 +360,28 @@ describe('pages render without crashing', () => {
     }
   });
 
+  it('connectors: sets, the whole list, word order, practice, and the lookup', () => {
+    const sets = render('/de/topics/connectors');
+    for (const t of ['jedoch、allerdings、dennoch、hingegen', '怎麼分', 'vielmehr', 'viel mehr']) expect(sets, t).toContain(t);
+    // The first set is open, another one when the lookup links to it.
+    const isOpen = (html: string, id: string) => /<div(?: hidden="")?><ul class="de-syns">/.exec(html.slice(html.indexOf(`id="set-${id}"`)))![0].startsWith('<div>');
+    expect(textOf(sets)).toContain('es liegt jedoch sehr zentral');
+    const linked = render('/de/topics/connectors?set=jenseits');
+    expect([isOpen(sets, 'jedoch'), isOpen(sets, 'jenseits'), isOpen(linked, 'jedoch'), isOpen(linked, 'jenseits')]).toEqual([true, false, false, true]);
+    const list = render('/de/topics/connectors?tab=list&group=ort');
+    for (const t of ['jenseits', 'unweit', '介系詞', '加入單字卡']) expect(list, t).toContain(t);
+    expect(textOf(render('/de/topics/connectors?tab=order'))).toContain('Trotz des starken Regens');
+    const quiz = render('/de/topics/connectors?tab=quiz');
+    for (const t of ['Andernfalls', 'Dennoch', 'Folglich']) expect(quiz, t).toContain(t);
+    expect(quiz).not.toContain('照理不會客滿');
+    // A connector only the topic has, and one of the word lists.
+    for (const [q, t] of [['hingegen', 'set=jedoch'], ['jenseits', 'set=jenseits'], ['jedoch', 'set=jedoch'], ['mit%20Blick%20auf', 'set=hinsichtlich'], ['mithin', 'tab=list']]) {
+      const page = render(`/de/lookup?q=${q}`);
+      expect(page, q).toContain('連接詞用法');
+      expect(page.replace(/&amp;/g, '&'), q).toContain(`/de/topics/connectors?${t}`);
+    }
+  });
+
   it('Denglisch: verbs, genders, false English, office talk, quiz', () => {
     expect(render('/de/topics/denglisch')).toContain('downgeloadet');
     expect(render('/de/topics/denglisch?tab=nouns')).toContain('die Anwendung');

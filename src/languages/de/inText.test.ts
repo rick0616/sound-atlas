@@ -6,6 +6,7 @@ import { beginsSentence, clauseEnds, entries, pick } from './breakdown';
 import { setDeDictLoader } from './dict';
 import { germanWordIn } from './inText';
 import { deMore } from './more';
+import { connectorEntry, connectorOf } from './topics/connectors';
 
 const file = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
 beforeAll(() => {
@@ -65,6 +66,19 @@ describe('a word tapped in a German sentence', () => {
     expect(await zh('ne', 'Du kommst auch, ne?')).toContain('對吧');
     expect(await zh('halt', 'So ist er halt.')).toContain('就是這樣');
     expect(await said('Weiß', 'Weiß ich nicht.')).toBe('wissen');
+  });
+
+  it('is a connector where it stands as one', async () => {
+    expect(await zh('hingegen', 'Im Osten hingegen steigen die Mieten.')).toBe(connectorOf('hingegen')!.gloss);
+    expect(await said('Mangels', 'Mangels Beweisen wurde er freigesprochen.')).toBe('mangels');
+    expect(await said('jenseits', 'Das Dorf liegt jenseits der Grenze.')).toBe('jenseits');
+    const laut = connectorEntry(connectorOf('laut')!).gloss;
+    for (const s of ['Es gab laut Polizei keine Verletzten.', 'Es gab laut einem Bericht keine Verletzten.']) expect(await zh('laut', s), s).toBe(laut);
+    for (const s of ['Er spricht laut.', 'Die Musik ist sehr laut und schnell.']) expect(await zh('laut', s), s).not.toBe(laut);
+    // A noun, an adjective.
+    expect(await said('Dank', 'Vielen Dank für alles.')).toBe('der Dank');
+    expect(await said('halber', 'Es dauert ein halber Tag.')).toBe('halb');
+    expect(await said('jedoch', 'Er kam jedoch zu spät.')).toBe('jedoch');
   });
 
   it('is reflexive only beside a pronoun, and names the other words it could be', async () => {

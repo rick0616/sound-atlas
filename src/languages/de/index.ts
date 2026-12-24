@@ -25,6 +25,8 @@ import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
 import SynonymsTopic from './topics/SynonymsTopic';
+import ConnectorsTopic from './topics/ConnectorsTopic';
+import { CONNECTORS } from './topics/connectors';
 import DenglischTopic from './topics/DenglischTopic';
 import UmgangTopic from './topics/UmgangTopic';
 import { REPLIES } from './topics/replies';
@@ -131,6 +133,13 @@ export const german: LanguageModule = {
     },
   ],
   articles: [
+    {
+      id: 'connectors',
+      title: '連接詞：jedoch、dennoch、hingegen 怎麼分',
+      native: 'Konnektoren',
+      summary: `B2 以上新聞和書面德文的 ${CONNECTORS.length} 個連接詞與介系詞：容易搞混的一組一組對照，動詞放哪裡、接第幾格、平常說法是什麼、新聞裡多常見，最後有練習。`,
+      Component: ConnectorsTopic,
+    },
     {
       id: 'umgangssprache',
       title: '口語德文：怎麼接話、聽出被吞掉的字',

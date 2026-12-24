@@ -27,7 +27,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 46,
+    id: 47,
     date: '2026-12-24 20:10',
     title: '德文：句子本',
     items: [
@@ -36,6 +36,18 @@ export const changelog: ChangeEntry[] = [
       { text: '抽骨架、仿寫：點掉可以換的字，剩下的就是句型；照著寫一句自己的，再一鍵複製給 Claude 批改。', to: '/de/quotes' },
       { text: '回譯：隔幾天看中文寫回德文，和原句逐字對照，標出漏掉的字、詞尾不同和位置不同。', to: '/de/quotes/review' },
       { text: '查單字和點例句時，會列出你收過的句子裡用到這個字的。句子本也會跟著 GitHub 同步，並存成 Markdown。' },
+    ],
+  },
+  {
+    id: 46,
+    date: '2026-12-24 20:00',
+    title: '德文：連接詞專題，jedoch、dennoch、hingegen 怎麼分',
+    items: [
+      { text: '新專題：容易搞混的連接詞一組一組對照，每組有一個判斷方法和例句，例如 jedoch／allerdings／dennoch／hingegen、jenseits／außerhalb／abseits。', to: '/de/topics/connectors' },
+      { text: '新聞和書面德文的 223 個連接詞與介系詞全部列出，依意思分組：接第幾格、平常怎麼說、新聞裡多常見，可以整組加入單字卡。', to: '/de/topics/connectors?tab=list' },
+      { text: '動詞放哪裡的對照表，同一個意思用子句、副詞、介系詞三種寫法，還有選擇題練習。', to: '/de/topics/connectors?tab=order' },
+      { text: '單字查詢和例句點字也認得這些連接詞，並連到容易搞混的那一組。', to: '/de/lookup?q=jenseits' },
+      { text: '修正約 70 個連接詞的重音。jedoch、infolge、inzwischen、zudem 這類字重音多半在後面，以前標成在前面。', to: '/de/lookup?q=infolge' },
     ],
   },
   {
