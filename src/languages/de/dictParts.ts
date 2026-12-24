@@ -114,6 +114,26 @@ export function shortGloss(d: DeDict, lemma: string): string {
   return glossOf(lemma) ?? (root?.base.toLowerCase() === lemma.toLowerCase() ? root.gloss : undefined) ?? shortEn(entriesOf(d, lemma)[0]?.senses[0]);
 }
 
+/**
+ * A piece in English, with its English cognate where the list has one. Nothing
+ * for a piece whose meaning is English already or is not the listed one
+ * (in- in inakzeptabel). `d` helps with words only the dictionary has.
+ */
+export function pieceEnglish(p: Part, d: DeDict | null): { en: string; cognate?: string } | undefined {
+  if (p.kind === 'link' || !/\p{Script=Han}/u.test(p.gloss)) return undefined;
+  if (p.kind !== 'root') {
+    const affix = (p.kind === 'pre' ? PREFIX_BY_FORM : SUFFIX_BY_FORM).get(p.text);
+    return affix?.gloss.includes(p.gloss) ? affix : undefined;
+  }
+  const word = p.base ?? p.text;
+  const root = ROOTS.get(word.toLowerCase());
+  if (root?.gloss.includes(p.gloss)) return root;
+  const spellings = [word, word[0].toUpperCase() + word.slice(1)];
+  const site = spellings.map(onSite).find((e) => e?.w.en && e.w.gloss.includes(p.gloss));
+  const en = site?.w.en ?? (d ? shortEn(spellings.flatMap((s) => entriesOf(d, s))[0]?.senses[0]) : '');
+  return en ? { en: en.split(/[;（]/)[0].replace(/^to /, '') } : undefined;
+}
+
 /** The word cut into its smallest pieces, null when its etymology names none. */
 export function dictParts(d: DeDict, lemma: string): Part[] | null {
   const parts = cutUp(d, lemma, 0);

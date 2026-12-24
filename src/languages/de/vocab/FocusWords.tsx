@@ -11,13 +11,13 @@ import { CLARITY, entries, isBuilt, type Entry } from '../breakdown';
 import { Article } from '../DeWordChip';
 import { FOCUS_THEMES } from '../focus';
 import type { Clarity, FocusArea } from '../focus/format';
-import { afterArticle, headword, toEntry } from '../lexicon';
+import { afterArticle, englishOf, headword, toEntry } from '../lexicon';
 
 const HIDE_KEY = 'sound-atlas:de-hide-zh';
 
 function Row({ e, hide }: { e: Entry; hide: boolean }) {
   const lang = useLang()!;
-  // With the Chinese hidden, one tap shows this word's.
+  // With the meanings hidden, one tap shows this word's.
   const [seen, setSeen] = useState(false);
   const covered = hide && !seen;
   return (
@@ -35,6 +35,7 @@ function Row({ e, hide }: { e: Entry; hide: boolean }) {
       ) : (
         <>
           <div className="de-word-gloss">{e.w.gloss}</div>
+          {e.w.en ? <div className="en" lang="en">{englishOf(e.w)}</div> : null}
           {forms(e.w) ? <div className="muted small" lang="de">{forms(e.w)}</div> : null}
           {isBuilt(e.parts) ? <Blocks parts={e.parts} small /> : null}
           <Memory e={e} />
@@ -70,7 +71,7 @@ function FocusWords({ area }: { area: FocusArea }) {
       {theme.note ? <p className="muted">{theme.note}</p> : null}
       <div className="toolbar de-focus-tools">
         <label className="small">
-          <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); }} /> 先遮住中文
+          <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); }} /> 先遮住意思
         </label>
         <span className="de-levels">
           {([3, 2, 1, 0] as Clarity[]).filter((l) => inTheme.some((e) => e.focus!.clarity === l)).map((l) => (

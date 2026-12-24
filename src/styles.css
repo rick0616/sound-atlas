@@ -147,6 +147,9 @@ main .banner { margin: 0.5rem 0 1rem; }
 button.chip:hover { border-color: var(--accent); background: var(--accent-soft); }
 .chip b { font-size: 1.08rem; font-weight: 600; }
 .chip small { color: var(--muted); }
+/* English beside a Chinese meaning */
+.en { color: var(--muted); font-size: 0.9rem; }
+.chip small.en { font-size: 0.78rem; font-style: italic; }
 .chip-pron { color: var(--warm); font-size: 0.85rem; }
 .chip.static { cursor: default; }
 
@@ -889,6 +892,11 @@ tr.row-on td { background: var(--accent-soft); }
 .k-link .de-block-text { color: var(--muted); font-weight: 500; }
 .de-block-base { font-size: 0.78rem; color: var(--muted); }
 .de-block-gloss { font-size: 0.85rem; line-height: 1.4; }
+.de-en { font-size: 0.8rem; line-height: 1.35; color: var(--muted); }
+.de-en b { font-weight: 600; color: var(--ink); }
+.de-cognate { display: inline-block; padding: 0 0.35em; border-radius: 6px; background: #e3f3ea; color: #1c6e47; font-size: 0.92em; font-weight: 400; }
+:root[data-theme='dark'] .de-cognate { background: #1d3427; color: #7fd1a0; }
+.de-blocks.small .de-en { font-size: 0.72rem; }
 .de-blocks.small { gap: 0.3rem; margin: 0.5rem 0; }
 .de-blocks.small .de-block { min-width: 3rem; max-width: 9rem; padding: 0.25rem 0.5rem 0.35rem; }
 .de-blocks.small .de-block.k-link { min-width: 0; }

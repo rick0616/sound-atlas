@@ -95,9 +95,11 @@ describe('root forms', () => {
 });
 
 describe('test kit', () => {
+  // The words above are written without English, which every listed word needs.
+  const check = (w: DeWord, where: string) => expectWord({ en: 'sample', ...w }, where);
   it('accepts good words', () => {
-    for (const w of [anerkennen, verlaufen, uebersetzen, uebersetzenSep, erfahrung, verstand]) expectWord(w, 'sample');
-    expectWord({ text: 'verständlich', morph: 'ver+ständ+lich', pos: 'A', root: 'steh', gloss: '可理解的' }, 'sample');
+    for (const w of [anerkennen, verlaufen, uebersetzen, uebersetzenSep, erfahrung, verstand]) check(w, 'sample');
+    check({ text: 'verständlich', morph: 'ver+ständ+lich', pos: 'A', root: 'steh', gloss: '可理解的' }, 'sample');
   });
   it('rejects broken words', () => {
     const bad: DeWord[] = [
@@ -112,7 +114,9 @@ describe('test kit', () => {
       { ...erfahrung, refl: true }, // only verbs are reflexive
       { text: 'die Erfahrung', morph: 'die Erfahrung', pos: 'N', gender: 'f', plural: '-en', root: 'fahr', gloss: '經驗' },
     ];
-    for (const w of bad) expect(() => expectWord(w, 'bad'), w.morph).toThrow();
+    for (const w of bad) expect(() => check(w, 'bad'), w.morph).toThrow();
+    expect(() => expectWord(erfahrung, 'bad'), 'without English').toThrow();
+    expect(() => expectWord({ ...erfahrung, en: '經驗' }, 'bad'), 'English in Chinese').toThrow();
   });
   it('checks clean words and sentences', () => {
     expect(isCleanWord('Straße')).toBe(true);

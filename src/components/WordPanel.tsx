@@ -72,10 +72,12 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
   // The word behind the clicked form, from the language's own lists (German: kündigt … an → ankündigen).
   const info = open.lang.cardFor?.(open.word);
   const { WordBrief } = open.lang;
+  const en = open.word.en ?? info?.en;
   return (
         <aside className="drawer" role="dialog" aria-label={`「${open.word.text}」的發音`}>
           <button className="drawer-close" onClick={() => close()} aria-label="關閉">×</button>
           {open.word.gloss || info?.meaning ? <div className="drawer-gloss">{open.word.gloss || info?.meaning}</div> : null}
+          {en ? <div className="en" lang="en">{en}</div> : null}
           {open.lang.analyze ? (
             <AnalysisView
               lang={open.lang}

@@ -23,7 +23,7 @@ const CASE = { akk: 'Akk', dat: 'Dat' } as const;
 /** A fixed phrase as one word: zur Verfügung stellen. */
 export function nvvEntry(n: Nvv): WordEntry {
   const bits = [n.gloss, n.prep && n.prepCase ? `${n.prep} +${CASE[n.prepCase]}` : '', n.verb.aux === 'sein' ? '完成式 sein' : ''];
-  return { text: n.phrase, gloss: bits.filter(Boolean).join('｜') };
+  return { text: n.phrase, gloss: bits.filter(Boolean).join('｜'), en: n.en };
 }
 
 /** The part before the base: Um in der Umzug, ver in verstehen. */
@@ -69,7 +69,7 @@ function build(): Index {
   }
   for (const n of NVV) {
     const e = nvvEntry(n);
-    ix.info.set(entryKey(e), { lemma: e.text, pos: ['片語'], meaning: e.gloss, related: n.simple ? [headword(n.simple)] : [] });
+    ix.info.set(entryKey(e), { lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, related: n.simple ? [headword(n.simple)] : [] });
   }
   return ix;
 }
@@ -101,6 +101,7 @@ const describe = (w: DeWord, e: WordEntry): Omit<CardInfo, 'related'> => ({
   pos: [POS_LABEL[w.pos]],
   ...(w.morph !== unmorph(w.morph) ? { writing: morphLabel(w.morph) } : {}),
   meaning: glossLine(w),
+  ...(e.en ? { en: e.en } : {}),
 });
 
 /**

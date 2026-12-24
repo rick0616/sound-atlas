@@ -6,6 +6,7 @@
  */
 import type { WordEntry } from '../../core/types';
 import { prefixInfo } from './prefixes';
+import { FALSE_FRIENDS } from './vocab/english';
 
 export type Gender = 'm' | 'f' | 'n';
 /** P: preposition. */
@@ -48,7 +49,7 @@ export interface DeWord {
   root: string;
   /** Meaning in Traditional Chinese. */
   gloss: string;
-  /** English, as a memory hint. */
+  /** English, shown beside the Chinese; `englishOf` adds what it must not be taken for. */
   en?: string;
   /** Our own estimate, for reference only (not an official list). */
   level?: 'B1' | 'B2' | 'C1';
@@ -148,6 +149,15 @@ export function glossLine(w: DeWord): string {
   return bits.join('｜');
 }
 
+let lookAlikes: Map<string, string> | undefined;
+
+/** The English shown for a word, with the look-alike it is not: receive, get（≠ become）. */
+export function englishOf(w: DeWord): string | undefined {
+  lookAlikes ??= new Map(FALSE_FRIENDS.map((f) => [f.word.text, f.looksLike]));
+  const not = lookAlikes.get(w.text);
+  return w.en && not ? `${w.en}（≠ ${not}）` : w.en;
+}
+
 /** What makes a word this word: part of speech, morph, reflexive or not, homonym number. Names it in links (V:über|setzen). */
 export const wordId = (w: DeWord) => `${w.pos}:${w.refl ? 'sich ' : ''}${w.morph}${w.hom ? ` ${w.hom}` : ''}`;
 
@@ -177,5 +187,6 @@ export function toEntry(w: DeWord, colloc = false): WordEntry {
   const prep = colloc ? governedPrep(w) : undefined;
   const say = prep ? `${headword(w)} ${prep}` : headword(w);
   const sense = senseOf(w);
-  return { text: w.text, gloss: glossLine(w), ...(say !== w.text ? { say } : {}), ...(sense ? { sense } : {}) };
+  const en = englishOf(w);
+  return { text: w.text, gloss: glossLine(w), ...(en ? { en } : {}), ...(say !== w.text ? { say } : {}), ...(sense ? { sense } : {}) };
 }

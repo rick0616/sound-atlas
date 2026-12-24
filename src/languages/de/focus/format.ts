@@ -1,8 +1,8 @@
 /**
  * One line per word, fields separated by ｜ (full-width):
  *
- *   split｜type｜root｜gloss｜clarity + memory path｜example｜its translation
- *   Vor+aus+setz+ung｜f -en｜setz｜前提｜3 先放 (setzen) 在前面 (voraus) 的東西｜…｜…
+ *   split｜type｜root｜gloss｜English｜clarity + memory path｜example｜its translation
+ *   Vor+aus+setz+ung｜f -en｜setz｜前提｜prerequisite｜3 先放 (setzen) 在前面 (voraus) 的東西｜…｜…
  *
  * - split: the word cut as finely as helps memory; `|` follows a separable verb
  *   prefix, `+` joins everything else (also the linking -s-/-n-). The coarser
@@ -77,13 +77,13 @@ function parseType(type: string): Pick<DeWord, 'pos' | 'gender' | 'plural' | 're
 
 export function parseFocusLine(line: string, theme: FocusTheme): FocusWord {
   const f = line.split('｜');
-  if (f.length !== 7) throw new Error(`focus/${theme.id}: expected 7 fields: ${line}`);
-  const [form, type, root, gloss, path, de, zh] = f;
+  if (f.length !== 8) throw new Error(`focus/${theme.id}: expected 8 fields: ${line}`);
+  const [form, type, root, gloss, en, path, de, zh] = f;
   const [split, given] = form.split('=');
   const t = parseType(type);
   const morph = given ?? (t.pos === 'V' ? verbMorph(split) : coarseMorph(split));
   return {
-    w: { text: split.replace(/[+|]/g, ''), morph, ...t, root, gloss },
+    w: { text: split.replace(/[+|]/g, ''), morph, ...t, root, gloss, en },
     split,
     clarity: Number(path[0]) as Clarity,
     hint: path.slice(2),

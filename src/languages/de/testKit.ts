@@ -37,6 +37,7 @@ export function expectWord(w: DeWord, what: string) {
   const { segments, joins } = parseMorph(w.morph);
   expect(segments.every((s) => s.length > 0), `${at}: empty part in morph`).toBe(true);
   expect(w.gloss.trim().length > 0 && CJK.test(w.gloss), `${at}: gloss must be Chinese`).toBe(true);
+  expect(w.en, `${at}: English missing or not clean`).toMatch(/^[A-Za-zé][A-Za-zé ,;/'’().:-]*(?:（(?:同源|≠) [a-z]+）)?$/);
   expect(/^[a-zäöüß]+$/.test(w.root), `${at}: root must be lowercase letters`).toBe(true);
   if (w.hom !== undefined) expect(Number.isInteger(w.hom) && w.hom > 0, `${at}: hom is 1, 2, 3…`).toBe(true);
   const lower = w.text.toLowerCase();

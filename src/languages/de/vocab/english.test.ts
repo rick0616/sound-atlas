@@ -9,7 +9,11 @@ import { expectUniqueIds, expectVerbIn, expectWord, isCleanSentence } from '../t
 import { AFFIXES, ENGLISH_WORDS, FALSE_FRIENDS, SOUND_SHIFTS, type AffixMatch } from './english';
 import { ENGLISH_SECTIONS } from './English';
 
-const EN_ONLY = /^[A-Za-z]+(?: [A-Za-z]+)*$/;
+/** The English to compare the German with: the cognate where it is no translation (throw, hurl（同源 smite）), else each translation. */
+function compared(en = ''): string[] {
+  const cognate = /（同源 ([a-z]+)）$/.exec(en)?.[1];
+  return cognate ? [cognate] : en.split(/[,;] /);
+}
 
 function matchesPattern(text: string, pattern: string): boolean {
   const lower = text.toLowerCase();
@@ -44,26 +48,22 @@ describe('German from-English and false-friends vocab (AG-DE-9)', () => {
     expectUniqueIds(ENGLISH_SECTIONS, 'english vocab section');
   });
 
-  it('every word passes expectWord and has clean English letters/spaces only', () => {
+  it('every word passes expectWord', () => {
     for (const s of SOUND_SHIFTS) {
       for (const w of s.words) {
         expectWord(w, `SOUND_SHIFTS[${s.id}]`);
-        expect(w.en, `SOUND_SHIFTS[${s.id}] ${w.text}`).toMatch(EN_ONLY);
       }
       for (const w of s.except ?? []) {
         expectWord(w, `SOUND_SHIFTS[${s.id}].except`);
-        expect(w.en, `SOUND_SHIFTS[${s.id}].except ${w.text}`).toMatch(EN_ONLY);
       }
     }
     for (const af of AFFIXES) {
       for (const w of af.words) {
         expectWord(w, `AFFIXES[${af.id}]`);
-        expect(w.en, `AFFIXES[${af.id}] ${w.text}`).toMatch(EN_ONLY);
       }
     }
     for (const f of FALSE_FRIENDS) {
       expectWord(f.word, `FALSE_FRIENDS[${f.id}]`);
-      expect(f.word.en, `FALSE_FRIENDS[${f.id}] ${f.word.text}`).toMatch(EN_ONLY);
     }
     expect(ENGLISH_WORDS.length).toBeGreaterThan(150);
   });
@@ -78,7 +78,7 @@ describe('German from-English and false-friends vocab (AG-DE-9)', () => {
       expect(s.words.length, s.id).toBeGreaterThanOrEqual(5);
       for (const w of s.words) {
         expect(
-          matchesPattern(w.en!, s.en),
+          compared(w.en).some((x) => matchesPattern(x, s.en)),
           `${s.id}: English "${w.en}" must match "${s.en}"`,
         ).toBe(true);
         expect(
@@ -88,7 +88,7 @@ describe('German from-English and false-friends vocab (AG-DE-9)', () => {
       }
       for (const ex of s.except ?? []) {
         expect(
-          matchesPattern(ex.en!, s.en),
+          compared(ex.en).some((x) => matchesPattern(x, s.en)),
           `${s.id}.except: English "${ex.en}" must match "${s.en}"`,
         ).toBe(true);
         expect(
@@ -130,7 +130,7 @@ describe('German from-English and false-friends vocab (AG-DE-9)', () => {
       for (const w of af.words) {
         if (af.kind === 'suffix') {
           expect(
-            w.en!.toLowerCase().endsWith(af.en.toLowerCase()),
+            compared(w.en).some((x) => x.toLowerCase().endsWith(af.en.toLowerCase())),
             `${af.id}: English "${w.en}" should end with "${af.en}"`,
           ).toBe(true);
           expect(
@@ -143,7 +143,7 @@ describe('German from-English and false-friends vocab (AG-DE-9)', () => {
           }
         } else {
           expect(
-            w.en!.toLowerCase().startsWith(af.en.toLowerCase()),
+            compared(w.en).some((x) => x.toLowerCase().startsWith(af.en.toLowerCase())),
             `${af.id}: English "${w.en}" should start with "${af.en}"`,
           ).toBe(true);
           expect(

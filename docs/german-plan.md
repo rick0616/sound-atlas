@@ -273,6 +273,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D8 ✅ | Claude | 匯入字典的構詞拆解：`build_de_dict.py` 讀詞源模板（af、compound、surf、deverbal…），拼得回原字的才收，寫進 `de-dict.tsv` 第 10 欄；`de/dictParts.ts` 一路拆到底，站上有的字用站上的拆法；零件的中文意思在 `de/dictGlosses.ts`。站外約 9,700 個字有拆解，測試拿 1,185 個站上手拆的字對照，只有 8 個切點不同。查詢時字典的字和變化形撞在一起（Macht／machen）由 `dictionary.ts` 的 `dictFirst` 決定。字典沒收的複合詞見 D9 | 6 | D2、D7 |
 | D9 ✅ | Claude | 新聞複合詞：`de/compounds.ts` 把字典沒收的詞（Haushaltsplanung、US-Notenbank）切成字典裡的詞。所有切法都算成本（詞少、詞常見、連接音符合字典複合詞的習慣），取最低的，太貴就不拆；先顯示整個詞，再用 `partsWithin` 拆到底，性與複數照最後一個詞。拿字典有寫拆法的 5,700 個複合名詞當考題（把原字藏起來），約 96% 切在同樣的地方（可能再切細一點）。`dict.ts` 的 `byEnding` 依詞尾還原表上沒有的變化形。字典多收 `scripts/de_news_words.txt` 的約 7,450 個詞（tagesschau 報導出現 10 次以上、Wiktionary 有收）。人名、地名偶爾會被切錯，常見的列在 `NAMES`；連字號前的縮寫與地名的中文在 `HYPHENATED` | 6 | D8 |
 | D10 ✅ | Claude | 記憶救星：單字卡一句（`Card.memo`，三種語言共用）；德文拆解每一塊一句（`core/pieceMemos.ts`，id 如 `de:pre:zer`，跨字共用、可同步），`breakdown.ts` 的 `memoPiece` 決定哪些拼法算同一塊：詞根照 `ROOTS`（wurf、werf → werfen），前後綴照意思表的同一列（-heit、-keit） | 6 | D7、D5a |
+| D11 ✅ | Claude | 英文對照：每個 `DeWord` 都要有 `en`（testKit 會檢查），顯示時由 `englishOf` 加上假朋友的「≠ become」；翻譯和同源字不同時寫成 `throw, hurl（同源 smite）`。詞根與前後綴的英文和同源字在 `focus/pieces.ts` 的第 4、5 欄，同源只收 Wiktionary 查得到同一來源的，長得像的不收。例句只有中文 | 6 | D7、D5a |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：

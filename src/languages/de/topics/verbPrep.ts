@@ -326,7 +326,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ich freue mich schon riesig darauf, dass wir uns im Sommer wiedersehen.', ['freue'], '我已經超級期待我們夏天再見面了。'),
       ex('Worauf freust du dich nach den Abschlussprüfungen?', ['freust'], '期末考結束後你在期待什麼？'),
     ],
-    related: [n('Vorfreude', 'Vor+freud+e', 'f', 'ohne', 'freu', '事前的期待', 'auf', 'akk')],
+    related: [n('Vorfreude', 'Vor+freud+e', 'f', 'ohne', 'freu', '事前的期待', 'auf', 'akk', { en: 'anticipation' })],
     contrast: ['freuen-ueber'],
   },
   {
@@ -340,7 +340,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Wir warten schon seit zwanzig Minuten auf den verspäteten Zug.', ['warten'], '我們已經等這班誤點的火車等二十分鐘了。'),
       ex('Auf wen hat deine Kollegin vor dem Konferenzraum gewartet?', ['gewartet'], '你的同事剛才在會議室前面等誰？'),
     ],
-    related: [n('Wartezeit', 'Warte+zeit', 'f', '-en', 'wart', '等候時間')],
+    related: [n('Wartezeit', 'Warte+zeit', 'f', '-en', 'wart', '等候時間', undefined, undefined, { en: 'waiting time' })],
   },
   {
     id: 'verlassen-auf',
@@ -353,7 +353,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('In schwierigen Phasen kannst du dich wirklich auf deine Freunde verlassen.', ['verlassen'], '在困難的階段，你真的可以信賴你的朋友。'),
       ex('Auf wen hast du dich bei diesem Projekt am meisten verlassen?', ['verlassen'], '在這個專案裡你最依賴誰？'),
     ],
-    related: [a('zuverlässig', 'zu+verlässig', 'lass', '可靠的')],
+    related: [a('zuverlässig', 'zu+verlässig', 'lass', '可靠的', undefined, undefined, { en: 'reliable' })],
   },
   {
     id: 'konzentrieren-auf',
@@ -366,7 +366,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Während der Klausur konnte sie sich kaum auf den langen Text konzentrieren.', ['konzentrieren'], '考試期間她幾乎沒辦法專注在這篇長文章上。'),
       ex('Konzentrieren wir uns zunächst darauf, die wichtigsten Daten zu prüfen.', ['Konzentrieren'], '我們先專注在核對最重要的資料上吧。'),
     ],
-    related: [n('Konzentration', 'Konzentration', 'f', 'ohne', 'konzentration', '專注力', 'auf', 'akk')],
+    related: [n('Konzentration', 'Konzentration', 'f', 'ohne', 'konzentration', '專注力', 'auf', 'akk', { en: 'concentration' })],
   },
   {
     id: 'hoffen-auf',
@@ -379,7 +379,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Mannschaft hofft noch immer auf ein besseres Wetter am Wochenende.', ['hofft'], '球隊仍然盼望週末天氣會好一點。'),
       ex('Nach dem Gespräch haben alle auf eine schnelle Lösung gehofft.', ['gehofft'], '談話過後大家都期盼能盡快解決。'),
     ],
-    related: [n('Hoffnung', 'Hoffnung', 'f', '-en', 'hoff', '希望', 'auf', 'akk')],
+    related: [n('Hoffnung', 'Hoffnung', 'f', '-en', 'hoff', '希望', 'auf', 'akk', { en: 'hope' })],
   },
   {
     id: 'achten-auf',
@@ -392,7 +392,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Beim Kauf achte ich immer genau auf die Herkunft der Lebensmittel.', ['achte'], '買東西時我總會仔細注意食材的產地。'),
       ex('Worauf sollten Bewerber im Vorstellungsgespräch besonders achten?', ['achten'], '求職者在面試時應該特別注意什麼？'),
     ],
-    related: [n('Achtung', 'Acht+ung', 'f', 'ohne', 'acht', '注意、敬意')],
+    related: [n('Achtung', 'Acht+ung', 'f', 'ohne', 'acht', '注意、敬意', undefined, undefined, { en: 'attention, respect' })],
   },
   {
     id: 'aufpassen-auf',
@@ -417,7 +417,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Seit Wochen bereite ich mich intensiv auf die mündliche Prüfung vor.', ['bereite', 'vor'], '好幾個禮拜以來我都在密集準備口試。'),
       ex('Sie hat sich gezielt darauf vorbereitet, die Fragen souverän zu beantworten.', ['vorbereitet'], '她有針對性地做好準備，好從容回答問題。'),
     ],
-    related: [n('Vorbereitung', 'Vor+bereit+ung', 'f', '-en', 'bereit', '準備', 'auf', 'akk')],
+    related: [n('Vorbereitung', 'Vor+bereit+ung', 'f', '-en', 'bereit', '準備', 'auf', 'akk', { en: 'preparation' })],
   },
   {
     id: 'vertrauen-auf',
@@ -430,7 +430,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Viele Kundinnen vertrauen auf die lange Erfahrung dieses Familienbetriebs.', ['vertrauen'], '許多顧客信任這家家族企業的長期經驗。'),
       ex('Wir sollten nicht blind darauf vertrauen, dass der Plan von allein gelingt.', ['vertrauen'], '我們不該盲目相信這個計畫會自己成功。'),
     ],
-    related: [n('Vertrauen', 'Ver+trauen', 'n', 'ohne', 'trau', '信任', 'auf', 'akk')],
+    related: [n('Vertrauen', 'Ver+trauen', 'n', 'ohne', 'trau', '信任', 'auf', 'akk', { en: 'trust' })],
   },
   {
     id: 'stolz-auf',
@@ -442,7 +442,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Das ganze Team war sehr stolz auf das starke Ergebnis der Studie.', ['stolz'], '整個團隊都為這份研究的出色結果感到非常驕傲。'),
     ],
-    related: [n('Stolz', 'Stolz', 'm', 'ohne', 'stolz', '驕傲', 'auf', 'akk')],
+    related: [n('Stolz', 'Stolz', 'm', 'ohne', 'stolz', '驕傲', 'auf', 'akk', { en: 'pride' })],
   },
   {
     id: 'gespannt-auf',
@@ -465,7 +465,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Die Gäste waren besonders neugierig auf das neue Menü des Kochs.', ['neugierig'], '客人們對主廚的新菜單特別好奇。'),
     ],
-    related: [n('Neugier', 'Neu+gier', 'f', 'ohne', 'gier', '好奇心', 'auf', 'akk')],
+    related: [n('Neugier', 'Neu+gier', 'f', 'ohne', 'gier', '好奇心', 'auf', 'akk', { en: 'curiosity' })],
   },
   {
     id: 'neidisch-auf',
@@ -477,7 +477,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Sei nicht neidisch auf den schnellen Erfolg deines Bruders.', ['neidisch'], '別嫉妒你哥哥這麼快成功。'),
     ],
-    related: [n('Neid', 'Neid', 'm', 'ohne', 'neid', '嫉妒', 'auf', 'akk')],
+    related: [n('Neid', 'Neid', 'm', 'ohne', 'neid', '嫉妒', 'auf', 'akk', { en: 'envy' })],
   },
   {
     id: 'hoffnung-auf',
@@ -502,7 +502,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Er antwortete knapp auf die kritische Rückfrage des Journalisten.', ['antwortete'], '他簡短回答了記者尖銳的追問。'),
     ],
     related: [
-      n('Antwort', 'Ant+wort', 'f', '-en', 'wort', '回答（das Wort 卻是中性）', 'auf', 'akk'),
+      n('Antwort', 'Ant+wort', 'f', '-en', 'wort', '回答（das Wort 卻是中性）', 'auf', 'akk', { en: 'answer' }),
       { text: 'beantworten', morph: 'be+antworten', pos: 'V', root: 'antwort', gov: '+Akk', gloss: '回答（直接接 Akk）', en: 'answer', level: 'B1' },
     ],
   },
@@ -516,7 +516,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Viele Pendler verzichten im Alltag bewusst auf das eigene Auto.', ['verzichten'], '許多通勤族在日常生活中刻意不開自己的車。'),
       ex('Worauf würdest du während einer langen Reise niemals verzichten?', ['verzichten'], '長途旅行時你絕對不會捨棄什麼？'),
     ],
-    related: [n('Verzicht', 'Ver+zicht', 'm', 'ohne', 'zicht', '放棄、節制', 'auf', 'akk')],
+    related: [n('Verzicht', 'Ver+zicht', 'm', 'ohne', 'zicht', '放棄、節制', 'auf', 'akk', { en: 'renunciation, doing without' })],
   },
   {
     id: 'ankommen-auf',
@@ -540,7 +540,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Firma hat sehr schnell auf die Beschwerden der Kundschaft reagiert.', ['reagiert'], '這家公司非常迅速地回應了顧客的投訴。'),
       ex('Wie reagierst du normalerweise auf unerwartete Kritik?', ['reagierst'], '你平常會怎麼回應意料之外的批評？'),
     ],
-    related: [n('Reaktion', 'Reaktion', 'f', '-en', 'reaktion', '反應', 'auf', 'akk')],
+    related: [n('Reaktion', 'Reaktion', 'f', '-en', 'reaktion', '反應', 'auf', 'akk', { en: 'reaction' })],
   },
   {
     id: 'hinweisen-auf',
@@ -553,7 +553,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Leiterin wies die neuen Mitarbeitenden auf die Sicherheitsregeln hin.', ['wies', 'hin'], '主管向新員工指出了安全規定。'),
       ex('Der Bericht hat ausdrücklich darauf hingewiesen, dass die Kosten steigen.', ['hingewiesen'], '這份報告明確指出成本正在上升。'),
     ],
-    related: [n('Hinweis', 'Hin+weis', 'm', '-e', 'weis', '提示、線索', 'auf', 'akk')],
+    related: [n('Hinweis', 'Hin+weis', 'm', '-e', 'weis', '提示、線索', 'auf', 'akk', { en: 'hint, tip' })],
   },
   {
     id: 'bestehen-auf',
@@ -589,7 +589,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Meine Bemerkung bezieht sich direkt auf den letzten Abschnitt des Textes.', ['bezieht'], '我的評語直接針對文章的最後一段。'),
       ex('Worauf beziehen Sie sich in Ihrer schriftlichen Stellungnahme?', ['beziehen'], '您在書面聲明中是指哪一件事？'),
     ],
-    related: [n('Bezug', 'Be+zug', 'm', '¨-e', 'zieh', '關聯、指涉', 'auf', 'akk')],
+    related: [n('Bezug', 'Be+zug', 'm', '¨-e', 'zieh', '關聯、指涉', 'auf', 'akk', { en: 'reference, relation' })],
   },
   {
     id: 'antwort-auf',
@@ -614,7 +614,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Denk bitte daran, heute Nachmittag die Fenster zu schließen.', ['Denk'], '今天下午請記得把窗戶關上。'),
       ex('An wen denkst du gerade, wenn du dieses alte Lied hörst?', ['denkst'], '聽到這首老歌時，你現在正在想誰？'),
     ],
-    related: [n('Gedanke', 'Ge+danke', 'm', '-n', 'denk', '想法、念頭', 'an', 'akk')],
+    related: [n('Gedanke', 'Ge+danke', 'm', '-n', 'denk', '想法、念頭', 'an', 'akk', { en: 'thought' })],
     contrast: ['nachdenken-ueber'],
   },
   {
@@ -628,7 +628,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Auch nach dem Rückschlag glaubt die Trainerin fest an ihr Team.', ['glaubt'], '即使經歷挫敗，教練依然堅信自己的團隊。'),
       ex('Glaubst du wirklich daran, dass sich alles von allein regelt?', ['Glaubst'], '你真的相信一切會自己解決嗎？'),
     ],
-    related: [n('Glaube', 'Glaube', 'm', 'ohne', 'glaub', '信念、信仰', 'an', 'akk')],
+    related: [n('Glaube', 'Glaube', 'm', 'ohne', 'glaub', '信念、信仰', 'an', 'akk', { en: 'belief, faith' })],
   },
   {
     id: 'gewoehnen-an',
@@ -641,7 +641,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ich musste mich erst langsam an das frühe Aufstehen gewöhnen.', ['gewöhnen'], '我一開始得慢慢適應早起這件事。'),
       ex('Hast du dich inzwischen daran gewöhnt, im Homeoffice zu arbeiten?', ['gewöhnt'], '你這陣子習慣在家工作了嗎？'),
     ],
-    related: [n('Gewohnheit', 'Ge+wohn+heit', 'f', '-en', 'wohn', '習慣')],
+    related: [n('Gewohnheit', 'Ge+wohn+heit', 'f', '-en', 'wohn', '習慣', undefined, undefined, { en: 'habit' })],
   },
   {
     id: 'erinnern-an',
@@ -654,7 +654,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('An diesen regnerischen Abend in Hamburg erinnere ich mich noch genau.', ['erinnere'], '漢堡那個下雨的夜晚，我到現在還記得很清楚。'),
       ex('Kannst du dich daran erinnern, wo wir den Schlüssel hingelegt haben?', ['erinnern'], '你還記得我們把鑰匙放哪裡了嗎？'),
     ],
-    related: [n('Erinnerung', 'Er+inner+ung', 'f', '-en', 'inner', '回憶', 'an', 'akk')],
+    related: [n('Erinnerung', 'Er+inner+ung', 'f', '-en', 'inner', '回憶', 'an', 'akk', { en: 'memory' })],
     contrast: ['erinnern-jdn-an'],
   },
   {
@@ -704,7 +704,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Mehr als dreißig Gäste nehmen morgen an diesem Seminar teil.', ['nehmen', 'teil'], '明天有超過三十位來賓參加這場研討會。'),
       ex('Woran hast du im vergangenen Semester besonders gern teilgenommen?', ['teilgenommen'], '上學期你最喜歡參加哪項活動？'),
     ],
-    related: [n('Teilnahme', 'Teil+nahme', 'f', '-n', 'nehm', '參與、參加', 'an', 'dat')],
+    related: [n('Teilnahme', 'Teil+nahme', 'f', '-n', 'nehm', '參與、參加', 'an', 'dat', { en: 'participation' })],
     contrast: ['beteiligen-an'],
   },
   {
@@ -718,7 +718,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Alle Anwesenden beteiligten sich lebhaft an der offenen Diskussion.', ['beteiligten'], '所有在場的人都熱烈參與了這場公開討論。'),
       ex('Willst du dich finanziell daran beteiligen, ein Geschenk zu kaufen?', ['beteiligen'], '你願意一起出錢買禮物嗎？'),
     ],
-    related: [n('Beteiligung', 'Be+teilig+ung', 'f', '-en', 'teil', '參與、出資', 'an', 'dat')],
+    related: [n('Beteiligung', 'Be+teilig+ung', 'f', '-en', 'teil', '參與、出資', 'an', 'dat', { en: 'participation; share' })],
     contrast: ['teilnehmen-an'],
   },
   {
@@ -744,7 +744,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Nach diesem Fehler zweifelt niemand mehr an der Notwendigkeit der Kontrolle.', ['zweifelt'], '發生這個錯誤後，再也沒人懷疑檢查的必要性了。'),
       ex('Ich zweifle ernsthaft daran, dass die Statistik wirklich zuverlässig ist.', ['zweifle'], '我嚴重懷疑這份統計數據真的可靠。'),
     ],
-    related: [n('Zweifel', 'Zweifel', 'm', '-', 'zweifel', '懷疑', 'an', 'dat')],
+    related: [n('Zweifel', 'Zweifel', 'm', '-', 'zweifel', '懷疑', 'an', 'dat', { en: 'doubt' })],
   },
   {
     id: 'leiden-an',
@@ -794,7 +794,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Dem Entwurf mangelt es noch an klaren Angaben zur Finanzierung.', ['mangelt'], '這份草案目前還缺乏明確的資金說明。'),
       ex('An gutem Willen hat es auf beiden Seiten nicht gemangelt.', ['gemangelt'], '雙方都不缺乏善意。'),
     ],
-    related: [n('Mangel', 'Mangel', 'm', '¨-', 'mangel', '缺乏、缺點', 'an', 'dat')],
+    related: [n('Mangel', 'Mangel', 'm', '¨-', 'mangel', '缺乏、缺點', 'an', 'dat', { en: 'lack; defect' })],
   },
   {
     id: 'interessiert-an',
@@ -913,7 +913,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Wir haben uns sehr darüber gefreut, dass ihr gestern gekommen seid.', ['gefreut'], '我們非常高興你們昨天有來。'),
       ex('Sie freut sich immer über eine ehrliche Rückmeldung.', ['freut'], '她收到真誠的回饋時總是很開心。'),
     ],
-    related: [n('Freude', 'Freud+e', 'f', '-n', 'freu', '喜悅', 'über', 'akk')],
+    related: [n('Freude', 'Freud+e', 'f', '-n', 'freu', '喜悅', 'über', 'akk', { en: 'joy' })],
     contrast: ['freuen-auf'],
   },
   {
@@ -927,7 +927,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Er ärgerte sich furchtbar über den unhöflichen Kommentar.', ['ärgerte'], '他對那則不禮貌的留言氣壞了。'),
       ex('Worüber hast du dich heute Morgen schon wieder geärgert?', ['geärgert'], '你今天早上又在氣什麼了？'),
     ],
-    related: [n('Ärger', 'Ärger', 'm', 'ohne', 'ärger', '生氣、麻煩', 'über', 'akk')],
+    related: [n('Ärger', 'Ärger', 'm', 'ohne', 'ärger', '生氣、麻煩', 'über', 'akk', { en: 'anger, trouble' })],
   },
   {
     id: 'beschweren-ueber',
@@ -940,7 +940,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Nachbarn beschweren sich regelmäßig über die laute Musik.', ['beschweren'], '鄰居定期抱怨音樂太吵。'),
       ex('Über wen hat sich der Gast gestern Abend eigentlich beschwert?', ['beschwert'], '那位客人昨晚到底是在投訴誰？'),
     ],
-    related: [n('Beschwerde', 'Be+schwer+de', 'f', '-n', 'schwer', '投訴、不適', 'über', 'akk')],
+    related: [n('Beschwerde', 'Be+schwer+de', 'f', '-n', 'schwer', '投訴、不適', 'über', 'akk', { en: 'complaint' })],
     contrast: ['beschweren-bei'],
   },
   {
@@ -980,7 +980,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Das Parlament diskutiert heute über das geplante Verkehrsgesetz.', ['diskutiert'], '國會今天在討論擬議中的交通法規。'),
       ex('Worüber habt ihr gestern Abend so hitzig diskutiert?', ['diskutiert'], '你們昨晚為了什麼事討論得那麼激烈？'),
     ],
-    related: [n('Diskussion', 'Diskussion', 'f', '-en', 'diskussion', '討論', 'über', 'akk')],
+    related: [n('Diskussion', 'Diskussion', 'f', '-en', 'diskussion', '討論', 'über', 'akk', { en: 'discussion' })],
   },
   {
     id: 'berichten-ueber',
@@ -1182,7 +1182,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Wovor fürchtet sich dein Hund bei einem starken Gewitter am meisten?', ['fürchtet'], '大雷雨的時候你的狗最害怕什麼？'),
       ex('Die Anwohner fürchten sich vor weiteren Überschwemmungen im Herbst.', ['fürchten'], '當地居民擔心秋天會再次淹水。'),
     ],
-    related: [n('Furcht', 'Furcht', 'f', 'ohne', 'furcht', '恐懼', 'vor', 'dat')],
+    related: [n('Furcht', 'Furcht', 'f', 'ohne', 'furcht', '恐懼', 'vor', 'dat', { en: 'fear' })],
   },
   {
     id: 'schuetzen-vor',
@@ -1196,7 +1196,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ein guter Impfstoff schützt Menschen zuverlässig vor schweren Verläufen.', ['schützt'], '好的疫苗能可靠地保護人免於重症。'),
       ex('Die dichte Hecke hat unseren Garten vor dem kalten Wind geschützt.', ['geschützt'], '濃密的樹籬保護我們的花園擋住了冷風。'),
     ],
-    related: [n('Schutz', 'Schutz', 'm', 'ohne', 'schutz', '保護', 'vor', 'dat')],
+    related: [n('Schutz', 'Schutz', 'm', 'ohne', 'schutz', '保護', 'vor', 'dat', { en: 'protection' })],
   },
   {
     id: 'warnen-vor',
@@ -1210,7 +1210,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Der Wetterdienst warnte alle Autofahrer vor glatten Straßen.', ['warnte'], '氣象單位警告所有駕駛注意路面結冰濕滑。'),
       ex('Davor hat dich deine Schwester schon letzte Woche gewarnt.', ['gewarnt'], '你姊姊上週就已經警告過你這件事了。'),
     ],
-    related: [n('Warnung', 'Warn+ung', 'f', '-en', 'warn', '警告', 'vor', 'dat')],
+    related: [n('Warnung', 'Warn+ung', 'f', '-en', 'warn', '警告', 'vor', 'dat', { en: 'warning' })],
   },
   {
     id: 'bewahren-vor',
@@ -1310,7 +1310,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Eltern sorgen sich sehr um die Gesundheit ihrer Tochter.', ['sorgen'], '父母非常擔心女兒的健康。'),
       ex('Um wen sorgt sich deine Großmutter denn schon wieder?', ['sorgt'], '你奶奶這次又在擔心誰了？'),
     ],
-    related: [n('Sorge', 'Sorge', 'f', '-n', 'sorg', '擔憂', 'um', 'akk')],
+    related: [n('Sorge', 'Sorge', 'f', '-n', 'sorg', '擔憂', 'um', 'akk', { en: 'worry' })],
     contrast: ['kuemmern-um'],
   },
   {
@@ -1324,7 +1324,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Er hat sich letzte Woche um ein begehrtes Stipendium beworben.', ['beworben'], '他上週申請了一項很搶手的獎學金。'),
       ex('Worum bewirbst du dich nach dem Ende deines Studiums?', ['bewirbst'], '大學畢業後你要申請什麼職位或機會？'),
     ],
-    related: [n('Bewerbung', 'Be+werb+ung', 'f', '-en', 'werb', '求職申請', 'um', 'akk')],
+    related: [n('Bewerbung', 'Be+werb+ung', 'f', '-en', 'werb', '求職申請', 'um', 'akk', { en: 'application' })],
     contrast: ['bewerben-bei'],
   },
   {
@@ -1339,7 +1339,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Darf ich dich kurz um einen kleinen Gefallen bitten?', ['bitten'], '我可以請你幫一個小忙嗎？'),
       ex('Die Rednerin bat das Publikum um Verständnis für die Verspätung.', ['bat'], '講者請觀眾體諒這次延遲。'),
     ],
-    related: [n('Bitte', 'Bitte', 'f', '-n', 'bitt', '請求', 'um', 'akk')],
+    related: [n('Bitte', 'Bitte', 'f', '-n', 'bitt', '請求', 'um', 'akk', { en: 'request' })],
     contrast: ['fragen-nach'],
   },
   {
@@ -1449,7 +1449,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ein Tourist fragte mich höflich nach dem Weg zur Universität.', ['fragte'], '一位觀光客禮貌地向我詢問去大學的路。'),
       ex('Nach wem hat der Empfangschef gerade gefragt?', ['gefragt'], '櫃檯主管剛剛在問誰？'),
     ],
-    related: [n('Frage', 'Frage', 'f', '-n', 'frag', '問題', 'nach', 'dat')],
+    related: [n('Frage', 'Frage', 'f', '-n', 'frag', '問題', 'nach', 'dat', { en: 'question' })],
     contrast: ['bitten-um'],
   },
   {
@@ -1463,7 +1463,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Das Team sucht schon lange nach einer nachhaltigen Lösung.', ['sucht'], '團隊已經找一個永續的解決方案找很久了。'),
       ex('Wonach suchst du die ganze Zeit in deinem Rucksack?', ['suchst'], '你一直翻背包在找什麼？'),
     ],
-    related: [n('Suche', 'Suche', 'f', 'ohne', 'such', '尋找', 'nach', 'dat')],
+    related: [n('Suche', 'Suche', 'f', 'ohne', 'such', '尋找', 'nach', 'dat', { en: 'search' })],
   },
   {
     id: 'sehnen-nach',
@@ -1476,7 +1476,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Nach einem harten Winter sehnen sich viele nach warmem Sonnenschein.', ['sehnen'], '經過嚴酷的冬天後，很多人都渴望溫暖的陽光。'),
       ex('Ich sehne mich wirklich danach, endlich wieder ans Meer zu fahren.', ['sehne'], '我真的好渴望能終於再去海邊。'),
     ],
-    related: [n('Sehnsucht', 'Sehn+sucht', 'f', '¨-e', 'sehn', '渴望、思念', 'nach', 'dat')],
+    related: [n('Sehnsucht', 'Sehn+sucht', 'f', '¨-e', 'sehn', '渴望、思念', 'nach', 'dat', { en: 'longing' })],
   },
   {
     id: 'erkundigen-nach',
@@ -1562,7 +1562,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Unsere Entscheidung hängt stark von dem endgültigen Angebot ab.', ['hängt', 'ab'], '我們的決定很大程度取決於最終報價。'),
       ex('Das Ergebnis hängt davon ab, wie sorgfältig wir uns vorbereiten.', ['hängt', 'ab'], '結果取決於我們準備得多仔細。'),
     ],
-    related: [n('Abhängigkeit', 'Ab+hängig+keit', 'f', '-en', 'häng', '依賴、成癮', 'von', 'dat')],
+    related: [n('Abhängigkeit', 'Ab+hängig+keit', 'f', '-en', 'häng', '依賴、成癮', 'von', 'dat', { en: 'dependence, addiction' })],
   },
   {
     id: 'traeumen-von',
@@ -1575,7 +1575,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Viele Studierende träumen von einem Auslandssemester in Wien.', ['träumen'], '很多大學生夢想去維也納交換一學期。'),
       ex('Wovon hast du heute Nacht geträumt?', ['geträumt'], '你昨晚夢見了什麼？'),
     ],
-    related: [n('Traum', 'Traum', 'm', '¨-e', 'traum', '夢想、夢', 'von', 'dat')],
+    related: [n('Traum', 'Traum', 'm', '¨-e', 'traum', '夢想、夢', 'von', 'dat', { en: 'dream' })],
   },
   {
     id: 'erzaehlen-von',
@@ -1845,7 +1845,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Der Anstieg hängt eng mit der aktuellen Entwicklung auf dem Markt zusammen.', ['hängt', 'zusammen'], '這波上漲與目前市場的發展息息相關。'),
       ex('Womit könnte diese plötzliche Müdigkeit zusammenhängen?', ['zusammenhängen'], '這種突如其來的疲倦可能和什麼有關？'),
     ],
-    related: [n('Zusammenhang', 'Zusammen+hang', 'm', '¨-e', 'häng', '關聯、脈絡', 'mit', 'dat')],
+    related: [n('Zusammenhang', 'Zusammen+hang', 'm', '¨-e', 'häng', '關聯、脈絡', 'mit', 'dat', { en: 'connection, context' })],
   },
   {
     id: 'vergleichen-mit',
@@ -1859,7 +1859,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Man sollte diese Statistik nicht direkt mit früheren Jahren vergleichen.', ['vergleichen'], '不應該把這份統計直接跟前幾年做比較。'),
       ex('Womit lässt sich diese moderne Bauweise am besten vergleichen?', ['vergleichen'], '這種現代建築手法最適合拿什麼來比擬？'),
     ],
-    related: [n('Vergleich', 'Ver+gleich', 'm', '-e', 'gleich', '比較', 'mit', 'dat')],
+    related: [n('Vergleich', 'Ver+gleich', 'm', '-e', 'gleich', '比較', 'mit', 'dat', { en: 'comparison' })],
   },
   {
     id: 'verbinden-mit',
@@ -1873,7 +1873,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Viele Gäste verbinden diese Stadt mit gemütlichen Kaffeehäusern und Parks.', ['verbinden'], '許多旅客會把這座城市和舒適的咖啡館與公園聯想在一起。'),
       ex('Womit verbindest du den Geruch von frischem Regen?', ['verbindest'], '剛下過雨的味道會讓你聯想到什麼？'),
     ],
-    related: [n('Verbindung', 'Ver+bind+ung', 'f', '-en', 'bind', '連結、關係', 'mit', 'dat')],
+    related: [n('Verbindung', 'Ver+bind+ung', 'f', '-en', 'bind', '連結、關係', 'mit', 'dat', { en: 'connection' })],
   },
   {
     id: 'einigen-mit',
@@ -1909,7 +1909,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Die Kundin war mit dem schnellen Reparaturservice sehr zufrieden.', ['zufrieden'], '顧客對快速的維修服務非常滿意。'),
     ],
-    related: [n('Zufriedenheit', 'Zu+frieden+heit', 'f', 'ohne', 'fried', '滿意、滿足感', 'mit', 'dat')],
+    related: [n('Zufriedenheit', 'Zu+frieden+heit', 'f', 'ohne', 'fried', '滿意、滿足感', 'mit', 'dat', { en: 'satisfaction' })],
   },
   {
     id: 'einverstanden-mit',
@@ -1970,7 +1970,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Nach kurzer Beratung entschieden wir uns für den helleren Raum.', ['entschieden'], '短暫討論後我們決定選比較明亮的那間教室。'),
       ex('Sie hat sich bewusst dafür entschieden, ein Jahr in Leipzig zu bleiben.', ['entschieden'], '她刻意決定要在萊比錫多留一年。'),
     ],
-    related: [n('Entscheidung', 'Ent+scheid+ung', 'f', '-en', 'scheid', '決定', 'für', 'akk')],
+    related: [n('Entscheidung', 'Ent+scheid+ung', 'f', '-en', 'scheid', '決定', 'für', 'akk', { en: 'decision' })],
     contrast: ['entscheiden-gegen'],
   },
   {
@@ -1984,7 +1984,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ich möchte mich herzlich für deine schnelle Unterstützung bedanken.', ['bedanken'], '我想衷心感謝你這麼快就伸出援手。'),
       ex('Wofür hat sich die Abteilungsleiterin am Ende bedankt?', ['bedankt'], '部門主管最後是為了什麼事道謝？'),
     ],
-    related: [a('dankbar', 'dank+bar', 'dank', '感激的', 'für', 'akk')],
+    related: [a('dankbar', 'dank+bar', 'dank', '感激的', 'für', 'akk', { en: 'grateful' })],
     contrast: ['bedanken-bei'],
   },
   {
@@ -1999,7 +1999,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Wir danken Ihnen vielmals für Ihre Geduld und das gute Gespräch.', ['danken'], '非常感謝您的耐心以及這場愉快的談話。'),
       ex('Sie dankte dem Nachbarn dafür, dass er das Paket angenommen hatte.', ['dankte'], '她感謝鄰居幫忙代收包裹。'),
     ],
-    related: [n('Dankbarkeit', 'Dank+bar+keit', 'f', 'ohne', 'dank', '感激', 'für', 'akk')],
+    related: [n('Dankbarkeit', 'Dank+bar+keit', 'f', 'ohne', 'dank', '感激', 'für', 'akk', { en: 'gratitude' })],
   },
   {
     id: 'entschuldigen-fuer',
@@ -2012,7 +2012,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Ich möchte mich für das späte Zurückrufen ausdrücklich entschuldigen.', ['entschuldigen'], '我想為這麼晚才回電鄭重道歉。'),
       ex('Er hat sich dafür entschuldigt, dass er den Termin vergessen hatte.', ['entschuldigt'], '他為自己忘記約定而道了歉。'),
     ],
-    related: [n('Entschuldigung', 'Ent+schuldig+ung', 'f', '-en', 'schuld', '道歉', 'für', 'akk')],
+    related: [n('Entschuldigung', 'Ent+schuldig+ung', 'f', '-en', 'schuld', '道歉', 'für', 'akk', { en: 'apology' })],
     contrast: ['entschuldigen-bei'],
   },
   {
@@ -2085,7 +2085,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Unser Team ist verantwortlich für die Pflege der Datenbank.', ['verantwortlich'], '我們的團隊負責維護這個資料庫。'),
     ],
-    related: [n('Verantwortung', 'Ver+antwort+ung', 'f', 'ohne', 'antwort', '責任', 'für', 'akk')],
+    related: [n('Verantwortung', 'Ver+antwort+ung', 'f', 'ohne', 'antwort', '責任', 'für', 'akk', { en: 'responsibility' })],
   },
   {
     id: 'dankbar-fuer',
@@ -2159,7 +2159,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Unsere Nachbarn laden uns am Samstag zu einer kleinen Feier ein.', ['laden', 'ein'], '我們鄰居週六邀請我們去一個小型派對。'),
       ex('Wen habt ihr eigentlich zu diesem Vortrag eingeladen?', ['eingeladen'], '你們其實邀請了誰來聽這場演講？'),
     ],
-    related: [n('Einladung', 'Ein+lad+ung', 'f', '-en', 'lad', '邀請', 'zu', 'dat')],
+    related: [n('Einladung', 'Ein+lad+ung', 'f', '-en', 'lad', '邀請', 'zu', 'dat', { en: 'invitation' })],
   },
   {
     id: 'gehoeren-zu',
@@ -2184,7 +2184,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Jeder kleine Schritt trägt zu einer saubereren Umwelt bei.', ['trägt', 'bei'], '每個小步驟都有助於打造更乾淨的環境。'),
       ex('Wozu hat deine Analyse am meisten beigetragen?', ['beigetragen'], '你的分析對什麼最有幫助？'),
     ],
-    related: [n('Beitrag', 'Bei+trag', 'm', '¨-e', 'trag', '貢獻、文章', 'zu', 'dat')],
+    related: [n('Beitrag', 'Bei+trag', 'm', '¨-e', 'trag', '貢獻、文章', 'zu', 'dat', { en: 'contribution; article' })],
   },
   {
     id: 'raten-zu',
@@ -2308,7 +2308,7 @@ export const VERB_PREPS: VerbPrep[] = [
     examples: [
       ex('Ein gut eingespieltes Team ist zu beeindruckenden Leistungen fähig.', ['fähig'], '默契良好的團隊能夠做出令人驚豔的表現。'),
     ],
-    related: [n('Fähigkeit', 'Fähig+keit', 'f', '-en', 'fähig', '能力', 'zu', 'dat')],
+    related: [n('Fähigkeit', 'Fähig+keit', 'f', '-en', 'fähig', '能力', 'zu', 'dat', { en: 'ability' })],
   },
 
   // ==================== unter (+Dat) ====================
@@ -2446,7 +2446,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Die Hochschule investiert gezielt in moderne Labore und Bibliotheken.', ['investiert'], '這所大學有計畫地投資現代化實驗室和圖書館。'),
       ex('Es lohnt sich immer, Zeit in eine solide Weiterbildung zu investieren.', ['investieren'], '把時間投資在紮實的進修上永遠很值得。'),
     ],
-    related: [n('Investition', 'Investition', 'f', '-en', 'investition', '投資', 'in', 'akk')],
+    related: [n('Investition', 'Investition', 'f', '-en', 'investition', '投資', 'in', 'akk', { en: 'investment' })],
   },
   {
     id: 'verwandeln-in',
@@ -2629,7 +2629,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Mehrere hundert Studierende protestierten gegen die geplanten Kürzungen.', ['protestierten'], '好幾百名大學生抗議預定的經費刪減。'),
       ex('Wogegen protestieren die Menschen heute auf dem Marktplatz?', ['protestieren'], '人們今天在市集廣場上抗議什麼？'),
     ],
-    related: [n('Protest', 'Protest', 'm', '-e', 'protest', '抗議', 'gegen', 'akk')],
+    related: [n('Protest', 'Protest', 'm', '-e', 'protest', '抗議', 'gegen', 'akk', { en: 'protest' })],
   },
   {
     id: 'wehren-gegen',
@@ -2654,7 +2654,7 @@ export const VERB_PREPS: VerbPrep[] = [
       ex('Diese Werbung verstößt eindeutig gegen das geltende Gesetz.', ['verstößt'], '這則廣告明顯違反了現行法律。'),
       ex('Wer dagegen verstößt, muss mit einer deutlichen Strafe rechnen.', ['verstößt'], '凡是違反這條規定的人，都得要有受重罰的心理準備。'),
     ],
-    related: [n('Verstoß', 'Ver+stoß', 'm', '¨-e', 'stoß', '違規', 'gegen', 'akk')],
+    related: [n('Verstoß', 'Ver+stoß', 'm', '¨-e', 'stoß', '違規', 'gegen', 'akk', { en: 'violation' })],
   },
   {
     id: 'kaempfen-gegen',

@@ -9,13 +9,10 @@ import { Chip, SentenceRow, textMatches } from '../../../components/TopicKit';
 import { useLang } from '../../../pages/useLang';
 import { DeGroups, type DeGroup } from '../DeGroups';
 import { DeAddSet, DeInlineWord } from '../DeWordChip';
-import { ARTICLE, glossLine, type DeWord } from '../lexicon';
+import { ARTICLE, glossLine } from '../lexicon';
 import { AFFIXES, FALSE_FRIENDS, SOUND_SHIFTS, type AffixMatch, type SoundShift } from './english';
 
 type FilterKind = 'shift' | 'suffix' | 'prefix' | null;
-
-/** Show the English cognate on DeWordChip without altering shared components. */
-const withEn = (w: DeWord): DeWord => (w.en ? { ...w, gloss: `${w.en} · ${w.gloss}` } : w);
 
 const formatPattern = (s: string) => (s.startsWith('^') ? `${s.slice(1)}-` : s);
 
@@ -26,8 +23,8 @@ function shiftToGroup(s: SoundShift): DeGroup {
     result: `德文 ${s.de.map(formatPattern).join('／')}`,
     stars: s.stars,
     note: s.note,
-    words: s.words.map(withEn),
-    except: s.except?.map(withEn),
+    words: s.words,
+    except: s.except,
   };
 }
 
@@ -43,7 +40,7 @@ function affixToGroup(a: AffixMatch): DeGroup {
       : `德文 ${a.de}-`,
     stars: a.stars,
     note: a.note,
-    words: a.words.map(withEn),
+    words: a.words,
   };
 }
 

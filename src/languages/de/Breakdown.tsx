@@ -20,14 +20,25 @@ import {
 import { Article, DeWordChip } from './DeWordChip';
 import { deDictNow, entriesOf, lemmasFor, loadDeDict } from './dict';
 import { knownWord, newWord, type NewWord } from './compounds';
-import { dictParts } from './dictParts';
+import { dictParts, pieceEnglish } from './dictParts';
 import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
 import type { Clarity } from './focus/format';
-import { afterArticle, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
+import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
+
+/** 「throw 同源 warp」, 「drink 同源」: a piece in English, and the English word it is related to. */
+export function English({ en, cognate }: { en: string; cognate?: string }) {
+  const at = cognate ? en.indexOf(cognate) : -1;
+  return (
+    <span className="de-en" lang="en">
+      {cognate && at >= 0 ? <>{en.slice(0, at)}<b>{cognate}</b>{en.slice(at + cognate.length)}</> : en}
+      {cognate ? <> <span className="de-cognate"><span lang="zh-Hant">同源</span>{at < 0 ? ` ${cognate}` : ''}</span></> : null}
+    </span>
+  );
+}
 
 /** The learner's own line for one piece, the same on every word that has it. */
 export function PieceMemo({ id, piece, kind, saved, onWrite }: { id: string; piece: string; kind: Part['kind']; saved: string; onWrite?: () => void }) {
@@ -60,12 +71,14 @@ export function Blocks({ parts, finer, small, whole }: { parts: Part[]; finer?: 
     <div className={`de-blocks ${cls}`}>
       {list.map((p, k) => {
         const m = memoPiece(p);
+        const en = pieceEnglish(p, deDictNow());
         return (
           <div key={k} className={`de-block k-${p.kind}`}>
             <div className="de-block-kind">{kindLabel(p.kind)}</div>
             <div className="de-block-text" lang="de">{p.text}</div>
             {p.base ? <div className="de-block-base" lang="de">← {p.base}</div> : null}
             <div className={`de-block-gloss ${isRemark(p.gloss) ? 'muted' : ''}`}>{p.gloss}</div>
+            {en ? <English {...en} /> : null}
             {m ? <button type="button" className={`de-block-memo ${memos.has(m.id) ? 'on' : ''}`} aria-label={`寫 ${m.piece} 的記憶救星`} title="寫記憶救星" onClick={() => write(m.id)}>✎</button> : null}
           </div>
         );
@@ -160,11 +173,12 @@ const FAMILY_SHOWN = 12;
 
 function Family({ root, words }: { root: Part; words: Entry[] }) {
   const [all, setAll] = useState(false);
+  const en = pieceEnglish(root, deDictNow());
   return (
     <div className="example-set">
       <h4>
         詞族 <span lang="de" className="de-root">{root.base ?? root.text}</span>
-        <span className="muted small"> {root.gloss}</span>
+        <span className="muted small"> {root.gloss}{en ? <> <English {...en} /></> : null}</span>
       </h4>
       <div className="chips">
         {(all ? words : words.slice(0, FAMILY_SHOWN)).map((x) => <DeWordChip key={x.key} w={x.w} showMorph />)}
@@ -182,7 +196,7 @@ function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }
       {list.map((x) => (
         <button key={x.key} type="button" className="de-hit" onClick={() => onPick?.(x.key)}>
           <b lang="de"><Article w={x.w} />{x.w.pos === 'N' ? afterArticle(x.w) : label(x)}</b>
-          <span>{x.w.gloss}</span>
+          <span>{x.w.gloss} {x.w.en ? <span className="en" lang="en">{englishOf(x.w)}</span> : null}</span>
           {isBuilt(x.parts) ? <small className="muted" lang="de">{x.parts.map((p) => p.text).join('·')}</small> : null}
         </button>
       ))}
@@ -284,7 +298,8 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
             <SpeakButton text={headword(w)} lang={lang.ttsLang} />
           </div>
           <PosTags pos={POS_LABEL[w.pos]} />
-          <div className="gloss">{w.gloss}{w.en ? <span className="muted small"> {w.en}</span> : null}</div>
+          <div className="gloss">{w.gloss}</div>
+          {w.en ? <div className="en" lang="en">{englishOf(w)}</div> : null}
           {forms(w) ? <div className="muted small" lang="de">{forms(w)}</div> : null}
         </div>
         <div className="de-tags">

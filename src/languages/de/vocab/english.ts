@@ -137,8 +137,8 @@ export const SOUND_SHIFTS: SoundShift[] = [
     ],
     except: [
       SPRECHEN,
-      v('springen', 'springen', 'spring', '跳躍（sp 不變）', 'spring', { aux: 'sein' }),
-      v('spinnen', 'spinnen', 'spinn', '紡紗；說胡話（sp 不變）', 'spin'),
+      v('springen', 'springen', 'spring', '跳躍（sp 不變）', 'jump, spring', { aux: 'sein' }),
+      v('spinnen', 'spinnen', 'spinn', '紡紗；說胡話（sp 不變）', 'spin; be crazy'),
     ],
   },
   {
@@ -154,8 +154,8 @@ export const SOUND_SHIFTS: SoundShift[] = [
       n('Buch', 'Buch', 'n', '¨-er', 'buch', '書', 'book'),
       n('Woche', 'Woche', 'f', '-n', 'woche', '星期、週', 'week'),
       n('Milch', 'Milch', 'f', 'ohne', 'milch', '牛奶', 'milk'),
-      v('suchen', 'suchen', 'such', '尋找、搜尋', 'seek'),
-      v('wachen', 'wachen', 'wach', '守夜、醒著看守', 'wake'),
+      v('suchen', 'suchen', 'such', '尋找、搜尋', 'look for, seek'),
+      v('wachen', 'wachen', 'wach', '守夜、醒著看守', 'be awake, keep watch（同源 wake）'),
     ],
     except: [
       n('König', 'König', 'm', '-e', 'könig', '國王（字首不變）', 'king'),
@@ -185,7 +185,7 @@ export const SOUND_SHIFTS: SoundShift[] = [
     ],
     except: [
       n('Hand', 'Hand', 'f', '¨-e', 'hand', '手（nd 不變）', 'hand'),
-      n('Land', 'Land', 'n', '¨-er', 'land', '國家、陸地（nd 不變）', 'land'),
+      n('Land', 'Land', 'n', '¨-er', 'land', '國家、陸地（nd 不變）', 'country, land'),
       v('binden', 'binden', 'bind', '綁、繫、束縛', 'bind'),
       n('Wind', 'Wind', 'm', '-e', 'wind', '風（nd 不變）', 'wind'),
     ],
@@ -199,13 +199,13 @@ export const SOUND_SHIFTS: SoundShift[] = [
     words: [
       DANKEN,
       DENKEN,
-      a('dick', 'dick', 'dick', '厚的、胖的', 'thick'),
+      a('dick', 'dick', 'dick', '厚的、胖的', 'thick, fat'),
       a('dünn', 'dünn', 'dünn', '薄的、瘦的', 'thin'),
       n('Ding', 'Ding', 'n', '-e', 'ding', '東西、事物', 'thing'),
       n('Durst', 'Durst', 'm', 'ohne', 'durst', '口渴', 'thirst'),
       n('Bruder', 'Bruder', 'm', '¨-', 'bruder', '兄弟', 'brother'),
       n('Erde', 'Erde', 'f', 'ohne', 'erd', '地球、土地', 'earth'),
-      n('Bad', 'Bad', 'n', '¨-er', 'bad', '浴室、沐浴', 'bath'),
+      n('Bad', 'Bad', 'n', '¨-er', 'bad', '浴室、沐浴', 'bath, bathroom'),
     ],
     except: [
       n('Vater', 'Vater', 'm', '¨-', 'vater', '父親（德語為 t）', 'father'),
@@ -228,13 +228,13 @@ export const SOUND_SHIFTS: SoundShift[] = [
       n('Silber', 'Silber', 'n', 'ohne', 'silber', '銀', 'silver'),
       n('Grab', 'Grab', 'n', '¨-er', 'grab', '墳墓', 'grave'),
       n('Leber', 'Leber', 'f', '-n', 'leber', '肝臟', 'liver'),
-      n('Taube', 'Taube', 'f', '-n', 'taube', '鴿子', 'dove'),
+      n('Taube', 'Taube', 'f', '-n', 'taube', '鴿子', 'dove, pigeon'),
       v('weben', 'weben', 'web', '編織', 'weave'),
     ],
     except: [
       n('Ofen', 'Ofen', 'm', '¨-', 'ofen', '烤箱、火爐（德語為 f）', 'oven'),
       n('Schaufel', 'Schaufel', 'f', '-n', 'schaufel', '鏟子（德語為 f）', 'shovel'),
-      n('Hafen', 'Hafen', 'm', '¨-', 'hafen', '港口（德語為 f）', 'haven'),
+      n('Hafen', 'Hafen', 'm', '¨-', 'hafen', '港口（德語為 f）', 'harbor, port（同源 haven）'),
     ],
   },
   {
@@ -245,7 +245,7 @@ export const SOUND_SHIFTS: SoundShift[] = [
     note: '日耳曼語字首 s 在 l、m、n、w 前，德語拼寫一律變成 sch（唸 /ʃ/）。',
     words: [
       v('schlafen', 'schlafen', 'schlaf', '睡覺', 'sleep'),
-      v('schlagen', 'schlagen', 'schlag', '打、敲擊、擊敗', 'slay'),
+      v('schlagen', 'schlagen', 'schlag', '打、敲擊、擊敗', 'hit, beat（同源 slay）'),
       n('Schleim', 'Schleim', 'm', '-e', 'schleim', '黏液', 'slime'),
       n('Schlitz', 'Schlitz', 'm', '-e', 'schlitz', '細縫、開衩', 'slit'),
       v('schlüpfen', 'schlüpfen', 'schlüpf', '溜進、悄悄穿上', 'slip', { aux: 'sein' }),
@@ -258,12 +258,12 @@ export const SOUND_SHIFTS: SoundShift[] = [
     de: ['^schm'],
     stars: 3,
     words: [
-      a('schmal', 'schmal', 'schmal', '狹窄的、修長的', 'small'),
+      a('schmal', 'schmal', 'schmal', '狹窄的、修長的', 'narrow（同源 small）'),
       n('Schmied', 'Schmied', 'm', '-e', 'schmied', '鐵匠', 'smith'),
       v('schmieren', 'schmieren', 'schmier', '塗抹；賄賂', 'smear'),
-      v('schmelzen', 'schmelzen', 'schmelz', '融化、熔化', 'smelt', { aux: 'haben/sein' }),
-      v('schmecken', 'schmecken', 'schmeck', '嚐起來、品嚐', 'smack'),
-      v('schmeißen', 'schmeißen', 'schmeiß', '狠狠丟出（口語）', 'smite'),
+      v('schmelzen', 'schmelzen', 'schmelz', '融化、熔化', 'melt（同源 smelt）', { aux: 'haben/sein' }),
+      v('schmecken', 'schmecken', 'schmeck', '嚐起來、品嚐', 'taste（同源 smack）'),
+      v('schmeißen', 'schmeißen', 'schmeiß', '狠狠丟出（口語）', 'throw, hurl（同源 smite）'),
     ],
   },
   {
@@ -277,7 +277,7 @@ export const SOUND_SHIFTS: SoundShift[] = [
       n('Schnauze', 'Schnauze', 'f', '-n', 'schnauz', '（動物的）口鼻部', 'snout'),
       v('schnappen', 'schnappen', 'schnapp', '猛然抓住、咬住', 'snap'),
       v('schnarchen', 'schnarchen', 'schnarch', '打呼、打鼾', 'snore'),
-      v('schnüffeln', 'schnüffeln', 'schnüffel', '抽鼻子聞、到處窺探', 'snuffle'),
+      v('schnüffeln', 'schnüffeln', 'schnüffel', '抽鼻子聞、到處窺探', 'sniff, snoop（同源 snuffle）'),
     ],
   },
   {
@@ -462,10 +462,10 @@ export const AFFIXES: AffixMatch[] = [
     words: [
       v('beginnen', 'be+ginnen', 'ginn', '開始', 'begin'),
       v('befreunden', 'be+freunden', 'freund', '結交朋友', 'befriend', { refl: true, gov: 'mit +Dat' }),
-      a('beliebt', 'be+liebt', 'lieb', '受歡迎的、受喜愛的', 'beloved'),
-      v('bedecken', 'be+decken', 'deck', '覆蓋', 'bedeck', { gov: '+Akk' }),
-      v('besetzen', 'be+setzen', 'setz', '佔領、佔據；擔任職位', 'beset'),
-      v('belagern', 'be+lagern', 'lager', '圍攻、圍困', 'beleaguer', { gov: '+Akk' }),
+      a('beliebt', 'be+liebt', 'lieb', '受歡迎的、受喜愛的', 'popular（同源 beloved）'),
+      v('bedecken', 'be+decken', 'deck', '覆蓋', 'cover（同源 bedeck）', { gov: '+Akk' }),
+      v('besetzen', 'be+setzen', 'setz', '佔領、佔據；擔任職位', 'occupy; fill (a position)（同源 beset）'),
+      v('belagern', 'be+lagern', 'lager', '圍攻、圍困', 'besiege（同源 beleaguer）', { gov: '+Akk' }),
     ],
   },
   {
@@ -479,8 +479,8 @@ export const AFFIXES: AffixMatch[] = [
       v('vergessen', 'ver+gessen', 'gess', '忘記', 'forget', { gov: '+Akk' }),
       v('verbieten', 'ver+bieten', 'biet', '禁止', 'forbid', { gov: '+Dat +Akk' }),
       v('vergeben', 'ver+geben', 'geb', '原諒；分配或發放合約、名額', 'forgive', { gov: '+Dat' }),
-      a('verloren', 'ver+loren', 'lier', '遺失的、迷失的', 'forlorn'),
-      v('verlassen', 'ver+lassen', 'lass', '離開、拋棄', 'forsake'),
+      a('verloren', 'ver+loren', 'lier', '遺失的、迷失的', 'lost（同源 forlorn）'),
+      v('verlassen', 'ver+lassen', 'lass', '離開、拋棄', 'leave, abandon（同源 forsake）'),
     ],
   },
   {
@@ -491,10 +491,10 @@ export const AFFIXES: AffixMatch[] = [
     stars: 2,
     note: '英文的 with- 在少數詞保留「反對、撤回」的古義（withstand、withdraw、withhold）；德語的 wider- 更能產（還有 widersprechen、widerlegen）。',
     words: [
-      v('widerstehen', 'wider+stehen', 'steh', '抵抗、抗拒', 'withstand', { gov: '+Dat' }),
-      v('widerrufen', 'wider+rufen', 'ruf', '撤回、廢止（聲明或許可）', 'withdraw', { gov: '+Akk' }),
-      n('Widerruf', 'Wider+ruf', 'm', '-e', 'ruf', '撤回、撤銷', 'withdrawal'),
-      v('widersetzen', 'wider+setzen', 'setz', '抗拒、違抗', 'withstand', { refl: true, gov: '+Dat' }),
+      v('widerstehen', 'wider+stehen', 'steh', '抵抗、抗拒', 'resist, withstand', { gov: '+Dat' }),
+      v('widerrufen', 'wider+rufen', 'ruf', '撤回、廢止（聲明或許可）', 'revoke, withdraw', { gov: '+Akk' }),
+      n('Widerruf', 'Wider+ruf', 'm', '-e', 'ruf', '撤回、撤銷', 'revocation, withdrawal'),
+      v('widersetzen', 'wider+setzen', 'setz', '抗拒、違抗', 'oppose, resist（同源 withstand）', { refl: true, gov: '+Dat' }),
     ],
   },
   {
@@ -537,10 +537,10 @@ export const AFFIXES: AffixMatch[] = [
     note: '英文片語動詞常把 out 放在後面（go out → ausgehen），但名詞與少數動詞裡 out- 直接對應 Aus-／aus-。',
     words: [
       n('Ausbruch', 'Aus+bruch', 'm', '¨-e', 'brech', '爆發、越獄', 'outbreak'),
-      n('Ausblick', 'Aus+blick', 'm', '-e', 'blick', '展望、景觀', 'outlook'),
-      n('Ausgang', 'Aus+gang', 'm', '¨-e', 'geh', '出口、結果', 'outcome'),
+      n('Ausblick', 'Aus+blick', 'm', '-e', 'blick', '展望、景觀', 'view, outlook'),
+      n('Ausgang', 'Aus+gang', 'm', '¨-e', 'geh', '出口、結果', 'exit; outcome'),
       n('Ausfluss', 'Aus+fluss', 'm', '¨-e', 'fließ', '流出、排出物', 'outflow'),
-      n('Ausruf', 'Aus+ruf', 'm', '-e', 'ruf', '呼喊、驚嘆', 'outcry'),
+      n('Ausruf', 'Aus+ruf', 'm', '-e', 'ruf', '呼喊、驚嘆', 'exclamation（同源 outcry）'),
       v('auslagern', 'aus|lagern', 'lager', '外包、遷移存放', 'outsource', { gov: '+Akk' }),
     ],
   },
