@@ -112,10 +112,11 @@ function collapse<T extends Stored>(
 export const collapseNotebook = (list: NotebookEntry[], deleted: Deleted) =>
   collapse(list, deleted, (e) => (e.sourceId ? `job:${e.sourceId}` : e.id), (kept, e) => ({ ...kept, tags: [...new Set([...kept.tags, ...e.tags])] }));
 
-/** The same card added twice (`cardKey`): keep the newer copy, and the other's review progress and memo if it has none. */
+/** The same card added twice (`cardKey`): keep the newer copy, and the other's review progress, memo, topics and definition if it has none. */
 export const collapseCards = (list: Card[], deleted: Deleted) =>
   collapse(list, deleted, cardKey, (kept, c) => ({
     ...kept, ...(!kept.srs && c.srs ? { srs: c.srs } : {}), ...(!kept.memo && c.memo ? { memo: c.memo } : {}),
+    ...(!kept.topics && c.topics ? { topics: c.topics } : {}), ...(!kept.definition && c.definition ? { definition: c.definition } : {}),
   }));
 
 /** The same LRCLIB song: keep both copies' line notes, the newer one's where they clash. */

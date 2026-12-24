@@ -294,6 +294,8 @@ export interface CardInfo {
   etymology?: string;
   /** The site's own example sentence. */
   example?: CardExample;
+  /** What the word is about, for sorting cards: 政治與選舉. */
+  topics?: string[];
 }
 
 /** An example sentence written for the site; `form` is the word as it stands there (Maßnahmen). */
@@ -385,6 +387,40 @@ export interface WordDetailProps {
   children?: ReactNode;
 }
 
+/** What 填空 (core/quiz.ts) has to know about a language. */
+export interface QuizLang {
+  /** Letters offered beside the answer field, for keyboards without them. */
+  keys?: string[];
+  /** Spelling to compare by, where one letter can be typed as others: ä as ae. */
+  plain?(text: string): string;
+  /** What may stand before the word and be left out of an answer: an article, sich. */
+  lead?: RegExp;
+  /** A card's meaning without the parts that give the word away: 複數 Erfahrungen. */
+  hint?(meaning: string): string;
+  /** The card's word as it stands in a sentence. */
+  formIn?(card: QuizWord, sentence: string): string | undefined;
+  /** How an answer is read, where that may be typed instead: 行きます → いきます. */
+  readings?(answer: string, card: { lemma: string; pron: string }): string[];
+  /** Are both forms of one word? Tells another word from a slip; undefined when `typed` is no word. */
+  sameWord?(typed: string, answer: string): boolean | undefined;
+  /** Gender and plural to ask for; undefined for other words and nouns nothing is known about. */
+  noun?(card: QuizWord): NounForms | undefined;
+  /** Load what `formIn`, `sameWord` and `noun` look up for words outside the site's lists. */
+  load?(): Promise<unknown>;
+}
+
+/** The parts of a card that name its word. */
+export type QuizWord = { lemma: string; say?: string; sense?: string; meaning: string; pos?: string };
+
+export interface NounForms {
+  /** The noun as asked, without its article. */
+  text: string;
+  /** Articles that are right: das; der and das for Joghurt. */
+  articles: string[];
+  /** Plurals that are right; '' when it may have none. */
+  plurals: string[];
+}
+
 export interface LanguageModule {
   code: string;
   name: string;
@@ -428,6 +464,8 @@ export interface LanguageModule {
    * without `analyze` or `dictionary`.
    */
   cardFor?: (word: WordEntry) => CardInfo | undefined;
+  /** Lets cards be answered by typing; any language can without it. */
+  quiz?: QuizLang;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */
   partsOfSpeech?: (lemma: string, reading?: string) => Promise<string[]>;
   /** Load extra data `explain` can use (e.g. the 漢字 word list); resolves once it is in use. */

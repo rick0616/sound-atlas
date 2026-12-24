@@ -3,11 +3,11 @@
  * spaced repetition (srs.ts); still exportable to Anki as TSV or sent straight
  * to a running Anki through the AnkiConnect add-on.
  */
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { dictionaryForm } from './explain';
 import { answer, type Grade, type Srs } from './srs';
 import { createStore, newId, type Stored } from './store';
-import type { Analysis, CardExample, LanguageModule, WordEntry } from './types';
+import type { Analysis, CardExample, CardInfo, LanguageModule, WordEntry } from './types';
 
 export interface Card extends Stored {
   lang: string;
@@ -28,8 +28,12 @@ export interface Card extends Stored {
   writing?: string;
   etymology?: string;
   related: string[];
+  /** The word explained in its own language, from the learner's Anki deck. */
+  definition?: string;
   /** 記憶救星: the learner's own line for remembering the word. */
   memo?: string;
+  /** What it is about, when the learner says so; else see `cardTopics` (topics.ts). */
+  topics?: string[];
   sentence?: string;
   translation?: string;
   source?: string;
@@ -60,8 +64,21 @@ export function cardSentence(c: Card): { text: string; translation?: string; wor
 }
 
 /** A card's word, as the drawer and `cardFor` take it. */
-export const cardWord = (c: Pick<Card, 'lemma' | 'say' | 'sense' | 'meaning' | 'sentence' | 'source'>): WordEntry =>
+export const cardWord = (c: Pick<Card, 'lemma' | 'say' | 'sense' | 'meaning'> & Partial<Pick<Card, 'sentence' | 'source'>>): WordEntry =>
   ({ text: c.lemma, gloss: c.meaning, say: c.say, sense: c.sense, context: c.sentence, source: c.source });
+
+/** What the language's lists know about a card's word; its sentence is left out, the card already says which word it is. */
+export function cardInfo(lang: LanguageModule, card: Pick<Card, 'lemma' | 'say' | 'sense' | 'meaning' | 'pos'>): CardInfo | undefined {
+  const info = lang.cardFor?.(cardWord(card));
+  // A card with a part of speech was saved under its dictionary form: enden is not a form of das Ende.
+  return info && card.pos && info.lemma !== card.lemma ? undefined : info;
+}
+
+/** The card's word in English, from the language's lists; '' when they have none or the card's own meaning says it. */
+export function cardEnglish(lang: LanguageModule, card: Card): string {
+  const en = cardInfo(lang, card)?.en ?? '';
+  return en && !card.meaning.toLowerCase().includes(en.split('（')[0].toLowerCase()) ? en : '';
+}
 
 export function addCard(c: CardDraft): Card {
   const cards = loadCards();
@@ -203,7 +220,7 @@ export const setNewPerDay = (lang: string, n: number) => localStorage.setItem(ne
 
 export function useCards(lang?: string): Card[] {
   const cards = store.useItems();
-  return lang ? cards.filter((c) => c.lang === lang) : cards;
+  return useMemo(() => (lang ? cards.filter((c) => c.lang === lang) : cards), [cards, lang]);
 }
 
 // ------------------------------------------------------------------ rendering
@@ -223,9 +240,10 @@ export function cardFields(c: Card) {
     // Anki skips a note whose first field it already has, so words spelled alike need the label here.
     Word: esc(cardFront(c)) + (c.sense ? ` <small>（${esc(c.sense)}）</small>` : ''),
     Pronunciation: c.pron ? `[${esc(c.pron)}] <span class=rm>${esc(c.roman)}</span>` : '',
-    // The Anki note type has no field for the part of speech or the memo: they go before and after the meaning.
+    // The Anki note type has no field for the part of speech, the definition or the memo: they go before and after the meaning.
     Meaning: [
       c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning),
+      c.definition ? `<div style="font-size:16px;font-weight:400">解釋：${esc(c.definition)}</div>` : '',
       c.memo ? `<div style="font-size:16px;font-weight:400">記憶救星：${esc(c.memo).replace(/\n/g, '<br>')}</div>` : '',
     ].join(''),
     Etymology: [c.writing ? `<span class=hj>${esc(c.writing)}</span>` : '', esc(c.etymology ?? '')].filter(Boolean).join(' '),
@@ -235,6 +253,10 @@ export function cardFields(c: Card) {
     Source: esc(c.source ?? ''),
   };
 }
+
+/** Tags of a note: the site, the language and the card's topics (主題::政治與選舉); a tag has no spaces. */
+export const TOPIC_TAG = '主題::';
+export const ankiTags = (c: Pick<Card, 'lang' | 'topics'>) => ['sound-atlas', c.lang, ...(c.topics ?? []).map((t) => TOPIC_TAG + t.replace(/\s+/g, '_'))];
 
 const tsvCell = (s: string) => s.replace(/[\t\r\n]+/g, ' ');
 
@@ -251,7 +273,7 @@ export function toAnkiTSV(cards: Card[], deck: string): string {
       f.Translation && `<div style="color:#777">${f.Translation}</div>`,
       f.Source && `<div style="color:#999;font-size:.8em">${f.Source}</div>`,
     ].filter(Boolean).join('');
-    return [front, back, `sound-atlas ${c.lang}`].map(tsvCell).join('\t');
+    return [front, back, ankiTags(c).join(' ')].map(tsvCell).join('\t');
   });
   return ['#separator:tab', '#html:true', '#notetype:Basic', `#deck:${deck}`, '#tags column:3', ...rows].join('\n') + '\n';
 }
@@ -268,7 +290,7 @@ export function download(name: string, text: string, type = 'text/tab-separated-
 // ------------------------------------------------------------------ AnkiConnect
 
 export const ANKI_MODEL = 'Sound Atlas 單字';
-const FIELDS = ['Word', 'Pronunciation', 'Meaning', 'Etymology', 'Related', 'Sentence', 'Translation', 'Source'] as const;
+export const ANKI_FIELDS = ['Word', 'Pronunciation', 'Meaning', 'Etymology', 'Related', 'Sentence', 'Translation', 'Source'] as const;
 const FRONT = '<div class=word>{{Word}}</div>{{#Sentence}}<div class=sentence>{{Sentence}}</div>{{/Sentence}}';
 const BACK = `{{FrontSide}}<hr id=answer>
 <div class=pron>{{Pronunciation}}</div><div class=meaning>{{Meaning}}</div>
@@ -285,7 +307,7 @@ const CSS = `.card{font:20px/1.6 -apple-system,"Apple SD Gothic Neo","PingFang T
 export const ANKI_URL_KEY = 'sound-atlas:anki-url';
 export const ankiUrl = () => localStorage.getItem(ANKI_URL_KEY) || 'http://127.0.0.1:8765';
 
-async function invoke(action: string, params: object = {}): Promise<any> {
+export async function invoke(action: string, params: object = {}): Promise<any> {
   let res: Response;
   try {
     res = await fetch(ankiUrl(), { method: 'POST', body: JSON.stringify({ action, version: 6, params }) });
@@ -303,13 +325,13 @@ export async function sendToAnki(cards: Card[], deck: string): Promise<{ added: 
   const models: string[] = await invoke('modelNames');
   if (!models.includes(ANKI_MODEL)) {
     await invoke('createModel', {
-      modelName: ANKI_MODEL, inOrderFields: FIELDS, css: CSS, isCloze: false,
+      modelName: ANKI_MODEL, inOrderFields: ANKI_FIELDS, css: CSS, isCloze: false,
       cardTemplates: [{ Name: '單字', Front: FRONT, Back: BACK }],
     });
   }
   await invoke('createDeck', { deck });
   const notes = cards.map((c) => ({
-    deckName: deck, modelName: ANKI_MODEL, fields: cardFields(c), tags: ['sound-atlas', c.lang],
+    deckName: deck, modelName: ANKI_MODEL, fields: cardFields(c), tags: ankiTags(c),
     options: { allowDuplicate: false, duplicateScope: 'deck' },
   }));
   const ok: boolean[] = await invoke('canAddNotes', { notes });

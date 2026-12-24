@@ -460,6 +460,12 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin: 1rem 0; }
 .field.inline { margin: 0; }
 .field.inline input { font-size: 1rem; padding: 0.4rem 0.7rem; }
+.anki-import select { font: inherit; padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; max-width: 100%; }
+.anki-import { max-width: none; margin: 1rem 0; }
+.anki-import .help { margin-top: 1rem; }
+.anki-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 0.8rem; min-width: 0; margin: 0.6rem 0; padding: 0.6rem 0.9rem 0.2rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.anki-map legend { padding: 0 0.4rem; font-weight: 600; }
+.anki-options { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
 .add-set { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; margin-top: 0.55rem; font-size: 0.85rem; }
 .add-set .link-btn { padding: 0; }
 .add-sets { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
@@ -468,6 +474,7 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
   display: flex; gap: 0.8rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 0.7rem 0.9rem;
 }
+.card-list > .btn { align-self: center; }
 .card-row.picked { border-color: var(--accent); }
 .card-row input[type='checkbox'] { margin-top: 0.6rem; accent-color: var(--accent); }
 .card-main { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
@@ -838,7 +845,35 @@ tr.row-on td { background: var(--accent-soft); }
 .study-panel input[type='number'] { width: 4.2rem; font: inherit; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 .card-status { font-size: 0.78rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 0.5rem; white-space: nowrap; }
 .card-status.due { color: var(--warm); border-color: var(--warm); }
+.review-options { max-width: 40rem; margin: 0 auto 0.8rem; }
+.review-options summary { cursor: pointer; color: var(--muted); }
+.review-options > :not(summary) { display: flex; align-items: center; gap: 0.3rem 0.9rem; margin: 0.6rem 0 0; }
+.review-options select { font: inherit; max-width: 14rem; padding: 0.2rem 0.4rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.quiz-pick, .quiz-kinds { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; }
+.quiz-kinds { padding-left: 0.9rem; border-left: 1px solid var(--line); }
+.quiz-form p { margin: 0.35rem 0; }
+.quiz-form .quiz-ask { margin: 0 0 0.6rem; }
+.quiz-form .review-sentence { font-size: 1.35rem; }
+.quiz-blank { display: inline-block; min-width: 4rem; padding: 0 0.3rem; border-bottom: 2px solid var(--warm); line-height: 1.4; white-space: pre-wrap; }
+.quiz-hints { margin-top: 0.8rem; }
+.quiz-meaning { font-size: 1.6rem; font-weight: 600; }
+.quiz-field { margin: 1rem auto 0; max-width: 24rem; display: grid; gap: 0.5rem; }
+.quiz-field input { font: inherit; font-size: 1.25rem; text-align: center; width: 100%; padding: 0.5rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.quiz-keys { display: flex; justify-content: center; gap: 0.4rem; }
+.quiz-keys .btn { min-width: 2.6rem; justify-content: center; }
+.quiz-articles { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.9rem; }
+.quiz-articles .chip { flex-direction: row; align-items: center; gap: 0.4rem; cursor: pointer; }
+.quiz-result { border-bottom: 1px dashed var(--line); margin-bottom: 1.1rem; padding-bottom: 0.8rem; }
+.quiz-result p { margin: 0.2rem 0; }
+.quiz-solution { font-size: 1.4rem; font-weight: 600; overflow-wrap: anywhere; }
+.grade.suggested { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+.topic-pick { margin: 0.8rem 0; }
+.pick-bar { align-items: center; }
+.topic-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tag-x { border: 0; background: none; color: inherit; font: inherit; padding: 0 0 0 0.3rem; cursor: pointer; }
+.topic-new { font: inherit; font-size: 1rem; padding: 0.1rem 0.5rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
 @media (max-width: 600px) {
+  .quiz-kinds { padding-left: 0; border-left: 0; }
   .review-card { padding: 1.2rem 0.8rem 0.9rem; }
   .review-word { font-size: 2.1rem; }
   .grade { min-width: 0; flex: 1 1 0; padding: 0.4rem 0.3rem; }

@@ -27,14 +27,36 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 38,
-    date: '2026-12-24 11:08',
+    id: 40,
+    date: '2026-12-24 11:12',
     title: '德文：更多近義詞，字典裡的字也有中文和拆解',
     items: [
       { text: '名詞也有近義詞了：查 Verzögerung 會列出 Verspätung、Verschiebung、Aufschub，再說明對應的動詞怎麼分；查動詞時也會列出同組的名詞。', to: '/de/lookup?q=Verz%C3%B6gerung' },
       { text: '近義詞專題多了五組：條件、持續、相同、幫忙、驅逐。其他字會列出「意思相近」的字，有列的字比以前多一倍以上。', to: '/de/topics/synonyms' },
       { text: '站上沒整理的字（從字典查到的）改成同一種版面，多了中文意思、德文例句和意思相近的字，加進單字卡時會先填好中文。', to: '/de/lookup?q=fl%C3%BCchten' },
       { text: '外來字也會拆：renovieren = renov＋ieren，標出同源的英文，並列出同詞根的字。', to: '/de/lookup?q=renovieren' },
+    ],
+  },
+  {
+    id: 39,
+    date: '2026-12-24 11:10',
+    title: '單字卡：填空作答、依主題分類',
+    items: [
+      { text: '複習可以改成「填空」：把字打出來，不只是翻卡片。有三種題目輪流出：例句挖空、看意思寫字、德文名詞的性與複數（das Schachspiel, Schachspiele）。不想考的可以取消勾選。', to: '/de/cards' },
+      { text: '答完會標出對錯並建議評分，最後由你決定。大小寫不計較；德文的 ä 可以打 ae，冠詞和 sich 可以省略；日文的漢字可以用假名回答。' },
+      { text: '單字卡可以依主題列出和複習。德文的新聞、職場單字自動帶主題（政治與選舉、求職與面試…）；其他卡片自己加，勾選多張可以一起分類。', to: '/de/cards' },
+      { text: '從 Anki 匯入時，標籤可以當成主題，也能一起帶入中英文兩種意思和原文解釋；送到 Anki 時主題會變成標籤。', to: '/de/cards' },
+    ],
+  },
+  {
+    id: 38,
+    date: '2026-12-24 10:40',
+    title: '單字卡：從 Anki 匯入',
+    items: [
+      { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },
+      { text: '「從開著的 Anki 讀取」會連複習進度一起帶回來，接著 Anki 的間隔往下排；選 Anki 匯出的純文字檔則只有內容。', to: '/ko/cards' },
+      { text: '已經有的卡片不會重複，也不會蓋掉你在這裡寫的內容；匯入後可以馬上按「↶ 復原」。' },
+      { text: '卡片很多時，單字卡頁一次列 100 張，不會卡住。' },
     ],
   },
   {

@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
 import { CardMemo } from '../components/CardMemo';
 import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
+import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
+import { cut, loadQuiz, questionFor, saveQuiz, SUGGESTED, type QuizSettings } from '../core/quiz';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
+import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
@@ -13,22 +16,31 @@ import { useLang } from './useLang';
 const SPEAK_KEY = 'sound-atlas:review-speak';
 const GRADES: Grade[] = [1, 2, 3, 4];
 
-/** The clicked form bolded inside its sentence. */
-function Sentence({ card }: { card: Card }) {
+/** The card's sentence with the clicked form in bold, or `form`: the one just asked for. */
+function Sentence({ card, form }: { card: Card; form?: string }) {
   const s = cardSentence(card);
   if (!s) return null;
-  const parts = s.word ? s.text.split(s.word) : [s.text];
+  const word = form && s.text.includes(form) ? form : s.word;
+  const parts = (word && cut(s.text, word)) || (word ? s.text.split(word) : [s.text]);
   return (
     <p className="review-sentence">
       {parts.map((p, i) => (
-        <span key={i}>{i ? <b>{s.word}</b> : null}{p}</span>
+        <span key={i}>{i ? <b>{word}</b> : null}{p}</span>
       ))}
     </p>
   );
 }
 
-/** Study the language's cards in the browser: front, 顯示答案, then 重來 / 困難 / 良好 / 簡單. */
+/**
+ * Study the language's cards in the browser: front, 顯示答案 or an answer typed
+ * (填空), then 重來 / 困難 / 良好 / 簡單. `?topic=` keeps to the cards of one topic.
+ */
 export default function Review() {
+  // Another language is another session: its own answers to undo, and no card left open.
+  return <Session key={useLang()?.code} />;
+}
+
+function Session() {
   const lang = useLang();
   const cards = useCards(lang?.code);
   const [now, setNow] = useState(() => Date.now());
@@ -39,12 +51,24 @@ export default function Review() {
   // A card brought back by undo is shown before the queue.
   const [pinned, setPinned] = useState<string>();
   const [autoSpeak, setAutoSpeak] = useState(() => localStorage.getItem(SPEAK_KEY) === '1');
+  const [settings, setSettings] = useState(loadQuiz);
+  const [answered, setAnswered] = useState<Answered>();
+  const [params, setParams] = useSearchParams();
+  const topic = params.get('topic');
   useCardPos(lang, cards);
+  const ready = useQuizData(lang, settings.on);
+  const topics = useMemo(() => (lang ? sortTopics(lang, cards) : undefined), [lang, cards]);
+  const some = useMemo(() => (topics ? withTopic(cards, topics, topic) : cards), [cards, topics, topic]);
 
   const limit = (lang ? getNewPerDay(lang.code) : 20) + (extra.day === dayStart(now) ? extra.n : 0);
-  const q = queue(cards, now, limit);
+  const q = queue(cards, now, limit, some);
   const card = cards.find((c) => c.id === pinned) ?? q.next;
-  const fresh = cards.filter((c) => !c.srs).length;
+  const fresh = some.filter((c) => !c.srs).length;
+  // Asked once per showing: what is loaded or edited meanwhile does not change the question under the reader.
+  const question = useMemo(() => (lang && card && ready ? questionFor(lang, card, settings) : undefined), [lang, card?.id, undo.length, settings, ready]);
+  const suggested = question && answered ? SUGGESTED[answered.verdict] : 3;
+  // A question must not say its own answer.
+  const say = !card || (!shown && (!ready || (question && question.kind !== 'noun'))) ? '' : !shown && question?.kind === 'noun' ? question.forms.text : cardFront(card);
 
   // Nothing to show: look again every 10 s, so a learning card comes back by itself.
   // While a card is up, time only moves on an answer, so the card never swaps under the reader.
@@ -55,9 +79,14 @@ export default function Review() {
   }, [card]);
 
   useEffect(() => {
-    if (card && autoSpeak && lang) speakIfVoice(cardFront(card), lang.ttsLang);
+    if (say && autoSpeak && lang) speakIfVoice(say, lang.ttsLang);
     return () => stopSpeaking();
-  }, [card?.id, undo.length, autoSpeak, lang]);
+  }, [say, card?.id, undo.length, autoSpeak, lang]);
+
+  const cover = () => {
+    setShown(false);
+    setAnswered(undefined);
+  };
 
   const grade = (g: Grade) => {
     if (!card) return;
@@ -65,7 +94,7 @@ export default function Review() {
     const prev = reviewCard(card, g, t);
     setUndo((u) => [...u.slice(-49), { id: card.id, srs: prev }]);
     setPinned(undefined);
-    setShown(false);
+    cover();
     setNow(t);
   };
   const back = () => {
@@ -74,14 +103,19 @@ export default function Review() {
     setProgress(last.id, last.srs);
     setUndo((u) => u.slice(0, -1));
     setPinned(last.id);
-    setShown(false);
+    cover();
+  };
+  const change = (s: QuizSettings) => {
+    setSettings(s);
+    saveQuiz(s);
+    cover();
   };
 
-  // Keys as in Anki: Space / Enter shows the answer, then 1–4 answer (Space / Enter = 良好); Ctrl+Z or U undoes.
+  // Keys as in Anki: Space / Enter shows the answer, then 1–4 answer (Space / Enter = 良好, or what the typed answer suggests); Ctrl+Z or U undoes.
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
     const el = e.target as HTMLElement;
-    if (el.closest('input, textarea, select, [contenteditable]') || e.altKey) return;
+    if (el.closest('input, textarea, select, [contenteditable]') || e.altKey || e.repeat) return;
     if ((e.key === 'z' && (e.ctrlKey || e.metaKey)) || (e.key === 'u' && !e.ctrlKey && !e.metaKey)) {
       e.preventDefault();
       back();
@@ -91,6 +125,7 @@ export default function Review() {
     // A focused button handles its own Space / Enter.
     if ((e.key === ' ' || e.key === 'Enter') && el.closest('button, a')) return;
     if (!shown) {
+      if (question || !ready) return;
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
         setShown(true);
@@ -99,8 +134,10 @@ export default function Review() {
     }
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      grade(3);
+      grade(suggested);
     } else if (/^[1-4]$/.test(e.key)) {
+      // Or it would be typed into the next card's answer field.
+      e.preventDefault();
       grade(Number(e.key) as Grade);
     }
   };
@@ -134,17 +171,42 @@ export default function Review() {
         </span>
       </div>
 
+      {cards.length ? (
+        <details className="review-options">
+          <summary className="small">作答：{settings.on ? '填空' : '翻卡片'}{topics?.list.length ? `・主題：${topic ?? '全部'}` : ''}</summary>
+          <QuizPick lang={lang} value={settings} onChange={change} />
+          {topics?.list.length ? (
+            <label className="small">
+              主題{' '}
+              <select value={topic ?? ''} onChange={(e) => { setParams(e.target.value ? { topic: e.target.value } : {}, { replace: true }); setPinned(undefined); cover(); }}>
+                <option value="">全部（{cards.length}）</option>
+                {topic && !topics.list.some((t) => t.topic === topic) ? <option>{topic}</option> : null}
+                {topics.list.map((t) => <option key={t.topic} value={t.topic}>{t.topic}（{t.count}）</option>)}
+              </select>
+            </label>
+          ) : null}
+        </details>
+      ) : null}
+
       {!cards.length ? (
         <NoCards lang={lang} />
+      ) : card && !ready && card.srs ? (
+        <p className="muted review-done" role="status">準備題目…</p>
+      ) : card && question && !shown ? (
+        <div className="review-card" key={`${card.id}:${undo.length}:${question.kind}`}>
+          <QuizFront lang={lang} card={card} question={question} onAnswer={(a) => { setAnswered(a); setShown(true); }} />
+          <p className="muted small review-keys">鍵盤：Enter 檢查</p>
+        </div>
       ) : card ? (
         <div className="review-card" key={`${card.id}:${undo.length}`}>
+          {question && answered ? <QuizResult lang={lang} question={question} answered={answered} /> : null}
           <div className="review-front">
             <div className="review-word">
               <Headword text={cardFront(card)} lang={lang.code} />
               <SpeakButton text={cardFront(card)} lang={lang.ttsLang} />
             </div>
             {card.pos || card.sense ? <div>{card.pos ? <PosTags pos={card.pos} /> : null} <SenseTag card={card} /></div> : null}
-            <Sentence card={card} />
+            <Sentence card={card} form={question?.kind === 'cloze' ? question.answer : undefined} />
           </div>
 
           {shown ? (
@@ -157,6 +219,7 @@ export default function Review() {
               <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
               <CardEnglish lang={lang} card={card} />
               <CardOrigin lang={lang} card={card} />
+              {card.definition ? <div className="small" lang={lang.code}>{card.definition}</div> : null}
               <CardMemo card={card} />
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
               {cardSentence(card)?.translation ? <div className="small">{cardSentence(card)?.translation}</div> : null}
@@ -168,7 +231,7 @@ export default function Review() {
           <div className="review-answer">
             {shown ? (
               GRADES.map((g) => (
-                <button key={g} className={`btn grade g${g}`} onClick={() => grade(g)}>
+                <button key={g} className={`btn grade g${g} ${answered && g === suggested ? 'suggested' : ''}`} onClick={() => grade(g)}>
                   <small>{previews(card.srs, now)[g]}</small>
                   {GRADE_LABEL[g]}
                 </button>
@@ -177,11 +240,12 @@ export default function Review() {
               <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
             )}
           </div>
-          <p className="muted small review-keys">{shown ? '鍵盤：1 重來・2 困難・3 良好（空白鍵）・4 簡單' : '鍵盤：空白鍵或 Enter 顯示答案'}</p>
+          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on && !card.srs ? '新卡先看一次，下次再考你。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
         </div>
       ) : (
         <div className="review-done">
-          <h2>今天的卡片複習完了 🎉</h2>
+          <h2>{topic ? `「${topic}」今天複習完了 🎉` : '今天的卡片複習完了 🎉'}</h2>
+          {topic ? <p><button className="btn" onClick={() => setParams({}, { replace: true })}>複習全部主題</button></p> : null}
           {q.nextDue ? (
             <p>還有 {q.learningCount} 張學習中的卡片，下一張約 {formatWait(q.nextDue - now)}後（{new Date(q.nextDue).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}）回來；留在這頁會自動出現。</p>
           ) : null}

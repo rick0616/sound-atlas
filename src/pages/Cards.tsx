@@ -1,16 +1,23 @@
-import { useRef, useState } from 'react';
-import { Link, Navigate } from 'react-router-dom';
-import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, cardEnglish, cardInfo, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
-import { cardEnglish, CardEnglish, cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
+import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
+import { QuizPick } from '../components/Quiz';
+import { CardTopics, TopicForm, TopicNames, TopicPick } from '../components/Topics';
 import { importPieceMemos, loadPieceMemos, usePieceMemos, type PieceMemo } from '../core/pieceMemos';
+import { loadQuiz, saveQuiz } from '../core/quiz';
 import { queue, statusLabel } from '../core/srs';
+import { sortTopics, withTopic } from '../core/topics';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
 const DECK_KEY = 'sound-atlas:deck';
+/** Cards listed at a time: a deck from Anki can bring thousands, too many to draw at once. */
+const PAGE = 100;
 
 function CardSentence({ card }: { card: Card }) {
   const s = cardSentence(card);
@@ -25,19 +32,27 @@ export default function Cards() {
   const [deck, setDeck] = useState(() => localStorage.getItem(DECK_KEY) || `Sound Atlas::${lang?.name ?? ''}`);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [shown, setShown] = useState(PAGE);
   const file = useRef<HTMLInputElement>(null);
   const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
+  const [quiz, setQuiz] = useState(loadQuiz);
+  const [params, setParams] = useSearchParams();
+  const topics = useMemo(() => (lang ? sortTopics(lang, cards) : undefined), [lang, cards]);
   useCardPos(lang, cards);
-  if (!lang) return <Navigate to="/" replace />;
+  if (!lang || !topics) return <Navigate to="/" replace />;
 
   const now = Date.now();
-  const q = queue(cards, now, perDay);
-  const toStudy = q.newCount + q.reviewCount + cards.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
+  // A topic that lost its last card is no longer there to pick.
+  const topic = topics.list.find((t) => t.topic === params.get('topic'))?.topic ?? null;
+  const some = withTopic(cards, topics, topic);
+  const q = queue(cards, now, perDay, some);
+  const toStudy = q.newCount + q.reviewCount + some.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
 
-  const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : cards;
-  const scope = picked.size ? `選取的 ${picked.size} 張` : `全部 ${cards.length} 張`;
+  const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : some;
+  const scope = picked.size ? `選取的 ${picked.size} 張` : topic ? `「${topic}」${some.length} 張` : `全部 ${cards.length} 張`;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  /** With what is looked up for a card and not kept on it: the English, and the learner's lines for the pieces of the word. */
+  /** With what is looked up for a card and not kept on it: the English, the topics, and the learner's lines for the pieces of the word. */
   const forAnki = () => chosen.map((c) => {
     const lines = (lang.piecesOf?.({ id: cardInfo(lang, c)?.id, etymology: c.etymology }) ?? []).flatMap((p) => {
       const m = pieceMemos.find((x) => x.id === p.id);
@@ -45,7 +60,7 @@ export default function Cards() {
     });
     const en = cardEnglish(lang, c);
     return {
-      ...c,
+      ...c, topics: topics.of.get(c.id),
       ...(en ? { meaning: [c.meaning, en].filter(Boolean).join('｜') } : {}),
       ...(lines.length ? { memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : {}),
     };
@@ -83,7 +98,7 @@ export default function Cards() {
   return (
     <section>
       <h1>單字卡 <small className="muted">{cards.length} 張</small></h1>
-      <p className="lead">{lang.analyze ? `在${lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），` : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
+      <p className="lead">{lang.analyze ? `在${lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），` : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki，或從 Anki 匯入。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
 
       {cards.length ? (
         <div className="study-panel">
@@ -92,13 +107,16 @@ export default function Cards() {
             <span className="n-learn">學習中 {q.learningCount}</span>
             <span className="n-review">待複習 {q.reviewCount}</span>
           </p>
-          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
+          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review${topic ? `?topic=${encodeURIComponent(topic)}` : ''}`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
           <label className="small muted">
             每日新卡{' '}
             <input type="number" min={0} max={999} value={perDay} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); setPerDay(n); setNewPerDay(lang.code, n); }} /> 張
           </label>
+          <QuizPick lang={lang} value={quiz} onChange={(s) => { setQuiz(s); saveQuiz(s); }} />
         </div>
       ) : null}
+      <TopicPick topics={topics} all={cards.length} value={topic} onChange={(t) => { setParams(t === null ? {} : { topic: t }, { replace: true }); setPicked(new Set()); setShown(PAGE); }} />
+      <TopicNames topics={topics} />
 
       <div className="toolbar">
         <label className="field inline">
@@ -107,6 +125,7 @@ export default function Cards() {
         </label>
         <button className="btn primary" disabled={!cards.length || busy} onClick={send}>{busy ? '傳送中…' : `送到 Anki（${scope}）`}</button>
         <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-${lang.code}-${stamp}.txt`, toAnkiTSV(forAnki(), deck))}>下載 Anki TSV</button>
+        <button className="btn" aria-expanded={importing} onClick={() => setImporting(!importing)}>從 Anki 匯入</button>
         <button className="btn" disabled={!cards.length && !pieceMemos.length} onClick={() => download(`sound-atlas-cards-${stamp}.json`, JSON.stringify({ cards: loadCards(), pieces: loadPieceMemos() }, null, 1), 'application/json')}>備份</button>
         <button className="btn" onClick={() => file.current?.click()}>匯入備份</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
@@ -117,11 +136,21 @@ export default function Cards() {
           <button className="btn danger" onClick={() => { if (confirm(`刪除 ${picked.size} 張卡片？`)) { removeCards([...picked]); setPicked(new Set()); } }}>刪除選取</button>
         ) : null}
       </div>
+      {cards.length ? (
+        <div className="toolbar pick-bar">
+          <span className="small muted">
+            {picked.size ? <>選了 {picked.size} 張 <button type="button" className="link-btn" onClick={() => setPicked(new Set())}>取消選取</button></> : '勾選卡片可以一起分類、送出或刪除。'}
+            {picked.size < some.length ? <button type="button" className="link-btn" onClick={() => setPicked(new Set(some.map((c) => c.id)))}>全選 {some.length} 張</button> : null}
+          </span>
+          {picked.size ? <TopicForm lang={lang} ids={[...picked]} onDone={() => setPicked(new Set())} /> : null}
+        </div>
+      ) : null}
       {msg ? <p className="banner">{msg}</p> : null}
+      {importing ? <AnkiImport key={lang.code} lang={lang} deck={deck} /> : null}
 
       {cards.length ? (
         <div className="card-list">
-          {cards.map((c) => (
+          {some.slice(0, shown).map((c) => (
             <div key={c.id} className={`card-row ${picked.has(c.id) ? 'picked' : ''}`}>
               <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={`選取 ${cardFront(c)}`} />
               <div className="card-main">
@@ -137,13 +166,16 @@ export default function Cards() {
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
                 <CardEnglish lang={lang} card={c} />
                 <CardOrigin lang={lang} card={c} />
+                {c.definition ? <div className="small" lang={lang.code}>{c.definition}</div> : null}
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 <CardSentence card={c} />
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
+                <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []} />
               </div>
             </div>
           ))}
+          {some.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, some.length - shown)} 張（還有 {some.length - shown} 張）</button> : null}
         </div>
       ) : (
         <NoCards lang={lang} />
@@ -152,7 +184,7 @@ export default function Cards() {
       <details className="help">
         <summary>複習怎麼排？</summary>
         <p>跟 Anki 預設的排程一樣：新卡先在 1 分鐘、10 分鐘後各看一次，答「良好」就畢業，明天再見；之後每次答「良好」，間隔大約乘以 2.5（答「困難」間隔變短、「簡單」變長，「重來」則重新學習）。每天凌晨 4 點換日。</p>
-        <p>進度記在卡片上，所以匯出 Anki 時不會帶過去；在 Anki 會從新卡開始。</p>
+        <p>進度記在卡片上，所以匯出 Anki 時不會帶過去；在 Anki 會從新卡開始。反過來，「從 Anki 匯入 → 從開著的 Anki 讀取」會把 Anki 的進度帶回來，接著排。</p>
       </details>
       <details className="help">
         <summary>怎麼放進 Anki？</summary>
