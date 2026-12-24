@@ -999,6 +999,16 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-wide td { min-width: 4.6rem; }
 .de-wide td:last-child { min-width: 9rem; }
 .de-syns .de-example { margin: 0.25rem 0 0.1rem; }
+.de-syns li > .row { margin-top: 0.25rem; }
+.de-conn-facts { display: flex; flex-wrap: wrap; gap: 0.1rem 1.1rem; margin: 0.4rem 0; }
+.de-conn-more { white-space: normal; }
+.de-conn-words { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; }
+.de-fields td, .de-fields th { padding-inline: 0.5rem; }
+.de-fields tr:nth-child(odd) td { border-bottom: 0; }
+.de-fields tr:nth-child(even) td { padding-top: 0.3rem; }
+.de-fields td.de-verb { background: var(--accent-soft); font-weight: 600; }
+.de-place { white-space: nowrap; }
+.de-shape { display: block; white-space: nowrap; }
 .de-syn-foot { flex-wrap: wrap; justify-content: space-between; }
 .de-syn-label { background: var(--accent-soft); color: var(--accent); }
 .de-focus-tools { align-items: center; gap: 0.5rem 1rem; }

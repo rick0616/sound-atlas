@@ -11,6 +11,7 @@ import { cleanQuery, dictFirst, dictWord, sayOf } from './dictionary';
 import { functionWord } from './functionWords';
 import { toEntry } from './lexicon';
 import { deMore } from './more';
+import { connectorPhrase } from './phrases';
 
 /** Other words shown beside the likeliest one. */
 const OTHERS = 3;
@@ -28,6 +29,22 @@ function splitVerb(d: DeDict, form: string, sentence: string): string | undefine
     }
   }
   return undefined;
+}
+
+/** Mostly another word when they stand in a sentence: ein halber Tag, die nahe Stadt. */
+const OTHER_WORD = new Set(['halber', 'nahe']);
+
+/**
+ * hingegen, mangels: the topic of connectors says it better than the dictionary. A capital only at
+ * the beginning: Dank. laut is loud unless a noun phrase follows it: laut Polizei, laut einem Bericht.
+ */
+function connectorIn(form: string, first: boolean, sentence: string): WordEntry | undefined {
+  if (OTHER_WORD.has(form) || (/^\p{Lu}/u.test(form) && !first)) return undefined;
+  if (/^laut$/i.test(form)) {
+    const next = /(?<!\p{L})laut (\p{L}+|\d)/iu.exec(sentence)?.[1];
+    if (!next || !/^[\p{Lu}\d]|e[nmrs]?$/u.test(next)) return undefined;
+  }
+  return connectorPhrase(first ? form.toLowerCase() : form)?.entry;
 }
 
 /** Rarely what is meant by a form that has another reading: das Zahlen beside die Zahl, die Pläne (dated), die Angeklagte beside der. */
@@ -77,6 +94,8 @@ export async function germanWordIn(text: string, sentence = ''): Promise<TappedW
   const refl = /\b(?:mich|dich|sich|uns|euch|mir|dir)\b/i.test(sentence);
   const own = candidates(form, sentence).sort((a, b) => Number(!!b.w.refl === refl) - Number(!!a.w.refl === refl));
   const e = unfinished(form, sentence).length ? undefined : own[0] ?? pick(form, undefined, sentence);
+  const connector = e?.w.text === form ? undefined : connectorIn(form, first, sentence);
+  if (connector) return { word: connector, others: [] };
   if (e && (e.w.text === form || !dictFirst(d, form, e, sentence))) return { word: site(e), others: own.slice(1, 1 + OTHERS).map(site) };
 
   const [lemma, ...rest] = lemmasIn(d, form, first);
