@@ -23,6 +23,7 @@ import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry 
 import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
 import { ConnectorBrief, ConnectorUse, TwinLink } from './Connector';
+import { auxiliaryOf, verbsIn } from './participle';
 import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
 import type { Clarity, FocusArea } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
@@ -263,8 +264,22 @@ function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }
   );
 }
 
+/** The verb a word is the participle of in its sentence (participle.ts), once the dictionary is here. */
+function useVerbIn(word: string, sentence: string | undefined): string | undefined {
+  const [dict, setDict] = useState(deDictNow);
+  const asks = !!sentence && !!auxiliaryOf(word, sentence);
+  useEffect(() => {
+    if (!asks || dict) return;
+    let live = true;
+    loadDeDict().then((d) => live && setDict(d), () => {});
+    return () => { live = false; };
+  }, [asks, dict]);
+  return useMemo(() => (asks && dict ? verbsIn(dict, word, sentence)[0] : undefined), [asks, dict, word, sentence]);
+}
+
 export function WordDetail({ children, ...props }: WordDetailProps) {
   const { query, id, phrase, onPick, context } = props;
+  const verb = useVerbIn(cleanQuery(query), id ? undefined : context?.sentence);
   if (CJK.test(query) && !id) {
     const hits = findByMeaning(query);
     const fixed = phrasesByMeaning(query);
@@ -328,14 +343,14 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
     if (!phrase || (words.length < 5 && !words.every((w) => find(w).length))) return <Either {...props}>{children}</Either>;
   }
   if (phrase) return <>{children}</>;
-  if (!e) return <><Unlisted {...props} />{children}</>;
+  if (!e || (verb && e.w.text !== verb)) return <><Unlisted {...props} lemma={verb} />{children}</>;
   // Maßnahmen is Maßnahme and nothing else; Macht or falls may not be a form of machen or Fall.
   const word = cleanQuery(query);
   const same = e.w.text === word || /\s/.test(word) || (e.w.pos === 'N' && /^\p{Lu}/u.test(word));
   return (
     <>
       {en && LOOK_ALIKES.has(en.text) ? <AlsoEnglish key={query} query={query} onPick={onPick} /> : null}
-      {same ? <Detail {...props} e={e} /> : <Inflected {...props} e={e} />}
+      {same ? <Detail {...props} e={e} /> : <Inflected {...props} e={e} sure={!!verb} />}
       {children}
     </>
   );
@@ -443,13 +458,20 @@ function useDict() {
   return { dict, failed };
 }
 
-/** A word the lists only have as a form of another one, unless the dictionary knows it as a word of its own. */
-function Inflected({ e, ...props }: WordDetailProps & { e: Entry }) {
+/** What the dictionary has under the spelling that was looked up, beside the word shown. */
+const AlsoThere = ({ dict, word, onPick }: { dict: DeDict | null; word: string; onPick?: (id: string) => void }) => (dict && onPick && entriesOf(dict, word).length ? (
+  <p className="muted small">
+    字典另外收了 <button type="button" className="link-btn" lang="de" onClick={() => onPick(word)}>{word}</button> 這個字。
+  </p>
+) : null);
+
+/** A word the lists only have as a form of another one, unless the dictionary knows it as a word of its own; `sure`: the sentence says it is that form. */
+function Inflected({ e, sure, ...props }: WordDetailProps & { e: Entry; sure: boolean }) {
   const { query, onPick, context } = props;
   const { dict } = useDict();
   const word = cleanQuery(query);
-  const open = unfinished(query, context?.sentence);
-  if (dict && dictFirst(dict, word, open.length ? undefined : e, context?.sentence)) return <Unlisted {...props} also={open.length ? open : [e]} />;
+  const open = sure ? [] : unfinished(query, context?.sentence);
+  if (dict && !sure && dictFirst(dict, word, open.length ? undefined : e, context?.sentence)) return <Unlisted {...props} also={open.length ? open : [e]} />;
   if (open.length) {
     return (
       <>
@@ -464,11 +486,7 @@ function Inflected({ e, ...props }: WordDetailProps & { e: Entry }) {
   }
   return (
     <>
-      {dict && onPick && entriesOf(dict, word).length ? (
-        <p className="muted small">
-          字典另外收了 <button type="button" className="link-btn" lang="de" onClick={() => onPick(word)}>{word}</button> 這個字。
-        </p>
-      ) : null}
+      <AlsoThere dict={dict} word={word} onPick={onPick} />
       <Detail {...props} e={e} />
     </>
   );
@@ -745,12 +763,13 @@ function Folded({ title, ...props }: WordDetailProps & { lemma?: string; title: 
  * (irregular forms: ging → gehen); if not, the dictionary says what it means and
  * cutOf() what it is made of. A word it lacks is cut into words it knows
  * (compounds.ts); without the dictionary, the pieces the site knows are tried on it.
+ * `lemma`: what it is a form of where the sentence tells.
  */
-function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] }) {
+function Unlisted({ also = [], lemma: known, ...props }: WordDetailProps & { also?: Entry[]; lemma?: string }) {
   const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
   const { dict, failed } = useDict();
-  const lemma = (dict && lemmasFor(dict, word)[0]) || word;
+  const lemma = known ?? ((dict && lemmasFor(dict, word)[0]) || word);
   const listed = dict && entriesOf(dict, lemma).length > 0;
   const fresh = useMemo(() => (dict && !listed && newWord(dict, word)) || undefined, [dict, listed, word]);
   const site = lemma !== word ? onSite(lemma) : undefined;
@@ -758,6 +777,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
     return (
       <>
         <p className="muted small">「<span lang="de">{word}</span>」是 <b lang="de">{lemma}</b> 的變化形。</p>
+        {known && !onSite(word) ? <AlsoThere dict={dict} word={word} onPick={onPick} /> : null}
         <Detail {...props} e={site} />
       </>
     );
