@@ -9,9 +9,13 @@ import { allWords } from './allWords';
 import { entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry, type DeGender } from './dict';
 import { detached, partsLine, type Entry } from './breakdown';
 import { knownWord, newWord, type NewWord } from './compounds';
-import { dictParts } from './dictParts';
+import { WORD_GLOSS } from './dictGlosses';
+import { dictParts, foreignParts } from './dictParts';
 import { glossLine, toEntry, type DeWord } from './lexicon';
+import { shortSense } from './byEnglish';
+import { deMore, moreOf } from './more';
 import { VERB_PREFIXES } from './prefixes';
+import { nounSets } from './topics/synonyms';
 
 const ART: Record<DeGender, string> = { m: 'der', f: 'die', n: 'das', pl: 'die' };
 const GENDER_NAME: Record<DeGender, string> = { m: '陽性', f: '陰性', n: '中性', pl: '只有複數' };
@@ -161,17 +165,31 @@ export const sayOf = (e?: DeEntry) => (e?.pos === '名詞' && e.genders[0] ? wit
 
 /** How a dictionary word is built, one line for its card. */
 const builtLine = (d: DeDict, lemma: string) => {
-  const parts = dictParts(d, lemma) ?? (borrowed(d, lemma) ? null : knownWord(d, lemma)?.words);
+  const parts = dictParts(d, lemma) ?? foreignParts(d, lemma) ?? (borrowed(d, lemma) ? null : knownWord(d, lemma)?.words);
   return parts ? partsLine(parts) : undefined;
 };
+
+/** A dictionary word in Chinese: as written for the site where that was done, else from Wiktionary (more.ts). */
+export function chineseOf(lemma: string, pos: string | undefined): string | undefined {
+  const noun = pos === '名詞' ? nounSets(lemma)[0]?.nouns.find((n) => n.text === lemma)?.gloss : undefined;
+  return WORD_GLOSS.get(lemma) ?? noun ?? (moreOf(lemma, pos)?.zh || undefined);
+}
+
+/** A dictionary word for a chip: in Chinese where there is any, else in English. */
+export function dictWord(d: DeDict, lemma: string): WordEntry {
+  const e = entriesOf(d, lemma)[0];
+  const say = sayOf(e);
+  const etymology = builtLine(d, lemma);
+  const en = shortSense(e?.senses[0] ?? '').split(';')[0];
+  const zh = chineseOf(lemma, e?.pos);
+  return { text: lemma, gloss: zh || en, ...(zh && en ? { en } : {}), ...(say ? { say } : {}), ...(etymology ? { etymology } : {}) };
+}
 
 function asEntry(d: DeDict, lemma: string, site: Map<string, DeWord>): WordEntry {
   const w = site.get(lemma);
   if (w) return toEntry(w);
-  const e = entriesOf(d, lemma)[0];
-  const say = sayOf(e);
-  const etymology = builtLine(d, lemma);
-  return { text: lemma, gloss: `${say ? `${say}：` : ''}${e?.senses[0]?.split(/[;；]/)[0] ?? ''}`, ...(say ? { say } : {}), ...(etymology ? { etymology } : {}) };
+  const e = dictWord(d, lemma);
+  return { ...e, gloss: e.say ? `${e.say}：${e.gloss}` : e.gloss };
 }
 
 const byRank = (d: DeDict) => (a: string, b: string) => (entriesOf(d, a)[0]?.rank ?? Infinity) - (entriesOf(d, b)[0]?.rank ?? Infinity);
@@ -264,13 +282,18 @@ function newWordEntry(d: DeDict, query: string, w: NewWord): DictEntry {
 }
 
 export async function germanDictionary(query: string, lemmaIn?: string): Promise<DictEntry> {
-  const word = cleanQuery(query);
   let d: DeDict;
   try {
-    d = await loadDeDict();
+    // Without the second file there is only no Chinese for words the site does not have.
+    [d] = await Promise.all([loadDeDict(), deMore.get().catch(() => null)]);
   } catch {
     throw new Error('德文字典載入失敗，請稍後再試。');
   }
+  return dictionaryEntry(d, query, lemmaIn);
+}
+
+export function dictionaryEntry(d: DeDict, query: string, lemmaIn?: string): DictEntry {
+  const word = cleanQuery(query);
   const candidates = lemmasFor(d, word);
   const fresh = candidates.length ? null : newWord(d, lemmaIn ?? word);
   if (fresh) return newWordEntry(d, word, fresh);
@@ -281,6 +304,8 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
   else if (lemma !== word && !lemmaIn) warnings.push(`「${word}」是 ${lemma} 的變化形。`);
   const etym = entries.find((e) => e.etymology)?.etymology ?? '';
   const siteWord = site().get(lemma);
+  const zh = siteWord ? undefined : chineseOf(lemma, entries[0]?.pos);
+  if (zh && zh === moreOf(lemma, entries[0]?.pos)?.zh) warnings.push('中文意思取自 Wiktionary，沒有逐字校對。');
   const say = sayOf(entries[0]);
   const built = builtLine(d, lemma);
   const ipa = entries[0]?.ipa.replace(/\u0361/g, '');
@@ -294,7 +319,7 @@ export async function germanDictionary(query: string, lemmaIn?: string): Promise
     etymology: etym || undefined,
     senses: entries.flatMap((e) => e.senses.map((text, k) => ({ pos: k === 0 ? senseLabel(e) : undefined, text }))),
     sensesLabel: '釋義（英文 Wiktionary）',
-    gloss: siteWord ? glossLine(siteWord) : undefined,
+    gloss: siteWord ? glossLine(siteWord) : zh,
     ...(say ? { say } : {}),
     ...(built ? { built } : {}),
     ...(ipa ? { pron: ipa } : {}),

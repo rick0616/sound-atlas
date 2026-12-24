@@ -154,6 +154,7 @@ const ROOT_LINES = `
 schaffen｜｜弄成、辦到｜manage, create｜shape
 Abschied｜abschieden｜告別｜farewell
 achten｜acht｜注意、重視｜respect, heed
+ähn｜｜相像｜alike, similar
 Alter｜｜年紀、老年｜age｜old
 Amt｜｜公職、官署｜office
 Anspruch｜anspruchen anspruchs｜要求的權利｜claim, entitlement
@@ -199,6 +200,7 @@ dem｜｜那個（與格）｜that, the
 der｜｜這個、那個｜that, the｜the
 deuten｜deut｜指、解釋｜point, interpret
 dienen｜dienst｜服務、勤務｜serve
+drängen｜dräng｜推擠、逼迫｜push, press｜throng
 drohen｜droh｜威脅｜threaten
 drücken｜druck drück drucker｜壓、印｜press
 dulden｜duld｜忍受｜tolerate
@@ -308,6 +310,7 @@ inner｜innern｜內在的｜inner｜inner
 Kampf｜kämpfen kämpf｜戰鬥｜fight, struggle
 kennen｜kenn kennt kannt｜認識、知道｜know｜ken
 Kanzler｜｜總理｜chancellor｜chancellor
+jagen｜jag jagd｜追、打獵｜chase, hunt
 kaufen｜kauf｜買｜buy｜cheap
 kehren｜kehrs kehr｜轉、掃｜turn; sweep
 Kette｜｜鏈子｜chain｜chain
@@ -575,7 +578,7 @@ Zweifel｜zweifeln｜懷疑｜doubt
 zögern｜zöger｜猶豫｜hesitate
 zünden｜｜點燃｜ignite｜tinder
 außen｜äußer｜外面｜outside｜out
-Ort｜örtern｜地點｜place
+Ort｜örtern örter｜地點｜place
 ab｜｜（弄）掉、先｜off｜off
 bei｜｜旁邊｜by, near｜by
 gering｜ring ringer｜少的、低的｜low, slight

@@ -11,7 +11,7 @@ import { formIn, isBuilt, partsLine, pick, sure, themeTitle } from './breakdown'
 import { glossLine, headword, morphLabel, POS_LABEL, senseOf, toEntry, unmorph, verbParts, wordId, type DeWord } from './lexicon';
 import { phraseById, phrases } from './phrases';
 import { CONFUSABLES } from './topics/confusables';
-import { synonymsOf } from './topics/synonyms';
+import { nounSets, synonymsOf } from './topics/synonyms';
 import { VERB_PREPS } from './topics/verbPrep';
 
 const MAX_RELATED = 8;
@@ -118,14 +118,17 @@ function family(w: DeWord): string[] {
   const sense = senseOf(w);
   const twins = kin.filter((k) => headword(k) === self && senseOf(k) !== sense).map((k) => `${self}（${senseOf(k) ?? POS_LABEL[k.pos]}）`);
   const entry = pick('', wordId(w));
-  const nearest = [
-    ...(confusable.get(entryKey(toEntry(w))) ?? []),
-    ...(entry ? synonymsOf(entry) : []).flatMap((g) => g.members.map((m) => m.e.w)),
+  const near = [
+    ...(confusable.get(entryKey(toEntry(w))) ?? []).map(headword),
+    ...(entry ? synonymsOf(entry) : []).flatMap((g) => g.members.map((m) => headword(m.e.w))),
+    ...(w.pos === 'N' ? nounSets(w.text) : []).flatMap((g) => g.nouns.map((n) => n.name)),
+  ];
+  const kindred = [
     ...(prefix ? kin.filter((k) => k.pos !== w.pos && firstPrefix(k) === prefix) : []),
     ...kin.filter((k) => k.pos === w.pos),
     ...kin,
   ];
-  return unique([...twins, ...nearest.map(headword)], self);
+  return unique([...twins, ...near, ...kindred.map(headword)], self);
 }
 
 /** die Erfahrung → Erfahrung, for words that arrive with their article or sich in the text (notes). */

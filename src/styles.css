@@ -964,7 +964,8 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-syns li { padding: 0.35rem 0.7rem; border-left: 3px solid var(--line); overflow-wrap: anywhere; }
 .de-syns li.on { border-left-color: var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
 .de-syns li > :first-child { margin-right: 0.6rem; }
-.de-syns .link-btn, .de-phrase-of .link-btn { padding: 0; }
+.de-syns .link-btn, .de-nouns .link-btn, .de-phrase-of .link-btn { padding: 0; }
+.de-nouns { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; }
 .de-detail:has(+ .analysis) { margin-bottom: 1rem; }
 .de-syns .de-example { margin: 0.25rem 0 0.1rem; }
 .de-syn-foot { flex-wrap: wrap; justify-content: space-between; }

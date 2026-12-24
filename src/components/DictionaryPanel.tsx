@@ -131,7 +131,8 @@ function defaultMeaning(e: DictEntry): string {
 
 type CardDraft = Omit<Card, 'id' | 'createdAt' | 'updatedAt' | 'meaning'>;
 
-function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
+/** The card of a dictionary entry, for pages that show the entry their own way. */
+export function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEntry; context?: { sentence?: string; translation?: string; source?: string } }) {
   const a = analyzeWithReading(lang, entry.lemma, entry.reading);
   const sino = entry.origin === 'sino' || entry.origin === 'hybrid';
   // The same identity as a card from the word lists or the drawer (cards.ts wordKey).

@@ -3,14 +3,14 @@
  * with the meaning of each piece: `WordBrief` for the drawer and cards,
  * `WordDetail` for the lookup page. Data and search: breakdown.ts.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { WordDetailProps } from '../../core/types';
 import { draftCard } from '../../core/cards';
 import { setPieceMemo, usePieceMemos } from '../../core/pieceMemos';
 import { MemoField, useMemoDraft } from '../../components/CardMemo';
-import { AddCardForm, DictionaryPanel, PosTags } from '../../components/DictionaryPanel';
+import { AddCard, AddCardForm, DictionaryPanel, PosTags } from '../../components/DictionaryPanel';
 import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
 import {
@@ -18,17 +18,17 @@ import {
   type Entry, type Part,
 } from './breakdown';
 import { best, dictByEnglish, englishQuery, findByEnglish, germanFirst, LOOK_ALIKES, shortSense, type Found } from './byEnglish';
-import { Article, DeWordChip } from './DeWordChip';
-import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeEntry } from './dict';
-import { WORD_GLOSS } from './dictGlosses';
+import { Article, DeWordChip, DictWordChip } from './DeWordChip';
+import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry } from './dict';
 import { knownWord, newWord, type NewWord } from './compounds';
-import { dictParts, pieceEnglish } from './dictParts';
-import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
+import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
+import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
 import type { Clarity } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
-import { PhraseHits, SameMeaning, SynonymBrief, SynonymSection } from './Related';
+import { deMore, moreOf } from './more';
+import { inSets, PhraseHits, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
 import { FALSE_FRIENDS } from './vocab/english';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
@@ -136,13 +136,13 @@ export function Memory({ e }: { e: Entry }) {
   ) : null;
 }
 
-function Sentence({ de, zh }: { de: string; zh: string }) {
+function Sentence({ de, zh }: { de: string; zh?: string }) {
   return (
     <div className="de-example">
       <SpeakButton text={de} lang="de-DE" />
       <div>
         <div lang="de">{de}</div>
-        <div className="muted small">{zh}</div>
+        {zh ? <div className="muted small">{zh}</div> : null}
       </div>
     </div>
   );
@@ -188,7 +188,7 @@ export function WordBrief({ id, etymology }: { id?: string; etymology?: string }
 
 const FAMILY_SHOWN = 12;
 
-function Family({ root, words }: { root: Part; words: Entry[] }) {
+function Family({ root, words }: { root: Part; words: ReactNode[] }) {
   const [all, setAll] = useState(false);
   const en = pieceEnglish(root, deDictNow());
   return (
@@ -198,7 +198,7 @@ function Family({ root, words }: { root: Part; words: Entry[] }) {
         <span className="muted small"> {root.gloss}{en ? <> <English {...en} /></> : null}</span>
       </h4>
       <div className="chips">
-        {(all ? words : words.slice(0, FAMILY_SHOWN)).map((x) => <DeWordChip key={x.key} w={x.w} showMorph />)}
+        {all ? words : words.slice(0, FAMILY_SHOWN)}
         {words.length > FAMILY_SHOWN && !all ? (
           <button type="button" className="chip" onClick={() => setAll(true)}>＋ 其他 {words.length - FAMILY_SHOWN} 個</button>
         ) : null}
@@ -206,6 +206,46 @@ function Family({ root, words }: { root: Part; words: Entry[] }) {
     </div>
   );
 }
+
+const siteChip = (x: Entry) => <DeWordChip key={x.key} w={x.w} showMorph />;
+
+/** The site's words with the same roots. */
+function Families({ parts, self, max }: { parts: Part[]; self?: Entry; max?: number }) {
+  return <>{families(parts, self).slice(0, max).map((g) => <Family key={`${g.root.text} ${self?.key}`} root={g.root} words={g.words.map(siteChip)} />)}</>;
+}
+
+/** The dictionary's words with the same foreign stem: kontinuierlich, Kontinuität. */
+function ForeignFamily({ dict, parts, lemma, known = [] }: { dict: DeDict; parts: Part[]; lemma: string; known?: string[] }) {
+  const kin = useMemo(() => foreignFamily(dict, parts, lemma), [dict, parts, lemma]);
+  const words = kin?.words.filter((l) => !known.includes(l)) ?? [];
+  if (!kin || !words.length) return known.length ? null : <p className="muted small">字典裡沒有其他同詞根的字。</p>;
+  return (
+    <Family
+      root={kin.root}
+      words={words.map((l) => {
+        const e = onSite(l);
+        return e ? siteChip(e) : <DictWordChip key={l} word={dictWord(dict, l)} />;
+      })}
+    />
+  );
+}
+
+/** The rest of a loanword's family, which only the dictionary has: kontinuierlich, Kontinuität. Fetched when asked for. */
+function LoanKin({ e }: { e: Entry }) {
+  const [open, setOpen] = useState(false);
+  return open || deDictNow() ? <LoadedKin e={e} /> : (
+    <button type="button" className="expand-toggle" onClick={() => setOpen(true)}>▾ 字典裡同詞根的字</button>
+  );
+}
+
+function LoadedKin({ e }: { e: Entry }) {
+  const { dict, failed } = useDict();
+  if (!dict) return <p className="muted small">{failed ? '字典載入失敗，請稍後再試。' : '正在查字典…'}</p>;
+  return <ForeignFamily dict={dict} parts={e.parts} lemma={e.w.text} known={families(e.parts, e).flatMap((g) => g.words.map((x) => x.w.text))} />;
+}
+
+/** The site's own entry for a dictionary form. */
+const onSite = (lemma: string): Entry | undefined => find(lemma).find((x) => x.w.text === lemma);
 
 function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }) {
   return (
@@ -287,7 +327,7 @@ function DictHits({ found, onPick }: { found: Found<DeEntry>[]; onPick?: (id: st
   return (
     <div className="de-hits">
       {found.map(({ hit, sense }) => {
-        const zh = find(hit.lemma).find((x) => x.w.text === hit.lemma)?.w.gloss ?? WORD_GLOSS.get(hit.lemma);
+        const zh = onSite(hit.lemma)?.w.gloss ?? chineseOf(hit.lemma, hit.pos);
         return (
           <button key={hit.lemma} type="button" className="de-hit" onClick={() => onPick?.(hit.lemma)}>
             <b><Headword text={sayOf(hit) ?? hit.lemma} lang="de" /></b>
@@ -369,8 +409,9 @@ function Either({ children, ...props }: WordDetailProps) {
   );
 }
 
-/** The dictionary, fetched when a component that needs it appears. */
+/** The dictionary, fetched when a component that needs it appears; its Chinese (more.ts) may come a little later. */
 function useDict() {
+  useOnce(deMore);
   const [dict, setDict] = useState(deDictNow);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -457,8 +498,6 @@ function PhraseDetail({ p, lang, query, onPick, context }: WordDetailProps & { p
 
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
-  // The dictionary is a 2 MB download: only on demand, the breakdown does not need it.
-  const [more, setMore] = useState(false);
   const pickButtons = (list: Entry[]) => list.map((x) => (
     <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
   ));
@@ -492,7 +531,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       {others.length && onPick ? <p className="muted small">也可能是：<span className="de-others">{pickButtons(others)}</span></p> : null}
       {isBuilt(e.parts) ? <Blocks key={e.key} parts={e.parts} /> : (
         <>
-          <p className="muted small">這個字本身就是詞根，不能再拆；看下面的詞族，記一個會一串。</p>
+          <p className="muted small">這個字本身就是詞根，不能再拆{families(e.parts, e).length ? '；看下面的詞族，記一個會一串' : ''}。</p>
           <RootMemo key={e.key} part={e.parts[0]} />
         </>
       )}
@@ -501,51 +540,131 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
       <SynonymSection e={e} onPick={onPick} />
       {fixed.length ? <div className="example-set"><h4>片語與固定搭配</h4><PhraseHits key={e.key} list={fixed} onPick={onPick} /></div> : null}
-      {families(e.parts, e).map((g) => <Family key={g.root.text + wordId(w)} {...g} />)}
+      <Families parts={e.parts} self={e} />
+      {e.parts.some((p) => p.loan) ? <LoanKin key={`kin ${e.key}`} e={e} /> : null}
     </div>
-    <details className="de-more" onToggle={(x) => setMore(x.currentTarget.open)}>
-      <summary>字典：{w.pos === 'N' ? '屬格、英文釋義、複合詞' : w.pos === 'V' ? '三態、英文釋義、其他前綴動詞' : '英文釋義、詞源'}</summary>
-      {more ? <Dictionary {...props} lemma={w.text} addCard={false} /> : null}
-    </details>
+    <Folded {...props} lemma={w.text} title={w.pos === 'N' ? '屬格、英文釋義、複合詞' : w.pos === 'V' ? '三態、英文釋義、其他前綴動詞' : '英文釋義、詞源'} />
     </>
   );
 }
 
-/** Regierungserklärung: which words it is made of, then the smallest pieces. */
-function Compounded({ word, entry, words, parts, literal, listed }: NewWord & { word: string; listed: boolean }) {
+/** How a word the lists do not have is built, where that is from, and how sure it is. */
+interface Cut {
+  tag: '字典拆解' | '外來字' | '推測';
+  parts: Part[];
+  /** The word in the words it is made of, `finer` cut down to the smallest pieces: Regierungs·erklärung. */
+  finer?: Part[];
+  literal?: string;
+  note: string;
+}
+
+const GUESSED = '這是用字典裡的詞拼出來的拆法，可能不對；實際意思不一定等於字面。';
+
+const wordsCut = ({ words, parts, literal }: Omit<NewWord, 'entry' | 'head'>, note: string): Cut => ({
+  tag: '推測', parts: words, literal, note: note + GUESSED, ...(parts.length > words.length ? { finer: parts } : {}),
+});
+
+/**
+ * The etymology comes first (dictParts.ts), then stem and ending of a loanword,
+ * then words the dictionary knows (compounds.ts) and at last the pieces the site knows.
+ */
+function cutOf(d: DeDict, lemma: string): Cut | null {
+  const built = dictParts(d, lemma);
+  if (built) return { tag: '字典拆解', parts: built, note: '' };
+  const foreign = foreignParts(d, lemma);
+  if (foreign) return { tag: '外來字', parts: foreign, note: '外來字的字尾很固定，前面的詞根多半跟英文一樣，用英文記最快。' };
+  // Legende is Latin, not leg + Ende.
+  if (borrowed(d, lemma)) return null;
+  const words = knownWord(d, lemma);
+  if (words) return wordsCut(words, '字典有收這個字，但沒有寫它怎麼組成。');
+  const parts = guess(lemma);
+  return parts && { tag: '推測', parts, note: '字典沒有寫這個字怎麼組成。這是用認得的字拼出來的拆法，可能不對。' };
+}
+
+/** A word only the dictionary has, shown like the site's own: `fresh` for one it lacks, too, made of words it knows. */
+function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: DeDict; lemma: string; fresh?: NewWord }) {
+  const { lang, query, onPick, context } = props;
+  const word = cleanQuery(query);
+  const more = deMore.now();
+  const entry = useMemo(() => dictionaryEntry(dict, word, fresh ? undefined : lemma), [dict, word, lemma, fresh, more]);
+  const cut = useMemo(() => (fresh ? wordsCut(fresh, '字典沒有收這個字。') : cutOf(dict, lemma)), [dict, lemma, fresh, more]);
+  const own = fresh?.entry ?? entriesOf(dict, lemma)[0];
+  const extra = fresh ? undefined : moreOf(lemma, own.pos);
+  const zh = fresh ? undefined : chineseOf(lemma, own.pos);
+  const pos = (Object.keys(POS_LABEL) as DePos[]).find((k) => POS_LABEL[k] === own.pos);
+  const noun = pos === 'N' ? lemma : undefined;
+  const say = sayOf(own) ?? own.lemma;
+  const line = pos === 'N' ? nounLine(own) : pos === 'V' ? verbLine(own) : '';
+  const en = [...new Set(own.senses.slice(0, 2).map((x) => shortSense(x)))].filter(Boolean).join('; ');
+  const from = [cut?.tag === '字典拆解' ? '拆法' : '', extra?.zh === zh && zh ? '中文意思' : '', extra?.example ? '例句' : ''].filter(Boolean).join('、');
   return (
     <>
-      <div className="dict-head">
-        <div>
-          <h3><Headword text={sayOf(entry) ?? entry.lemma} lang="de" /></h3>
-          {listed ? <div className="gloss">{entry.senses[0]}</div> : null}
-          <div className="gloss"><span className="muted small">字面</span> {literal}</div>
-          {entry.lemma !== word && !listed ? <div className="muted small">「<span lang="de">{word}</span>」應該是它的變化形。</div> : null}
+      <div className="dict-panel de-detail">
+        <div className="dict-head">
+          <div>
+            <div className="lemma"><Headword text={say} lang="de" /><SpeakButton text={say} lang={lang.ttsLang} /></div>
+            <PosTags pos={entry.pos ?? own.pos} />
+            {zh ? <div className="gloss">{zh}</div> : null}
+            {cut?.literal ? <div className="gloss"><span className="muted small">字面</span> {cut.literal}</div> : null}
+            {en ? <div className="en" lang="en">{en}</div> : null}
+            {line && line !== own.lemma ? <div className="muted small" lang="de">{line}</div> : null}
+          </div>
+          <div className="de-tags">
+            {cut ? <span className={`de-clarity ${cut.tag === '推測' ? 'c-guess' : 'c-0'}`}>{cut.tag}</span> : null}
+          </div>
         </div>
-        <span className="de-clarity c-guess">推測</span>
+        {own.lemma !== word ? (
+          <p className="muted small">「<span lang="de">{word}</span>」{fresh ? '應該是它的變化形' : <>是 <b lang="de">{own.lemma}</b> 的變化形</>}。</p>
+        ) : null}
+        {entry.alternatives.length && onPick ? (
+          <p className="muted small">也可能是：<span className="de-others">{entry.alternatives.map((a) => <button key={a} type="button" className="link-btn" lang="de" onClick={() => onPick(a)}>{a}</button>)}</span></p>
+        ) : null}
+        {cut ? <Blocks key={lemma} parts={cut.parts} finer={cut.finer} whole={Boolean(cut.literal)} /> : null}
+        <p className="muted small">
+          {cut ? cut.note : '這個字沒有拆解：字典沒有寫它由哪些部分組成。'}
+          {from ? `${from}取自 Wiktionary，沒有逐字校對。` : ''}
+        </p>
+        {extra?.example ? <Sentence de={extra.example} /> : null}
+        <AddCard lang={lang} entry={entry} context={context} />
+        {pos ? (
+          <>
+            <SynonymSets noun={noun} onPick={onPick} />
+            <SimilarWords w={{ pos, en: own.senses[0], gloss: [zh, extra?.zh].filter(Boolean).join('、') }} listed={(extra?.synonyms ?? []).map((x) => ({ word: dictWord(dict, x.word), zh: x.zh }))} known={inSets(undefined, noun)} />
+          </>
+        ) : null}
+        {cut?.tag === '外來字' ? <ForeignFamily dict={dict} parts={cut.parts} lemma={lemma} /> : cut ? <Families parts={cut.finer ?? cut.parts} max={2} /> : null}
       </div>
-      <Blocks key={entry.lemma} parts={words} whole finer={parts.length > words.length ? parts : undefined} />
-      <p className="muted small">
-        {listed ? '字典有收這個字，但沒有寫它怎麼組成。' : '字典沒有收這個字。'}這是用字典裡的詞拼出來的拆法，可能不對；實際意思不一定等於字面。
-      </p>
-      {families(parts).slice(0, 2).map((g) => <Family key={g.root.text} {...g} />)}
+      <Folded {...props} lemma={fresh ? undefined : lemma} title={pos === 'N' ? '屬格、全部英文釋義、複合詞' : pos === 'V' ? '三態、全部英文釋義、其他前綴動詞' : '全部英文釋義、詞源'} />
     </>
+  );
+}
+
+/** The dictionary's own entry, closed: the page above has what is needed most. */
+function Folded({ title, ...props }: WordDetailProps & { lemma?: string; title: string }) {
+  // The dictionary is a 2 MB download: only on demand, the breakdown does not need it.
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="de-more" onToggle={(x) => setOpen(x.currentTarget.open)}>
+      <summary>字典：{title}</summary>
+      {open ? <Dictionary {...props} addCard={false} /> : null}
+    </details>
   );
 }
 
 /**
  * A word the site's lists do not have. Its dictionary form may be there after all
  * (irregular forms: ging → gehen); if not, the dictionary says what it means and
- * its etymology what it is made of (dictParts.ts). A word it lacks is cut into
- * words it knows (compounds.ts); only when that fails, too, are the pieces the
- * site knows tried on it.
+ * cutOf() what it is made of. A word it lacks is cut into words it knows
+ * (compounds.ts); without the dictionary, the pieces the site knows are tried on it.
  */
 function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] }) {
   const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
   const { dict, failed } = useDict();
   const lemma = (dict && lemmasFor(dict, word)[0]) || word;
-  const site = lemma !== word ? find(lemma).find((x) => x.w.text === lemma) : undefined;
+  const listed = dict && entriesOf(dict, lemma).length > 0;
+  const fresh = useMemo(() => (dict && !listed && newWord(dict, word)) || undefined, [dict, listed, word]);
+  const site = lemma !== word ? onSite(lemma) : undefined;
   if (site) {
     return (
       <>
@@ -554,12 +673,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
       </>
     );
   }
-  const built = dict && dictParts(dict, lemma);
-  const fresh = !dict || built ? null : newWord(dict, word) ?? (borrowed(dict, lemma) ? null : knownWord(dict, lemma));
-  // Legende is Latin, not leg + Ende.
-  const parts = built ?? ((dict && !borrowed(dict, lemma)) || failed ? guess(lemma) : null);
-  const own = dict ? entriesOf(dict, lemma)[0] : undefined;
-  const pos = (Object.keys(POS_LABEL) as DePos[]).find((k) => POS_LABEL[k] === own?.pos);
+  const parts = failed ? guess(lemma) : null;
   const { meaning, ...card } = draftCard(lang, { text: word, gloss: '' });
   return (
     <>
@@ -571,31 +685,18 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
           </span>
         </p>
       ) : null}
-      <div className="dict-panel">
-        {fresh ? <Compounded {...fresh} word={word} listed={Boolean(own)} /> : parts ? (
-          <>
-            <div className="dict-head">
-              <div>
-                <h3><Headword text={sayOf(own) ?? lemma} lang="de" /></h3>
-                {own ? <div className="gloss">{own.senses[0]}</div> : null}
-              </div>
-              <span className={`de-clarity ${built ? 'c-0' : 'c-guess'}`}>{built ? '字典拆解' : '推測'}</span>
-            </div>
-            <Blocks key={lemma} parts={parts} />
-            <p className="muted small">
-              {built ? '拆法來自 Wiktionary 的詞源，沒有逐字校對。' : '字典沒有寫這個字怎麼組成。這是用認得的字拼出來的拆法，可能不對。'}
+      {dict && (listed || fresh) ? <DictDetail key={lemma} {...props} dict={dict} lemma={fresh?.entry.lemma ?? lemma} fresh={fresh} /> : (
+        <>
+          <div className="dict-panel">
+            {parts ? <Blocks key={lemma} parts={parts} /> : null}
+            <p className="muted">
+              {parts ? '這是用認得的字拼出來的拆法，可能不對。' : <>站上還沒有「<span lang="de">{lemma}</span>」的拆解{dict ? '，字典也沒有收。' : failed ? '。' : '，正在查字典…'}</>}
             </p>
-            {families(parts).slice(0, 2).map((g) => <Family key={g.root.text} {...g} />)}
-          </>
-        ) : (
-          <p className="muted">
-            站上還沒有「<span lang="de">{lemma}</span>」的拆解{dict || failed ? '，意思請看下面的字典，一樣能加進單字卡。' : '，正在查字典…'}
-          </p>
-        )}
-        {own && pos ? <SameMeaning w={{ pos, en: own.senses[0], gloss: WORD_GLOSS.get(lemma) }} /> : null}
-        {failed ? <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} /> : null}
-      </div>
-      <Dictionary {...props} />
+            {failed ? <AddCardForm card={context?.sentence ? { ...card, ...context } : card} initialMeaning={meaning} /> : null}
+          </div>
+          {dict || failed ? <Dictionary {...props} /> : null}
+        </>
+      )}
     </>
   );
 }

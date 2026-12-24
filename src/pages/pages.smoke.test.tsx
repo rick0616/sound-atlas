@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { WordPanelProvider } from '../components/WordPanel';
 import { loadDeDict, setDeDictLoader } from '../languages/de/dict';
+import { deMore, deSite } from '../languages/de/more';
 import Home from './Home';
 import LangHome from './LangHome';
 import Letters from './Letters';
@@ -243,13 +244,19 @@ describe('pages render without crashing', () => {
     const word = render('/de/lookup?q=verz%C3%B6gern');
     for (const t of ['近義詞', '怎麼分', 'verspäten', '/de/topics/synonyms?set=delay']) expect(word, t).toContain(t);
     expect(render('/de/lookup?q=hervorheben')).toContain('意思相近');
+    const noun = render('/de/lookup?q=Verz%C3%B6gerung');
+    for (const t of ['近義詞', '對應的動詞怎麼分', '遲到、誤點', 'verschieben']) expect(noun, t).toContain(t);
+    expect(word).toContain('名詞：');
+    expect(render('/de/lookup?q=kontinuierlich')).toContain('kontinu');
   });
 
   it('German lookup of a word outside the lists: from the dictionary, a guess, or nothing', async () => {
     expect(render('/de/lookup?q=Schmetterling')).toContain('正在查字典');
     const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
     setDeDictLoader(async () => [read('de-dict.tsv'), read('de-forms.tsv')]);
-    await loadDeDict();
+    deMore.setLoader(async () => read('de-more.tsv'));
+    deSite.setLoader(async () => read('de-site.tsv'));
+    await Promise.all([loadDeDict(), deMore.get(), deSite.get()]);
     const built = render('/de/lookup?q=Tier%C3%A4rztinnen');
     for (const t of ['字典拆解', '← <!-- -->Arzt', '動物']) expect(built).toContain(t);
     // In no dictionary: read from the words it is made of, or left alone.
@@ -257,12 +264,17 @@ describe('pages render without crashing', () => {
     for (const t of ['>推測</span>', 'Haushaltsplanung', '預算＋規劃', '再拆到最小', '應該是它的變化形']) expect(fresh).toContain(t);
     const listed = render('/de/lookup?q=Regierungssprecher');
     for (const t of ['>推測</span>', '政府＋發言人', '沒有寫它怎麼組成']) expect(listed).toContain(t);
-    expect(render('/de/lookup?q=Selenskyj')).toContain('站上還沒有');
+    expect(render('/de/lookup?q=Xyzzkrt')).toContain('字典也沒有收');
+    // The same page for a word of the dictionary as for one of the site.
+    const only = render('/de/lookup?q=scheitern');
+    for (const t of ['de-detail', '加入單字卡', '字典：']) expect(only, t).toContain(t);
     const none = render('/de/lookup?q=Legende');
-    expect(none).toContain('站上還沒有');
-    expect(none).toContain('查詢詞源與聯想詞中');
+    for (const t of ['這個字沒有拆解', '傳說', '取自 Wiktionary', '加入單字卡']) expect(none, t).toContain(t);
+    const loan = render('/de/lookup?q=Assistenz');
+    for (const t of ['外來字', '協助', 'assistieren', 'Assistent']) expect(loan, t).toContain(t);
+    expect(render('/de/lookup?q=fl%C3%BCchten')).toContain('意思相近');
     // Macht is a word of its own, not only a form of machen; picked, it stays that.
-    for (const url of ['/de/lookup?q=Macht', '/de/lookup?q=Macht&lemma=Macht']) expect(render(url)).toContain('「<span lang="de">Macht</span>」的拆解');
+    for (const url of ['/de/lookup?q=Macht', '/de/lookup?q=Macht&lemma=Macht']) expect(render(url)).toMatch(/<span class="de-art g-f">die<\/span>(?: |<!-- -->)+Macht/);
     expect(render('/de/lookup?q=gefunden')).toContain('找到');
     // English that only the dictionary knows; a German phrase stays one.
     const become = render('/de/lookup?q=become');

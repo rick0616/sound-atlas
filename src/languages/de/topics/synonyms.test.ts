@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'fs';
 import { find, formIn, pick } from '../breakdown';
 import { germanCard } from '../cards';
+import { entriesOf, parseDeDict } from '../dict';
 import { headword, toEntry } from '../lexicon';
 import { expectUniqueIds, isCleanSentence } from '../testKit';
-import { named, sameMeaning, synonymGroups, synonymsOf } from './synonyms';
+import { named, nounSets, sameMeaning, synonymGroups, synonymsOf } from './synonyms';
 import { SYNONYM_SETS, SYNONYM_WORDS } from './synonymWords';
 
 const CJK = /\p{Script=Han}/u;
@@ -40,8 +42,26 @@ describe('sets of near-synonyms', () => {
     const kind = (pos: string) => (pos === 'Adv' ? 'A' : pos);
     for (const g of synonymGroups()) expect(new Set(g.members.map((m) => kind(m.e.w.pos))).size, g.id).toBe(1);
   });
+  it('name nouns the site or the dictionary has, with the right article', () => {
+    const d = parseDeDict(readFileSync('public/data/de-dict.tsv', 'utf8'));
+    const gender = { der: 'm', die: 'f', das: 'n' } as Record<string, string>;
+    for (const g of synonymGroups()) {
+      const kind = g.members[0].e.w.pos;
+      if (kind === 'V') expect(g.nouns.length, g.id).toBeGreaterThanOrEqual(2);
+      if (kind === 'N') expect(g.nouns, g.id).toEqual([]);
+      expect(new Set(g.nouns.map((n) => n.name)).size, g.id).toBe(g.nouns.length);
+      for (const n of g.nouns) {
+        const at = `${g.id}: ${n.name}`;
+        expect(n.gloss, at).toMatch(CJK);
+        const same = find(n.text).filter((e) => e.w.text === n.text && e.w.pos === 'N');
+        // Not a site word with another article by mistake.
+        expect(Boolean(n.e), at).toBe(same.length > 0);
+        if (!n.e) expect(entriesOf(d, n.text).some((e) => e.pos === '名詞' && (e.genders as string[]).includes(gender[n.name.slice(0, 3)])), at).toBe(true);
+      }
+    }
+  });
   it('use every word that was added for them', () => {
-    const used = new Set(synonymGroups().flatMap((g) => g.members.map((m) => m.e.w)));
+    const used = new Set(synonymGroups().flatMap((g) => [...g.members.map((m) => m.e.w), ...g.nouns.map((n) => n.e?.w)]));
     expect(SYNONYM_WORDS.filter((s) => !used.has(s.w)).map((s) => s.w.text)).toEqual([]);
   });
 });
@@ -56,6 +76,13 @@ describe('near-synonyms of a word', () => {
     const c = germanCard(toEntry(find('sich verspäten')[0].w))!;
     expect(c.related).toEqual(expect.arrayContaining(['verzögern', 'verschieben']));
     expect(c.example).toMatchObject({ text: 'Der Zug aus Köln verspätet sich um zehn Minuten.', form: 'verspätet' });
+  });
+  it('are those of its verb for a noun, unless it has a set of its own', () => {
+    expect(nounSets('Verzögerung').map((g) => g.id)).toEqual(['delay']);
+    expect(nounSets('Verschiebung').map((g) => g.id)).toEqual(['delay']);
+    expect(nounSets('Anstieg')).toEqual([]);
+    expect(synonymsOf(find('Anstieg')[0]).map((g) => g.id)).toEqual(['growth']);
+    expect(germanCard(toEntry(find('Verzögerung')[0].w))!.related).toEqual(expect.arrayContaining(['die Verspätung', 'der Aufschub']));
   });
   it('are found by meaning for words without a set', () => {
     const auto = (key: string) => { const e = pick('', key)!; return sameMeaning(e.w, e).map((x) => x.w.text); };

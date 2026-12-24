@@ -195,7 +195,7 @@ const OVERRIDE: Record<string, string> = {
   forelle: 'foˈʁɛlə', holunder: 'hoˈlʊndɐ', hornisse: 'hɔʁˈnɪsə', wacholder: 'vaˈxɔldɐ', ameise: 'ˈaːmaɪ̯zə',
   jahrhundert: 'jaːɐ̯ˈhʊndɐt', jahrzehnt: 'jaːɐ̯ˈtseːnt', abend: 'ˈaːbənt', jugend: 'ˈjuːɡənt',
   kollege: 'kɔˈleːɡə', kollegen: 'kɔˈleːɡən', idee: 'iˈdeː', ideen: 'iˈdeːən', biologe: 'bioˈloːɡə',
-  protest: 'pʁoˈtɛst', sensibel: 'zɛnˈziːbəl', interesse: 'ɪntəˈʁɛsə', interessiert: 'ɪntəʁɛˈsiːɐ̯t',
+  kontinuierlich: 'kɔntinuˈiːɐ̯lɪç', protest: 'pʁoˈtɛst', sensibel: 'zɛnˈziːbəl', interesse: 'ɪntəˈʁɛsə', interessiert: 'ɪntəʁɛˈsiːɐ̯t',
   interessieren: 'ɪntəʁɛˈsiːʁən', interessant: 'ɪntəʁɛˈsant', statistik: 'ʃtaˈtɪstɪk', buchstabe: 'ˈbuːxˌʃtaːbə',
   zentrum: 'ˈtsɛntʁʊm', kriterium: 'kʁiˈteːʁi̯ʊm', praktikum: 'ˈpʁaktikʊm', konsum: 'kɔnˈzuːm',
   journalismus: 'ʒʊʁnaˈlɪsmʊs', bereitstellen: 'bəˈʁaɪ̯tˌʃtɛlən', berücksichtigen: 'bəˈʁʏkˌzɪçtɪɡən',
