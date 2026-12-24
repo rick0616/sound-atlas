@@ -34,6 +34,48 @@ describe('a word tapped in a German sentence', () => {
     expect(await said('Forscher', 'Forscher warnen davor.')).toBe('der Forscher');
   });
 
+  const vote = 'Der Vorschlag stößt zwar auf breite Zustimmung, lässt aber entscheidende Fragen offen.';
+
+  it('is a noun and no verb when it has a capital inside the sentence', async () => {
+    for (const s of [vote, 'Er stellt viele Fragen.', 'Gibt es Fragen?', 'Habt ihr Fragen?', 'Das ist ein Thema, das Fragen aufwirft.', 'Das sind alles Fragen, die offen bleiben.', 'Seine ständigen Fragen nerven.'])
+      expect(await said('Fragen', s), s).toBe('die Frage');
+    expect(await zh('Fragen', vote)).toContain('問題');
+    expect(await said('Folgen', 'Der Streik hat schwere Folgen.')).toBe('die Folge');
+    expect(await said('Sorgen', 'Sie macht sich Sorgen.')).toBe('die Sorge');
+    // The noun is only in the dictionary; its own plural before the dative of das Deck.
+    expect(await said('Decken', 'Wir brauchen Decken.')).toBe('die Decke');
+    // The verb with its small letter, and where a capital says nothing.
+    expect(await said('fragen', 'Wir fragen den Lehrer.')).toBe('fragen');
+    expect(await said('Fragen', 'Fragen kostet nichts.')).toBe('fragen');
+  });
+
+  it('is the verb when that was made into a noun', async () => {
+    for (const s of ['Das Fragen fällt ihm schwer.', 'Das ständige Fragen nervt.', 'Beim Fragen wurde er rot.', 'Nach langem Fragen fand er den Weg.'])
+      expect(await said('Fragen', s), s).toBe('fragen');
+    expect(await said('Zahlen', 'Das Zahlen mit Karte ist einfach.')).toBe('das Zahlen');
+    expect(await said('Lesen', 'Das Lesen macht Spaß.')).toBe('das Lesen');
+    expect(await said('Lesen', 'Beim Lesen schlief er ein.')).toBe('das Lesen');
+    // Nouns of their own after the same words.
+    expect(await said('Namen', 'Er sprach im Namen der Firma.')).toBe('der Name');
+    expect(await said('Glauben', 'Er handelte im Glauben, das Richtige zu tun.')).toBe('der Glaube');
+  });
+
+  it('is an adjective before its noun, not the verb with the same letters', async () => {
+    for (const s of [vote, 'Es war eine breite Mehrheit.', 'Es gab eine breite gesellschaftliche Debatte.', 'Er will eine breite, offene Debatte.'])
+      expect(await said('breite', s), s).toBe('breit');
+    expect(await zh('breite', vote)).toContain('寬');
+    expect(await said('breiten', 'Der Plan fand einen breiten Konsens.')).toBe('breit');
+    expect(await said('laute', 'Er mag laute Musik.')).toBe('laut');
+    expect(await said('leeren', 'Wir sammeln die leeren Flaschen.')).toBe('leer');
+    // Verbs, and an adverb, before a noun.
+    expect(await said('breite', 'Ich breite Decken über das Sofa.')).toBe('breiten');
+    expect(await said('breiten', 'Sie breiten die Decke aus.')).toBe('ausbreiten');
+    expect(await said('leeren', 'Wir leeren Flaschen.')).toBe('leeren');
+    expect(await said('plane', 'Der Konzern plane Entlassungen.')).toBe('planen');
+    expect(await said('lieben', 'Alle lieben Musik.')).toBe('lieben');
+    expect(await said('lieber', 'Ich trinke lieber Tee.')).toBe('gern');
+  });
+
   it('is one verb with its prefix at the end of the clause, whichever part is tapped', async () => {
     const s = 'Die Regierung kündigt neue Maßnahmen an.';
     expect(await said('kündigt', s)).toBe('ankündigen');

@@ -47,24 +47,104 @@ function connectorIn(form: string, first: boolean, sentence: string): WordEntry 
   return connectorPhrase(first ? form.toLowerCase() : form)?.entry;
 }
 
+/** The words and marks before and after a word in its sentence. */
+function around(sentence: string, form: string): { before: string[]; after: string[] } {
+  const all: string[] = sentence.match(/\p{L}[\p{L}'’-]*|[^\s\p{L}„“”"»«]/gu) ?? [];
+  const at = all.indexOf(form);
+  return at < 0 ? { before: [], after: [] } : { before: all.slice(0, at), after: all.slice(at + 1) };
+}
+
+const isA = (d: DeDict, lemma: string, pos: string) => entriesOf(d, lemma).some((e) => e.pos === pos);
+
+/** The adjective a word would be a form of by its ending: breite → breit, achten → achte. */
+function adjectiveOf(d: DeDict, form: string): string | undefined {
+  const stem = /^(\p{Ll}+?)e[nrsm]?$/u.exec(form)?.[1];
+  return stem && !functionWord(form, false) ? [stem, `${stem}e`].find((a) => isA(d, a, '形容詞')) : undefined;
+}
+
+/** Hardly ever before a noun, where the verb is likelier: Der Konzern plane Entlassungen, die Lage bereite Sorgen. */
+const SELDOM_BEFORE_NOUN = new Set(['bereit', 'gar', 'lass', 'leid', 'plan', 'schade', 'schuld', 'weh', 'wett']);
+/** An adjective in -en can follow these; the verb would follow its subject: die leeren Flaschen, wir leeren Flaschen. */
+const BEFORE_EN = new RegExp(`^(?:${[
+  'die|de[nrms]|(?:dies|jed|jen|welch|solch|all|beid)e[nrms]?|(?:[mds]?ein|kein|ihr|unse?r|eue?r)e[nrms]?',
+  'im|am|vom|beim|zu[mr]|(?:an|auf|durch|für|in|um)s',
+  'an|auf|aus|bei|durch|für|gegen|in|mit|nach|ohne|seit|trotz|über|unter|von|vor|wegen|zwischen',
+].join('|')})$`, 'i');
+
+/**
+ * The adjective that a form shared with a verb is before its noun: breite Zustimmung, eine breite
+ * gesellschaftliche Debatte, not ich breite die Decke aus. The dictionary has the verb first.
+ */
+function adjectiveIn(d: DeDict, form: string, sentence: string): string | undefined {
+  const adj = adjectiveOf(d, form);
+  // In -er it is no verb's, and may be an adverb: lieber Tee, lauter Lügen, weiter Verluste.
+  if (!adj || /er$/.test(form) || SELDOM_BEFORE_NOUN.has(adj) || ![`${adj.replace(/e$/, '')}en`, `${adj}n`].some((v) => isA(d, v, '動詞'))) return undefined;
+  const { before, after } = around(sentence, form);
+  const [prior, prev] = [before.at(-2), before.at(-1) ?? ''];
+  // Ich leere Flaschen, but: weil ich leere Flaschen sammle.
+  if (/e$/.test(form) && /^(?:ich|er|sie|es|man)$/i.test(prev) && (!prior || /^(?:\P{L}|und|oder|aber|denn|sondern)$/u.test(prior))) return undefined;
+  if (/en$/.test(form) && !BEFORE_EN.test(prev) && !(/e[nm]$/.test(prev) && adjectiveOf(d, prev))) return undefined;
+  // Alle lieben Musik, die beiden lieben Eis.
+  if (form === 'lieben' && /^(?:alle|diese|beiden?)$/i.test(prev)) return undefined;
+  let joined = false;
+  for (const w of after) {
+    if (!joined && /^(?:,|und|oder)$/.test(w)) joined = true;
+    else if (/^\p{Lu}/u.test(w)) return joined || /^(?:Sie|Ihnen)$/.test(w) ? undefined : adj;
+    else if (adjectiveOf(d, w)) joined = false;
+    else return undefined;
+  }
+  return undefined;
+}
+
+/** Neuter singular, which no plural and no person follows: das Fragen, sein Fragen, ständiges Fragen. */
+const NEUTER = /^(?:das|(?:dies|jed|jen|welch)es|k?ein|[mds]ein|unser|euer|(?:an|auf|durch|für|in|über|um)s)$/i;
+const DATIVE = /^(?:dem|(?:dies|jed|jen|k?ein|[mds]ein|ihr|unser|eur)em|im|am|beim|vom|zum)$/i;
+
+/**
+ * Is a word with a capital a verb made into a noun: das Zahlen, beim Lesen, das ständige Fragen?
+ * Not after the das of a relative clause: ein Thema, das Fragen aufwirft.
+ */
+function madeOfVerb(d: DeDict, form: string, sentence: string): boolean {
+  const verb = form.toLowerCase();
+  if (!isA(d, verb, '動詞')) return false;
+  const { before } = around(sentence, form);
+  let k = before.length - 1;
+  while (k > 0 && /en?$/.test(before[k]) && adjectiveOf(d, before[k])) k--;
+  const word = before[k] ?? '';
+  if (/^(?:das|dem)$/.test(word) && before[k - 1] === ',') return false;
+  // Das sind alles Fragen, die …
+  const ending = word !== 'alles' && adjectiveOf(d, word) ? word.slice(-2) : '';
+  if (NEUTER.test(word) || ending === 'es') return true;
+  if (!DATIVE.test(word) && ending !== 'em') return false;
+  // im Namen, dem Kranken are nouns of their own; im Stillen is the adjective, beim Planen the verb.
+  return !lemmasFor(d, form).some((l) => entriesOf(d, l).some((e) => e.pos === '名詞' && (e.weak || e.adjectival)))
+    && (/^(?:am|beim|vom|zum)$/i.test(word) || !adjectiveOf(d, verb));
+}
+
 /** Rarely what is meant by a form that has another reading: das Zahlen beside die Zahl, die Pläne (dated), die Angeklagte beside der. */
 const RARE = /^gerund of|^\([^)]*\b(?:obsolete|dated|archaic)\b|female equivalent of \p{L}+er\b.*: female/u;
 
-/** Dictionary forms of a word in a sentence, likeliest first; a noun only for a capital letter, and the other way round. */
-function lemmasIn(d: DeDict, form: string, first: boolean): string[] {
+/**
+ * Dictionary forms of a word in a sentence, likeliest first; a noun only for a capital letter, and the
+ * other way round. `made`: it is a verb made into a noun, das Zahlen and not die Zahl.
+ */
+function lemmasIn(d: DeDict, form: string, first: boolean, made = false): string[] {
   const all = lemmasFor(d, form);
   const noun = (l: string) => /^\p{Lu}/u.test(l);
-  const fit = first ? all : all.filter((l) => noun(l) === noun(form));
+  const own = made ? all.filter((l) => l === form) : [];
+  const fit = made ? (own.length ? own : [form.toLowerCase()]) : first ? all : all.filter((l) => noun(l) === noun(form));
   // The word as it stands before what it could be a form of; a capital that begins a sentence says nothing: Gegen, Forscher.
   const stands = (l: string) => l === form || (first && l === form.charAt(0).toLowerCase() + form.slice(1));
   const cost = (l: string) => {
-    const [e] = entriesOf(d, l);
-    return [Number(RARE.test(e?.senses[0] ?? '')), Number(!stands(l)), e?.rank ?? Infinity];
+    const es = entriesOf(d, l);
+    // Decken are more often die Decken than den Decken: die Decke before das Deck.
+    const named = l === form || es.some((e) => e.pos !== '名詞' || e.plural.includes(form) || e.genitive.includes(form));
+    return [Number(RARE.test(es[0]?.senses[0] ?? '')), Number(!stands(l)), Number(!named), es[0]?.rank ?? Infinity];
   };
   const by = new Map(all.map((l) => [l, cost(l)]));
   return (fit.length ? fit : all).sort((a, b) => {
     const [x, y] = [by.get(a)!, by.get(b)!];
-    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || x[3] - y[3];
   });
 }
 
@@ -90,15 +170,26 @@ export async function germanWordIn(text: string, sentence = ''): Promise<TappedW
   const small = (/^n(?:e|en|em|er)?$/.test(form) && /'n/.test(sentence.replace(/’/g, "'")) ? functionWord(`'${form}`, false) : undefined) ?? functionWord(form, first);
   if (small) return { word: small, others: [] };
 
+  const adj = adjectiveIn(d, form, sentence);
+  if (adj) return { word: word(adj), others: lemmasIn(d, form, first).filter((l) => l !== adj && worth(d, l, form)).slice(0, OTHERS).map(word) };
+
+  // A capital inside a sentence is a noun's, though the lists have the verb in just that spelling: viele Fragen.
+  const inside = /^\p{Lu}/u.test(form) && !first && sentence.includes(form);
+  const gerund = inside && madeOfVerb(d, form, sentence);
+
   // entscheidet is sich entscheiden only beside a pronoun.
   const refl = /\b(?:mich|dich|sich|uns|euch|mir|dir)\b/i.test(sentence);
   const own = candidates(form, sentence).sort((a, b) => Number(!!b.w.refl === refl) - Number(!!a.w.refl === refl));
-  const e = unfinished(form, sentence).length ? undefined : own[0] ?? pick(form, undefined, sentence);
+  const listed = unfinished(form, sentence).length ? undefined : own[0] ?? pick(form, undefined, sentence);
+  const noVerb = inside && !gerund && listed?.w.pos === 'V';
+  const noun = noVerb ? find(form, sentence).find((x) => x.w.pos === 'N') : undefined;
+  // Without a noun in the lists, the dictionary's; the verb only when neither has one.
+  const e = noun ?? (noVerb && lemmasIn(d, form, first).some((l) => isA(d, l, '名詞')) ? undefined : listed);
   const connector = e?.w.text === form ? undefined : connectorIn(form, first, sentence);
   if (connector) return { word: connector, others: [] };
-  if (e && (e.w.text === form || !dictFirst(d, form, e, sentence))) return { word: site(e), others: own.slice(1, 1 + OTHERS).map(site) };
+  if (e && (e.w.text === form || !dictFirst(d, form, e, sentence))) return { word: site(e), others: noun ? [] : own.slice(1, 1 + OTHERS).map(site) };
 
-  const [lemma, ...rest] = lemmasIn(d, form, first);
+  const [lemma, ...rest] = lemmasIn(d, form, first, gerund);
   if (lemma) return { word: word(lemma), others: rest.filter((l) => worth(d, l, form)).slice(0, OTHERS).map(word) };
   const made = newWord(d, form);
   return made ? {
