@@ -110,7 +110,7 @@ export const STRONG_VERBS: StrongVerb[] = [
   s('greifen', 'greift', 'griff', 'gegriffen', 'haben', '抓、拿取'),
   s('halten', 'hält', 'hielt', 'gehalten', 'haben', '握住、停、認為'),
   s('hängen', 'hängt', 'hing', 'gehangen', 'haben', '懸掛（不及物）'),
-  s('hauen', 'haut', 'hieb', 'gehauen', 'haben', '砍、擊打'),
+  s('hauen', 'haut', 'haute', 'gehauen', 'haben', '打、擊打（用武器砍時過去式也說 hieb）'),
   s('heben', 'hebt', 'hob', 'gehoben', 'haben', '舉起、抬起'),
   s('heißen', 'heißt', 'hieß', 'geheißen', 'haben', '叫做、意味著'),
   s('helfen', 'hilft', 'half', 'geholfen', 'haben', '幫忙'),

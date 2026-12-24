@@ -54,6 +54,7 @@ heim｜回家｜home｜home
 in｜在…裡面｜in｜in
 zuvor｜事先｜beforehand
 kennen｜認識｜know｜ken
+klar｜清楚、弄妥｜clear, sorted｜clear｜klarkommen 應付得來、klarstellen 澄清
 her｜往這邊來、出來｜toward here; out｜｜herstellen 製造、Herkunft
 herab｜往下來｜down (here)
 heran｜靠近過來｜near, up to
@@ -404,7 +405,7 @@ regieren｜regier｜治理｜govern
 reiben｜reib｜摩擦｜rub
 reichen｜reich｜遞、達到｜reach, hand｜reach
 reisen｜reise｜旅行｜travel｜rise
-reiten｜｜（bereiten 準備；字面是「騎」）｜ride｜ride
+reiten｜｜（在 bereiten 裡：準備；字面是「騎」）｜ride｜ride
 reißen｜｜撕｜tear｜write
 retten｜rett｜拯救｜save, rescue
 richten｜richt｜使對準、裁判｜direct, judge｜right
@@ -650,6 +651,25 @@ trotz｜｜不顧、儘管｜despite
 Burg｜bürg｜城堡（住在城裡的人 → 市民）｜castle｜borough
 knapp｜｜少到剛剛好、不夠｜scarce, tight
 ander｜anders｜別的、另一個｜other｜other
+quatschen｜quatsch｜閒聊、胡說｜chat, talk nonsense
+blöd｜｜笨的、蠢的｜stupid, silly
+Nerv｜nerven｜神經｜nerve｜nerve
+flippen｜flipp｜（英文 flip）翻、彈｜flip｜flip
+drehen｜dreh｜轉｜turn, spin｜throw
+Schnauze｜schnauzen｜狗的嘴鼻｜snout, muzzle｜snout
+Arsch｜arschen｜屁股（粗俗）｜arse｜arse
+Witz｜｜笑話、機智｜joke, wit｜wit
+scheuern｜scheuer｜刷洗、摩擦｜scrub, scour
+Pein｜｜折磨、痛苦｜torment｜pain
+ätzen｜ätz｜腐蝕、蝕刻｜etch, corrode｜etch
+peilen｜peil｜測方位｜take a bearing
+hauen｜hau｜打、砍｜hit, hew｜hew
+pennen｜penn｜睡（口語）｜sleep (informal)
+Massel｜masseln｜好運（意第緒語 mazl）｜luck
+glotzen｜glotz｜呆看、瞪著看｜stare, gawp
+Feier｜feiern｜慶祝、節慶｜celebration
+Abend｜｜晚上｜evening｜evening
+schnappen｜schnapp schnäpp｜抓住、咬住｜snap, grab｜snap
 `;
 
 export interface Root {

@@ -207,7 +207,7 @@ const OVERRIDE: Record<string, string> = {
   spanien: 'ˈʃpaːni̯ən', italienisch: 'itaˈli̯eːnɪʃ', europa: 'ɔʏ̯ˈʁoːpa', amerika: 'aˈmeːʁika', china: 'ˈçiːna',
   japan: 'ˈjaːpan', österreich: 'ˈøːstəʁaɪ̯ç', münchen: 'ˈmʏnçən', willkommen: 'vɪlˈkɔmən',
   geburtstag: 'ɡəˈbuːɐ̯tsˌtaːk', weihnachten: 'ˈvaɪ̯ˌnaxtən', fahrrad: 'ˈfaːɐ̯ˌʁaːt', maschine: 'maˈʃiːnə',
-  kaffee: 'ˈkafe',
+  kaffee: 'ˈkafe', klamotte: 'klaˈmɔtə', klamotten: 'klaˈmɔtən', posten: 'ˈpɔʊ̯stən', gepostet: 'ɡəˈpɔʊ̯stət',
 };
 
 /** Word-list stems that hide an unstressed prefix: bereit = be+reit. */
@@ -218,8 +218,16 @@ const STEM_MORPH: Record<string, string> = {
   genau: 'ge+nau', gemein: 'ge+mein', gering: 'ge+ring', bequem: 'be+quem', besonder: 'be+sonder',
 };
 
-/** Capitalized, these are nouns: der Weg [veːk], but weg [vɛk]. */
-const NOUN_HOMOGRAPH: Record<string, string> = { weg: 'veːk' };
+/** Capitalized, these are nouns: der Weg [veːk], but weg [vɛk]; der Posten, but posten (to post). */
+const NOUN_HOMOGRAPH: Record<string, string> = { weg: 'veːk', posten: 'ˈpɔstən' };
+
+/** Stems taken from English and read the English way, with German endings: gecheckt [ɡəˈtʃɛkt], ein cooler Typ. */
+const STEM_IPA: Record<string, string> = {
+  app: 'ɛp', beamer: 'biːmɐ', call: 'kɔːl', cancel: 'kɛnsəl', chat: 'tʃɛt', chatt: 'tʃɛt', check: 'tʃɛk', chill: 'tʃɪl', cool: 'kuːl',
+  deadline: 'dɛtlaɪ̯n', feedback: 'fiːtbɛk', googel: 'ɡuːɡəl', handy: 'hɛndi', homeoffice: 'ˈhɔʊ̯mˌʔɔfɪs', hype: 'haɪ̯p',
+  jogg: 'dʒɔɡ', laptop: 'lɛptɔp', lik: 'laɪ̯k', manag: 'mɛnɪdʒ', meeting: 'miːtɪŋ', nic: 'naɪ̯s', nice: 'naɪ̯s', shopp: 'ʃɔp', stream: 'stʁiːm',
+  updat: 'apdɛɪ̯t', update: 'apdɛɪ̯t',
+};
 
 /** v read [v] although the word has no loanword ending. */
 const V_LOAN = /^(vase|vide|vill|vulkan|visum|vokal|viren|virus|vanill|ventil|nerv|larv|frevel|pulver|klav|oliv|evan|kurv|sklav|univer|novemb|reserv|interv|privat|motiv|aktiv|naiv|relativ|positiv|negativ|kreativ|perspektiv|zivil)/;
@@ -273,6 +281,7 @@ function lex(): Lex {
     }
   }
   for (const [root, forms] of Object.entries(ROOT_FORMS)) for (const f of [root, ...forms]) addStem(f);
+  for (const f of Object.keys(STEM_IPA)) addStem(f);
   const verbStem = (inf: string) => splitVerbBase(inf)[0].t;
   for (const v of STRONG_VERBS) {
     addStem(verbStem(v.inf));
@@ -305,6 +314,7 @@ function splitVerbBase(base: string): Piece[] {
 
 /** A stem as the word lists give it: find a loanword ending or cut off suffixes. */
 function stemPieces(stem: string, word: string): Piece[] {
+  if (STEM_IPA[stem]) return [{ t: stem, k: 'stem', ipa: STEM_IPA[stem] }];
   if (STEM_MORPH[stem]) return morphPieces(STEM_MORPH[stem], 'A');
   const loan = loanSplit(stem, word);
   if (loan) return loan;

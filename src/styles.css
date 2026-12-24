@@ -89,7 +89,7 @@ main .banner { margin: 0.5rem 0 1rem; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
 .split:has(.side-list) { grid-template-columns: 220px minmax(0, 1fr); }
 @media (max-width: 820px) {
-  .split, .split:has(.side-list) { grid-template-columns: 1fr; }
+  .split, .split:has(.side-list) { grid-template-columns: minmax(0, 1fr); }
 }
 .side-list { position: sticky; top: 7rem; display: flex; flex-direction: column; font-size: 0.93rem; }
 .side-list a { display: block; padding: 0.25rem 0.6rem; border-radius: 8px; color: var(--ink); }
@@ -144,7 +144,7 @@ main .banner { margin: 0.5rem 0 1rem; }
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.35rem 0.7rem;
   color: var(--ink); line-height: 1.35;
 }
-button.chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+button.chip:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
 .chip b { font-size: 1.08rem; font-weight: 600; }
 .chip small { color: var(--muted); }
 /* English beside a Chinese meaning */
@@ -977,6 +977,20 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-syns .link-btn, .de-nouns .link-btn, .de-phrase-of .link-btn { padding: 0; }
 .de-nouns { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; }
 .de-detail:has(+ .analysis) { margin-bottom: 1rem; }
+.de-reply { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--line); }
+.de-reply .en { color: var(--muted); font-size: 0.85rem; font-style: italic; }
+.de-short { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0.4rem; margin: 0.6rem 0; }
+.de-short > div { padding: 0.4rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.de-short small { display: block; }
+.de-options:not(.chips) { display: grid; gap: 0.45rem; margin: 0.9rem 0; }
+.de-options .chip { text-align: left; }
+.de-quiz-next { flex-wrap: wrap; margin: 0.6rem 0; }
+/* The answered options carry the explanation, so they stay readable. */
+.quiz .de-options .chip:disabled { opacity: 1; cursor: default; }
+.quiz .pattern { white-space: nowrap; }
+/* Wide tables scroll sideways on a phone instead of breaking Chinese into single characters. */
+.de-wide td { min-width: 4.6rem; }
+.de-wide td:last-child { min-width: 9rem; }
 .de-syns .de-example { margin: 0.25rem 0 0.1rem; }
 .de-syn-foot { flex-wrap: wrap; justify-content: space-between; }
 .de-syn-label { background: var(--accent-soft); color: var(--accent); }

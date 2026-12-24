@@ -81,6 +81,7 @@ export const ROOT_FORMS: Record<string, string[]> = {
   schlag: ['schläg', 'schlug'],
   schließ: ['schloss', 'schlöss', 'schluss', 'schlüss'],
   schmeck: ['schmack'],
+  schnapp: ['schnäpp'],
   schneid: ['schnitt'],
   schrank: ['schränk'],
   schreib: ['schrieb', 'schrift'],

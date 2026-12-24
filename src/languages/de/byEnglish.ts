@@ -139,7 +139,7 @@ export function best<T>(found: Found<T>[], max = 10): Found<T>[] {
 }
 
 /** Site words spelled like an English word that means something else: Gift, Kind. */
-export const LOOK_ALIKES = new Set('also bad bald chef fallen gift grab gut handy hose kind mist mutter rat stern'.split(' '));
+export const LOOK_ALIKES = new Set('also bad bald chef fallen gift grab gut handy hose kind mist mutter rat stern toll'.split(' '));
 
 /**
  * Whether a word that German and English both have is taken for German:
