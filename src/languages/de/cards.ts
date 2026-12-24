@@ -63,11 +63,11 @@ function build(): Index {
     ix.info.set(entryKey(e), { ...describe(v.word, e), related: unique(related, e.say) });
     said(e);
   }
-  for (const { id, entry: e, nvv, examples: [example] } of phrases()) {
+  for (const { id, entry: e, nvv, reply, examples: [example] } of phrases()) {
     const info = ix.info.get(entryKey(e));
     // The example of the word alone does not always have this preposition.
     if (info) ix.info.set(entryKey(e), { ...info, id, example });
-    else ix.info.set(entryKey(e), { id, lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, example, related: nvv?.simple ? [headword(nvv.simple)] : [] });
+    else ix.info.set(entryKey(e), { id, lemma: e.text, pos: ['片語'], meaning: e.gloss, en: e.en, example, related: nvv?.simple ? [headword(nvv.simple)] : [], ...(reply ? { topics: ['口語接話'] } : {}) });
   }
   return ix;
 }

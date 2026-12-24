@@ -23,11 +23,14 @@ import { GRAMMAR_GOVERNMENT } from './grammar/government';
 import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
 import SynonymsTopic from './topics/SynonymsTopic';
+import DenglischTopic from './topics/DenglischTopic';
+import UmgangTopic from './topics/UmgangTopic';
+import { REPLIES } from './topics/replies';
 import { SYNONYM_SETS } from './topics/synonymWords';
 import { analyzeGerman } from './pronounce';
 import { RULES_DE } from './rules';
 import { piecesOf, WordBrief, WordDetail } from './Breakdown';
-import { FocusNews, FocusWork } from './vocab/FocusWords';
+import { FocusNews, FocusTalk, FocusWork } from './vocab/FocusWords';
 import AffixTable from './vocab/AffixTable';
 import { FOCUS } from './focus';
 import { germanDictionary, germanPartsOfSpeech } from './dictionary';
@@ -40,7 +43,7 @@ export const german: LanguageModule = {
   nativeName: 'Deutsch',
   ttsLang: 'de-DE',
   status: 'ready',
-  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記；查一個字就看到首・根・尾的拆解、詞族和發音（IPA、重音）。',
+  tagline: '給 B2 以上的學習者：前綴動詞（be-／er-／ver-／ent-、可分與不可分）、詞根與詞族、構詞與名詞的性、變格，讓相似的詞一組一組記；也整理口語怎麼接話；查一個字就看到首・根・尾的拆解、詞族和發音（IPA、重音）。',
   letterGroups: [],
   examplesForLetter: () => [],
   words: [],
@@ -48,7 +51,7 @@ export const german: LanguageModule = {
   WordDetail,
   WordBrief,
   piecesOf,
-  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'verzögern', 'zur Verfügung stellen', 'make a decision', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'announce', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
+  lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'verzögern', 'zur Verfügung stellen', 'make a decision', 'gewährleisten', 'mitkriegen', 'Kein Ding!', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'announce', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
   lookupPlaceholder: '輸入德文單字、片語、句子，或中英文意思：Voraussetzung、前提、announce',
   dictionary: germanDictionary,
   partsOfSpeech: germanPartsOfSpeech,
@@ -66,6 +69,12 @@ export const german: LanguageModule = {
       title: '職場單字：應徵、合約、開會、寫信',
       summary: `${FOCUS.filter((f) => f.area === 'work').length} 個上班用得到的 B2～C1 詞，依應徵、合約、會議、信件、專案分組，一樣有拆解、記憶路徑和例句。`,
       Component: FocusWork,
+    },
+    {
+      id: 'talk',
+      title: '口語單字：聊天、吐槽、Denglisch',
+      summary: `${FOCUS.filter((f) => f.area === 'talk').length} 個新聞裡看不到、說話卻天天用的字：quatschen、krass、klappen、Kohle、checken…，標出哪些粗、哪些只跟朋友說。`,
+      Component: FocusTalk,
     },
     {
       id: 'affixes',
@@ -96,8 +105,8 @@ export const german: LanguageModule = {
   ],
   vocabIntro: {
     title: '背單字：用構詞背德文',
-    lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。先從新聞和職場單字開始，每個字都拆開來記。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
-    summary: '新聞與職場的 B2～C1 單字（附拆解與記憶路徑）、前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
+    lead: 'B2 以後的生詞，大多是「認識的詞根＋前綴或後綴」。先從新聞和職場單字開始，每個字都拆開來記；聊天會用到的在口語單字。這裡整理前綴的用法、後綴決定的詞類與名詞的性，以及英文和德文的對應，讓相似的詞一組一組記。',
+    summary: '新聞與職場的 B2～C1 單字和口語單字（附拆解與記憶路徑）、前綴的用法（be-／er-／ver-／ent-…）、後綴決定詞類與名詞的性、用英文猜德文。',
   },
   tools: [
     {
@@ -120,6 +129,20 @@ export const german: LanguageModule = {
     },
   ],
   articles: [
+    {
+      id: 'umgangssprache',
+      title: '口語德文：怎麼接話、聽出被吞掉的字',
+      native: 'Umgangssprache',
+      summary: `${REPLIES.length} 句依情境分組的接話（附對話），doch、mal、halt 等語氣詞，haste、nix、aufm 這些縮短的字，新聞句怎麼改成口語，以及接話和聽寫練習。`,
+      Component: UmgangTopic,
+    },
+    {
+      id: 'denglisch',
+      title: 'Denglisch：英文進了德文以後',
+      native: 'Denglisch',
+      summary: 'gecheckt、gelikt、recycelt 怎麼變化，das Meeting、der Job、die App 的性怎麼猜，Handy、Beamer 這類假英文，以及英文直譯的說法哪些能用。',
+      Component: DenglischTopic,
+    },
     {
       id: 'root-matrix',
       title: '詞根矩陣：一個詞根，一整排前綴動詞',

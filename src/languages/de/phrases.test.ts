@@ -15,7 +15,7 @@ describe('phrases', () => {
     for (const p of phrases()) {
       expect(phraseById(p.id)).toBe(p);
       expect(p.gloss && p.en, p.text).toBeTruthy();
-      expect(pick('', wordId(p.word)), p.text).toBeDefined();
+      expect(p.reply ?? pick('', wordId(p.word!)), p.text).toBeDefined();
       const [x] = p.examples;
       expect(x.form && x.text.includes(x.form), `${p.text}: ${x.text}`).toBe(true);
     }
@@ -45,6 +45,18 @@ describe('looking up a phrase', () => {
     expect(texts(findPhrases('zur Verfügung').list)).toEqual(['zur Verfügung stellen', 'zur Verfügung stehen']);
     for (const q of ['der Kater', 'neue Regierung', 'sich freuen', 'in der', 'Verfügung']) expect(findPhrases(q).list, q).toEqual([]);
   });
+  it('a reply however it is typed, even as one word', () => {
+    for (const [q, text] of Object.entries({
+      'kein ding': 'Kein Ding!', 'Das gibts doch nicht': "Das gibt's doch nicht!", 'Ich habe keinen Bock': 'Ich hab keinen Bock.',
+      jein: 'Jein.', 'Na ja': 'Na ja.', 'Kommt drauf an!': 'Kommt drauf an.', 'ich verstehe nur Bahnhof': 'Ich versteh nur Bahnhof.',
+    })) expect(findPhrases(q).exact?.text, q).toBe(text);
+    expect(findPhrases('Haus')).toEqual({ list: [] });
+  });
+  it('a reply inside a sentence, only when it is long enough to be one', () => {
+    expect(texts(phrasesIn('Mensch, das geht mir auf den Keks!'))).toEqual(['Das geht mir auf den Keks.']);
+    expect(texts(phrasesIn('Ach, kein Ding, mache ich gern.'))).toEqual(['Kein Ding!']);
+    expect(phrasesIn('Er kam nach Hause, und dann regnete es.')).toEqual([]);
+  });
   it('by a sentence that uses it', () => {
     for (const p of phrases()) if (p.nvv) expect(phrasesIn(p.examples[0].text), p.text).toContain(p);
     expect(texts(phrasesIn('Sie hat zwei wichtige Entscheidungen getroffen.'))).toEqual(['eine Entscheidung treffen']);
@@ -65,5 +77,8 @@ describe('looking up a phrase', () => {
     for (const w of ['die Entscheidung', 'treffen', 'entscheiden']) expect(texts(phrasesWith(find(w)[0])), w).toContain('eine Entscheidung treffen');
     expect(texts(phrasesWith(find('verlassen')[0]))).toContain('sich verlassen auf');
     expect(phrasesWith(find('Bürger')[0])).toEqual([]);
+    expect(texts(phrasesWith(find('mitkriegen')[0]))).toEqual(['Das hab ich nicht mitgekriegt.']);
+    expect(texts(phrasesWith(find('Bock')[0]))).toEqual(['Ich hab keinen Bock.']);
+    expect(texts(phrasesWith(find('die Macht')[0]))).not.toContain('Macht nichts.');
   });
 });

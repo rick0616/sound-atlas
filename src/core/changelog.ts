@@ -27,6 +27,20 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 42,
+    date: '2026-12-24 18:10',
+    title: '德文：口語怎麼接話、被吞掉的字、Denglisch',
+    items: [
+      { text: '新專題〈口語德文〉：一百多句接話，依情境分成附和、驚訝、安慰、沒聽懂、婉拒…，每句都附前後對話，並標出對誰能說。可以先遮住回答，自己接接看。', to: '/de/topics/umgangssprache' },
+      { text: '聽漏的字：haste、nix、aufm、’ne 這些縮短的字依規律整理，還有聽寫練習，把吞掉的字補回來。', to: '/de/topics/umgangssprache?tab=swallowed' },
+      { text: '語氣詞 doch、mal、ja、halt、eh…：同一句話換一個字，語氣差在哪裡。', to: '/de/topics/umgangssprache?tab=particles' },
+      { text: '新聞德文換成口語：整句對照、單字對照，和課本沒教的口語文法，每條都寫了自己能不能這樣用。', to: '/de/topics/umgangssprache?tab=news' },
+      { text: '新專題〈Denglisch〉：gecheckt、gelikt、recycelt 怎麼變化，英文名詞是 der、die 還是 das，假英文，以及英文直譯的說法哪些能用。', to: '/de/topics/denglisch' },
+      { text: '背單字多了約 90 個口語單字，標出哪些粗、哪些只跟朋友說。', to: '/de/vocab/talk' },
+      { text: '接話也查得到：打 Kein Ding、Passt schon，或中英文意思；收進單字卡時背面附上整段對話。', to: '/de/lookup?q=Kein%20Ding!' },
+    ],
+  },
+  {
     id: 41,
     date: '2026-12-24 11:25',
     title: '填空：新卡也直接出題，可以要提示',

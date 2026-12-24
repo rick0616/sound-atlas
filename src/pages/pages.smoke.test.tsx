@@ -294,5 +294,32 @@ describe('pages render without crashing', () => {
     const news = render('/de/vocab/news');
     for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '整個主題加入單字卡（']) expect(news).toContain(t);
     expect(render('/de/vocab/work?theme=work-contract')).toContain('Vereinbarkeit');
+    expect(render('/de/vocab/talk')).toContain('quatschen');
+    expect(render('/de/vocab/talk?theme=talk-denglisch')).toContain('Meeting');
+  });
+
+  it('spoken German: replies by situation, particles, swallowed words, news retold, practice', () => {
+    const replies = render('/de/topics/umgangssprache');
+    for (const t of ['對方', 'badge', '加入單字卡', '/de/topics/denglisch']) expect(replies, t).toContain(t);
+    // The lookup links to a group.
+    const group = render('/de/topics/umgangssprache?group=thanks');
+    expect(group).toContain('Kein Ding!');
+    expect(replies).not.toContain('Kein Ding!');
+    expect(render('/de/topics/umgangssprache?tab=particles')).toContain('Komm ruhig!');
+    expect(render('/de/topics/umgangssprache?tab=swallowed')).toContain('haste');
+    expect(render('/de/topics/umgangssprache?tab=news')).toContain('hinkriegen');
+    // The answers stay out of the page until one is given.
+    const quiz = render('/de/topics/umgangssprache?tab=quiz');
+    for (const t of ['Doch! Gestern Abend.', '檢查']) expect(quiz, t).toContain(t);
+    for (const t of ['反駁否定句', 'Haste</b>', 'Hast du heute']) expect(quiz, t).not.toContain(t);
+    expect(render('/de/lookup?q=Kein%20Ding')).toContain('/de/topics/umgangssprache?group=thanks');
+  });
+
+  it('Denglisch: verbs, genders, false English, office talk, quiz', () => {
+    expect(render('/de/topics/denglisch')).toContain('downgeloadet');
+    expect(render('/de/topics/denglisch?tab=nouns')).toContain('die Anwendung');
+    expect(render('/de/topics/denglisch?tab=pseudo')).toContain('Das macht Sinn.');
+    expect(render('/de/topics/denglisch?tab=office')).toContain('on hold');
+    expect(render('/de/topics/denglisch?tab=quiz')).toContain('選冠詞、選過去分詞');
   });
 });

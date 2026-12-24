@@ -16,7 +16,7 @@ import type { DePos, DeWord, Gender } from '../lexicon';
 import { parseMorph } from '../lexicon';
 import { prefixAllows } from '../prefixes';
 
-export type FocusArea = 'news' | 'work';
+export type FocusArea = 'news' | 'work' | 'talk';
 
 export interface FocusTheme {
   id: string;
