@@ -63,3 +63,7 @@ de-examples.tsv has one example sentence per word, from three sources:
   * Sentences written for this site: those without number that have a translation.
 
 Rebuild with scripts/build_de_examples.py.
+
+de-fugen.tsv says what German nouns put after them as the first word of a compound. It is
+counted from the compounds of de-dict.tsv and the words of the tagesschau.de reports named
+above; nothing of their text is included. Rebuild with scripts/build_de_fugen.py.

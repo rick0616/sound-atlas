@@ -27,6 +27,8 @@ import NvvTopic from './topics/NvvTopic';
 import SynonymsTopic from './topics/SynonymsTopic';
 import ConnectorsTopic from './topics/ConnectorsTopic';
 import { CONNECTORS } from './topics/connectors';
+import FugenTopic from './topics/FugenTopic';
+import { FUGE_STEPS, LEARN } from './topics/fugenWords';
 import DenglischTopic from './topics/DenglischTopic';
 import UmgangTopic from './topics/UmgangTopic';
 import { REPLIES } from './topics/replies';
@@ -133,6 +135,13 @@ export const german: LanguageModule = {
     },
   ],
   articles: [
+    {
+      id: 'fugen-s',
+      title: '複合名詞：中間什麼時候加 s',
+      native: 'Fugen-s',
+      summary: `Arbeitsplatz 有 s、Haustür 沒有：看第一個詞，照順序問 ${FUGE_STEPS.length} 題就知道，再背 ${LEARN.reduce((n, g) => n + g.words.length, 0)} 個常用的例外。可以查任何一個字，也有 Arbeitgeber 這類陷阱和練習。`,
+      Component: FugenTopic,
+    },
     {
       id: 'connectors',
       title: '連接詞：jedoch、dennoch、hingegen 怎麼分',

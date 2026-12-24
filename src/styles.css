@@ -1009,6 +1009,15 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-fields td.de-verb { background: var(--accent-soft); font-weight: 600; }
 .de-place { white-space: nowrap; }
 .de-shape { display: block; white-space: nowrap; }
+.de-unit { display: inline-block; } /* no line may start after its hyphen, nor may a row of them run on */
+.de-fuge { color: var(--warm); }
+.de-fuge0 { display: inline-block; height: 0.8em; margin: 0 1px; border-left: 2px dotted var(--muted); vertical-align: -0.05em; }
+.de-fuge-ask { display: block; font-size: 1.05rem; font-weight: 600; }
+.de-fuge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 0.6rem; margin: 0.6rem 0 1.2rem; }
+.de-fuge-grid > div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 0.6rem 0.9rem; }
+.de-fuge-first { font-size: 1.25rem; font-weight: 700; }
+.de-fuge-freq { line-height: 1.9; }
+.de-fuge-freq > span { white-space: nowrap; margin-right: 0.7rem; }
 .de-syn-foot { flex-wrap: wrap; justify-content: space-between; }
 .de-syn-label { background: var(--accent-soft); color: var(--accent); }
 .de-focus-tools { align-items: center; gap: 0.5rem 1rem; }
