@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 46,
-    date: '2026-12-24 20:30',
+    date: '2026-12-24 20:00',
     title: '德文：連接詞專題，jedoch、dennoch、hingegen 怎麼分',
     items: [
       { text: '新專題：容易搞混的連接詞一組一組對照，每組有一個判斷方法和例句，例如 jedoch／allerdings／dennoch／hingegen、jenseits／außerhalb／abseits。', to: '/de/topics/connectors' },
