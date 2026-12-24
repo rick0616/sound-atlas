@@ -17,6 +17,8 @@ import Vocab from './Vocab';
 import Topics from './Topics';
 import Cards from './Cards';
 import Review from './Review';
+import Quotes from './Quotes';
+import QuoteReview from './QuoteReview';
 import Notebook from './Notebook';
 import Guide from './Guide';
 
@@ -52,6 +54,9 @@ function render(path: string) {
           <Route path=":lang/topics/:id" element={<Topics />} />
           <Route path=":lang/cards" element={<Cards />} />
           <Route path=":lang/cards/review" element={<Review />} />
+          <Route path=":lang/quotes" element={<Quotes />} />
+          <Route path=":lang/quotes/review" element={<QuoteReview />} />
+          <Route path=":lang/quotes/:id" element={<Quotes />} />
           <Route path="notebook" element={<Notebook />} />
           <Route path="notebook/:id" element={<Notebook />} />
           <Route path="guide" element={<Guide />} />
@@ -383,5 +388,35 @@ describe('pages render without crashing', () => {
     expect(render('/de/topics/denglisch?tab=pseudo')).toContain('Das macht Sinn.');
     expect(textOf(render('/de/topics/denglisch?tab=office'))).toContain('on hold');
     expect(render('/de/topics/denglisch?tab=quiz')).toContain('選冠詞、選過去分詞');
+  });
+
+  it('句子本: a sentence with its pattern and the way back to its page, and writing it back', () => {
+    expect(render('/de')).toContain('/de/quotes');
+    expect(render('/ko')).not.toContain('/ko/quotes');
+    expect(render('/ko/quotes')).toContain('還沒有句子本');
+    expect(render('/de/quotes')).toContain('還沒有句子');
+    expect(render('/de/quotes/review')).toContain('還沒有可以練的句子');
+    // What the bookmarklet sends.
+    const given = render('/de/quotes?text=Es%20bleibt%20offen.&url=https%3A%2F%2Fwww.zeit.de%2Fa&title=Titel');
+    for (const t of ['Es bleibt offen.', 'https://www.zeit.de/a', 'Titel']) expect(given, t).toContain(t);
+
+    const text = 'Der Vorschlag stößt auf breite Zustimmung.';
+    const quote = { id: 'q1', lang: 'de', createdAt: 0, text, translation: '提案獲得廣泛贊同。', url: 'https://www.tagesschau.de/a.html', source: 'Streit', why: ['phrase'], slots: [0, 1, 4, 5] };
+    store.set('sound-atlas:quotes', JSON.stringify([quote, { ...quote, id: 'q2', text: 'Es bleibt offen.', url: 'javascript:alert(1)', translation: undefined }]));
+    const list = render('/de/quotes');
+    expect(list).toMatch(/<a class="tag static source-tag" href="https:\/\/www\.tagesschau\.de\/a\.html#:~:text=[^"]*" target="_blank" rel="noopener noreferrer"/);
+    expect(list).not.toContain('javascript:');
+    for (const t of ['↗ tagesschau.de', '… stößt auf ….', '1 句還沒有中文', '開始回譯']) expect(seen(list), t).toContain(t);
+    const one = render('/de/quotes/q1');
+    for (const t of ['抽出骨架', '仿寫一句自己的', '現在練這一句']) expect(one, t).toContain(t);
+    expect(render('/de/quotes/none')).toContain('找不到這一句');
+    const front = render('/de/quotes/review');
+    expect(front).toContain('提案獲得廣泛贊同。');
+    // The question does not say its answer.
+    for (const t of ['Zustimmung', 'stößt', 'tagesschau']) expect(front, t).not.toContain(t);
+    // A card made from the sentence leads back to the page, too.
+    store.set('sound-atlas:cards', JSON.stringify([{ id: 'c', lang: 'de', word: 'Zustimmung', lemma: 'Zustimmung', pron: '', roman: '', meaning: '贊同', related: [], createdAt: 0, sentence: text, source: 'Streit・tagesschau.de' }]));
+    expect(render('/de/cards')).toContain('source-tag');
+    store.clear();
   });
 });

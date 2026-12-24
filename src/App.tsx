@@ -18,6 +18,8 @@ import Lyrics from './pages/Lyrics';
 import Topics from './pages/Topics';
 import Cards from './pages/Cards';
 import Review from './pages/Review';
+import Quotes from './pages/Quotes';
+import QuoteReview from './pages/QuoteReview';
 import Notebook from './pages/Notebook';
 import Sync, { useSyncStatus } from './pages/Sync';
 import Guide, { NewDot } from './pages/Guide';
@@ -25,6 +27,7 @@ import { useAutoSync } from './core/useAutoSync';
 import { getConfig } from './core/sync';
 import { useTheme } from './core/theme';
 import { collectsCards, useCards } from './core/cards';
+import { useQuotes } from './core/quotes';
 
 function RateControl() {
   const [rate, set] = useState(getRate());
@@ -100,6 +103,7 @@ function Layout() {
   const { lang } = useParams();
   const mod = getLanguage(lang);
   const cardCount = useCards(mod?.code).length;
+  const quoteCount = useQuotes(mod?.code).length;
   const sections = mod
     ? [
         ...(mod.letterGroups.length ? [['letters', '字母']] : []),
@@ -111,6 +115,7 @@ function Layout() {
         ...(mod.tools.length ? [['tools', '工具']] : []),
         ...(mod.articles.length ? [['topics', '專題']] : []),
         ...(collectsCards(mod) ? [['cards', `單字卡${cardCount ? ` ${cardCount}` : ''}`]] : []),
+        ...(mod.sentences ? [['quotes', `句子本${quoteCount ? ` ${quoteCount}` : ''}`]] : []),
       ]
     : [];
   return (
@@ -189,6 +194,9 @@ export default function App() {
             <Route path=":lang/topics/:id" element={<Topics />} />
             <Route path=":lang/cards" element={<Cards />} />
             <Route path=":lang/cards/review" element={<Review />} />
+            <Route path=":lang/quotes" element={<Quotes />} />
+            <Route path=":lang/quotes/review" element={<QuoteReview />} />
+            <Route path=":lang/quotes/:id" element={<Quotes />} />
             <Route path="*" element={<p className="empty">找不到這一頁。<Link to="/">回首頁</Link></p>} />
           </Route>
         </Routes>
