@@ -5,6 +5,7 @@ import { WordChip } from '../components/WordChip';
 import { AddCardForm, DictionaryPanel } from '../components/DictionaryPanel';
 import { analyzeWithReading, collectsCards } from '../core/cards';
 import { PitchSection } from '../components/Pitch';
+import { MyQuotes } from '../components/QuoteBits';
 import { isSingleWord } from '../components/WordPanel';
 import { SpeakButton } from '../components/Speak';
 import { ExplainDataGate } from '../components/WordExplain';
@@ -104,6 +105,7 @@ export default function Lookup() {
 
       {analysis ? (
         <>
+          <MyQuotes lang={lang} word={picked?.lemma ?? target} context={ctx || undefined} except={ctx || undefined} />
           {readFrom ? (
             <p className="muted small">
               「{q}」{guessed ? '依斷詞推測' : ''}讀作 <b lang={lang.code}>{readFrom}</b>，下面分析這個讀音。

@@ -63,8 +63,9 @@ export interface Answered {
 /** Keeps the cursor, and a phone's keyboard, in the answer field when a button beside it is pressed. */
 const keepFocus = { tabIndex: -1, onMouseDown: (e: { preventDefault(): void }) => e.preventDefault() };
 
-function TypeField({ lang, value, onChange, label, focus, children }: { lang: LanguageModule; value: string; onChange: (s: string) => void; label: string; focus?: boolean; children?: ReactNode }) {
-  const input = useRef<HTMLInputElement>(null);
+/** `long`: room for a sentence; Enter still submits. */
+export function TypeField({ lang, value, onChange, label, focus, long, children }: { lang: LanguageModule; value: string; onChange: (s: string) => void; label: string; focus?: boolean; long?: boolean; children?: ReactNode }) {
+  const input = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const insert = (key: string) => {
     const el = input.current!;
     const [from, to] = [el.selectionStart ?? value.length, el.selectionEnd ?? value.length];
@@ -72,12 +73,18 @@ function TypeField({ lang, value, onChange, label, focus, children }: { lang: La
     el.focus();
     requestAnimationFrame(() => el.setSelectionRange(from + key.length, from + key.length));
   };
+  const field = {
+    ref: input, value, lang: lang.code, 'aria-label': label, placeholder: label, autoFocus: focus,
+    autoComplete: 'off', autoCapitalize: 'none', autoCorrect: 'off', spellCheck: false, enterKeyHint: 'done',
+  } as const;
   return (
-    <div className="quiz-field">
-      <input
-        ref={input} value={value} onChange={(e) => onChange(e.target.value)} lang={lang.code} aria-label={label} placeholder={label}
-        autoFocus={focus} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done"
-      />
+    <div className={`quiz-field ${long ? 'long' : ''}`}>
+      {long ? (
+        <textarea
+          {...field} rows={3} onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
+        />
+      ) : <input {...field} onChange={(e) => onChange(e.target.value)} />}
       {lang.quiz?.keys || children ? (
         <span className="quiz-keys">
           {lang.quiz?.keys?.map((k) => <button key={k} type="button" className="btn" {...keepFocus} onClick={() => insert(k)}>{k}</button>)}

@@ -4,6 +4,7 @@ import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCard
 import { CardMemo } from '../components/CardMemo';
 import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
+import { CardSource } from '../components/QuoteBits';
 import { Headword } from '../components/Headword';
 import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
 import { cut, loadQuiz, questionFor, saveQuiz, suggest, type QuizSettings } from '../core/quiz';
@@ -228,7 +229,7 @@ function Session() {
               <CardMemo card={card} />
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}
               {cardSentence(card)?.translation ? <div className="small">{cardSentence(card)?.translation}</div> : null}
-              {card.source ? <div className="muted small">🎬 {card.source}</div> : null}
+              <CardSource card={card} />
               <CardLink className="small" lang={lang} card={card}>查詢這個字 →</CardLink>
             </div>
           ) : null}

@@ -1025,3 +1025,54 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
   .de-detail .lemma { font-size: 1.45rem; }
   .de-tags { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }
+
+/* ---------- 句子本 */
+.quote-keep { max-width: none; margin-top: 1rem; }
+.quote-keep .field:has(textarea) { margin-top: 0.2rem; }
+.quote-keep .paste-meta .field input { font: inherit; font-size: 1rem; width: 100%; padding: 0.45rem 0.7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.quote-keep .paste-meta .field input[aria-invalid='true'] { border-color: var(--warm); }
+.quote-saved { margin: 0.5rem 0 0; min-height: 1.6em; color: var(--accent); }
+.quote-warn { color: var(--warm); margin: 0 0 0.4rem; }
+.quote-split { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.9rem; justify-items: start; }
+.quote-split label { display: flex; gap: 0.5rem; align-items: baseline; cursor: pointer; }
+.quote-help { margin: 0.8rem 0 1.2rem; }
+.why-pick { align-items: center; margin: 0.4rem 0 0.8rem; }
+.source { display: inline-flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; min-width: 0; }
+.source-tag { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); white-space: nowrap; }
+.source-tag:hover { background: var(--accent-soft); text-decoration: none; }
+.quote-text { font-size: 1.12rem; }
+.quote-pattern { color: var(--warm); font-weight: 600; overflow-wrap: anywhere; }
+.quote-pattern.big { font-size: 1.2rem; margin: 0.8rem 0 0.3rem; }
+.quote-one { max-width: 46rem; }
+.quote-one > .memo { margin: 0.9rem 0; }
+.quote-big { font-size: 1.4rem; line-height: 1.7; margin: 0.4rem 0 0.8rem; padding-left: 1rem; border-left: 4px solid var(--accent); }
+.slots { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem; }
+.slot { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); padding: 0.25rem 0.55rem; font-size: 1.05rem; }
+.slot:hover { border-color: var(--accent); }
+.slot.off { color: var(--muted); background: none; border-style: dashed; text-decoration: line-through; }
+.quote-write { display: flex; gap: 0.5rem; align-items: flex-end; }
+.quote-write textarea { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); resize: vertical; }
+.quote-own { list-style: none; padding: 0; margin: 0.8rem 0; display: grid; gap: 0.7rem; }
+.quote-own .row { flex-wrap: wrap; }
+.quote-own .link-btn:first-child { padding-left: 0; }
+.quote-fields { display: grid; gap: 0.5rem; }
+.quote-ask { font-size: 1.3rem; font-weight: 600; }
+.quiz-field.long { max-width: none; }
+.quiz-field.long textarea { font: inherit; font-size: 1.1rem; width: 100%; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+.quote-diff { display: grid; gap: 0.7rem; text-align: left; margin: 0.9rem 0; }
+.quote-diff p { margin: 0.1rem 0 0; font-size: 1.15rem; line-height: 1.9; }
+.quote-diff .small { font-size: 0.85rem; }
+.quotes mark { color: inherit; border-radius: 5px; padding: 0.05rem 0.2rem; }
+.quotes .m-off { background: var(--warm-soft); color: var(--warm); }
+.quotes .m-near { background: var(--memo-bg); color: var(--memo-ink); }
+.quotes .m-moved { background: var(--accent-soft); color: var(--accent); }
+.quote-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; color: var(--muted); }
+.quote-after { display: grid; gap: 0.3rem; justify-items: center; margin-top: 0.8rem; }
+.quote-after p { margin: 0; }
+.my-quotes h4 { text-transform: none; letter-spacing: 0; }
+.my-quote { padding: 0.5rem 0.8rem; margin: 0.4rem 0; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 0 8px 8px 0; }
+.my-quote .row { flex-wrap: wrap; margin-top: 0.15rem; }
+@media (max-width: 480px) {
+  .quote-big { font-size: 1.2rem; }
+  .quote-keep .paste-meta { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

@@ -11,6 +11,7 @@ import { cut } from '../core/quiz';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
 import { CardMemo } from './CardMemo';
 import { Headword } from './Headword';
+import { MyQuotes } from './QuoteBits';
 import { SpeakButton } from './Speak';
 import { TapText } from './TapText';
 import { WordExplain } from './WordExplain';
@@ -150,6 +151,7 @@ function Drawer({ open: tapped, close }: { open: Open; close: () => void }) {
               </div>
             </div>
           ) : null}
+          {status === 'loading' ? null : <MyQuotes lang={lang} word={info?.lemma ?? open.word.text} context={context} except={context} />}
           <div className="drawer-foot">
             {lang.analyze ? (
               <Link

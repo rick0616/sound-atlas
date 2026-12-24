@@ -53,7 +53,7 @@ export interface DeWord {
 | 文法 | `grammar` 非空 | 變格規則、格的支配、B2 文法點 |
 | 單字卡 | `dictionary`、`analyze` 或 `cardFor` | ✅ 用 `cardFor`（`de/cards.ts`，資料來自 `allWords()`）先開，不等 D2 |
 | 發音查詢 | `analyze` | 發音引擎（D4） |
-| 歌詞 | `analyze`＋`explain` | 詞形還原＋可分動詞重組（D6） |
+| 歌詞 | `analyze`＋`explain` | 不做，改做句子本（D17） |
 
 D0 已改的共用檔：模組可以用 `vocabIntro` 自訂背單字頁的標題與說明（`LangHome`、`Vocab`）；`letterGroups` 為空時不顯示字母分頁；`WordEntry.say` 讓播放的文字和顯示的詞不同（名詞連冠詞念、反身動詞連 sich 念）。德文的背單字小節都用 `Component` 自己畫，不用 `pairs`。
 
@@ -236,7 +236,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
   - 站上的例句存在卡片的 `example`，不放進 `sentence`：`sentence` 是判斷同一張卡的一部分，改例句會讓同一個字變成兩張。
   - 字典面板的「加入單字卡」先用 `cardFor`，站上沒有的字用 `DictEntry.say`（der Kater）帶冠詞，所以從哪裡收都是同一張。
 - **發音引擎（D4）**：拼寫 → IPA，每條規則一個 pass，比照韓文、日文：詞尾清化（Tag [taːk]）、ich／ach 音、-ig [ɪç]、母音長短（重複子音前短、h 與 ie 表長）、r 的母音化（-er [ɐ]）、詞素開頭的 sp／st [ʃp ʃt]、母音開頭詞素前的喉塞音（be|obachten）、重音（詞根第一音節；不可分前綴不重讀、可分前綴重讀；-ieren、-tät、-ion 重讀）。詞素邊界取自第 1 階段的 `morph` 與字典；字典有 IPA 時以字典為準，引擎負責顯示推導步驟。開啟「發音查詢」，1d 的重音對照也能直接播放。
-- **閱讀與歌詞（D6）**：用字典的變化形表還原原形（verstand → verstehen），並把句子裡拆開的可分動詞重組（Ich rufe dich morgen an → anrufen）；`grammarIn` 標出 Perfekt、Passiv、Konjunktiv II、zu-Infinitiv、關係子句。
+- **閱讀（D6；歌詞不做，改做句子本 D17）**：用字典的變化形表還原原形（verstand → verstehen），並把句子裡拆開的可分動詞重組（Ich rufe dich morgen an → anrufen），這兩項 `inText.ts` 已完成；`grammarIn` 標出 Perfekt、Passiv、Konjunktiv II、zu-Infinitiv、關係子句。
 
 ## 共通原則
 
@@ -279,7 +279,9 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D14 ✅ | Claude | 近義詞補名詞：每組動詞、形容詞多一行 `=die Verzögerung 延誤｜…`，`nounSets` 讓名詞頁也顯示同一組。字典補充檔 `de-more.tsv`／`de-site.tsv`（`build_de_more.py`、`more.ts`）：中文意思、近義詞、例句。Wiktionary 的近義詞收得很寬（arbeiten → wirken），所以 `sharesMeaning` 要求中文有共同的字才列；站上 2,076 個字裡約 1,490 個有近義詞可看。外來字（`focus/loanRoots.ts`）：約 490 個詞根加固定字尾，沒列到的詞根用釋義裡拼法相近的英文字認（`foreignParts`），長得像的列在 `NOT_LOAN`。字典的字改用 `DictDetail`，版面和站上的字相同 | 4 | D13 |
 | D15 ✅ | Claude | 口語：`focus/talk.ts`（第三個 `FocusArea`）、專題〈口語德文〉與〈Denglisch〉。接話在 `topics/replies.ts`，一行一句「接話｜意思｜英文｜對誰說 1–3｜對方的話｜中文｜整句回答｜中文」，經 `phrases.ts` 進入查詢與單字卡（id 也是 `P:<id>`，沒有拆解的主詞，所以 `Phrase.word` 可省略）。英文來的詞幹不照德文規則唸，列在 `pronounce.ts` 的 `STEM_IPA`。Denglisch 的變化形與性由測試和字典核對 | 5 | D13 |
 | D16 ✅ | Claude | 例句補齊：站上每個字都有例句和中文（`focus/examples.ts`，介系詞搭配沿用 `verbPrep.ts` 的例句；測試要求每句都用到該字）。新增單字清單時要一併寫例句，否則測試不過。字典詞的例句在 `de-examples.tsv`（`build_de_examples.py`），新聞常見而語料沒有好句子的字寫在 `scripts/de_examples.txt`，會優先採用。值不值得背（`worth.ts`、`Worth.tsx`）：取新聞篇數與字幕名次較常見的一邊分級；語料少見但工作、生活需要的字列在 `NEEDED`，職場清單的字自動算在內，口語清單的字另標 `talk`。新增單字後要重跑 `build_de_freq.py` 和 `build_de_more.py`，否則新字沒有標示 | 4 | D14 |
-| D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
+| D17 ✅ | Claude | 句子本（`core/quotes.ts`）：貼上句子與網址、點回原文、抽骨架、仿寫、回譯，查單字時列出收過的句子 | 6 | D16 |
+| D6 | Claude | 整篇閱讀：貼上文章，標出值得背但還沒收的字，邊讀邊收句子。詞形還原與可分動詞重組已由 `inText.ts` 完成；**不做德文歌詞**（使用者已 B2～C1，改做句子本 D17） | 6 | D17 |
+| D18 | Claude | 句子本延伸：句型依功能分類（讓步、對比、因果、引述、下結論）當寫作工具箱；新聞句換成口語；每週用收過的骨架寫短文 | 6 | D17 |
 
 為什麼這樣分：
 

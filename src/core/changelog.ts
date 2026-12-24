@@ -27,6 +27,18 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 46,
+    date: '2026-12-24 20:10',
+    title: '德文：句子本',
+    items: [
+      { text: '新頁面〈句子本〉：把新聞、雜誌裡寫得好的句子貼進來，連網址一起貼會自動分開；貼整段可以拆成一句一句挑。', to: '/de/quotes' },
+      { text: '每句有出處小標籤，點了回到原文，並捲到那一句。電腦上可以把「＋ 句子本」拖到書籤列，選取句子按一下就收。', to: '/de/quotes' },
+      { text: '抽骨架、仿寫：點掉可以換的字，剩下的就是句型；照著寫一句自己的，再一鍵複製給 Claude 批改。', to: '/de/quotes' },
+      { text: '回譯：隔幾天看中文寫回德文，和原句逐字對照，標出漏掉的字、詞尾不同和位置不同。', to: '/de/quotes/review' },
+      { text: '查單字和點例句時，會列出你收過的句子裡用到這個字的。句子本也會跟著 GitHub 同步，並存成 Markdown。' },
+    ],
+  },
+  {
     id: 45,
     date: '2026-12-24 19:27',
     title: '修正：網站剛更新時看不到詞頻',
