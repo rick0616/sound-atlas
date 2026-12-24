@@ -27,6 +27,14 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 40,
+    date: '2026-12-24 12:00',
+    title: '填空：新卡也直接出題',
+    items: [
+      { text: '選了「填空」後，沒學過的新卡也會出題，不再第一次先翻卡片。不會的按「不知道，看答案」。', to: '/de/cards' },
+    ],
+  },
+  {
     id: 39,
     date: '2026-12-24 11:01',
     title: '單字卡：填空作答、依主題分類',

@@ -35,9 +35,9 @@ describe('which question', () => {
   const c = make('de', 'Schachspiel', { meaning: '西洋棋對局', pos: '名詞', sentence: 'Das Schachspiel dauert lange.' });
   const at = (reps: number, on = true, kinds: QuizKind[] = ['cloze', 'recall', 'noun']) => questionFor(de, { ...c, srs: { ...c.srs!, reps } }, { on, kinds })?.kind;
 
-  it('takes turns, and leaves a card alone that was never studied', () => {
-    expect([1, 2, 3, 4].map((n) => at(n))).toEqual(['cloze', 'recall', 'noun', 'cloze']);
-    expect(questionFor(de, { ...c, srs: undefined }, { on: true, kinds: ['cloze'] })).toBeUndefined();
+  it('takes turns, from a new card on', () => {
+    expect([0, 1, 2, 3].map((n) => at(n))).toEqual(['cloze', 'recall', 'noun', 'cloze']);
+    expect(questionFor(de, { ...c, srs: undefined }, { on: true, kinds: ['cloze', 'recall'] })?.kind).toBe('cloze');
     expect(at(1, false)).toBeUndefined();
     expect(at(2, true, ['noun'])).toBe('noun');
   });

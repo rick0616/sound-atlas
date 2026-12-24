@@ -94,9 +94,9 @@ export function hintsOf(lang: LanguageModule, card: Card, answer = ''): { meanin
   };
 }
 
-/** What to ask for a card now; undefined when it is to be turned over: a card never studied, or one with nothing to ask. */
+/** What to ask for a card now; undefined when it is to be turned over, as there is nothing of the picked kinds to ask. New cards are asked too. */
 export function questionFor(lang: LanguageModule, card: Card, settings: QuizSettings): Question | undefined {
-  if (!settings.on || !card.srs) return undefined;
+  if (!settings.on) return undefined;
   const ask: Record<QuizKind, () => Question | undefined> = {
     cloze: () => clozeOf(lang, card),
     recall: () => {
@@ -109,7 +109,7 @@ export function questionFor(lang: LanguageModule, card: Card, settings: QuizSett
     },
   };
   const all = settings.kinds.flatMap((k) => ask[k]() ?? []);
-  return all[Math.max(0, card.srs.reps - 1) % all.length];
+  return all[(card.srs?.reps ?? 0) % all.length];
 }
 
 // ------------------------------------------------------------------ checking

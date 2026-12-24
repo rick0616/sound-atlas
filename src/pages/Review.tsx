@@ -190,7 +190,7 @@ function Session() {
 
       {!cards.length ? (
         <NoCards lang={lang} />
-      ) : card && !ready && card.srs ? (
+      ) : card && !ready ? (
         <p className="muted review-done" role="status">準備題目…</p>
       ) : card && question && !shown ? (
         <div className="review-card" key={`${card.id}:${undo.length}:${question.kind}`}>
@@ -240,7 +240,7 @@ function Session() {
               <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
             )}
           </div>
-          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on && !card.srs ? '新卡先看一次，下次再考你。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
+          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on ? '這張卡出不了你勾選的題型，所以用翻的。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
         </div>
       ) : (
         <div className="review-done">
