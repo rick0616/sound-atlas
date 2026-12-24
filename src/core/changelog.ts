@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 36,
+    date: '2026-12-24 10:00',
+    title: '德文查詢：用英文找德文',
+    items: [
+      { text: '單字查詢可以直接打英文：announce 會列出 ankündigen、verkünden，再補上字典裡的其他說法。片語也可以，例如 interest rate。', to: '/de/lookup?q=announce' },
+      { text: '前面加 to 會先列動詞，加 the 會先列名詞：to support、the support。', to: '/de/lookup?q=to%20support' },
+      { text: 'gift、kind 這類德文也有的字會先當德文，上面有「用英文找」可以切換；bekommen 這種長得像的會提醒不要選錯。', to: '/de/lookup?q=gift' },
+    ],
+  },
+  {
     id: 35,
     date: '2026-12-24 09:40',
     title: '德文：每個字都有英文，詞塊標出同源的英文',

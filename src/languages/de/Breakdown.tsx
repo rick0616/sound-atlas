@@ -3,7 +3,7 @@
  * with the meaning of each piece: `WordBrief` for the drawer and cards,
  * `WordDetail` for the lookup page. Data and search: breakdown.ts.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { WordDetailProps } from '../../core/types';
@@ -17,14 +17,17 @@ import {
   CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, memoPiece, pick, readPartsLine, sameSpelling, themeTitle, unfinished,
   type Entry, type Part,
 } from './breakdown';
+import { best, dictByEnglish, englishQuery, findByEnglish, germanFirst, LOOK_ALIKES, shortSense, type Found } from './byEnglish';
 import { Article, DeWordChip } from './DeWordChip';
-import { deDictNow, entriesOf, lemmasFor, loadDeDict } from './dict';
+import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeEntry } from './dict';
+import { WORD_GLOSS } from './dictGlosses';
 import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, pieceEnglish } from './dictParts';
 import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
 import type { Clarity } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
+import { FALSE_FRIENDS } from './vocab/english';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
@@ -206,8 +209,8 @@ function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }
 
 const CJK = /\p{Script=Han}/u;
 
-export function WordDetail(props: WordDetailProps) {
-  const { query, id, onPick, context } = props;
+export function WordDetail({ children, ...props }: WordDetailProps) {
+  const { query, id, phrase, onPick, context } = props;
   if (CJK.test(query) && !id) {
     const hits = findByMeaning(query);
     return (
@@ -219,15 +222,112 @@ export function WordDetail(props: WordDetailProps) {
   }
 
   const known = id ? pick('', id) ?? find(id).find((x) => x.w.text === id) : undefined;
-  if (known) return <Detail {...props} e={known} />;
+  if (known) return <><Detail {...props} e={known} />{children}</>;
   // Picked in the dictionary: a word the lists do not have.
-  if (id) return <Unlisted {...props} query={id} />;
-  const e = pick(query, undefined, context?.sentence);
-  if (!e) return <Unlisted {...props} />;
+  if (id) return <><Unlisted {...props} query={id} />{children}</>;
+
+  const e = phrase ? undefined : pick(query, undefined, context?.sentence);
+  // A word clicked in a German sentence is German.
+  const en = context?.sentence ? undefined : englishQuery(query);
+  if (en && !e) {
+    if (en.asks || findByEnglish(en).some((x) => x.exact)) return <ByEnglish query={query} onPick={onPick} />;
+    // A German sentence is not worth the download.
+    const words = query.trim().split(/\s+/);
+    if (!phrase || (words.length < 5 && !words.every((w) => find(w).length))) return <Either {...props}>{children}</Either>;
+  }
+  if (phrase) return <>{children}</>;
+  if (!e) return <><Unlisted {...props} />{children}</>;
   // Maßnahmen is Maßnahme and nothing else; Macht or enden may not be a form of machen or Ende.
   const word = cleanQuery(query);
   const same = e.w.text === word || /\s/.test(word) || (e.w.pos === 'N' && /^\p{Lu}/u.test(word));
-  return same ? <Detail {...props} e={e} /> : <Inflected {...props} e={e} />;
+  return (
+    <>
+      {en && LOOK_ALIKES.has(en.text) ? <AlsoEnglish key={query} query={query} onPick={onPick} /> : null}
+      {same ? <Detail {...props} e={e} /> : <Inflected {...props} e={e} />}
+      {children}
+    </>
+  );
+}
+
+/** What the dictionary adds to a word found by its English: the article, and Chinese where the site has it. */
+function DictHits({ found, onPick }: { found: Found<DeEntry>[]; onPick?: (id: string) => void }) {
+  return (
+    <div className="de-hits">
+      {found.map(({ hit, sense }) => {
+        const zh = find(hit.lemma).find((x) => x.w.text === hit.lemma)?.w.gloss ?? WORD_GLOSS.get(hit.lemma);
+        return (
+          <button key={hit.lemma} type="button" className="de-hit" onClick={() => onPick?.(hit.lemma)}>
+            <b><Headword text={sayOf(hit) ?? hit.lemma} lang="de" /></b>
+            <span>{zh ? `${zh} ` : null}<span className="en" lang="en">{shortSense(sense)}</span></span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** German words for an English one: announce → ankündigen. */
+function ByEnglish({ query, onPick, inside }: { query: string; onPick?: (id: string) => void; inside?: boolean }) {
+  const { dict, failed } = useDict();
+  const site = useMemo(() => { const q = englishQuery(query); return q ? best(findByEnglish(q)) : []; }, [query]);
+  const more = useMemo(() => {
+    const q = dict && englishQuery(query);
+    const shown = new Set(site.map((x) => x.hit.w.text));
+    return q ? best(dictByEnglish(dict, q).filter((x) => !shown.has(x.hit.lemma))) : [];
+  }, [dict, query, site]);
+  // interest rate: Zinssatz before Leitzins (key interest rate).
+  const dictLeads = !site.some((x) => x.exact) && more.some((x) => x.exact);
+  const text = englishQuery(query)?.text ?? '';
+  const trap = FALSE_FRIENDS.find((f) => f.looksLike === text);
+  // human is a German word, too.
+  const own = inside || trap || !dict ? undefined : (dict.byLower.get(text) ?? []).find((l) => !site.some((x) => x.hit.w.text === l) && !more.some((x) => x.hit.lemma === l));
+  const to = (id: string, name: string) => <button type="button" className="link-btn" lang="de" onClick={() => onPick?.(id)}>{name}</button>;
+  return (
+    <div className="dict-panel">
+      <h3>英文「<span lang="en">{query.trim()}</span>」的德文</h3>
+      {trap ? <p className="small">小心長得像的 {to(wordId(trap.word), headword(trap.word))}：意思是「{trap.word.gloss}」，不是 <span lang="en">{trap.looksLike}</span>。</p> : null}
+      {own ? <p className="muted small">德文也有 {to(own, own)} 這個字。</p> : null}
+      {site.length && !dictLeads ? <Hits list={site.map((x) => x.hit)} onPick={onPick} /> : null}
+      {more.length ? <>{site.length && !dictLeads ? <h4>字典裡還有</h4> : null}<DictHits found={more} onPick={onPick} /></> : null}
+      {site.length && dictLeads ? <><h4>站上相近的字</h4><Hits list={site.map((x) => x.hit)} onPick={onPick} /></> : null}
+      {!dict && !failed ? <p className="muted small">正在查字典…</p> : null}
+      {failed ? <p className="muted small">字典載入失敗，這裡只有站上的單字。</p> : null}
+      {dict && !site.length && !more.length ? <p className="muted">找不到這個意思的德文。換一個英文說法，或輸入中文試試。</p> : null}
+    </div>
+  );
+}
+
+/** Kind is German for child; the English word is one tap away. */
+function AlsoEnglish({ query, onPick }: { query: string; onPick?: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <ByEnglish query={query} onPick={onPick} inside />;
+  return (
+    <p className="muted small">
+      下面是德文字。要找英文 <span lang="en">{query.trim().toLowerCase()}</span> 的德文？<button type="button" className="link-btn" onClick={() => setOpen(true)}>用英文找</button>
+    </p>
+  );
+}
+
+/** Not on the site as German nor as a meaning: the dictionary tells which one it is. */
+function Either({ children, ...props }: WordDetailProps) {
+  const { query, phrase, onPick } = props;
+  const { dict } = useDict();
+  const word = cleanQuery(query);
+  const top = useMemo(() => {
+    const q = dict && englishQuery(query);
+    return q ? dictByEnglish(dict, q)[0] : undefined;
+  }, [dict, query]);
+  const german = dict && top && germanFirst(dict, word, top.hit);
+  // A part of a translation (rate: interest rate) only counts for what is no German word at all.
+  if (dict && top && !german && (top.exact || (!phrase && !lemmasFor(dict, word).length))) return <ByEnglish query={query} onPick={onPick} />;
+  if (phrase) return <>{children}</>;
+  return (
+    <>
+      {german && top.exact && top.hit.lemma.toLowerCase() !== word.toLowerCase() ? <AlsoEnglish key={query} query={query} onPick={onPick} /> : null}
+      <Unlisted {...props} />
+      {children}
+    </>
+  );
 }
 
 /** The dictionary, fetched when a component that needs it appears. */

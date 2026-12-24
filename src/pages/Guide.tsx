@@ -126,7 +126,8 @@ const PAGES: PageHelp[] = [
     what: '輸入德文 → 首（前綴）・根・尾（後綴）的拆解與中英文意思、記憶路徑、例句、同詞根的詞族、發音，以及「＋ 加入單字卡」。',
     tips: [
       '變化形會找回原形：Maßnahmen → Maßnahme、angekündigt → ankündigen。貼一整句再點 kündigt，會依句尾的 an 找到 ankündigen。',
-      '輸入中文也可以：前提 → Voraussetzung。',
+      '輸入中文或英文也可以：前提 → Voraussetzung，announce → ankündigen。英文前面加 to 先列動詞，加 the 先列名詞；第一次用英文找會下載內建字典（約 2 MB）。',
+      'gift、kind 這類德文英文都有的字會先當德文，按上面的「用英文找」就換成英文的意思。',
       '「可直翻」是拆開就懂，「部分直翻」要轉一個彎，「無法直翻」就整個字記。記憶路徑是幫助聯想的說法，不等於嚴謹的詞源。',
       '詞塊旁標「同源」的英文，和德文是同一個來源，不一定是翻譯：werfen 是 throw，同源的是 warp。長得像但意思不同的寫 ≠，例如 bekommen（≠ become）。',
       '沒有標記的拆解是站上自己整理的。標「字典拆解」的取自 Wiktionary 的詞源，沒有逐字校對；標「推測」的是用認得的字拼出來的，請用下方的 DWDS、Duden 確認。',
