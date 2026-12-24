@@ -1,11 +1,12 @@
 /** 填空 in the review: the question on the front of a card, its answer field, and how the answer was (core/quiz.ts). */
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { type Card } from '../core/cards';
-import { checkNoun, checkText, hintsOf, kindsOf, QUIZ_KINDS, type Question, type QuizSettings, type Verdict } from '../core/quiz';
+import { checkNoun, checkText, hintsOf, kindsOf, letterHints, QUIZ_KINDS, type Question, type QuizSettings, type Verdict } from '../core/quiz';
 import type { LanguageModule } from '../core/types';
 import { PosTags } from './DictionaryPanel';
 import { SenseTag } from './CardWord';
 import { SpeakButton } from './Speak';
+import { TapText } from './TapText';
 
 /** How cards are answered: turned over, or typed, and then which questions. */
 export function QuizPick({ lang, value, onChange }: { lang: LanguageModule; value: QuizSettings; onChange: (s: QuizSettings) => void }) {
@@ -52,12 +53,17 @@ export function useQuizData(lang: LanguageModule | undefined, on: boolean): bool
 export interface Answered {
   typed: string;
   verdict: Verdict;
+  /** The learner asked for letters of the answer. */
+  hinted?: boolean;
   /** Noun questions: which of the two parts were right. */
   article?: boolean;
   plural?: boolean;
 }
 
-function TypeField({ lang, value, onChange, label, focus }: { lang: LanguageModule; value: string; onChange: (s: string) => void; label: string; focus?: boolean }) {
+/** Keeps the cursor, and a phone's keyboard, in the answer field when a button beside it is pressed. */
+const keepFocus = { tabIndex: -1, onMouseDown: (e: { preventDefault(): void }) => e.preventDefault() };
+
+function TypeField({ lang, value, onChange, label, focus, children }: { lang: LanguageModule; value: string; onChange: (s: string) => void; label: string; focus?: boolean; children?: ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const insert = (key: string) => {
     const el = input.current!;
@@ -72,9 +78,10 @@ function TypeField({ lang, value, onChange, label, focus }: { lang: LanguageModu
         ref={input} value={value} onChange={(e) => onChange(e.target.value)} lang={lang.code} aria-label={label} placeholder={label}
         autoFocus={focus} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="done"
       />
-      {lang.quiz?.keys ? (
+      {lang.quiz?.keys || children ? (
         <span className="quiz-keys">
-          {lang.quiz.keys.map((k) => <button key={k} type="button" className="btn" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => insert(k)}>{k}</button>)}
+          {lang.quiz?.keys?.map((k) => <button key={k} type="button" className="btn" {...keepFocus} onClick={() => insert(k)}>{k}</button>)}
+          {children}
         </span>
       ) : null}
     </div>
@@ -96,9 +103,17 @@ function Hints({ lang, card, answer, big }: { lang: LanguageModule; card: Card; 
 export function QuizFront({ lang, card, question: q, onAnswer }: { lang: LanguageModule; card: Card; question: Question; onAnswer: (a: Answered) => void }) {
   const [typed, setTyped] = useState('');
   const [article, setArticle] = useState('');
+  // Letters of the answer: a new card starts with the first one, more on request.
+  const letters = useMemo(() => (q.kind === 'noun' ? [] : letterHints(lang, card, q.answer)), [q]);
+  const [more, setMore] = useState(0);
+  const given = Math.min((card.srs ? 0 : 1) + more, letters.length);
+  const pattern = given ? letters[given - 1] : '';
+  const hint = letters.length ? (
+    <button type="button" className="btn" {...keepFocus} disabled={given >= letters.length} onClick={() => setMore(more + 1)}>{given ? '再給一點' : '提示'}</button>
+  ) : null;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    if (q.kind !== 'noun') return onAnswer({ typed: typed.trim(), verdict: checkText(lang, typed, q.answer, card) });
+    if (q.kind !== 'noun') return onAnswer({ typed: typed.trim(), verdict: checkText(lang, typed, q.answer, card), hinted: more > 0 });
     const blank = !article && !typed.trim();
     onAnswer({ typed: blank ? '' : `${article || '？'}, ${typed.trim() || '無複數'}`, ...(blank ? { verdict: 'wrong', article: false, plural: false } : checkNoun(lang, { article, plural: typed }, q.forms)) });
   };
@@ -109,18 +124,23 @@ export function QuizFront({ lang, card, question: q, onAnswer }: { lang: Languag
       <p className="quiz-ask muted small">{QUIZ_KINDS.find((k) => k.kind === q.kind)!.ask}</p>
       {q.kind === 'cloze' ? (
         <>
-          <p className="review-sentence" lang={lang.code}>
-            {q.parts.map((p, i) => <span key={i}>{i ? <b className="quiz-blank" aria-label="空格">{typed || '　　　'}</b> : null}{p}</span>)}
+          {/* The answer field keeps the cursor when a word is tapped. */}
+          <p className="review-sentence" lang={lang.code} onMouseDown={(e) => e.preventDefault()}>
+            <TapText
+              lang={lang} text={q.parts.join(q.answer)} parts={q.parts} word={q.answer}
+              blank={<b className={`quiz-blank ${pattern ? 'letters' : ''}`} aria-label="空格">{typed + [...pattern].slice([...typed].length).join('') || '　　　'}</b>}
+            />
           </p>
           {q.translation ? <p>{q.translation}</p> : null}
           <div className="quiz-hints">{tags}<Hints lang={lang} card={card} answer={q.answer} /></div>
-          <TypeField lang={lang} value={typed} onChange={setTyped} label="缺的字" focus />
+          <TypeField lang={lang} value={typed} onChange={setTyped} label="缺的字" focus>{hint}</TypeField>
         </>
       ) : q.kind === 'recall' ? (
         <>
           <Hints lang={lang} card={card} answer={q.answer} big />
           {tags}
-          <TypeField lang={lang} value={typed} onChange={setTyped} label={`用${lang.name}寫`} focus />
+          {pattern ? <p className="quiz-letters letters" lang={lang.code} aria-label="提示">{pattern}</p> : null}
+          <TypeField lang={lang} value={typed} onChange={setTyped} label={`用${lang.name}寫`} focus>{hint}</TypeField>
         </>
       ) : (
         <>
@@ -146,7 +166,7 @@ export function QuizResult({ lang, question: q, answered: a }: { lang: LanguageM
   const mark = (ok?: boolean) => (ok ? 'pitfall-good' : 'pitfall-bad');
   return (
     <div className="quiz-result" role="status">
-      <p className={`verdict ${a.verdict === 'right' ? 'good' : 'bad'}`}>{a.typed ? SAYS[a.verdict] : '答案'}{a.typed && a.verdict !== 'right' ? <span className="muted">　你寫的：<span lang={lang.code}>{a.typed}</span></span> : null}</p>
+      <p className={`verdict ${a.verdict === 'right' ? 'good' : 'bad'}`}>{a.typed ? SAYS[a.verdict] : '答案'}{a.typed && a.hinted && a.verdict === 'right' ? '（用了提示）' : ''}{a.typed && a.verdict !== 'right' ? <span className="muted">　你寫的：<span lang={lang.code}>{a.typed}</span></span> : null}</p>
       <p className="quiz-solution" lang={lang.code}>
         {q.kind === 'noun' ? (
           <>

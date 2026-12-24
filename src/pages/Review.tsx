@@ -6,27 +6,28 @@ import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../compone
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
-import { cut, loadQuiz, questionFor, saveQuiz, SUGGESTED, type QuizSettings } from '../core/quiz';
+import { cut, loadQuiz, questionFor, saveQuiz, suggest, type QuizSettings } from '../core/quiz';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
+import { TapText } from '../components/TapText';
+import { useCloseWordPanel } from '../components/WordPanel';
+import type { LanguageModule } from '../core/types';
 import { useLang } from './useLang';
 
 const SPEAK_KEY = 'sound-atlas:review-speak';
 const GRADES: Grade[] = [1, 2, 3, 4];
 
-/** The card's sentence with the clicked form in bold, or `form`: the one just asked for. */
-function Sentence({ card, form }: { card: Card; form?: string }) {
+/** The card's sentence with the clicked form in bold, or `form`: the one just asked for. Its words can be tapped, the card's own once `shown`. */
+function Sentence({ lang, card, form, shown }: { lang: LanguageModule; card: Card; form?: string; shown: boolean }) {
   const s = cardSentence(card);
   if (!s) return null;
   const word = form && s.text.includes(form) ? form : s.word;
-  const parts = (word && cut(s.text, word)) || (word ? s.text.split(word) : [s.text]);
+  const parts = word ? cut(s.text, word) ?? s.text.split(word) : null;
   return (
-    <p className="review-sentence">
-      {parts.map((p, i) => (
-        <span key={i}>{i ? <b>{word}</b> : null}{p}</span>
-      ))}
+    <p className="review-sentence" lang={lang.code}>
+      <TapText lang={lang} text={s.text} translation={s.translation} source={card.source} parts={parts} word={word} locked={!shown} />
     </p>
   );
 }
@@ -66,7 +67,7 @@ function Session() {
   const fresh = some.filter((c) => !c.srs).length;
   // Asked once per showing: what is loaded or edited meanwhile does not change the question under the reader.
   const question = useMemo(() => (lang && card && ready ? questionFor(lang, card, settings) : undefined), [lang, card?.id, undo.length, settings, ready]);
-  const suggested = question && answered ? SUGGESTED[answered.verdict] : 3;
+  const suggested = question && answered ? suggest(answered) : 3;
   // A question must not say its own answer.
   const say = !card || (!shown && (!ready || (question && question.kind !== 'noun'))) ? '' : !shown && question?.kind === 'noun' ? question.forms.text : cardFront(card);
 
@@ -82,6 +83,10 @@ function Session() {
     if (say && autoSpeak && lang) speakIfVoice(say, lang.ttsLang);
     return () => stopSpeaking();
   }, [say, card?.id, undo.length, autoSpeak, lang]);
+
+  // A word looked up on one side of a card does not stay over the next.
+  const closePanel = useCloseWordPanel();
+  useEffect(closePanel, [closePanel, card?.id, undo.length, shown]);
 
   const cover = () => {
     setShown(false);
@@ -190,7 +195,7 @@ function Session() {
 
       {!cards.length ? (
         <NoCards lang={lang} />
-      ) : card && !ready && card.srs ? (
+      ) : card && !ready ? (
         <p className="muted review-done" role="status">準備題目…</p>
       ) : card && question && !shown ? (
         <div className="review-card" key={`${card.id}:${undo.length}:${question.kind}`}>
@@ -206,7 +211,7 @@ function Session() {
               <SpeakButton text={cardFront(card)} lang={lang.ttsLang} />
             </div>
             {card.pos || card.sense ? <div>{card.pos ? <PosTags pos={card.pos} /> : null} <SenseTag card={card} /></div> : null}
-            <Sentence card={card} form={question?.kind === 'cloze' ? question.answer : undefined} />
+            <Sentence lang={lang} card={card} shown={shown} form={question?.kind === 'cloze' ? question.answer : undefined} />
           </div>
 
           {shown ? (
@@ -240,7 +245,7 @@ function Session() {
               <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
             )}
           </div>
-          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on && !card.srs ? '新卡先看一次，下次再考你。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
+          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on ? '這張卡出不了你勾選的題型，所以用翻的。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
         </div>
       ) : (
         <div className="review-done">

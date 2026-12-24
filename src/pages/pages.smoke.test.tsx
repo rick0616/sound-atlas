@@ -59,6 +59,9 @@ function render(path: string) {
   );
 }
 
+/** What a reader sees: every word of an example has its own element to tap. */
+const seen = (html: string) => html.replace(/<[^>]*>/g, '');
+
 describe('pages render without crashing', () => {
   const paths = [
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
@@ -80,7 +83,7 @@ describe('pages render without crashing', () => {
   for (const p of paths) it(p, () => expect(render(p).length).toBeGreaterThan(100));
 
   it('review asks for the missing word, and keeps it out of the page; a topic narrows the cards', () => {
-    const srs = { state: 'review', due: 0, interval: 1, ease: 2.5, reps: 1, lapses: 0, first: 0, last: 0 };
+    const srs = { state: 'review', due: 0, interval: 1, ease: 2.5, reps: 2, lapses: 0, first: 0, last: 0 };
     const card = { lang: 'ko', pron: '', roman: '', related: [], createdAt: 0, updatedAt: 0, srs };
     store.set('sound-atlas:cards', JSON.stringify([
       { ...card, id: 'q1', word: '학교', lemma: '학교', meaning: '學校', sentence: '학교에서 공부해요.', topics: ['地點'] },
@@ -89,13 +92,36 @@ describe('pages render without crashing', () => {
     store.set('sound-atlas:quiz', '{"on":true}');
     const html = render('/ko/cards/review?topic=地點');
     expect(html).toContain('填入句子裡缺的字');
-    expect(html).toContain('에서 공부해요.');
+    expect(seen(html)).toContain('에서 공부해요.');
+    // The other words can be tapped; the one asked for, and what hangs on it, cannot.
+    expect(html).toMatch(/role="button"[^>]*>공부해요</);
+    expect(html).not.toMatch(/role="button"[^>]*>에서/);
     expect(html).not.toContain('학교');
     expect(html).toMatch(/複習 (?:<!-- -->)?1</);
+    // A card never studied is asked as well.
+    store.set('sound-atlas:cards', JSON.stringify([{ ...card, srs: undefined, id: 'q3', word: '물', lemma: '물', meaning: '水' }]));
+    expect(render('/ko/cards/review')).toContain('看意思寫出這個字');
+    store.set('sound-atlas:cards', JSON.stringify([{ ...card, id: 'q1', word: '학교', lemma: '학교', meaning: '學校', topics: ['地點'] }, { ...card, id: 'q2', word: '물', lemma: '물', meaning: '水' }]));
     const list = render('/ko/cards?topic=地點');
     expect(list).toContain('開始複習');
     expect(list.match(/class="card-row/g)).toHaveLength(1);
     store.clear();
+  });
+
+  it('the words of an example can be tapped, on a card the one it asks for only with the answer', () => {
+    const card = { lang: 'de', pron: '', roman: '', related: [], createdAt: 0, updatedAt: 0, id: 'q1', word: 'Maßnahmen', lemma: 'Maßnahme', say: 'die Maßnahme', meaning: '措施', sentence: 'Die Regierung hat neue „Maßnahmen“ angekündigt.' };
+    store.set('sound-atlas:cards', JSON.stringify([card]));
+    const words = (html: string) => [...html.matchAll(/role="button"[^>]*class="tap"[^>]*>(.*?)<\/span>/g)].map((m) => seen(m[1]));
+    expect(words(render('/de/cards'))).toEqual(['Die', 'Regierung', 'hat', 'neue', 'Maßnahmen', 'angekündigt']);
+    const front = render('/de/cards/review');
+    expect(words(front)).toEqual(['Die', 'Regierung', 'hat', 'neue', 'angekündigt']);
+    expect(front).toContain('<b>Maßnahmen</b>');
+    expect(seen(front)).toContain(card.sentence);
+    // Japanese is split by a dictionary that is only fetched when asked for.
+    store.set('sound-atlas:cards', JSON.stringify([{ ...card, lang: 'ja', word: '飲む', lemma: '飲む', say: undefined, sentence: '水を飲む。' }]));
+    expect(words(render('/ja/cards'))).toEqual(['水を飲む。']);
+    store.clear();
+    expect(words(render('/de/lookup?q=ankündigen'))).toContain('Maßnahmen');
   });
 
   it('Japanese lookup shows the IPA line and asks for kana when given 漢字', () => {
@@ -295,7 +321,7 @@ describe('pages render without crashing', () => {
   });
 
   it('news and work words list every theme with breakdown and example', () => {
-    const news = render('/de/vocab/news');
+    const news = seen(render('/de/vocab/news'));
     for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '整個主題加入單字卡（']) expect(news).toContain(t);
     expect(render('/de/vocab/work?theme=work-contract')).toContain('Vereinbarkeit');
   });

@@ -27,14 +27,33 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 41,
-    date: '2026-12-24 18:30',
+    id: 43,
+    date: '2026-12-24 18:40',
     title: '德文：每個字都有例句，也會說值不值得背',
     items: [
       { text: '站上整理的 2,076 個德文字現在都有例句和中文翻譯，以前只有 760 個。從這裡加的單字卡，複習時也能考例句挖空。', to: '/de/lookup?q=beantworten' },
       { text: '每個字標出「優先背、值得背、看懂就好、少見」，並寫出在新聞和日常對話裡多常用到。依據是約 2.2 萬篇 tagesschau 報導和影集字幕；工作上用得到、但這兩種地方少見的字會另外說明。', to: '/de/lookup?q=Verz%C3%B6gerung' },
       { text: '新聞單字、職場單字可以勾「值得背的排前面」。用中文或英文找德文時，每個結果也有標，方便挑一個來背。', to: '/de/vocab/news' },
       { text: '從字典查到的字，有例句的多了將近一倍，大多附中文或英文翻譯，加進單字卡時會一起帶進去。', to: '/de/lookup?q=Schuldenbremse' },
+    ],
+  },
+  {
+    id: 42,
+    date: '2026-12-24 11:41',
+    title: '例句裡的每個字都能點',
+    items: [
+      { text: '單字卡、複習、填空和德文單字查詢的例句，遇到不認識的字直接點：下面跳出抽屜，有意思、發音和拆解，也能順手加入單字卡。點抽屜裡的那句例句可以接著查下一個字。', to: '/de/cards' },
+      { text: '德文會照句子判斷是哪個字：kündigt … an 點哪一半都是 ankündigen；站上沒整理的字改查內建字典；一個字形可能是好幾個字時，會列出「也可能是」。', to: '/de/lookup?q=ank%C3%BCndigen' },
+      { text: '複習時，卡片正在考的那個字要翻出答案後才能點，不會不小心看到答案。' },
+    ],
+  },
+  {
+    id: 41,
+    date: '2026-12-24 11:25',
+    title: '填空：新卡也直接出題，可以要提示',
+    items: [
+      { text: '選了「填空」後，沒學過的新卡也會出題，不再第一次先翻卡片；會先給第一個字母和長度。不會的按「不知道，看答案」。', to: '/de/cards' },
+      { text: '卡住時按「提示」，一次多給一個字母。用了提示才答對，建議評分會是「困難」。' },
     ],
   },
   {
@@ -50,7 +69,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 39,
-    date: '2026-12-24 11:10',
+    date: '2026-12-24 11:01',
     title: '單字卡：填空作答、依主題分類',
     items: [
       { text: '複習可以改成「填空」：把字打出來，不只是翻卡片。有三種題目輪流出：例句挖空、看意思寫字、德文名詞的性與複數（das Schachspiel, Schachspiele）。不想考的可以取消勾選。', to: '/de/cards' },
@@ -61,7 +80,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 38,
-    date: '2026-12-24 10:40',
+    date: '2026-12-24 11:01',
     title: '單字卡：從 Anki 匯入',
     items: [
       { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },

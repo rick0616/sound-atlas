@@ -28,7 +28,7 @@ import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEn
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
-import { inSets, PhraseHits, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
+import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
 import { FALSE_FRIENDS } from './vocab/english';
 import { EntryWorth, WorthLine, WorthTag } from './Worth';
 import { dictWorth } from './worth';
@@ -140,19 +140,6 @@ export function Memory({ e }: { e: Entry }) {
   ) : null;
 }
 
-/** `zh` is the translation, English where a dictionary word has no Chinese one; `source` where the sentence is from. */
-function Sentence({ de, zh, source }: { de: string; zh?: string; source?: ReactNode }) {
-  return (
-    <div className="de-example">
-      <SpeakButton text={de} lang="de-DE" />
-      <div>
-        <div lang="de">{de}</div>
-        {zh ? <div className="muted small" lang={CJK.test(zh) ? undefined : 'en'}>{zh}</div> : null}
-        {source ? <div className="muted de-source">{source}</div> : null}
-      </div>
-    </div>
-  );
-}
 
 export function Example({ e }: { e: Entry }) {
   return e.ex ? <Sentence {...e.ex} /> : null;

@@ -94,9 +94,31 @@ export function hintsOf(lang: LanguageModule, card: Card, answer = ''): { meanin
   };
 }
 
-/** What to ask for a card now; undefined when it is to be turned over: a card never studied, or one with nothing to ask. */
+const LETTER = /[\p{L}\p{N}]/u;
+const INITIALS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const KANA = /^[\p{Script=Hiragana}\p{Script=Katakana}ー\s]+$/u;
+
+/**
+ * An answer shown letter by letter, `_` for those still hidden: s____, st___, …
+ * up to all but the last. The article is left out, a Korean syllable starts
+ * with its first consonant (ㅎ_, 학_), and 漢字 are given by their reading.
+ */
+export function letterHints(lang: LanguageModule, card: Pick<Card, 'lemma' | 'pron'>, answer: string): string[] {
+  const { lead, readings } = lang.quiz ?? {};
+  const kana = /\p{Script=Han}/u.test(answer) ? readings?.(answer, card).find((r) => KANA.test(r)) : undefined;
+  const chars = [...(kana ?? answer.slice(lead?.exec(answer)?.[0].length ?? 0)).normalize('NFC')];
+  const at = chars.flatMap((ch, k) => (LETTER.test(ch) ? [k] : []));
+  const shown = (n: number, next?: string) => chars.map((ch, k) => (k < (at[n] ?? chars.length) || !LETTER.test(ch) ? ch : k === at[n] && next ? next : '_')).join('');
+  return at.flatMap((k, n) => {
+    const syllable = chars[k].charCodeAt(0) - 0xac00;
+    const start = syllable >= 0 && syllable < 11172 ? [shown(n, INITIALS[Math.floor(syllable / 588)])] : [];
+    return n < at.length - 1 ? [...start, shown(n + 1)] : start;
+  });
+}
+
+/** What to ask for a card now; undefined when it is to be turned over, as there is nothing of the picked kinds to ask. New cards are asked too. */
 export function questionFor(lang: LanguageModule, card: Card, settings: QuizSettings): Question | undefined {
-  if (!settings.on || !card.srs) return undefined;
+  if (!settings.on) return undefined;
   const ask: Record<QuizKind, () => Question | undefined> = {
     cloze: () => clozeOf(lang, card),
     recall: () => {
@@ -109,7 +131,7 @@ export function questionFor(lang: LanguageModule, card: Card, settings: QuizSett
     },
   };
   const all = settings.kinds.flatMap((k) => ask[k]() ?? []);
-  return all[Math.max(0, card.srs.reps - 1) % all.length];
+  return all[(card.srs?.reps ?? 0) % all.length];
 }
 
 // ------------------------------------------------------------------ checking
@@ -117,7 +139,10 @@ export function questionFor(lang: LanguageModule, card: Card, settings: QuizSett
 /** `close`: the right word with a slip, or in another form. */
 export type Verdict = 'right' | 'close' | 'wrong';
 
-export const SUGGESTED: Record<Verdict, Grade> = { right: 3, close: 2, wrong: 1 };
+const SUGGESTED: Record<Verdict, Grade> = { right: 3, close: 2, wrong: 1 };
+
+/** The grade for an answer; one that took letters is not better than 困難. */
+export const suggest = (a: { verdict: Verdict; hinted?: boolean }): Grade => (a.hinted && a.verdict === 'right' ? SUGGESTED.close : SUGGESTED[a.verdict]);
 
 const clean = (s: string) => s.normalize('NFC').replace(/[.,!?;:"„“”«»…。、！？（）()[\]]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
