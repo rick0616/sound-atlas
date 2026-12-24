@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 41,
+    date: '2026-12-24 11:25',
+    title: '填空：新卡也直接出題，可以要提示',
+    items: [
+      { text: '選了「填空」後，沒學過的新卡也會出題，不再第一次先翻卡片；會先給第一個字母和長度。不會的按「不知道，看答案」。', to: '/de/cards' },
+      { text: '卡住時按「提示」，一次多給一個字母。用了提示才答對，建議評分會是「困難」。' },
+    ],
+  },
+  {
     id: 40,
     date: '2026-12-24 11:12',
     title: '德文：更多近義詞，字典裡的字也有中文和拆解',
@@ -39,7 +48,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 39,
-    date: '2026-12-24 11:10',
+    date: '2026-12-24 11:01',
     title: '單字卡：填空作答、依主題分類',
     items: [
       { text: '複習可以改成「填空」：把字打出來，不只是翻卡片。有三種題目輪流出：例句挖空、看意思寫字、德文名詞的性與複數（das Schachspiel, Schachspiele）。不想考的可以取消勾選。', to: '/de/cards' },
@@ -50,7 +59,7 @@ export const changelog: ChangeEntry[] = [
   },
   {
     id: 38,
-    date: '2026-12-24 10:40',
+    date: '2026-12-24 11:01',
     title: '單字卡：從 Anki 匯入',
     items: [
       { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },

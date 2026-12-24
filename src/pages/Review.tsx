@@ -6,7 +6,7 @@ import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../compone
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
-import { cut, loadQuiz, questionFor, saveQuiz, SUGGESTED, type QuizSettings } from '../core/quiz';
+import { cut, loadQuiz, questionFor, saveQuiz, suggest, type QuizSettings } from '../core/quiz';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
 import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
@@ -66,7 +66,7 @@ function Session() {
   const fresh = some.filter((c) => !c.srs).length;
   // Asked once per showing: what is loaded or edited meanwhile does not change the question under the reader.
   const question = useMemo(() => (lang && card && ready ? questionFor(lang, card, settings) : undefined), [lang, card?.id, undo.length, settings, ready]);
-  const suggested = question && answered ? SUGGESTED[answered.verdict] : 3;
+  const suggested = question && answered ? suggest(answered) : 3;
   // A question must not say its own answer.
   const say = !card || (!shown && (!ready || (question && question.kind !== 'noun'))) ? '' : !shown && question?.kind === 'noun' ? question.forms.text : cardFront(card);
 
@@ -190,7 +190,7 @@ function Session() {
 
       {!cards.length ? (
         <NoCards lang={lang} />
-      ) : card && !ready && card.srs ? (
+      ) : card && !ready ? (
         <p className="muted review-done" role="status">準備題目…</p>
       ) : card && question && !shown ? (
         <div className="review-card" key={`${card.id}:${undo.length}:${question.kind}`}>
@@ -240,7 +240,7 @@ function Session() {
               <button className="btn primary show-answer" onClick={() => setShown(true)}>顯示答案</button>
             )}
           </div>
-          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on && !card.srs ? '新卡先看一次，下次再考你。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
+          <p className="muted small review-keys">{shown ? `鍵盤：1 重來・2 困難・3 良好・4 簡單；空白鍵＝${GRADE_LABEL[suggested]}` : `${settings.on ? '這張卡出不了你勾選的題型，所以用翻的。' : ''}鍵盤：空白鍵或 Enter 顯示答案`}</p>
         </div>
       ) : (
         <div className="review-done">
