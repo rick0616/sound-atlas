@@ -129,6 +129,8 @@ src/
 
 ### 資料來源
 
+`public/data` 的檔案一律用 `src/core/dataUrl.ts` 的 `dataUrl()` 取網址：網址帶檔案內容的雜湊，換了資料或欄位，瀏覽器才不會拿暫存的舊檔配新程式。
+
 - `public/data/ko-hanja-*.txt`：由 [libhangul](https://github.com/libhangul/libhangul) 的漢字資料（LGPL-2.1）經 `scripts/build_hanja.py` 轉成，常用度前 7 萬個漢字詞。
 - `public/data/ja-accent.tsv`：日文音調表（讀音｜寫法｜音調數字｜詞性，約 4 萬詞、1.4 MB，gzip 後約 0.4 MB，只在日文查詢頁需要時下載）。來源是 [UniDic](https://clrd.ninjal.ac.jp/unidic/) 2.1.2（© The UniDic Consortium），取自 PyPI 套件 [unidic-lite](https://pypi.org/project/unidic-lite/)；UniDic 以 GPL／LGPL／BSD 三種授權發布，這裡依 BSD 授權使用，授權全文在 `public/data/ja-accent.LICENSE.txt`。重建：`pip install unidic-lite` 後執行 `python3 scripts/build_ja_accent.py`。腳本直接讀 MeCab 的二進位字典 `sys.dic`，只留內容詞的辭書形；UniDic 沒有詞頻，常用度用詞的成本（wcost）相對於同一連接類別的預設成本估計，兩拍以下的短詞全收。UniDic 是「短單位」，図書館、お金 這類複合詞不在表內；人名與機構名不收。
 - `public/data/ja-dict.tsv`、`ja-kanji.tsv`：日文字典（約 3.8 萬詞、2.8 MB）與漢字表（約 4,600 字），由 [JMdict／KANJIDIC2](https://www.edrdg.org/edrdg/licence.html)（© EDRDG，CC BY-SA 4.0）經 `scripts/build_ja_dict.py` 轉成，語種取自 UniDic；這兩個檔案同樣以 CC BY-SA 4.0 釋出，說明在 `public/data/ja-dict.LICENSE.txt`。

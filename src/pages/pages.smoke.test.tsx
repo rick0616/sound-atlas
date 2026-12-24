@@ -309,6 +309,8 @@ describe('pages render without crashing', () => {
     // Is it worth learning, and a sentence, for the site's words and the dictionary's.
     const site = render('/de/lookup?q=beantworten');
     for (const t of ['de-worth-tag', '新聞：約每', '名）', 'de-example']) expect(site, t).toContain(t);
+    for (const w of ['entpacken', 'kuppeln']) expect(render(`/de/lookup?q=${w}`), w).toContain('沒有詞頻資料');
+    expect(site).not.toContain('沒有詞頻資料');
     const news = render('/de/lookup?q=Schuldenbremse');
     for (const t of ['de-worth-tag', '執政聯盟為了舉債上限爭論不休。']) expect(news, t).toContain(t);
     expect(render('/de/lookup?q=fl%C3%BCchten')).toContain('tatoeba.org');

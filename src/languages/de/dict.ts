@@ -3,6 +3,7 @@
  * its form index, built by scripts/build_de_dict.py into public/data/de-dict.tsv and
  * de-forms.tsv and fetched once when the dictionary, the gender tool or a test needs them.
  */
+import { dataUrl } from '../../core/dataUrl';
 import type { Gender } from './lexicon';
 
 export type DeGender = Gender | 'pl';
@@ -171,10 +172,8 @@ export const entriesOf = (d: DeDict, lemma: string): DeEntry[] => d.byLemma.get(
 /** The first noun entry of a lemma (Band → das Band, ribbon). */
 export const nounOf = (d: DeDict, lemma: string): DeEntry | undefined => entriesOf(d, lemma).find((e) => e.pos === '名詞');
 
-const url = (f: string) => `${import.meta.env.BASE_URL}data/${f}`;
-
 let loader = async (): Promise<[string, string]> => {
-  const [d, f] = await Promise.all([fetch(url('de-dict.tsv')), fetch(url('de-forms.tsv'))]);
+  const [d, f] = await Promise.all([fetch(dataUrl('de-dict.tsv')), fetch(dataUrl('de-forms.tsv'))]);
   if (!d.ok || !f.ok) throw new Error('德文字典載入失敗');
   return [await d.text(), await f.text()];
 };
