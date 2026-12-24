@@ -28,9 +28,10 @@ import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEn
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deMore, moreOf } from './more';
-import { inSets, PhraseHits, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
+import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
 import { REGISTER, REPLY_GROUPS, type Reply } from './topics/replies';
 import { FALSE_FRIENDS } from './vocab/english';
+import { shortForm } from './functionWords';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
@@ -137,17 +138,6 @@ export function Memory({ e }: { e: Entry }) {
   ) : null;
 }
 
-function Sentence({ de, zh }: { de: string; zh?: string }) {
-  return (
-    <div className="de-example">
-      <SpeakButton text={de} lang="de-DE" />
-      <div>
-        <div lang="de">{de}</div>
-        {zh ? <div className="muted small">{zh}</div> : null}
-      </div>
-    </div>
-  );
-}
 
 export function Example({ e }: { e: Entry }) {
   return e.ex ? <Sentence {...e.ex} /> : null;
@@ -276,6 +266,22 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
         {fixed.length ? <><h4>片語與固定搭配</h4><PhraseHits list={fixed} onPick={onPick} /></> : null}
         {hits.length || fixed.length ? null : <p className="muted">站上的單字沒有這個意思。換個說法，或直接輸入德文。</p>}
       </div>
+    );
+  }
+
+  const short = shortForm(query);
+  if (short && (!id || id === short.full.text)) {
+    return (
+      <>
+        <div className="dict-panel de-detail">
+          <div className="lemma"><span lang="de">{short.form}</span><SpeakButton text={short.form.replace(/^'/, '')} lang={props.lang.ttsLang} /></div>
+          <p>口語縮短的說法，寫完整是 <b lang="de">{short.full.text}</b> <SpeakButton text={short.full.text} lang={props.lang.ttsLang} /></p>
+          <div className="gloss">{short.full.gloss}</div>
+          <div className="en" lang="en">{short.full.en}</div>
+          <Link className="small-link" to={`/${props.lang.code}/topics/umgangssprache?tab=swallowed`}>其他被吞掉的字 →</Link>
+        </div>
+        {children}
+      </>
     );
   }
 

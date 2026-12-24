@@ -1,0 +1,112 @@
+import { readFileSync } from 'node:fs';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { draftCard } from '../../core/cards';
+import { german } from '.';
+import { beginsSentence, clauseEnds, entries, pick } from './breakdown';
+import { setDeDictLoader } from './dict';
+import { germanWordIn } from './inText';
+import { deMore } from './more';
+
+const file = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
+beforeAll(() => {
+  setDeDictLoader(async () => [file('de-dict.tsv'), file('de-forms.tsv')]);
+  deMore.setLoader(async () => file('de-more.tsv'));
+});
+
+const said = async (text: string, sentence?: string) => { const r = await germanWordIn(text, sentence); return r && (r.word.say ?? r.word.text); };
+const zh = async (text: string, sentence?: string) => (await germanWordIn(text, sentence))?.word.gloss;
+
+describe('a word tapped in a German sentence', () => {
+  it('is a word of the site or of the dictionary, in its dictionary form', async () => {
+    expect(await said('Maßnahmen', 'Die Regierung hat neue Maßnahmen angekündigt.')).toBe('die Maßnahme');
+    expect(await said('helllichten', 'Es geschah am helllichten Tag.')).toBe('helllicht');
+    expect(await zh('Katar', 'Er flog nach Katar.')).toContain('卡達');
+    expect(await germanWordIn('Xqzt', 'Xqzt ist da.')).toBeUndefined();
+  });
+
+  it('is its own word before a rarer form of another', async () => {
+    expect(await said('Betrug', 'Er steht wegen Betrug vor Gericht.')).toBe('der Betrug');
+    expect(await said('Zahlen', 'Die Zahlen sind gestiegen.')).toBe('die Zahl');
+    expect(await said('Lager', 'Das Lager sieht leer aus.')).toBe('das Lager');
+    // The capital of a first word says nothing.
+    expect(await said('Gegen', 'Gegen ihn wird ermittelt.')).toBe('gegen');
+    expect(await said('Forscher', 'Forscher warnen davor.')).toBe('der Forscher');
+  });
+
+  it('is one verb with its prefix at the end of the clause, whichever part is tapped', async () => {
+    const s = 'Die Regierung kündigt neue Maßnahmen an.';
+    expect(await said('kündigt', s)).toBe('ankündigen');
+    expect(await said('an', s)).toBe('ankündigen');
+    // A verb only the dictionary has, and a clause that goes on.
+    expect(await said('schlief', 'Er schlief sofort ein und träumte.')).toBe('einschlafen');
+    expect(await said('ein', 'Er schlief sofort ein und träumte.')).toBe('einschlafen');
+    // Before its noun it is a preposition.
+    expect(await said('an', 'Sie nimmt an der Sitzung teil.')).toBe('an');
+    expect(await said('nimmt', 'Sie nimmt an der Sitzung teil.')).toBe('teilnehmen');
+  });
+
+  it('is explained as what it does there when it is a small word', async () => {
+    const s = 'Eine Firma will ihre Preise im Mai senken und seine Kunden informieren sich.';
+    expect(await zh('Eine', s)).toContain('一個');
+    expect(await zh('will', s)).toContain('想要');
+    expect(await zh('seine', s)).toContain('他的');
+    expect(await zh('im', s)).toContain('在…裡');
+    expect(await zh('sich', s)).toContain('自己');
+    expect(await zh('Bitte', 'Bitte rufen Sie mich an.')).toContain('請');
+    expect(await said('Bitte', 'Ich habe eine Bitte.')).toBe('die Bitte');
+  });
+
+  it('is known when speech has shortened it, and particles are not what the dictionary says first', async () => {
+    expect(await said('Haste', 'Haste mal Feuer?')).toBe('hast du');
+    expect(await said('mitm', 'Ich fahr mitm Rad.')).toBe('mit dem');
+    expect(await said("gibt's", "Das gibt's doch nicht!")).toBe('gibt es');
+    // The apostrophe is not part of what is tapped; ne? is another word.
+    expect(await said('ne', "Hast du 'ne Idee?")).toBe('eine');
+    expect(await zh('ne', 'Du kommst auch, ne?')).toContain('對吧');
+    expect(await zh('halt', 'So ist er halt.')).toContain('就是這樣');
+    expect(await said('Weiß', 'Weiß ich nicht.')).toBe('wissen');
+  });
+
+  it('is reflexive only beside a pronoun, and names the other words it could be', async () => {
+    expect(await said('entscheidet', 'Das Gericht entscheidet morgen.')).toBe('entscheiden');
+    const both = (await germanWordIn('gestanden', 'Er hat die Tat gestanden.'))!;
+    expect([both.word, ...both.others].map((w) => w.text).sort()).toEqual(['gestehen', 'stehen']);
+  });
+
+  it('makes a card of the dictionary form, with the sentence, its Chinese and the form in it', async () => {
+    const context = 'Es geschah am helllichten Tag.';
+    const { word } = (await germanWordIn('helllichten', context))!;
+    expect(draftCard(german, { ...word, form: 'helllichten', context, translation: '事情發生在光天化日之下。' })).toMatchObject({
+      word: 'helllichten', lemma: 'helllicht', sentence: context, translation: '事情發生在光天化日之下。', meaning: word.gloss,
+    });
+    // The same card as one made from the lists.
+    const listed = (await germanWordIn('Maßnahmen'))!.word;
+    expect(draftCard(german, listed)).toMatchObject({ lemma: 'Maßnahme', say: 'die Maßnahme' });
+  });
+
+  it('almost every word of the site\'s own examples is known', async () => {
+    let all = 0;
+    const unknown: string[] = [];
+    for (const s of new Set(entries().flatMap((e) => (e.ex ? [e.ex.de] : [])))) {
+      for (const w of s.match(/\p{L}[\p{L}-]*\p{L}/gu) ?? []) {
+        all++;
+        if (!(await germanWordIn(w, s))?.word.gloss) unknown.push(w);
+      }
+    }
+    expect(all).toBeGreaterThan(4000);
+    expect(new Set(unknown).size, [...new Set(unknown)].join(' ')).toBeLessThan(12);
+  });
+});
+
+describe('clauses', () => {
+  it('end with a prefix or before und, als…', () => {
+    expect(clauseEnds('Er ruft an und fragt, ob sie mitkommt.').map((c) => c.prefix)).toEqual(['an', 'fragt', 'mitkommt']);
+    expect(clauseEnds('Das sieht besser aus als gestern.').map((c) => c.prefix)).toEqual(['aus', 'gestern']);
+    expect(pick('nimmt', undefined, 'Sie nimmt an der Sitzung teil.')?.w.text).toBe('teilnehmen');
+  });
+  it('know which capital belongs to the sentence', () => {
+    expect(beginsSentence('Kosten sparen', 'Kosten')).toBe(true);
+    expect(beginsSentence('Er sagte: „Gegen wen?“', 'Gegen')).toBe(true);
+    expect(beginsSentence('Die Kosten steigen.', 'Kosten')).toBe(false);
+  });
+});

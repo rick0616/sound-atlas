@@ -27,8 +27,8 @@ function ReplyCard({ lang, r, hide }: { lang: LanguageModule; r: Reply; hide: bo
   return (
     <div className="filler" id={r.id}>
       <ul className="sentences filler-examples">
-        <SentenceRow lang={lang} tag="對方" text={r.a.de} gloss={r.a.zh} />
-        {covered ? null : <SentenceRow lang={lang} tag="你" text={r.b.de} gloss={r.b.zh} />}
+        <SentenceRow tap lang={lang} tag="對方" text={r.a.de} gloss={r.a.zh} />
+        {covered ? null : <SentenceRow tap lang={lang} tag="你" text={r.b.de} gloss={r.b.zh} />}
       </ul>
       {covered ? (
         <button type="button" className="de-cover" onClick={() => setSeen(true)}>你會怎麼接？想一下，再點開</button>
@@ -99,7 +99,7 @@ function Particles({ lang }: { lang: LanguageModule }) {
         <Fragment key={c.title}>
           <h3><span lang="de">{c.title}</span> <small className="muted">{c.zh}</small></h3>
           <ul className="sentences">
-            {c.rows.map((x) => <SentenceRow key={x.de} lang={lang} text={x.de} gloss={x.zh} />)}
+            {c.rows.map((x) => <SentenceRow tap key={x.de} lang={lang} text={x.de} gloss={x.zh} />)}
           </ul>
         </Fragment>
       ))}
@@ -113,7 +113,7 @@ function Particles({ lang }: { lang: LanguageModule }) {
             </div>
             <p className="filler-meaning">{p.use}</p>
             <ul className="sentences filler-examples">
-              {p.examples.map((x) => <SentenceRow key={x.de} lang={lang} text={x.de} gloss={x.zh} />)}
+              {p.examples.map((x) => <SentenceRow tap key={x.de} lang={lang} text={x.de} gloss={x.zh} />)}
             </ul>
             {p.note ? <p className="muted filler-note">{p.note}</p> : null}
           </div>
@@ -129,7 +129,7 @@ function Particles({ lang }: { lang: LanguageModule }) {
               <tr key={s.word}>
                 <td lang="de"><b>{s.word}</b></td>
                 <td>{s.meaning}</td>
-                <td><SpokenLine lang={lang} text={s.ex.de} gloss={s.ex.zh} /></td>
+                <td><SpokenLine tap lang={lang} text={s.ex.de} gloss={s.ex.zh} /></td>
               </tr>
             ))}
           </tbody>
@@ -162,7 +162,7 @@ function SwallowedWords({ lang }: { lang: LanguageModule }) {
           </div>
           <ul className="sentences">
             {g.examples.map((x) => (
-              <SentenceRow key={x.said} lang={lang} text={x.said} gloss={x.zh}>
+              <SentenceRow tap key={x.said} lang={lang} text={x.said} gloss={x.zh}>
                 <div className="filler-breakdown" lang="de">= {x.full}</div>
               </SentenceRow>
             ))}
@@ -182,8 +182,8 @@ function FromNews({ lang }: { lang: LanguageModule }) {
         {RETELLINGS.map((x) => (
           <div className="filler" key={x.news}>
             <ul className="sentences filler-examples">
-              <SentenceRow lang={lang} tag="新聞" text={x.news} />
-              <SentenceRow lang={lang} tag="口語" text={x.talk} gloss={x.zh}>
+              <SentenceRow tap lang={lang} tag="新聞" text={x.news} />
+              <SentenceRow tap lang={lang} tag="口語" text={x.talk} gloss={x.zh}>
                 <div className="filler-breakdown">{x.how}</div>
               </SentenceRow>
             </ul>
@@ -215,7 +215,7 @@ function FromNews({ lang }: { lang: LanguageModule }) {
             <p>{g.what}</p>
             <ul className="sentences filler-examples">
               {g.pairs.map((x) => (
-                <SentenceRow key={x.talk} lang={lang} text={x.talk} gloss={x.zh}>
+                <SentenceRow tap key={x.talk} lang={lang} text={x.talk} gloss={x.zh}>
                   <div className="muted small">書面：<span lang="de">{x.news}</span></div>
                 </SentenceRow>
               ))}

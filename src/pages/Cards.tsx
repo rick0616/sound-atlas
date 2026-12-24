@@ -13,15 +13,17 @@ import { loadQuiz, saveQuiz } from '../core/quiz';
 import { queue, statusLabel } from '../core/srs';
 import { sortTopics, withTopic } from '../core/topics';
 import { SpeakButton } from '../components/Speak';
+import { TapText } from '../components/TapText';
+import type { LanguageModule } from '../core/types';
 import { useLang } from './useLang';
 
 const DECK_KEY = 'sound-atlas:deck';
 /** Cards listed at a time: a deck from Anki can bring thousands, too many to draw at once. */
 const PAGE = 100;
 
-function CardSentence({ card }: { card: Card }) {
+function CardSentence({ lang, card }: { lang: LanguageModule; card: Card }) {
   const s = cardSentence(card);
-  return s ? <div className="small">「{s.text}」{s.translation ? <span className="muted"> {s.translation}</span> : null}</div> : null;
+  return s ? <div className="small">「<span lang={lang.code}><TapText lang={lang} text={s.text} translation={s.translation} source={card.source} /></span>」{s.translation ? <span className="muted"> {s.translation}</span> : null}</div> : null;
 }
 
 export default function Cards() {
@@ -169,7 +171,7 @@ export default function Cards() {
                 {c.definition ? <div className="small" lang={lang.code}>{c.definition}</div> : null}
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
-                <CardSentence card={c} />
+                <CardSentence lang={lang} card={c} />
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
                 <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []} />
               </div>

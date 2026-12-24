@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { find } from '../breakdown';
+import { functionWord, shortForm } from '../functionWords';
 import { expectUniqueIds, isCleanSentence } from '../testKit';
 import { formOfReply, REPLIES, REPLY_GROUPS } from './replies';
 import {
@@ -50,6 +51,24 @@ describe('spoken German data', () => {
     for (const w of ['kriegen', 'kapieren', 'mitkriegen', 'klappen', 'hinkriegen', 'gucken', 'quatschen', 'meckern', 'klauen', 'schmeißen', 'pennen', 'abhauen']) {
       expect(find(w)[0]?.w.text, w).toBe(w);
     }
+  });
+});
+
+describe('swallowed words', () => {
+  it('are found by the lookup, as what they are in full', () => {
+    // The -e of ich hab is an ordinary form; musste looks like the past; the others are words of their own.
+    const other = ['hab', 'geh', 'glaub', 'komm', 'musste', 'ham', 'is', 'sin', 'was', 'rein', 'raus', 'runter', 'rauf', 'rüber', 'rum', 'drauf', 'dran', 'drin', 'drüber', 'fürs'];
+    for (const x of SWALLOWED.flatMap((g) => g.rows)) {
+      const said = x.said.replace(/^ich /, '');
+      if (!other.includes(said)) expect(shortForm(said)?.full.text, said).toBe(x.full);
+    }
+    for (const g of GAP_QUIZ) {
+      const said = gapParts(g).gap.toLowerCase();
+      expect((shortForm(said)?.full ?? functionWord(said, false) ?? find(said)[0]?.w)?.gloss, said).toBeTruthy();
+    }
+    expect(shortForm('Gibt’s?')?.full.text).toBe('gibt es');
+    expect(shortForm('hast du')?.form).toBe('haste');
+    for (const w of ['rein', 'nichts', 'eine Entscheidung treffen']) expect(shortForm(w), w).toBeUndefined();
   });
 });
 

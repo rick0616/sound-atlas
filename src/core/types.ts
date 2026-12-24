@@ -25,10 +25,20 @@ export interface WordEntry {
   tags?: string[];
   /** Sentence or lyric line the word was clicked in (example sentence for cards). */
   context?: string;
+  /** What `context` means in Chinese. */
+  translation?: string;
+  /** The word as it stands in `context`, when `text` is its dictionary form. */
+  form?: string;
   /** Where `context` comes from, e.g. "NMIXX – 노래 제목". */
   source?: string;
   /** The word as read in `context`, when the page worked that out (Japanese lyrics). */
   explain?: WordExplanation;
+}
+
+/** What a word tapped in a sentence is there (`LanguageModule.wordIn`), and the other words it could be a form of. */
+export interface TappedWord {
+  word: WordEntry;
+  others: WordEntry[];
 }
 
 export interface Letter {
@@ -464,6 +474,11 @@ export interface LanguageModule {
    * without `analyze` or `dictionary`.
    */
   cardFor?: (word: WordEntry) => CardInfo | undefined;
+  /**
+   * The word behind a form tapped in a sentence, from data too large to load with the page:
+   * for a language whose words are not explained otherwise (`explain`). Undefined when it is not known.
+   */
+  wordIn?: (form: string, sentence?: string) => Promise<TappedWord | undefined>;
   /** Lets cards be answered by typing; any language can without it. */
   quiz?: QuizLang;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */

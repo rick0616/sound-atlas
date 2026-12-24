@@ -26,6 +26,9 @@ Object.assign(globalThis, {
   localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) },
 });
 
+/** What is read: a sentence whose words can be tapped is many elements. */
+const textOf = (html: string) => html.replace(/<[^>]*>/g, '');
+
 function render(path: string) {
   return renderToString(
     <MemoryRouter initialEntries={[path]}>
@@ -59,6 +62,9 @@ function render(path: string) {
   );
 }
 
+/** What a reader sees: every word of an example has its own element to tap. */
+const seen = (html: string) => html.replace(/<[^>]*>/g, '');
+
 describe('pages render without crashing', () => {
   const paths = [
     '/', '/ko', '/ja', '/ko/letters', '/ko/letters/ㄹ', '/ko/letters/ㅢ', '/ko/letters/ㄺ', '/ja/letters/あ',
@@ -89,7 +95,10 @@ describe('pages render without crashing', () => {
     store.set('sound-atlas:quiz', '{"on":true}');
     const html = render('/ko/cards/review?topic=地點');
     expect(html).toContain('填入句子裡缺的字');
-    expect(html).toContain('에서 공부해요.');
+    expect(seen(html)).toContain('에서 공부해요.');
+    // The other words can be tapped; the one asked for, and what hangs on it, cannot.
+    expect(html).toMatch(/role="button"[^>]*>공부해요</);
+    expect(html).not.toMatch(/role="button"[^>]*>에서/);
     expect(html).not.toContain('학교');
     expect(html).toMatch(/複習 (?:<!-- -->)?1</);
     // A card never studied is asked as well.
@@ -100,6 +109,22 @@ describe('pages render without crashing', () => {
     expect(list).toContain('開始複習');
     expect(list.match(/class="card-row/g)).toHaveLength(1);
     store.clear();
+  });
+
+  it('the words of an example can be tapped, on a card the one it asks for only with the answer', () => {
+    const card = { lang: 'de', pron: '', roman: '', related: [], createdAt: 0, updatedAt: 0, id: 'q1', word: 'Maßnahmen', lemma: 'Maßnahme', say: 'die Maßnahme', meaning: '措施', sentence: 'Die Regierung hat neue „Maßnahmen“ angekündigt.' };
+    store.set('sound-atlas:cards', JSON.stringify([card]));
+    const words = (html: string) => [...html.matchAll(/role="button"[^>]*class="tap"[^>]*>(.*?)<\/span>/g)].map((m) => seen(m[1]));
+    expect(words(render('/de/cards'))).toEqual(['Die', 'Regierung', 'hat', 'neue', 'Maßnahmen', 'angekündigt']);
+    const front = render('/de/cards/review');
+    expect(words(front)).toEqual(['Die', 'Regierung', 'hat', 'neue', 'angekündigt']);
+    expect(front).toContain('<b>Maßnahmen</b>');
+    expect(seen(front)).toContain(card.sentence);
+    // Japanese is split by a dictionary that is only fetched when asked for.
+    store.set('sound-atlas:cards', JSON.stringify([{ ...card, lang: 'ja', word: '飲む', lemma: '飲む', say: undefined, sentence: '水を飲む。' }]));
+    expect(words(render('/ja/cards'))).toEqual(['水を飲む。']);
+    store.clear();
+    expect(words(render('/de/lookup?q=ankündigen'))).toContain('Maßnahmen');
   });
 
   it('Japanese lookup shows the IPA line and asks for kana when given 漢字', () => {
@@ -291,7 +316,7 @@ describe('pages render without crashing', () => {
   });
 
   it('news and work words list every theme with breakdown and example', () => {
-    const news = render('/de/vocab/news');
+    const news = seen(render('/de/vocab/news'));
     for (const t of ['政治與選舉', 'ankündigen', 'Die Regierung hat neue Maßnahmen angekündigt.', '整個主題加入單字卡（']) expect(news).toContain(t);
     expect(render('/de/vocab/work?theme=work-contract')).toContain('Vereinbarkeit');
     expect(render('/de/vocab/talk')).toContain('quatschen');
@@ -305,21 +330,26 @@ describe('pages render without crashing', () => {
     const group = render('/de/topics/umgangssprache?group=thanks');
     expect(group).toContain('Kein Ding!');
     expect(replies).not.toContain('Kein Ding!');
-    expect(render('/de/topics/umgangssprache?tab=particles')).toContain('Komm ruhig!');
+    expect(textOf(render('/de/topics/umgangssprache?tab=particles'))).toContain('Komm ruhig!');
     expect(render('/de/topics/umgangssprache?tab=swallowed')).toContain('haste');
     expect(render('/de/topics/umgangssprache?tab=news')).toContain('hinkriegen');
     // The answers stay out of the page until one is given.
     const quiz = render('/de/topics/umgangssprache?tab=quiz');
     for (const t of ['Doch! Gestern Abend.', '檢查']) expect(quiz, t).toContain(t);
-    for (const t of ['反駁否定句', 'Haste</b>', 'Hast du heute']) expect(quiz, t).not.toContain(t);
+    for (const t of ['反駁否定句', 'Haste heute', 'Hast du heute']) expect(textOf(quiz), t).not.toContain(t);
     expect(render('/de/lookup?q=Kein%20Ding')).toContain('/de/topics/umgangssprache?group=thanks');
+    // Typed, and from the drawer of a tapped sentence.
+    for (const url of ['/de/lookup?q=haste', '/de/lookup?q=Haste&lemma=hast+du&ctx=Haste+mal+Feuer?']) {
+      const short = render(url);
+      for (const t of ['口語縮短', 'hast du', '/de/topics/umgangssprache?tab=swallowed']) expect(short, t).toContain(t);
+    }
   });
 
   it('Denglisch: verbs, genders, false English, office talk, quiz', () => {
     expect(render('/de/topics/denglisch')).toContain('downgeloadet');
     expect(render('/de/topics/denglisch?tab=nouns')).toContain('die Anwendung');
     expect(render('/de/topics/denglisch?tab=pseudo')).toContain('Das macht Sinn.');
-    expect(render('/de/topics/denglisch?tab=office')).toContain('on hold');
+    expect(textOf(render('/de/topics/denglisch?tab=office'))).toContain('on hold');
     expect(render('/de/topics/denglisch?tab=quiz')).toContain('選冠詞、選過去分詞');
   });
 });

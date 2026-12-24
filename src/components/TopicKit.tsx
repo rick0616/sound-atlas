@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../core/types';
+import { TapText } from './TapText';
 import { SpeakButton } from './Speak';
 import { InlineWord } from './WordChip';
 
@@ -24,12 +25,14 @@ export const sentenceLookup = (lang: LanguageModule, text: string) =>
  * One example sentence in a `<ul className="sentences">`: 🔊, the sentence, its
  * gloss, any extra lines, and a 看發音 link.
  */
-export function SentenceRow({ lang, text, gloss, tag, children }: {
+export function SentenceRow({ lang, text, gloss, tag, tap, children }: {
   lang: LanguageModule;
   text: string;
   gloss?: ReactNode;
   /** Small label above the sentence, e.g. who says it. */
   tag?: string;
+  /** Every word opens the drawer. */
+  tap?: boolean;
   /** Extra lines under the gloss. */
   children?: ReactNode;
 }) {
@@ -38,7 +41,7 @@ export function SentenceRow({ lang, text, gloss, tag, children }: {
       <SpeakButton text={text} lang={lang.ttsLang} />
       <div>
         {tag ? <span className="who-tag">{tag}</span> : null}
-        <div lang={lang.code} className="sentence">{text}</div>
+        <div lang={lang.code} className="sentence">{tap ? <TapText lang={lang} text={text} translation={typeof gloss === 'string' ? gloss : undefined} /> : text}</div>
         {gloss ? <div className="muted">{gloss}</div> : null}
         {children}
       </div>
@@ -48,12 +51,12 @@ export function SentenceRow({ lang, text, gloss, tag, children }: {
 }
 
 /** A sentence with 🔊 inside a table cell or card, where a list row does not fit. */
-export function SpokenLine({ lang, text, gloss, children }: { lang: LanguageModule; text: string; gloss?: ReactNode; children?: ReactNode }) {
+export function SpokenLine({ lang, text, gloss, tap, children }: { lang: LanguageModule; text: string; gloss?: ReactNode; tap?: boolean; children?: ReactNode }) {
   return (
     <div className="row" style={{ alignItems: 'flex-start' }}>
       <SpeakButton text={text} lang={lang.ttsLang} />
       <div>
-        <div lang={lang.code}>{text}</div>
+        <div lang={lang.code}>{tap ? <TapText lang={lang} text={text} translation={typeof gloss === 'string' ? gloss : undefined} /> : text}</div>
         {gloss ? <div className="muted small">{gloss}</div> : null}
         {children}
       </div>

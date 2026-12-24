@@ -42,7 +42,7 @@ function Verbs({ lang }: { lang: LanguageModule }) {
                     <td lang="de">{v.pres3}</td>
                     <td lang="de"><b>{v.p2}</b>{v.p2b ? <div className="muted small">{v.p2b}</div> : null}</td>
                     <td lang="de">{v.de}</td>
-                    <td><SpokenLine lang={lang} text={v.ex.de} gloss={v.ex.zh}>{v.note ? <div className="muted small">{v.note}</div> : null}</SpokenLine></td>
+                    <td><SpokenLine tap lang={lang} text={v.ex.de} gloss={v.ex.zh}>{v.note ? <div className="muted small">{v.note}</div> : null}</SpokenLine></td>
                   </tr>
                 ))}
               </tbody>
@@ -134,8 +134,8 @@ function Office({ lang }: { lang: LanguageModule }) {
         {OFFICE.map((o) => (
           <div className="filler" key={o.deng}>
             <ul className="sentences filler-examples">
-              <SentenceRow lang={lang} tag="Denglisch" text={o.deng} />
-              <SentenceRow lang={lang} tag="Deutsch" text={o.de} gloss={o.zh} />
+              <SentenceRow tap lang={lang} tag="Denglisch" text={o.deng} />
+              <SentenceRow tap lang={lang} tag="Deutsch" text={o.de} gloss={o.zh} />
             </ul>
           </div>
         ))}
