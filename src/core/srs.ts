@@ -54,6 +54,35 @@ function inDays(now: number, days: number): number {
 
 const relearning = (s: Srs) => s.interval > 0;
 
+/** What Anki knows about one card (its `type`: 0 new, 1 learning, 2 review, 3 relearning). */
+export interface AnkiProgress {
+  type: number;
+  /** In days. */
+  interval: number;
+  /** Ease factor in permille: 2500. */
+  factor: number;
+  reps: number;
+  lapses: number;
+  /** When it was first and last answered. */
+  first: number;
+  last: number;
+}
+
+/** Progress made in Anki, to go on with here; undefined for a card never studied there. */
+export function fromAnki(a: AnkiProgress): Srs | undefined {
+  if (!a.type) return undefined;
+  const rest = { step: 0, ease: a.factor >= MIN_EASE * 1000 ? a.factor / 1000 : START_EASE, reps: a.reps, lapses: a.lapses, first: a.first };
+  if (a.type === 2 && a.interval > 0) return { ...rest, state: 'review', interval: a.interval, due: inDays(a.last, a.interval) };
+  const again = a.type === 3;
+  return { ...rest, state: 'learning', interval: again ? Math.max(1, a.interval) : 0, due: a.last + (again ? RELEARN_STEPS : LEARN_STEPS)[0] };
+}
+
+/** The study day a card was last answered, as far as its state tells. */
+export function lastStudied(s: Srs): number {
+  if (s.state === 'learning') return dayStart(s.due - RELEARN_STEPS[0]);
+  return inDays(s.due, -s.interval);
+}
+
 /** The card's state after answering `grade` at `now`. `undefined` is a new card. */
 export function answer(prev: Srs | undefined, grade: Grade, now: number): Srs {
   const s: Srs = prev

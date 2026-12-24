@@ -41,7 +41,7 @@
 - **日文區規劃**：見 [docs/japanese-plan.md](docs/japanese-plan.md)；交給 Antigravity 的工作說明在 [docs/antigravity/](docs/antigravity/README.md)。
 - **德文**（給 B2 以上）：單字查詢把字拆成首・根・尾並附中英文意思、同源的英文與詞族（`src/languages/de/breakdown.ts`；變化形、中文意思、英文意思、整句都能查，用英文找的排序和「算德文還是英文」在 `src/languages/de/byEnglish.ts`，站上沒有的字用字典詞源的拆法，標「字典拆解」，`src/languages/de/dictParts.ts`；字典沒寫或沒收的複合詞，例如 Haushaltsplanung、US-Notenbank，用字典裡的詞來拆，標「推測」，`src/languages/de/compounds.ts`）；背單字有新聞單字 393 個、職場單字 147 個（B2～C1，附拆解、記憶路徑、例句，資料在 `src/languages/de/focus/`）、前綴後綴中文意思表、前綴的用法、後綴與名詞的性、用英文猜德文；專題有詞根矩陣、易混淆動詞、兩用前綴與重音、母音交替名詞（ziehen → Zug → Anzug）、動詞＋介系詞、Nomen-Verb-Verbindungen；文法有變格與格的支配；工具有前綴拆解器、變格表與〈名詞性別預測〉（用字典實測每條後綴規則有多準，`src/languages/de/gender.ts`）；內建字典（約 3.2 萬詞，英文釋義，`src/languages/de/dictionary.ts`）補上站上沒有的字，列出性、屬格與複數、動詞三態、詞源與複合詞；發音查詢把拼字轉成 IPA 並列出推導步驟（`src/languages/de/pronounce.ts`）。每個字都能收進單字卡，也能整組加入。規劃見 [docs/german-plan.md](docs/german-plan.md)，從前綴動詞、詞族、構詞與名詞的性、變格做起；資料格式在 `src/languages/de/lexicon.ts`，工作說明見 [docs/antigravity/](docs/antigravity/README.md)〈德文〉。
 - **詞源與聯想詞**：查詢頁會猜出字典形（학교에서 → 학교、먹었어요 → 먹다），顯示漢字詞的漢字與每個字的訓音（學 배울 학）、外來語的原文（컴퓨터 ← 英語 computer、빵 ← 日語 パン）、固有語標記，以及含同一個漢字的常用詞、同義／衍生詞。漢字資料離線內建（libhangul），外來語與英文釋義即時查 Wiktionary。
-- **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯，還有自己寫的「記憶救星」（`Card.memo`，`src/components/CardMemo.tsx`；單字卡頁、複習、查詢頁、抽屜都能改）。德文的拆解每一塊（zer-、werfen、-ung）也能各寫一句，所有含這塊的字共用（`src/core/pieceMemos.ts`，哪些拼法算同一塊看 `de/breakdown.ts` 的 `memoPiece`）。有發音查詢的語言，或模組提供 `cardFor`（德文，`src/languages/de/cards.ts`）就能收卡；日文漢字詞會用斷詞推測的讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki。
+- **Anki 單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、影片原句與翻譯，還有自己寫的「記憶救星」（`Card.memo`，`src/components/CardMemo.tsx`；單字卡頁、複習、查詢頁、抽屜都能改）。德文的拆解每一塊（zer-、werfen、-ung）也能各寫一句，所有含這塊的字共用（`src/core/pieceMemos.ts`，哪些拼法算同一塊看 `de/breakdown.ts` 的 `memoPiece`）。有發音查詢的語言，或模組提供 `cardFor`（德文，`src/languages/de/cards.ts`）就能收卡；日文漢字詞會用斷詞推測的讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。可下載 Anki TSV，或透過 AnkiConnect 一鍵送進 Anki；也能從 Anki 匯入（`src/components/AnkiImport.tsx`）：讀 Anki 匯出的純文字筆記，或用 AnkiConnect 讀整個牌組，連複習進度一起帶回來。`src/core/ankiNotes.ts` 認出從這裡送出的卡片、猜自己牌組的欄位，`src/core/ankiImport.ts` 轉成卡片並合併；改 `cardFields` 或 `toAnkiTSV` 的版面時，`ankiImport.test.ts` 會檢查讀不讀得回來。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
 - **GitHub 同步**：頁首「☁︎ 同步」設定一個私人 repo 和 fine-grained token（只給該 repo 的 Contents 讀寫），筆記本、單字卡與歌詞就會在各瀏覽器、裝置間同步：`data/notebook.json`、`data/cards.json`、`data/songs.json`、`data/pieces.json`（詞塊的記憶救星），每則筆記另存 `notes/<語言>/*.md`，每首歌（含逐行筆記）另存 `notes/歌詞/*.md`。較新的修改優先，刪除會同步；打開網站、切回分頁、修改後約 20 秒、離開分頁時自動同步。
 - **使用說明與更新紀錄**：頁首「？說明」（`#/guide`）分四頁：快速開始、各頁怎麼用、資料與同步、更新紀錄。有新的更新時「？說明」旁會出現小點，看過更新紀錄就消失。
@@ -73,6 +73,7 @@ src/
     lyrics.ts         LRCLIB 搜尋、LRC 時間軸清除、歌詞存取
     store.ts          單字卡／筆記／歌詞共用的 localStorage 清單（存檔、跨分頁更新、刪除紀錄）
     sync.ts           透過私人 GitHub repo 同步上面三種資料
+    ankiNotes.ts      讀 Anki 的筆記（匯出檔、欄位內容）；ankiImport.ts 把它們變成單字卡
     explain.ts        「原形」的唯一判準：抽屜、查詢頁、單字卡都用它
   components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TopicKit 是專題頁共用的例句列與篩選標籤；Pitch 是逐拍高低圖與查詢頁的音調區）
   pages/              語言無關的頁面，透過 /:lang/... 路由讀取模組

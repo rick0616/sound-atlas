@@ -36,6 +36,8 @@ interface Index {
   words: Map<string, DeWord>;
   /** Entries by spelling alone, for words clicked in tables and sentences. */
   byText: Map<string, Set<string>>;
+  /** Entries by what their card shows, for words read back from Anki: sich freuen auf, der Betroffene. */
+  bySay: Map<string, WordEntry[]>;
   info: Map<string, CardInfo>;
   byRoot: Map<string, DeWord[]>;
   confusable: Map<string, DeWord[]>;
@@ -44,13 +46,15 @@ interface Index {
 let cache: Index | undefined;
 
 function build(): Index {
-  const ix: Index = { words: new Map(), byText: new Map(), info: new Map(), byRoot: new Map(), confusable: new Map() };
+  const said = (e: WordEntry) => { if (e.say) ix.bySay.set(e.say, [...(ix.bySay.get(e.say) ?? []), e]); };
+  const ix: Index = { words: new Map(), byText: new Map(), bySay: new Map(), info: new Map(), byRoot: new Map(), confusable: new Map() };
   for (const w of allWords()) {
     const key = entryKey(toEntry(w));
     if (ix.words.has(key)) continue;
     ix.words.set(key, w);
     ix.byText.set(w.text, (ix.byText.get(w.text) ?? new Set()).add(key));
     ix.byRoot.set(w.root, [...(ix.byRoot.get(w.root) ?? []), w]);
+    said(toEntry(w));
   }
   for (const set of CONFUSABLES) {
     for (const w of set.words) {
@@ -66,6 +70,7 @@ function build(): Index {
     // The site's example shows the verb, not always this preposition.
     const { example: _, ...rest } = describe(v.word, e);
     ix.info.set(entryKey(e), { ...rest, related: unique(related, e.say) });
+    said(e);
   }
   for (const n of NVV) {
     const e = nvvEntry(n);
@@ -129,11 +134,13 @@ function family(w: DeWord): string[] {
 const bare = (text: string) => /^(?:der|die|das|sich) (\S+)$/.exec(text)?.[1];
 
 export function germanCard(word: WordEntry): CardInfo | undefined {
-  const { words, byText, info } = index();
+  const { words, byText, bySay, info } = index();
   const known = info.get(entryKey(word));
   if (known) return known;
   const plain = !word.say && !word.sense;
   const cardOf = (w: DeWord): CardInfo => ({ ...describe(w, toEntry(w)), related: family(w) });
+  const said = word.say ? [] : (bySay.get(word.text) ?? []).filter((e) => !word.sense || e.sense === word.sense);
+  if (said.length === 1) return germanCard(said[0]);
   const inner = bare(word.text);
   if (inner) {
     const hit = germanCard({ ...word, text: inner, say: word.text });

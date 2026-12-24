@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
 import { cardEnglish, CardEnglish, cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
@@ -11,6 +12,8 @@ import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
 
 const DECK_KEY = 'sound-atlas:deck';
+/** Cards listed at a time: a deck from Anki can bring thousands, too many to draw at once. */
+const PAGE = 100;
 
 function CardSentence({ card }: { card: Card }) {
   const s = cardSentence(card);
@@ -25,6 +28,8 @@ export default function Cards() {
   const [deck, setDeck] = useState(() => localStorage.getItem(DECK_KEY) || `Sound Atlas::${lang?.name ?? ''}`);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [shown, setShown] = useState(PAGE);
   const file = useRef<HTMLInputElement>(null);
   const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
   useCardPos(lang, cards);
@@ -83,7 +88,7 @@ export default function Cards() {
   return (
     <section>
       <h1>單字卡 <small className="muted">{cards.length} 張</small></h1>
-      <p className="lead">{lang.analyze ? `在${lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），` : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
+      <p className="lead">{lang.analyze ? `在${lang.WordDetail ? '單字查詢' : '發音查詢'}頁按「＋ 加入單字卡」收集單字（從 vid-translate 點過來的會附上影片原句與翻譯），` : null}{lang.cardFor ? '點任何單字按「＋ 單字卡」，或把背單字、專題裡的一組字整組加入，' : null}直接在這裡用間隔重複複習；也可以匯出到 Anki，或從 Anki 匯入。卡片和複習進度存在這個瀏覽器裡（設定同步後會一起同步）。</p>
 
       {cards.length ? (
         <div className="study-panel">
@@ -107,6 +112,7 @@ export default function Cards() {
         </label>
         <button className="btn primary" disabled={!cards.length || busy} onClick={send}>{busy ? '傳送中…' : `送到 Anki（${scope}）`}</button>
         <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-${lang.code}-${stamp}.txt`, toAnkiTSV(forAnki(), deck))}>下載 Anki TSV</button>
+        <button className="btn" aria-expanded={importing} onClick={() => setImporting(!importing)}>從 Anki 匯入</button>
         <button className="btn" disabled={!cards.length && !pieceMemos.length} onClick={() => download(`sound-atlas-cards-${stamp}.json`, JSON.stringify({ cards: loadCards(), pieces: loadPieceMemos() }, null, 1), 'application/json')}>備份</button>
         <button className="btn" onClick={() => file.current?.click()}>匯入備份</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
@@ -118,10 +124,11 @@ export default function Cards() {
         ) : null}
       </div>
       {msg ? <p className="banner">{msg}</p> : null}
+      {importing ? <AnkiImport key={lang.code} lang={lang} deck={deck} /> : null}
 
       {cards.length ? (
         <div className="card-list">
-          {cards.map((c) => (
+          {cards.slice(0, shown).map((c) => (
             <div key={c.id} className={`card-row ${picked.has(c.id) ? 'picked' : ''}`}>
               <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={`選取 ${cardFront(c)}`} />
               <div className="card-main">
@@ -144,6 +151,7 @@ export default function Cards() {
               </div>
             </div>
           ))}
+          {cards.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, cards.length - shown)} 張（還有 {cards.length - shown} 張）</button> : null}
         </div>
       ) : (
         <NoCards lang={lang} />
@@ -152,7 +160,7 @@ export default function Cards() {
       <details className="help">
         <summary>複習怎麼排？</summary>
         <p>跟 Anki 預設的排程一樣：新卡先在 1 分鐘、10 分鐘後各看一次，答「良好」就畢業，明天再見；之後每次答「良好」，間隔大約乘以 2.5（答「困難」間隔變短、「簡單」變長，「重來」則重新學習）。每天凌晨 4 點換日。</p>
-        <p>進度記在卡片上，所以匯出 Anki 時不會帶過去；在 Anki 會從新卡開始。</p>
+        <p>進度記在卡片上，所以匯出 Anki 時不會帶過去；在 Anki 會從新卡開始。反過來，「從 Anki 匯入 → 從開著的 Anki 讀取」會把 Anki 的進度帶回來，接著排。</p>
       </details>
       <details className="help">
         <summary>怎麼放進 Anki？</summary>

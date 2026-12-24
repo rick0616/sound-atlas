@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 37,
+    date: '2026-12-24 10:17',
+    title: '單字卡：從 Anki 匯入',
+    items: [
+      { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },
+      { text: '「從開著的 Anki 讀取」會連複習進度一起帶回來，接著 Anki 的間隔往下排；選 Anki 匯出的純文字檔則只有內容。', to: '/ko/cards' },
+      { text: '已經有的卡片不會重複，也不會蓋掉你在這裡寫的內容；匯入後可以馬上按「↶ 復原」。' },
+      { text: '卡片很多時，單字卡頁一次列 100 張，不會卡住。' },
+    ],
+  },
+  {
     id: 36,
     date: '2026-12-24 10:00',
     title: '德文查詢：用英文找德文',

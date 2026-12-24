@@ -268,7 +268,7 @@ export function download(name: string, text: string, type = 'text/tab-separated-
 // ------------------------------------------------------------------ AnkiConnect
 
 export const ANKI_MODEL = 'Sound Atlas 單字';
-const FIELDS = ['Word', 'Pronunciation', 'Meaning', 'Etymology', 'Related', 'Sentence', 'Translation', 'Source'] as const;
+export const ANKI_FIELDS = ['Word', 'Pronunciation', 'Meaning', 'Etymology', 'Related', 'Sentence', 'Translation', 'Source'] as const;
 const FRONT = '<div class=word>{{Word}}</div>{{#Sentence}}<div class=sentence>{{Sentence}}</div>{{/Sentence}}';
 const BACK = `{{FrontSide}}<hr id=answer>
 <div class=pron>{{Pronunciation}}</div><div class=meaning>{{Meaning}}</div>
@@ -285,7 +285,7 @@ const CSS = `.card{font:20px/1.6 -apple-system,"Apple SD Gothic Neo","PingFang T
 export const ANKI_URL_KEY = 'sound-atlas:anki-url';
 export const ankiUrl = () => localStorage.getItem(ANKI_URL_KEY) || 'http://127.0.0.1:8765';
 
-async function invoke(action: string, params: object = {}): Promise<any> {
+export async function invoke(action: string, params: object = {}): Promise<any> {
   let res: Response;
   try {
     res = await fetch(ankiUrl(), { method: 'POST', body: JSON.stringify({ action, version: 6, params }) });
@@ -303,7 +303,7 @@ export async function sendToAnki(cards: Card[], deck: string): Promise<{ added: 
   const models: string[] = await invoke('modelNames');
   if (!models.includes(ANKI_MODEL)) {
     await invoke('createModel', {
-      modelName: ANKI_MODEL, inOrderFields: FIELDS, css: CSS, isCloze: false,
+      modelName: ANKI_MODEL, inOrderFields: ANKI_FIELDS, css: CSS, isCloze: false,
       cardTemplates: [{ Name: '單字', Front: FRONT, Back: BACK }],
     });
   }

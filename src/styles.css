@@ -460,6 +460,12 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: flex-end; margin: 1rem 0; }
 .field.inline { margin: 0; }
 .field.inline input { font-size: 1rem; padding: 0.4rem 0.7rem; }
+.anki-import select { font: inherit; padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); min-width: 0; max-width: 100%; }
+.anki-import { max-width: none; margin: 1rem 0; }
+.anki-import .help { margin-top: 1rem; }
+.anki-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 0.8rem; min-width: 0; margin: 0.6rem 0; padding: 0.6rem 0.9rem 0.2rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.anki-map legend { padding: 0 0.4rem; font-weight: 600; }
+.anki-options { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
 .add-set { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; align-items: baseline; margin-top: 0.55rem; font-size: 0.85rem; }
 .add-set .link-btn { padding: 0; }
 .add-sets { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
@@ -468,6 +474,7 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
   display: flex; gap: 0.8rem; align-items: flex-start; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 0.7rem 0.9rem;
 }
+.card-list > .btn { align-self: center; }
 .card-row.picked { border-color: var(--accent); }
 .card-row input[type='checkbox'] { margin-top: 0.6rem; accent-color: var(--accent); }
 .card-main { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
