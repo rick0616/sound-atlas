@@ -4,10 +4,12 @@
  * (Zuständigkeit = zuständig + -keit); here each piece is cut on until nothing
  * is left to cut, with the site's own cut wherever it has the word.
  */
-import { PREFIX_BY_FORM, SUFFIX_BY_FORM, entries, type Entry, type Part } from './breakdown';
+import { loanParts, PREFIX_BY_FORM, rootId, SUFFIX_BY_FORM, entries, type Entry, type Part } from './breakdown';
 import { entriesOf, lemmasFor, type DeDict, type DeEntry } from './dict';
 import { MORE_PREFIXES, MORE_SUFFIXES, WORD_GLOSS } from './dictGlosses';
+import { LOAN_SUFFIX_ENGLISH, loanEnding, loanPrefixEnglish, loanRoot, loanSpellings, loanStem, loanStems, NOT_LOAN } from './focus/loanRoots';
 import { ROOTS } from './focus/pieces';
+import { moreOf } from './more';
 
 const VERB_ENDING = new Set(['en', 'n', 'ern', 'eln', 'igen', 'ieren', 'isieren', 'ifizieren']);
 
@@ -75,7 +77,8 @@ function expand(d: DeDict, lemma: string, spelled: string, depth: number): Cut[]
   const base = root?.base ?? lemma;
   // Indizien: the dictionary has it as a form of Indiz.
   const from = entriesOf(d, lemma).length ? lemma : lemmasFor(d, lemma)[0] ?? lemma;
-  const gloss = own ?? root?.gloss ?? glossOf(from) ?? (shortEn(entriesOf(d, from)[0]?.senses[0]) || '（不單獨使用）');
+  const zh = () => moreOf(from, entriesOf(d, from)[0]?.pos)?.zh.split('、')[0];
+  const gloss = own ?? root?.gloss ?? glossOf(from) ?? (zh() || shortEn(entriesOf(d, from)[0]?.senses[0]) || '（不單獨使用）');
   return [{ text: spelled, kind: 'root', gloss, word: base, ...(base.toLowerCase() !== spelled ? { base } : {}) }];
 }
 
@@ -116,14 +119,16 @@ export function shortGloss(d: DeDict, lemma: string): string {
 
 /**
  * A piece in English, with its English cognate where the list has one. Nothing
- * for a piece whose meaning is English already or is not the listed one
- * (in- in inakzeptabel). `d` helps with words only the dictionary has.
+ * for a piece whose meaning is English already or is not the listed one. `d` helps with words only the dictionary has.
  */
 export function pieceEnglish(p: Part, d: DeDict | null): { en: string; cognate?: string } | undefined {
+  if (p.en) return { en: p.en, cognate: p.en };
+  if (p.loan) return loanRoot(p.loan);
   if (p.kind === 'link' || !/\p{Script=Han}/u.test(p.gloss)) return undefined;
   if (p.kind !== 'root') {
     const affix = (p.kind === 'pre' ? PREFIX_BY_FORM : SUFFIX_BY_FORM).get(p.text);
-    return affix?.gloss.includes(p.gloss) ? affix : undefined;
+    const loan = p.kind === 'suf' ? LOAN_SUFFIX_ENGLISH.get(p.text) : loanPrefixEnglish(p.text);
+    return affix?.gloss.includes(p.gloss) ? affix : loan ? { en: loan, cognate: loan } : undefined;
   }
   const word = p.base ?? p.text;
   const root = ROOTS.get(word.toLowerCase());
@@ -139,4 +144,54 @@ export function dictParts(d: DeDict, lemma: string): Part[] | null {
   const parts = cutUp(d, lemma, 0);
   if (!parts || parts.length < 2 || !parts.some((p) => p.kind === 'root')) return null;
   return parts.map(({ word: _, ...p }) => p);
+}
+
+/** German and English spellings of the same foreign word made equal: akzept, accept → akept; produz, produce → produk(e). */
+const foreign = (w: string) =>
+  w.toLowerCase().replace(/ä|ae/g, 'e').replace(/ö|oe/g, 'o').replace(/ü/g, 'u').replace(/ph/g, 'f').replace(/th/g, 't').replace(/ck|qu|[cqz]/g, 'k').replace(/y/g, 'i').replace(/(.)\1+/g, '$1');
+
+/** Nouns only take these off: Regiment and Senator gain nothing from losing -ent and -or. */
+const NOUN_ENDING = /(?:[ts]ion|ität|ismus|istin|ist|ik|ikerin|iker|enz|anz|(?:olog|graf|onom|phob|path|krat|metr|gog)ie)$/;
+
+/** The English word a loanword is recognized by, out of its meanings: Akupunktur → acupuncture. */
+function cognateOf(d: DeDict, lemma: string, stem: string): string | undefined {
+  const s = foreign(stem);
+  if (s.length < 4) return undefined;
+  const words = entriesOf(d, lemma).slice(0, 2).flatMap((e) => e.senses.slice(0, 2)).join(' ').replace(/\([^)]*\)|\[[^\]]*\]/g, ' ').match(/[A-Za-z]{4,}/g) ?? [];
+  return words.map((w) => w.toLowerCase()).find((w) => foreign(w).startsWith(s) && w !== lemma.toLowerCase());
+}
+
+/**
+ * A loanword cut into stem and endings, by the listed stems or, for others, when
+ * an English word in its meaning starts the same. Not for words the etymology
+ * already cuts, nor for native ones that happen to end the same (Geist).
+ */
+export function foreignParts(d: DeDict, lemma: string): Part[] | null {
+  const listed = loanParts(lemma);
+  if (listed || NOT_LOAN.has(lemma) || loanStem(lemma)) return listed;
+  const [e] = entriesOf(d, lemma);
+  if (!e || !(e.pos === '名詞' ? NOUN_ENDING.test(lemma) : ['動詞', '形容詞', '副詞'].includes(e.pos))) return null;
+  for (const { stem, ending } of loanStems(lemma)) {
+    const suffixes = loanEnding(ending, lemma);
+    const en = suffixes && cognateOf(d, lemma, stem);
+    if (en) return [{ text: stem, kind: 'root', gloss: '', loan: stem, en }, ...suffixes];
+  }
+  return null;
+}
+
+/** Words with the same foreign stem, most frequent first: kontinuierlich → Kontinuität, Kontinuum. */
+export function foreignFamily(d: DeDict, parts: Part[], self: string): { root: Part; words: string[] } | null {
+  const root = parts.find((p) => p.loan);
+  if (!root) return null;
+  const id = rootId(root);
+  const spellings = loanSpellings(id);
+  const words = [...d.byLemma.keys()].filter((lemma) => {
+    const low = lemma.toLowerCase();
+    // Das Akzeptieren says no more than akzeptieren.
+    if (lemma === self || !spellings.some((s) => low.includes(s)) || /^\p{Lu}.*ieren$/u.test(lemma)) return false;
+    const [e] = entriesOf(d, lemma);
+    if (!['名詞', '動詞', '形容詞', '副詞'].includes(e.pos)) return false;
+    return (loanStem(lemma)?.root.id ?? (e.pieces.length ? undefined : foreignParts(d, lemma)?.find((p) => p.loan)?.loan)) === id;
+  });
+  return words.length ? { root, words: words.sort((a, b) => entriesOf(d, a)[0].rank - entriesOf(d, b)[0].rank) } : null;
 }

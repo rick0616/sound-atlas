@@ -27,12 +27,23 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 40,
-    date: '2026-12-24 12:00',
+    id: 41,
+    date: '2026-12-24 11:25',
     title: '填空：新卡也直接出題，可以要提示',
     items: [
       { text: '選了「填空」後，沒學過的新卡也會出題，不再第一次先翻卡片；會先給第一個字母和長度。不會的按「不知道，看答案」。', to: '/de/cards' },
       { text: '卡住時按「提示」，一次多給一個字母。用了提示才答對，建議評分會是「困難」。' },
+    ],
+  },
+  {
+    id: 40,
+    date: '2026-12-24 11:12',
+    title: '德文：更多近義詞，字典裡的字也有中文和拆解',
+    items: [
+      { text: '名詞也有近義詞了：查 Verzögerung 會列出 Verspätung、Verschiebung、Aufschub，再說明對應的動詞怎麼分；查動詞時也會列出同組的名詞。', to: '/de/lookup?q=Verz%C3%B6gerung' },
+      { text: '近義詞專題多了五組：條件、持續、相同、幫忙、驅逐。其他字會列出「意思相近」的字，有列的字比以前多一倍以上。', to: '/de/topics/synonyms' },
+      { text: '站上沒整理的字（從字典查到的）改成同一種版面，多了中文意思、德文例句和意思相近的字，加進單字卡時會先填好中文。', to: '/de/lookup?q=fl%C3%BCchten' },
+      { text: '外來字也會拆：renovieren = renov＋ieren，標出同源的英文，並列出同詞根的字。', to: '/de/lookup?q=renovieren' },
     ],
   },
   {

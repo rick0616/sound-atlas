@@ -112,7 +112,7 @@ describe('a piece in English', () => {
   it('goes by the word a root comes from, and leaves out linking sounds and verb endings', () => {
     expect(en(partsOf('Rück+zug'))).toEqual(['back', 'pull, move']);
     expect(en(partsOf('Arbeit+s+zeit'))).toEqual(['work', '', 'time']);
-    expect(en([{ text: 'en', kind: 'suf', gloss: '動詞字尾' }, { text: 'in', kind: 'pre', gloss: '不、非' }])).toEqual(['', '']);
+    expect(en([{ text: 'en', kind: 'suf', gloss: '動詞字尾' }, { text: 'in', kind: 'pre', gloss: '不、非' }])).toEqual(['', 'in-']);
   });
   it('is the same on a card, read back from its line', () => {
     for (const e of entries().filter((_, k) => k % 7 === 0 && _.parts.length > 1)) {

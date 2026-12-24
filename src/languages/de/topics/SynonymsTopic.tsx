@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CategoryChips, ExpandGroup, Expandable, textMatches } from '../../../components/TopicKit';
 import { DeAddSet, DeWordChip } from '../DeWordChip';
 import { headword } from '../lexicon';
-import { SynonymRows } from '../Related';
+import { NounLine, SynonymRows } from '../Related';
 import { synonymGroups, type SynonymGroup } from './synonyms';
 
 type Kind = 'V' | 'N' | 'A';
@@ -15,7 +15,7 @@ const kindOf = (g: SynonymGroup): Kind => {
 };
 
 const matches = (g: SynonymGroup, q: string) =>
-  textMatches(q, [g.title, g.en, g.tip, ...g.members.flatMap((m) => [headword(m.e.w), m.e.w.gloss, m.e.w.en, m.use, m.ex.de, m.ex.zh])]);
+  textMatches(q, [g.title, g.en, g.tip, ...g.members.flatMap((m) => [headword(m.e.w), m.e.w.gloss, m.e.w.en, m.use, m.ex.de, m.ex.zh]), ...g.nouns.flatMap((n) => [n.name, n.gloss])]);
 
 export default function SynonymsTopic() {
   const groups = synonymGroups();
@@ -64,6 +64,7 @@ export default function SynonymsTopic() {
               )}
             >
               <SynonymRows group={g} examples />
+              <NounLine group={g} />
               <DeAddSet words={g.members.map((m) => m.e.w)} />
             </Expandable>
           ))}
