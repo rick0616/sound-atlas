@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 38,
-    date: '2026-12-24 11:20',
+    date: '2026-12-24 11:08',
     title: '德文：更多近義詞，字典裡的字也有中文和拆解',
     items: [
       { text: '名詞也有近義詞了：查 Verzögerung 會列出 Verspätung、Verschiebung、Aufschub，再說明對應的動詞怎麼分；查動詞時也會列出同組的名詞。', to: '/de/lookup?q=Verz%C3%B6gerung' },
