@@ -9,6 +9,7 @@ import {
   deleteSong, formatDuration, lyricsOf, parseLyrics, resultHasScript, saveSong,
   searchLyrics, songsFor, updateSong, useSongs, type LyricsResult, type Song,
 } from '../core/lyrics';
+import { piecesOf, WORD } from '../core/pieces';
 import type { LanguageModule, WordExplanation } from '../core/types';
 import { useLang } from './useLang';
 
@@ -31,11 +32,11 @@ interface Profile {
 
 const PROFILES: Record<string, Profile> = {
   ko: {
-    heading: 'K-pop 歌詞', script: '韓文', word: /[가-힣]/, song: /[가-힣]/, translateCode: 'ko',
+    heading: 'K-pop 歌詞', script: '韓文', word: WORD.ko, song: /[가-힣]/, translateCode: 'ko',
     artistHint: 'NMIXX', titleHint: 'Heavy Serenade', dictName: 'Naver',
   },
   ja: {
-    heading: '日文歌詞', script: '日文', word: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, song: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
+    heading: '日文歌詞', script: '日文', word: WORD.ja, song: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
     translateCode: 'ja', artistHint: 'YOASOBI', titleHint: '夜に駆ける', dictName: 'Jisho',
   },
 };
@@ -43,35 +44,8 @@ const profileOf = (lang: LanguageModule): Profile => PROFILES[lang.code] ?? PROF
 
 const papago = (p: Profile, text: string) => `https://papago.naver.com/?sk=${p.translateCode}&tk=zh-TW&st=${enc(text)}`;
 const gtranslate = (p: Profile, text: string) => `https://translate.google.com/?sl=${p.translateCode}&tl=zh-TW&op=translate&text=${enc(text)}`;
-/** Strip quotes/punctuation around a word but keep the word itself. */
-const core = (token: string) => token.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 /** First sense only, for glosses printed under words; English glosses lose their notes in parentheses. */
 const short = (gloss?: string) => gloss?.split(/[；（]| \(/)[0] || gloss;
-
-interface Piece {
-  /** As shown. */
-  tok: string;
-  /** The word to explain, when the piece is one. */
-  w?: string;
-  ruby?: { text: string; rt?: string }[];
-  /** The word explained in its line, where the splitter did that (Japanese). */
-  x?: WordExplanation;
-}
-
-/** A line split into clickable words: by the language's own splitter (Japanese), else at spaces. */
-function piecesOf(lang: LanguageModule, text: string): Piece[] {
-  const p = profileOf(lang);
-  if (lang.segment) {
-    const seg = lang.segment(text);
-    if (!seg) return [{ tok: text }];
-    return seg.map((x) => ({ tok: x.text, w: x.word && p.word.test(x.text) ? core(x.text) : undefined, ruby: x.ruby, x: x.explain }));
-  }
-  return text.split(/(\s+)/).filter(Boolean).map((tok) => {
-    if (/^\s+$/.test(tok)) return { tok: ' ' };
-    const w = core(tok);
-    return { tok, w: p.word.test(w) ? w : undefined };
-  });
-}
 
 function Ruby({ parts }: { parts: { text: string; rt?: string }[] }) {
   return <>{parts.map((x, k) => (x.rt ? <ruby key={k}>{x.text}<rt>{x.rt}</rt></ruby> : <span key={k}>{x.text}</span>))}</>;
@@ -265,7 +239,7 @@ function SongView({ lang, initial }: { lang: LanguageModule; initial: Song }) {
     const map = new Map<string, { x: WordExplanation; count: number; word: string; line: string }>();
     for (const l of lines) {
       if (l.kind !== 'line') continue;
-      for (const piece of piecesOf(lang, l.text)) {
+      for (const piece of piecesOf(lang, l.text) ?? []) {
         if (!piece.w) continue;
         const x = piece.x ?? explainCache(piece.w);
         if (!x || x.confidence !== 'dict') continue;
@@ -283,7 +257,7 @@ function SongView({ lang, initial }: { lang: LanguageModule; initial: Song }) {
     const set = new Set<string>();
     for (const l of lines) {
       if (l.kind !== 'line') continue;
-      for (const { w, x } of piecesOf(lang, l.text)) if (w && !(x ?? explainCache(w))?.gloss) set.add(w);
+      for (const { w, x } of piecesOf(lang, l.text) ?? []) if (w && !(x ?? explainCache(w))?.gloss) set.add(w);
     }
     return [...set];
   }, [lines, explainCache]);
@@ -372,7 +346,7 @@ function LyricRow(props: {
   const native = profileOf(lang).word.test(text);
   const read = native && (view.pron || view.roman || open) ? analyzeWithReading(lang, text) : undefined;
   const analysis = read && !read.unread ? read : null;
-  const pieces = piecesOf(lang, text);
+  const pieces = piecesOf(lang, text) ?? [{ tok: text }];
 
   return (
     <div className={`lyric${open ? ' open' : ''}`}>

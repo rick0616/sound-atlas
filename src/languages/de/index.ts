@@ -6,6 +6,7 @@
  */
 import type { LanguageModule } from '../../core/types';
 import { germanCard } from './cards';
+import { germanWordIn } from './inText';
 import { quizGerman } from './quiz';
 import { ContrastMap, InseparableMap, SeparableMap } from './vocab/PrefixMap';
 import RootMatrixTopic from './topics/RootMatrixTopic';
@@ -172,6 +173,7 @@ export const german: LanguageModule = {
   ],
   // Word cards from the lists in allWords.ts, with their breakdown.
   cardFor: germanCard,
+  wordIn: germanWordIn,
   quiz: quizGerman,
   externalLinks: (text) => [
     { label: 'YouGlish', url: `https://youglish.com/pronounce/${enc(text)}/german` },

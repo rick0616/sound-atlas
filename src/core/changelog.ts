@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 42,
+    date: '2026-12-24 11:29',
+    title: '例句裡的每個字都能點',
+    items: [
+      { text: '單字卡、複習、填空和德文單字查詢的例句，遇到不認識的字直接點：下面跳出抽屜，有意思、發音和拆解，也能順手加入單字卡。點抽屜裡的那句例句可以接著查下一個字。', to: '/de/cards' },
+      { text: '德文會照句子判斷是哪個字：kündigt … an 點哪一半都是 ankündigen；站上沒整理的字改查內建字典；一個字形可能是好幾個字時，會列出「也可能是」。', to: '/de/lookup?q=ank%C3%BCndigen' },
+      { text: '複習時，卡片正在考的那個字要翻出答案後才能點，不會不小心看到答案。' },
+    ],
+  },
+  {
     id: 41,
     date: '2026-12-24 11:25',
     title: '填空：新卡也直接出題，可以要提示',

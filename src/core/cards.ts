@@ -131,7 +131,7 @@ export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
   const say = info ? info.say : word.say;
   const sense = info ? info.sense : word.sense;
   return {
-    lang: lang.code, word: word.text, lemma,
+    lang: lang.code, word: word.form ?? word.text, lemma,
     ...(say && say !== lemma ? { say } : {}),
     ...(sense ? { sense } : {}),
     pron: read?.output ?? '', roman: read?.romanization ?? '',
@@ -141,7 +141,7 @@ export function draftCard(lang: LanguageModule, word: WordEntry): CardDraft {
     ...(info?.writing ? { writing: info.writing } : {}),
     ...(info?.etymology ?? word.etymology ? { etymology: info?.etymology ?? word.etymology } : {}),
     ...(info?.example ? { example: info.example } : {}),
-    ...(word.context ? { sentence: word.context } : {}),
+    ...(word.context ? { sentence: word.context, ...(word.translation ? { translation: word.translation } : {}) } : {}),
     ...(word.source ? { source: word.source } : {}),
   };
 }

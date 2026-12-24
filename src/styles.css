@@ -238,6 +238,13 @@ th { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .drawer-context { display: flex; gap: 0.6rem; align-items: flex-start; margin-top: 0.7rem; padding: 0.5rem 0.7rem; background: var(--accent-soft); border-radius: 10px; }
 .drawer { max-height: calc(100vh - 2rem); overflow: auto; }
 
+/* ---------- example sentences whose words can be tapped (TapText) */
+.tap {
+  cursor: pointer; border-radius: 4px; text-decoration: underline dotted 1px; text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); -webkit-tap-highlight-color: var(--accent-soft);
+}
+.tap:hover { background: var(--accent-soft); }
+
 /* ---------- lyrics */
 .tabs { display: flex; gap: 0.3rem; margin: 1rem 0; }
 .tabs button { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 0.3rem 0.9rem; }

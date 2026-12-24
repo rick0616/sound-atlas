@@ -11,22 +11,23 @@ import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Sr
 import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
+import { TapText } from '../components/TapText';
+import { useCloseWordPanel } from '../components/WordPanel';
+import type { LanguageModule } from '../core/types';
 import { useLang } from './useLang';
 
 const SPEAK_KEY = 'sound-atlas:review-speak';
 const GRADES: Grade[] = [1, 2, 3, 4];
 
-/** The card's sentence with the clicked form in bold, or `form`: the one just asked for. */
-function Sentence({ card, form }: { card: Card; form?: string }) {
+/** The card's sentence with the clicked form in bold, or `form`: the one just asked for. Its words can be tapped, the card's own once `shown`. */
+function Sentence({ lang, card, form, shown }: { lang: LanguageModule; card: Card; form?: string; shown: boolean }) {
   const s = cardSentence(card);
   if (!s) return null;
   const word = form && s.text.includes(form) ? form : s.word;
-  const parts = (word && cut(s.text, word)) || (word ? s.text.split(word) : [s.text]);
+  const parts = word ? cut(s.text, word) ?? s.text.split(word) : null;
   return (
-    <p className="review-sentence">
-      {parts.map((p, i) => (
-        <span key={i}>{i ? <b>{word}</b> : null}{p}</span>
-      ))}
+    <p className="review-sentence" lang={lang.code}>
+      <TapText lang={lang} text={s.text} translation={s.translation} source={card.source} parts={parts} word={word} locked={!shown} />
     </p>
   );
 }
@@ -82,6 +83,10 @@ function Session() {
     if (say && autoSpeak && lang) speakIfVoice(say, lang.ttsLang);
     return () => stopSpeaking();
   }, [say, card?.id, undo.length, autoSpeak, lang]);
+
+  // A word looked up on one side of a card does not stay over the next.
+  const closePanel = useCloseWordPanel();
+  useEffect(closePanel, [closePanel, card?.id, undo.length, shown]);
 
   const cover = () => {
     setShown(false);
@@ -206,7 +211,7 @@ function Session() {
               <SpeakButton text={cardFront(card)} lang={lang.ttsLang} />
             </div>
             {card.pos || card.sense ? <div>{card.pos ? <PosTags pos={card.pos} /> : null} <SenseTag card={card} /></div> : null}
-            <Sentence card={card} form={question?.kind === 'cloze' ? question.answer : undefined} />
+            <Sentence lang={lang} card={card} shown={shown} form={question?.kind === 'cloze' ? question.answer : undefined} />
           </div>
 
           {shown ? (

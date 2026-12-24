@@ -175,6 +175,25 @@ export function label(e: Entry): string {
 const ARTICLE = /^(der|die|das|ein|eine|den|dem|des)\s+/i;
 
 /**
+ * Where the prefix of a separable verb can stand, at the end of a clause, with
+ * the words before it there: Sie nimmt an der Sitzung teil has teil, not an.
+ */
+export function clauseEnds(sentence: string): { prefix: string; before: string[] }[] {
+  return sentence.split(/[.,;:!?…–—()„“”"]+/).flatMap((clause) => {
+    const words = clause.match(/[A-Za-zÄÖÜäöüß]+/g) ?? [];
+    return words.flatMap((w, k) => (k && (k === words.length - 1 || JOINS.has(words[k + 1])) ? [{ prefix: w, before: words.slice(0, k) }] : []));
+  });
+}
+/** Does the word stand where any word has a capital letter: first, or after a full stop, a colon or a quotation mark? */
+export function beginsSentence(sentence: string | undefined, word: string): boolean {
+  const at = sentence?.indexOf(word) ?? -1;
+  return at >= 0 && !/[\p{L}\p{N},;)]\s*-?$/u.test(sentence!.slice(0, at));
+}
+
+/** Words a clause can go on with after its verb is complete: Er sieht müde aus und …, besser aus als … */
+const JOINS = new Set(['und', 'oder', 'aber', 'sondern', 'denn', 'als', 'wie']);
+
+/**
  * Matches for a query, best first, equally good ones together. `guesses` are
  * separable verbs that need a prefix nobody has seen: schlägt might be vorschlagen.
  */
@@ -196,8 +215,9 @@ function matches(query: string, sentence?: string): { groups: Entry[][]; guesses
   const ranked = (l: Entry[]) => [0, 1, 2, 3].map((r) => l.filter((e) => rank(e) === r));
   const forms = (byInflected.get(low) ?? []).filter((e) => !same.includes(e));
   const parted = byDetached.get(low) ?? [];
-  const after: string[] = sentence ? sentence.slice(sentence.indexOf(bare) + bare.length).match(/[A-Za-zÄÖÜäöüß]+/g) ?? [] : [];
-  const split = parted.filter((e) => after.includes(e.w.morph.split('|')[0]));
+  const after = sentence ? clauseEnds(sentence).filter((c) => c.before.includes(bare)).map((c) => c.prefix) : [];
+  // das Lager is no part of auslagern, whatever ends the clause.
+  const split = capital && !beginsSentence(sentence, bare) ? [] : parted.filter((e) => after.includes(e.w.morph.split('|')[0]));
   const isAdj = (e: Entry) => e.w.pos === 'A';
   return {
     groups: [
@@ -229,9 +249,12 @@ export function unfinished(query: string, sentence?: string): Entry[] {
   return groups.length ? [] : guesses;
 }
 
-/** The word a query must mean, undefined when several fit equally well: übersetzen, gehört (hören, gehören). */
+/** The words a query fits equally well: übersetzen, gehört (hören, gehören). */
+export const candidates = (query: string, sentence?: string): Entry[] => matches(query, sentence).groups[0] ?? [];
+
+/** The word a query must mean, undefined when there are several `candidates`. */
 export function sure(query: string, sentence?: string): Entry | undefined {
-  const [best = []] = matches(query, sentence).groups;
+  const best = candidates(query, sentence);
   return best.length === 1 ? best[0] : undefined;
 }
 

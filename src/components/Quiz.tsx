@@ -6,6 +6,7 @@ import type { LanguageModule } from '../core/types';
 import { PosTags } from './DictionaryPanel';
 import { SenseTag } from './CardWord';
 import { SpeakButton } from './Speak';
+import { TapText } from './TapText';
 
 /** How cards are answered: turned over, or typed, and then which questions. */
 export function QuizPick({ lang, value, onChange }: { lang: LanguageModule; value: QuizSettings; onChange: (s: QuizSettings) => void }) {
@@ -123,8 +124,12 @@ export function QuizFront({ lang, card, question: q, onAnswer }: { lang: Languag
       <p className="quiz-ask muted small">{QUIZ_KINDS.find((k) => k.kind === q.kind)!.ask}</p>
       {q.kind === 'cloze' ? (
         <>
-          <p className="review-sentence" lang={lang.code}>
-            {q.parts.map((p, i) => <span key={i}>{i ? <b className={`quiz-blank ${pattern ? 'letters' : ''}`} aria-label="空格">{typed + [...pattern].slice([...typed].length).join('') || '　　　'}</b> : null}{p}</span>)}
+          {/* The answer field keeps the cursor when a word is tapped. */}
+          <p className="review-sentence" lang={lang.code} onMouseDown={(e) => e.preventDefault()}>
+            <TapText
+              lang={lang} text={q.parts.join(q.answer)} parts={q.parts} word={q.answer}
+              blank={<b className={`quiz-blank ${pattern ? 'letters' : ''}`} aria-label="空格">{typed + [...pattern].slice([...typed].length).join('') || '　　　'}</b>}
+            />
           </p>
           {q.translation ? <p>{q.translation}</p> : null}
           <div className="quiz-hints">{tags}<Hints lang={lang} card={card} answer={q.answer} /></div>
