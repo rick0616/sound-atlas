@@ -97,6 +97,12 @@ describe('merge rules', () => {
     const r = collapseCards([studied, edited], {});
     expect(r.items).toEqual([{ ...edited, srs }]);
   });
+  it('keeps the memo of the copy that has one, and the newer memo of two', () => {
+    const base = { ...card('학교'), createdAt: 1 };
+    const [old, fresh] = [{ ...base, id: 'a', updatedAt: 1, memo: '舊' }, { ...base, id: 'b', updatedAt: 2 }];
+    expect(collapseCards([old, fresh], {}).items).toEqual([{ ...fresh, memo: '舊' }]);
+    expect(collapseCards([old, { ...fresh, memo: '新' }], {}).items).toEqual([{ ...fresh, memo: '新' }]);
+  });
   it('keeps words spelled alike apart, and still merges cards saved before they had a label', () => {
     const base = { lang: 'de', word: 'übersetzen', lemma: 'übersetzen', pron: '', roman: '', meaning: '', related: [], createdAt: 1 };
     const two = [{ ...base, id: 'a', sense: '可分' }, { ...base, id: 'b', sense: '不可分' }];

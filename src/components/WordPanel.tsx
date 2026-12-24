@@ -6,8 +6,9 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../core/types';
 import { speak } from '../core/tts';
-import { addCard, analyzeWithReading, cardKey, collectsCards, draftCard, useCards } from '../core/cards';
+import { addCard, analyzeWithReading, cardKey, collectsCards, draftCard, useCards, wordKey } from '../core/cards';
 import { AnalysisView, ExternalLinks } from './AnalysisView';
+import { CardMemo } from './CardMemo';
 import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 import { WordExplain } from './WordExplain';
@@ -31,6 +32,15 @@ export function QuickAdd({ lang, word }: Open) {
       ＋ 單字卡
     </button>
   );
+}
+
+/** The memo on the word's card, also when the card was made with another sentence. */
+function WordMemo({ lang, word }: Open) {
+  const cards = useCards(lang.code);
+  if (!collectsCards(lang) || !cards.length) return null;
+  const draft = draftCard(lang, word);
+  const card = cards.find((c) => cardKey(c) === cardKey(draft)) ?? cards.find((c) => c.memo && wordKey(c) === wordKey(draft));
+  return card ? <CardMemo key={card.id} card={card} /> : null;
 }
 
 /** One word, not a phrase or sentence: what `LanguageModule.pitch` looks up. */
@@ -82,6 +92,7 @@ function Drawer({ open, close }: { open: Open; close: () => void }) {
           {/* Pitch is for dictionary forms: いたい in ここにいたい is いる＋たい, not 痛い. */}
           {open.lang.pitch && isSingleWord(open.word.text) && (!open.word.explain || open.word.explain.lemma === open.word.text) ? <PitchBrief lang={open.lang} text={open.word.text} /> : null}
           {WordBrief && (info?.id || open.word.etymology) ? <WordBrief id={info?.id} etymology={open.word.etymology} /> : null}
+          <WordMemo {...open} />
           <WordExplain lang={open.lang} text={open.word.text} known={open.word.explain} onNavigate={() => close()} />
           {open.word.context ? (
             <div className="drawer-context">

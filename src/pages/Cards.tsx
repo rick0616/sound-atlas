@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
+import { CardMemo } from '../components/CardMemo';
 import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
@@ -115,6 +116,7 @@ export default function Cards() {
                 </div>
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
                 <CardOrigin lang={lang} card={c} />
+                <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 <CardSentence card={c} />
                 {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
@@ -136,7 +138,7 @@ export default function Cards() {
         <p><b>方法一：下載 TSV</b>。Anki → 檔案 → 匯入，選下載的 .txt。檔案已指定「Basic」筆記類型與牌組；若你的 Anki 是中文介面，筆記類型名稱可能是「基本型」，在匯入畫面改選即可。</p>
         <p><b>方法二：送到 Anki（一鍵）</b>。需要 Anki 開著並安裝 AnkiConnect 外掛（代碼 2055492159）。到 工具 → 外掛 → AnkiConnect → 設定，把這個網站加進 <code>webCorsOriginList</code>：</p>
         <pre>{`"webCorsOriginList": ["http://localhost", "${location.origin}"]`}</pre>
-        <p>第一次會自動建立筆記類型「{ANKI_MODEL}」（欄位：單字、發音、意思、詞源、聯想、例句、翻譯、出處）。重複的卡片會略過。</p>
+        <p>第一次會自動建立筆記類型「{ANKI_MODEL}」（欄位：單字、發音、意思、詞源、聯想、例句、翻譯、出處；記憶救星放在意思下面）。重複的卡片會略過。</p>
         <label className="field">
           <span>AnkiConnect 位址</span>
           <input defaultValue={ankiUrl()} onBlur={(e) => localStorage.setItem(ANKI_URL_KEY, e.target.value.trim())} />
