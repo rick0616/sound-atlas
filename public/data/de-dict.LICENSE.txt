@@ -16,8 +16,9 @@ de-dict.tsv and de-forms.tsv are derived from two sources:
 de-dict.tsv and de-forms.tsv are released under the Creative Commons
 Attribution-ShareAlike 4.0 International licence.
 
-Changes from the sources: only about 25,000 frequent lemmas (and the words the site's
-own German lists use, and those other words are built from) are kept; senses are cut to the first three English glosses,
+Changes from the sources: only about 32,000 frequent lemmas (and the words the site's
+own German lists use, those of scripts/de_news_words.txt, which are common in news reports,
+and those other words are built from) are kept; senses are cut to the first three English glosses,
 etymology to its first sentence; parts of speech are relabelled in Chinese; gender,
 genitive, plural, principal parts and comparison come from the headword lines;
 the last column takes the pieces a word is built from out of the etymology templates,

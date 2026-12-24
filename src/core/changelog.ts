@@ -27,6 +27,19 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 32,
+    date: '2026-12-24 08:29',
+    title: '德文：拆新聞裡的複合詞',
+    items: [
+      { text: '字典沒收的複合詞也能拆了：Haushaltsplanung → Haushalt 預算＋-s-＋Planung 規劃，先看由哪些詞組成，再拆到最小的塊，並照最後一個詞標出冠詞和複數（die Haushaltsplanung）。輸入複數或變格的形式會還原。這些都標「推測」。', to: '/de/lookup?q=Haushaltsplanungen' },
+      { text: 'EU-Außenminister、US-Notenbank、Sieben-Tage-Inzidenz 這類帶連字號的詞也能拆，常見的縮寫和地名附中文；縮寫的發音改成逐字母唸（EU [eːˈʔuː]）。', to: '/de/lookup?q=US-Notenbank' },
+      { text: '加進單字卡時，中文欄先填好字面意思（字面：預算＋規劃），可以自己改成順的中文；卡片背面有彩色拆解。', to: '/de/lookup?q=Verteidigungsministerin' },
+      { text: '內建字典從約 2.5 萬字增加到約 3.2 萬字，新增的是 tagesschau 報導裡常出現的字與地名、機構名（Regierungserklärung、EU-Kommission、Ukraine）。', to: '/de/lookup?q=Regierungserkl%C3%A4rung' },
+      { text: '拆解用的中文詞義增加約 2,000 個，新聞和職場常見的詞塊大多不再顯示英文。', to: '/de/lookup?q=Personaldienstleistung' },
+      { text: '修正手機上查很長的德文字時，畫面會被撐寬。', to: '/de/lookup?q=Schwangerschaftskonfliktberatung' },
+    ],
+  },
+  {
     id: 31,
     date: '2026-12-24 05:55',
     title: '德文：字典的字也能拆解了',

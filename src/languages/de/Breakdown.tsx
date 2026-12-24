@@ -16,6 +16,7 @@ import {
 } from './breakdown';
 import { Article, DeWordChip } from './DeWordChip';
 import { deDictNow, entriesOf, lemmasFor, loadDeDict } from './dict';
+import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts } from './dictParts';
 import { borrowed, cleanQuery, dictFirst, sayOf } from './dictionary';
 import type { Clarity } from './focus/format';
@@ -25,9 +26,9 @@ import { stammformen } from './verbs';
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
 
-export function Blocks({ parts, small }: { parts: Part[]; small?: boolean }) {
+export function Blocks({ parts, small, whole }: { parts: Part[]; small?: boolean; whole?: boolean }) {
   return (
-    <div className={`de-blocks ${small ? 'small' : ''}`}>
+    <div className={`de-blocks ${small ? 'small' : ''} ${whole ? 'whole' : ''}`}>
       {parts.map((p, k) => (
         <div key={k} className={`de-block k-${p.kind}`}>
           <div className="de-block-kind">{kindLabel(p.kind)}</div>
@@ -206,7 +207,7 @@ function Dictionary({ lang, query, onPick, context, lemma, addCard }: WordDetail
 
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
-  // The dictionary is a 1.6 MB download: only on demand, the breakdown does not need it.
+  // The dictionary is a 2 MB download: only on demand, the breakdown does not need it.
   const [more, setMore] = useState(false);
   const pickButtons = (list: Entry[]) => list.map((x) => (
     <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
@@ -251,11 +252,40 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   );
 }
 
+/** Regierungserklärung: which words it is made of, then the smallest pieces. */
+function Compounded({ word, entry, words, parts, literal, listed }: NewWord & { word: string; listed: boolean }) {
+  return (
+    <>
+      <div className="dict-head">
+        <div>
+          <h3><Headword text={sayOf(entry) ?? entry.lemma} lang="de" /></h3>
+          {listed ? <div className="gloss">{entry.senses[0]}</div> : null}
+          <div className="gloss"><span className="muted small">字面</span> {literal}</div>
+          {entry.lemma !== word && !listed ? <div className="muted small">「<span lang="de">{word}</span>」應該是它的變化形。</div> : null}
+        </div>
+        <span className="de-clarity c-guess">推測</span>
+      </div>
+      <Blocks parts={words} whole />
+      {parts.length > words.length ? (
+        <>
+          <p className="muted small">再拆到最小：</p>
+          <Blocks parts={parts} small />
+        </>
+      ) : null}
+      <p className="muted small">
+        {listed ? '字典有收這個字，但沒有寫它怎麼組成。' : '字典沒有收這個字。'}這是用字典裡的詞拼出來的拆法，可能不對；實際意思不一定等於字面。
+      </p>
+      {families(parts).slice(0, 2).map((g) => <Family key={g.root.text} {...g} />)}
+    </>
+  );
+}
+
 /**
  * A word the site's lists do not have. Its dictionary form may be there after all
  * (irregular forms: ging → gehen); if not, the dictionary says what it means and
- * its etymology what it is made of (dictParts.ts). Only when that says nothing
- * are the pieces the site knows tried on it.
+ * its etymology what it is made of (dictParts.ts). A word it lacks is cut into
+ * words it knows (compounds.ts); only when that fails, too, are the pieces the
+ * site knows tried on it.
  */
 function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] }) {
   const { lang, query, onPick, context } = props;
@@ -272,6 +302,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
     );
   }
   const built = dict && dictParts(dict, lemma);
+  const fresh = !dict || built ? null : newWord(dict, word) ?? (borrowed(dict, lemma) ? null : knownWord(dict, lemma));
   // Legende is Latin, not leg + Ende.
   const parts = built ?? ((dict && !borrowed(dict, lemma)) || failed ? guess(lemma) : null);
   const own = dict ? entriesOf(dict, lemma)[0] : undefined;
@@ -287,7 +318,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
         </p>
       ) : null}
       <div className="dict-panel">
-        {parts ? (
+        {fresh ? <Compounded {...fresh} word={word} listed={Boolean(own)} /> : parts ? (
           <>
             <div className="dict-head">
               <div>

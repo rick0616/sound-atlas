@@ -153,6 +153,26 @@ for (const [prep, ipa] of Object.entries({
 }
 
 /** Words the rules read wrongly (mostly loanwords). */
+/** Letter names, for abbreviations that are spelled out: EU [eːˈʔuː]. */
+const LETTER: Record<string, string> = {
+  A: 'aː', B: 'beː', C: 'tseː', D: 'deː', E: 'eː', F: 'ɛf', G: 'ɡeː', H: 'haː', I: 'iː', J: 'jɔt', K: 'kaː', L: 'ɛl', M: 'ɛm', N: 'ɛn', O: 'oː', P: 'peː',
+  Q: 'kuː', R: 'ɛʁ', S: 'ɛs', T: 'teː', U: 'uː', V: 'faʊ̯', W: 'veː', X: 'ɪks', Y: 'ˈʏpsilɔn', Z: 'tsɛt', Ä: 'ɛː', Ö: 'øː', Ü: 'yː',
+};
+/** Abbreviations read as a word or the English way. */
+const READ_AS: Record<string, string> = {
+  NATO: 'ˈnaːto', UNO: 'ˈuːno', DAX: 'daks', TÜV: 'tʏf', WLAN: 'ˈveːlaːn', CIA: 'siːaɪ̯ˈɛɪ̯', FBI: 'ɛfbiːˈaɪ̯', PIN: 'pɪn', NGO: 'ɛnd͡ʒiːˈɔʊ̯',
+};
+const SPELLED_LONG = new Set(['ADAC', 'OSZE', 'EGMR', 'OPCW', 'ÖPNV', 'DSGVO']);
+
+/** An abbreviation in capitals, or null: short ones that are not a word written in capitals (TAG), and those without a vowel. */
+function abbreviation(word: string): string | null {
+  if (READ_AS[word]) return READ_AS[word];
+  if (!/^[A-ZÄÖÜ]{2,5}$/.test(word) || FUNC[word.toLowerCase()] !== undefined || lex().words.has(word.toLowerCase())) return null;
+  if (word.length > 3 && /[AEIOUÄÖÜ]/.test(word) && !SPELLED_LONG.has(word)) return null;
+  const names = [...word].map((c, k) => (k && /^[aeiouøyɛɪɔʊ]/.test(LETTER[c]) ? 'ʔ' : '') + LETTER[c]);
+  return names.slice(0, -1).join('') + 'ˈ' + names.at(-1)!.replace('ˈ', '');
+}
+
 const OVERRIDE: Record<string, string> = {
   asylbewerber: 'aˈzyːlbəˌvɛʁbɐ', zivilist: 'tsiviˈlɪst', urteil: 'ˈʊʁtaɪ̯l', vorurteil: 'ˈfoːɐ̯ʔʊʁˌtaɪ̯l',
   demnach: 'ˈdeːmˌnaːx', zufolge: 'tsuˈfɔlɡə', mittlerweile: 'ˈmɪtlɐˈvaɪ̯lə', vorab: 'foːɐ̯ˈʔap', unternehmen: 'ˌʊntɐˈneːmən',
@@ -981,6 +1001,8 @@ function readWordUncached(raw: string, sentenceStart: boolean): WordResult {
   if (FUNC[lower] !== undefined && (!/^\p{Lu}/u.test(word) || (sentenceStart && !noun) || lower === 'sie' || lower === 'ihnen' || lower === 'ihr')) {
     return { ipa: FUNC[lower], steps: [], guessed: false };
   }
+  const abbr = abbreviation(word);
+  if (abbr) return { ipa: abbr, steps: [], guessed: false };
   if (OVERRIDE[lower]) {
     return { ipa: OVERRIDE[lower], steps: [], guessed: false };
   }

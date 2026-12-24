@@ -208,7 +208,12 @@ describe('pages render without crashing', () => {
     await loadDeDict();
     const built = render('/de/lookup?q=Tier%C3%A4rztinnen');
     for (const t of ['字典拆解', '← <!-- -->Arzt', '動物']) expect(built).toContain(t);
-    expect(render('/de/lookup?q=Klimaschutzgesetz')).toContain('>推測</span>');
+    // In no dictionary: read from the words it is made of, or left alone.
+    const fresh = render('/de/lookup?q=Haushaltsplanungen');
+    for (const t of ['>推測</span>', 'Haushaltsplanung', '預算＋規劃', '再拆到最小', '應該是它的變化形']) expect(fresh).toContain(t);
+    const listed = render('/de/lookup?q=Regierungssprecher');
+    for (const t of ['>推測</span>', '政府＋發言人', '沒有寫它怎麼組成']) expect(listed).toContain(t);
+    expect(render('/de/lookup?q=Selenskyj')).toContain('站上還沒有');
     const none = render('/de/lookup?q=Legende');
     expect(none).toContain('站上還沒有');
     expect(none).toContain('查詢詞源與聯想詞中');

@@ -100,3 +100,16 @@ describe('German pronunciation', () => {
     for (const [w, ipa] of Object.entries(cases)) expect(germanIpa(w), w).toBe(ipa);
   });
 });
+
+describe('abbreviations', () => {
+  it('are spelled out, unless they are read as a word', () => {
+    const ipa = (w: string) => analyzeGerman(w).output;
+    expect(ipa('EU')).toBe('eːˈʔuː');
+    expect(ipa('USA')).toBe('uːʔɛsˈʔaː');
+    expect(ipa('SPD')).toBe('ɛspeːˈdeː');
+    expect(ipa('US-Präsident')).toMatch(/^uːˈʔɛs pʁ/);
+    expect(ipa('NATO')).toBe('ˈnaːto');
+    // Words in capitals stay words.
+    for (const w of ['TAG', 'WEG', 'DIE', 'HAUS']) expect(ipa(w), w).toBe(ipa(w === 'DIE' ? 'die' : w[0] + w.slice(1).toLowerCase()));
+  });
+});

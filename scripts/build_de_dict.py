@@ -7,8 +7,9 @@ Inputs:
   * A word frequency list from OpenSubtitles 2018, hermitdave/FrequencyWords
     content/2018/de/de_50k.txt (https://github.com/hermitdave/FrequencyWords), content
     under CC BY-SA 4.0. Lowercase word forms with counts.
-  * The site's own German word lists (src/languages/de/**/*.ts): every single word in
-    them is kept, whatever its frequency.
+  * The site's own German word lists (src/languages/de/**/*.ts) and the news words in
+    scripts/de_news_words.txt: every single word in them is kept, whatever its frequency.
+    Proper names and abbreviations are kept only when they are in the news words.
 
 Usage:
 
@@ -49,7 +50,7 @@ MAX_ETYM_CHARS = 160
 POS = {
     'noun': '名詞', 'verb': '動詞', 'adj': '形容詞', 'adv': '副詞', 'prep': '介系詞', 'postp': '後置詞',
     'conj': '連接詞', 'pron': '代名詞', 'det': '限定詞', 'article': '冠詞', 'num': '數詞',
-    'intj': '感嘆詞', 'particle': '小品詞', 'contraction': '縮約形',
+    'name': '專有名詞', 'intj': '感嘆詞', 'particle': '小品詞', 'contraction': '縮約形',
 }
 #: Sense tags that make a sense a poor first choice.
 WEAK_SENSE = {'obsolete', 'archaic', 'dated', 'rare', 'historical', 'nonstandard', 'misspelling'}
@@ -400,7 +401,13 @@ def site_words() -> set[str]:
     return out
 
 
+def news_words() -> set[str]:
+    lines = (ROOT / 'scripts' / 'de_news_words.txt').read_text(encoding='utf-8').splitlines()
+    return {l for l in lines if l and not l.startswith('#')}
+
+
 def main(src: Path, freq_path: Path, out_dir: Path) -> None:
+    in_news = news_words()
     freq: dict[str, int] = {}
     for line in freq_path.read_text(encoding='utf-8').splitlines():
         w, _, c = line.rpartition(' ')
@@ -420,7 +427,8 @@ def main(src: Path, freq_path: Path, out_dir: Path) -> None:
             word, pos = d.get('word', ''), d.get('pos')
             if not WORD.match(word) or pos not in POS:
                 continue
-            if word.isupper() and len(word) > 1:  # AN, ARD: abbreviations
+            # AN, ARD, Lange: abbreviations and names only where the news use them
+            if (pos == 'name' or word.isupper() and len(word) > 1) and word not in in_news:
                 continue
             senses = d.get('senses', [])
             infl = [s for s in senses if is_inflection(s)]
@@ -470,7 +478,7 @@ def main(src: Path, freq_path: Path, out_dir: Path) -> None:
         score[lemma] = s
     keep_site = site_words()
     ranked = sorted((l for l in score if score[l] > 0), key=lambda l: (-score[l], l))
-    chosen = set(ranked[:MAX_LEMMAS]) | (keep_site & set(score))
+    chosen = set(ranked[:MAX_LEMMAS]) | ((keep_site | in_news) & set(score))
     rank = {l: k + 1 for k, l in enumerate(ranked)}
     # Words the chosen ones are made of, however rare: Körperchen for Blutkörperchen.
     parts_of: dict[str, set[str]] = defaultdict(set)

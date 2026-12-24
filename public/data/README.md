@@ -28,7 +28,7 @@ with its mecab-ipadic dictionary (© Nara Institute of Science and Technology). 
 build copies the dictionary from `node_modules/kuromoji/dict` to `kuromoji/` next to
 the site, with kuromoji's `NOTICE.md` (the IPADIC license) and `LICENSE-2.0.txt`.
 
-`de-dict.tsv` (about 25,000 frequent German lemmas: part of speech, gender, genitive and
+`de-dict.tsv` (about 32,000 frequent German lemmas: part of speech, gender, genitive and
 plural, principal parts, comparison, IPA, English senses, first sentence of the
 etymology, flags such as n-Deklination and separable, frequency rank, the pieces the
 etymology says the word is built from) and `de-forms.tsv`
