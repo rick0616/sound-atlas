@@ -39,3 +39,11 @@ the OpenSubtitles 2018 frequency list of FrequencyWords
 (https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0); see
 `de-dict.LICENSE.txt`. These two files are released under CC BY-SA 4.0. Regenerate with
 `scripts/build_de_dict.py` (its docstring lists the inputs).
+
+`de-more.tsv` (Chinese meaning, near-synonyms and a German example sentence for the
+lemmas of `de-dict.tsv`) and `de-site.tsv` (near-synonyms of the words in the site's own
+lists) are derived from the German, Chinese and English Wiktionary as extracted by
+Wiktextract (https://kaikki.org/, © Wiktionary contributors, CC BY-SA 4.0), with
+characters converted by OpenCC (https://github.com/BYVoid/OpenCC, Apache-2.0). They are
+released under CC BY-SA 4.0, see `de-dict.LICENSE.txt`, and have not been proofread.
+Regenerate with `scripts/build_de_more.py` (its docstring lists the inputs).

@@ -9,6 +9,7 @@ import { allWords } from './allWords';
 import { FOCUS, FOCUS_THEMES } from './focus';
 import type { FocusWord } from './focus/format';
 import { SYNONYM_EXAMPLES, SYNONYM_WORDS } from './topics/synonymWords';
+import { loanEnding, loanPrefix, loanRoot, loanStem } from './focus/loanRoots';
 import { LINKS, PREFIXES, ROOTS, SUFFIXES, type Affix } from './focus/pieces';
 import { headword, isAdjNoun, parseMorph, pluralOf, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
@@ -22,6 +23,10 @@ export interface Part {
   gloss: string;
   /** The word a root comes from, when spelled differently: stand ← stehen. */
   base?: string;
+  /** The stem of a loanword (focus/loanRoots.ts), one for all its spellings: produz in Produktion. */
+  loan?: string;
+  /** English word a loanword's stem is recognized by, when it has no Chinese meaning. */
+  en?: string;
 }
 
 export interface Entry {
@@ -66,6 +71,14 @@ export function partsOf(split: string, pos?: DePos): Part[] {
   // Verbs end in a whole verb: an|kommen. Only the infinitive ending is left out of the roles.
   if (pos === 'V') for (const p of out) if (p.kind === 'suf' && /^e?n$/.test(p.text)) p.gloss = '動詞字尾';
   return out;
+}
+
+/** A loanword cut into stem and endings: kontinu·ier·lich; null when its stem is not listed or nothing follows it. */
+export function loanParts(word: string): Part[] | null {
+  const s = loanStem(word);
+  const ending = s && loanEnding(s.ending, word);
+  if (!s || (!ending && !(s.prefix && !s.ending))) return null;
+  return [...(s.prefix ? [loanPrefix(s.prefix)] : []), { text: s.stem, kind: 'root', gloss: s.root.gloss, loan: s.root.id }, ...(ending ?? [])];
 }
 
 let cache: { list: Entry[]; byKey: Map<string, Entry>; byText: Map<string, Entry[]>; byInflected: Map<string, Entry[]>; byDetached: Map<string, Entry[]> } | null = null;
@@ -131,7 +144,8 @@ function data() {
     if (byKey.has(key)) continue;
     const f = focus.get(key);
     const ex = f?.ex ?? SYNONYM_EXAMPLES.get(key) ?? SYNONYM_EXAMPLES.get(headword(w));
-    byKey.set(key, { key, w, parts: partsOf(f?.split ?? splits.get(key) ?? w.morph, w.pos), ...(f ? { focus: f } : {}), ...(ex ? { ex } : {}) });
+    const parts = partsOf(f?.split ?? splits.get(key) ?? w.morph, w.pos);
+    byKey.set(key, { key, w, parts: (parts.length === 1 && loanParts(w.text)) || parts, ...(f ? { focus: f } : {}), ...(ex ? { ex } : {}) });
   }
   const list = [...byKey.values()];
   const byText = new Map<string, Entry[]>();
@@ -248,7 +262,7 @@ export function findByMeaning(zh: string, limit = 24): Entry[] {
 }
 
 /** A root's identity, whatever its spelling in the word: stand and ständ are both stehen. */
-const rootId = (p: Part) => (p.base ?? p.text).toLowerCase();
+export const rootId = (p: Part) => p.loan ?? (p.base ?? p.text).toLowerCase();
 
 let endings: Map<string, Part[]> | null = null;
 /** Words that only occur as the end of a listed compound: Versicherung in Sozial·ver·sicher·ung. */
@@ -352,6 +366,7 @@ export const kindLabel = (k: PartKind) => KIND[k];
  */
 export function memoPiece(p: Part): { id: string; piece: string } | null {
   if (p.kind === 'link') return null;
+  if (p.loan) return { id: `de:root:${p.loan}`, piece: p.text };
   if (p.kind === 'root') {
     const word = p.base ?? p.text;
     const base = ROOTS.get(word.toLowerCase())?.base ?? word;
@@ -372,7 +387,7 @@ export function partsLine(parts: Part[]): string {
     .map((p) => {
       const t = p.kind === 'pre' ? `${p.text}-` : p.kind === 'suf' ? `-${p.text}` : p.text;
       const from = p.base ? `${p.base} ` : '';
-      const g = p.gloss.replace(/^（([^）]*)）$/, '$1').replace(/^（[^）]*）(?=.)/, '').split(/[；（]/)[0];
+      const g = (p.gloss || p.en || '').replace(/^（([^）]*)）$/, '$1').replace(/^（[^）]*）(?=.)/, '').split(/[；（]/)[0];
       return `${t}（${from}${g}）`;
     })
     .join(' ＋ ');
@@ -384,7 +399,8 @@ export function readPartsLine(line: string): Part[] | null {
   for (const x of line.split(' ＋ ')) {
     const m = /^(-?)([A-Za-zÄÖÜäöüß]+(?:-[A-Za-zÄÖÜäöüß]+)*)(-?)（(?:([A-Za-zÄÖÜäöüß]+) (?=.*\p{Script=Han}))?(.*)）$/u.exec(x);
     if (!m) return null;
-    parts.push({ text: m[2], kind: m[1] ? 'suf' : m[3] ? 'pre' : 'root', gloss: m[5], ...(m[4] ? { base: m[4] } : {}) });
+    const loan = m[1] || m[3] || m[4] ? undefined : loanRoot(m[2]);
+    parts.push({ text: m[2], kind: m[1] ? 'suf' : m[3] ? 'pre' : 'root', gloss: m[5], ...(m[4] ? { base: m[4] } : {}), ...(loan?.gloss.startsWith(m[5]) ? { loan: loan.id } : {}) });
   }
   return parts;
 }

@@ -7,6 +7,8 @@
 import { useWordPanel } from '../../components/WordPanel';
 import { useLang } from '../../pages/useLang';
 import { AddSet } from '../../components/AddSet';
+import { Headword } from '../../components/Headword';
+import type { WordEntry } from '../../core/types';
 import { afterArticle, ARTICLE, englishOf, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
 
 /** The article, coloured by gender. */
@@ -30,6 +32,19 @@ export function DeWordChip({ w, showMorph = false, showGloss = true, colloc }: {
       {showMorph ? <span className="chip-pron" lang="de">{morphLabel(w.morph)}</span> : null}
       {showGloss ? <small>{glossLine(w)}</small> : null}
       {showGloss && w.en ? <small className="en" lang="en">{englishOf(w)}</small> : null}
+    </button>
+  );
+}
+
+/** The same for a word the site's lists do not have. */
+export function DictWordChip({ word }: { word: WordEntry }) {
+  const lang = useLang();
+  const open = useWordPanel();
+  return (
+    <button type="button" className="chip de-chip" onClick={() => lang && open(lang, word)} title="點一下：播放＋查詢">
+      <b><Headword text={word.say ?? word.text} lang="de" /></b>
+      {word.gloss ? <small>{word.gloss}</small> : null}
+      {word.en ? <small className="en" lang="en">{word.en}</small> : null}
     </button>
   );
 }

@@ -26,3 +26,22 @@ where they spell the word;
 inflected forms are kept only where the frequency list has them; the plural of Leitzins
 is corrected to Leitzinsen. Rebuild with
 scripts/build_de_dict.py (its docstring lists the inputs).
+
+de-more.tsv and de-site.tsv are derived from three editions of Wiktionary, as extracted
+by Wiktextract and published at https://kaikki.org/ :
+
+  * the German Wiktionary (https://de.wiktionary.org/): near-synonyms and example sentences;
+  * the Chinese Wiktionary (https://zh.wiktionary.org/): Chinese meanings of German words;
+  * the English Wiktionary (https://en.wiktionary.org/): the translation tables, which put
+    German and Chinese words side by side.
+
+Wiktionary text is © Wiktionary contributors and available under the Creative Commons
+Attribution-ShareAlike 4.0 licence and the GNU Free Documentation License; author lists
+are on the history page of each entry. de-more.tsv and de-site.tsv are released under the
+Creative Commons Attribution-ShareAlike 4.0 International licence.
+
+Changes from the sources: up to three short Chinese meanings are chosen for each word,
+converted to the characters and wording used in Taiwan with OpenCC (Apache-2.0) and a
+word list; synonyms are limited to six per word and to words of de-dict.tsv; one
+sentence per word is kept, only those without a cited source. Rebuild with
+scripts/build_de_more.py (its docstring lists the inputs).
