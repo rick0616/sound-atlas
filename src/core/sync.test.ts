@@ -53,6 +53,7 @@ const { setConfig, syncNow, mergeItems, collapseNotebook, collapseCards } = awai
 const { addCard, loadCards, removeCards } = await import('./cards');
 const { fromStudy, loadNotebook, saveEntry, updateEntry } = await import('./notebook');
 const { loadPieceMemos, setPieceMemo } = await import('./pieceMemos');
+const { addQuotes, loadQuotes, removeQuote, updateQuote } = await import('./quotes');
 const { saveSong, loadSongs, updateSong, deleteSong } = await import('./lyrics');
 
 const study = (id: string, title: string) => ({
@@ -235,5 +236,34 @@ describe('memos for pieces of words', () => {
     newBrowser();
     await syncNow();
     expect(memo()).toBeUndefined();
+  });
+});
+
+describe('sentences of the 句子本', () => {
+  it('reach the other browser with a Markdown file, fold into one, and go when deleted', async () => {
+    const text = 'Der Vorschlag stößt auf Zustimmung.';
+    const [a] = addQuotes([{ lang: 'de', text, url: 'https://www.tagesschau.de/a.html', translation: '提案獲得贊同。' }]);
+    updateQuote(a.id, { own: [{ id: 'o1', text: 'Mein Plan stößt auf Kritik.' }] });
+    expect(await syncNow()).toMatchObject({ ok: true, message: expect.stringContaining('句子 1 句') });
+    expect(commits[branchHead].tree['notes/句子/德文.md']).toContain('](<https://www.tagesschau.de/a.html>)');
+    const first = new Map(store);
+
+    newBrowser();
+    // The same sentence, kept here on its own, with a pattern.
+    const [b] = addQuotes([{ lang: 'de', text: `„${text}“` }]);
+    updateQuote(b.id, { slots: [0, 1], own: [{ id: 'o2', text: 'Die Idee stößt auf Interesse.' }] });
+    await syncNow();
+    expect(loadQuotes()).toHaveLength(1);
+    expect(loadQuotes()[0]).toMatchObject({ slots: [0, 1], translation: '提案獲得贊同。', url: 'https://www.tagesschau.de/a.html' });
+    expect(loadQuotes()[0].own?.map((o) => o.id).sort()).toEqual(['o1', 'o2']);
+    expect((await syncNow()).message).toContain('已是最新');
+    removeQuote(loadQuotes()[0].id);
+    await syncNow();
+    expect(Object.keys(commits[branchHead].tree).some((p) => p.startsWith('notes/句子/'))).toBe(false);
+
+    store.clear();
+    for (const [k, v] of first) store.set(k, v);
+    await syncNow();
+    expect(loadQuotes()).toEqual([]);
   });
 });

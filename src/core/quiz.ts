@@ -144,7 +144,8 @@ const SUGGESTED: Record<Verdict, Grade> = { right: 3, close: 2, wrong: 1 };
 /** The grade for an answer; one that took letters is not better than 困難. */
 export const suggest = (a: { verdict: Verdict; hinted?: boolean }): Grade => (a.hinted && a.verdict === 'right' ? SUGGESTED.close : SUGGESTED[a.verdict]);
 
-const clean = (s: string) => s.normalize('NFC').replace(/[.,!?;:"„“”«»…。、！？（）()[\]]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+/** Without punctuation, for comparing. */
+export const clean = (s: string) => s.normalize('NFC').replace(/[.,!?;:"„“”«»…。、！？（）()[\]]/g, ' ').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
 /** Letters to change, add or leave out to get from one to the other; Hangul and accents count by their parts. */
 function distance(a: string, b: string): number {

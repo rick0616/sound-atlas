@@ -1,0 +1,54 @@
+/** Parts of the 句子本 shown on other pages too: where a sentence is from, and the kept sentences that have a word. */
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import type { Card } from '../core/cards';
+import { backLink, quoteKey, siteOf, sourceLine, useQuotes, useQuotesWith, type Quote } from '../core/quotes';
+import type { LanguageModule } from '../core/types';
+import { TapText } from './TapText';
+
+/** ↗ tagesschau.de: back to the page, at the sentence. A magazine without an address is only named. */
+export function SourceTag({ quote, title }: { quote: Quote; title?: boolean }) {
+  const href = backLink(quote);
+  if (!href) return quote.source ? <span className="tag static">{quote.source}</span> : null;
+  return (
+    <span className="source">
+      <a className="tag static source-tag" href={href} target="_blank" rel="noopener noreferrer" title={`回到原文${quote.source ? `：${quote.source}` : ''}`}>↗ {siteOf(quote.url)}</a>
+      {title && quote.source ? <small className="muted">{quote.source}</small> : null}
+    </span>
+  );
+}
+
+export function QuoteText({ lang, quote }: { lang: LanguageModule; quote: Quote }) {
+  return <span lang={lang.code}><TapText lang={lang} text={quote.text} translation={quote.translation} source={sourceLine(quote) || undefined} /></span>;
+}
+
+/** Where a card's sentence is from: the page itself, when the sentence is in the 句子本. */
+export function CardSource({ card }: { card: Card }) {
+  const quotes = useQuotes(card.lang);
+  const key = card.sentence ? quoteKey({ lang: card.lang, text: card.sentence }) : '';
+  const quote = key ? quotes.find((q) => quoteKey(q) === key) : undefined;
+  if (quote && (quote.url || quote.source)) return <div><SourceTag quote={quote} title /></div>;
+  return card.source ? <div className="muted small">🎬 {card.source}</div> : null;
+}
+
+/** 你收過的句子: those with the word, in any form; one is shown and the rest on request, as the page is about the word. `except` is the sentence already on screen. */
+export function MyQuotes({ lang, word, context, except }: { lang: LanguageModule; word: string; context?: string; except?: string }) {
+  const own = except ? quoteKey({ lang: lang.code, text: except }) : '';
+  const list = useQuotesWith(lang, word, context).filter((q) => quoteKey(q) !== own);
+  const [all, setAll] = useState(false);
+  if (!list.length) return null;
+  const shown = all ? list : list.slice(0, 1);
+  return (
+    <div className="my-quotes">
+      <h4>你收過的句子（{list.length}）</h4>
+      {shown.map((q) => (
+        <div key={q.id} className="my-quote">
+          <div><QuoteText lang={lang} quote={q} /></div>
+          {q.translation ? <div className="muted small">{q.translation}</div> : null}
+          <div className="row"><SourceTag quote={q} /><Link className="small-link" to={`/${lang.code}/quotes/${q.id}`}>骨架・仿寫 →</Link></div>
+        </div>
+      ))}
+      {list.length > shown.length ? <button type="button" className="link-btn small" onClick={() => setAll(true)}>再看 {list.length - shown.length} 句</button> : null}
+    </div>
+  );
+}

@@ -482,6 +482,8 @@ export interface LanguageModule {
    * for a language whose words are not explained otherwise (`explain`). Undefined when it is not known.
    */
   wordIn?: (form: string, sentence?: string) => Promise<TappedWord | undefined>;
+  /** Splits pasted text into sentences. A language with it has the 句子本 (core/quotes.ts), whose words are set apart by spaces. */
+  sentences?: (text: string) => string[];
   /** Lets cards be answered by typing; any language can without it. */
   quiz?: QuizLang;
   /** Parts of speech of a dictionary form, for cards saved without one; loads data lazily. */

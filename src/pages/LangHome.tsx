@@ -11,6 +11,7 @@ export default function LangHome() {
     { to: 'vocab', title: '背單字', desc: lang.vocabIntro?.summary ?? (lang.code === 'ja' ? '用中文猜音讀：注音韻母→音讀、韻尾、聲母的對應規則，字族與假朋友。' : '用中文猜韓文：注音韻母→韓文母音、收音、子音的對應規則，字族與假朋友。'), on: lang.vocab.length > 0 },
     { to: 'grammar', title: '文法', desc: `${lang.grammar.length} 個文法點，例句可點播。`, on: lang.grammar.length > 0 },
     { to: 'lyrics', title: '歌詞', desc: lang.code === 'ja' ? '載入日文歌詞：自動斷詞、標假名，每個詞可點，看原形、活用、發音與文法。' : '載入 K-pop 歌詞：每個詞可點，看原形、詞尾、發音與文法。', on: !!lang.analyze && !!lang.explain },
+    { to: 'quotes', title: '句子本', desc: '把新聞、雜誌裡寫得好的句子收進來，抽出骨架、仿寫，再看中文寫回去。小標籤點回原文。', on: !!lang.sentences },
     { to: 'topics', title: '專題', desc: lang.articles.map((a) => a.title).join('、'), on: lang.articles.length > 0 },
     { to: 'tools', title: '工具', desc: lang.tools.map((t) => t.title).join('、'), on: lang.tools.length > 0 },
   ];

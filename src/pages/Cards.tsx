@@ -5,6 +5,7 @@ import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
 import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
+import { CardSource } from '../components/QuoteBits';
 import { Headword } from '../components/Headword';
 import { QuizPick } from '../components/Quiz';
 import { CardTopics, TopicForm, TopicNames, TopicPick } from '../components/Topics';
@@ -172,7 +173,7 @@ export default function Cards() {
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 <CardSentence lang={lang} card={c} />
-                {c.source ? <div className="muted small">🎬 {c.source}</div> : null}
+                <CardSource card={c} />
                 <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []} />
               </div>
             </div>

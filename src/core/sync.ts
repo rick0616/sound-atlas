@@ -6,8 +6,10 @@
  *   data/cards.json      { version, items, deleted }
  *   data/songs.json      { version, items, deleted }   saved lyrics + line notes
  *   data/pieces.json     { version, items, deleted }   the learner's lines for pieces of words
+ *   data/quotes.json     { version, items, deleted }   sentences of the 句子本
  *   notes/<語言>/<title> (<id>).md   read-only Markdown mirror of each notebook entry
  *   notes/歌詞/<artist> - <title> (<id>).md   lyrics with the learner's line notes
+ *   notes/句子/<語言>.md   the sentences of a language with their patterns and sources
  *
  * Merge rule: per item, the newer `updatedAt` wins; a deletion wins over any
  * version older than it. Uses a fine-grained token limited to that one repo.
@@ -16,6 +18,7 @@ import { cardKey, loadCards, saveCards, type Card } from './cards';
 import { loadSongs, writeSongs, type Song } from './lyrics';
 import { fileName, LANG_TAG, loadNotebook, saveNotebook, toMarkdown, type NotebookEntry } from './notebook';
 import { loadPieceMemos, savePieceMemos, type PieceMemo } from './pieceMemos';
+import { loadQuotes, quoteKey, quotesMarkdown, saveQuotes, type Quote } from './quotes';
 import { upgrade, type Stored } from './store';
 import { clearDirty, loadDeleted, saveDeleted, stamp, withoutDirty, type Deleted } from './tombstones';
 
@@ -122,6 +125,20 @@ export const collapseCards = (list: Card[], deleted: Deleted) =>
 /** The same LRCLIB song: keep both copies' line notes, the newer one's where they clash. */
 export const collapseSongs = (list: Song[], deleted: Deleted) =>
   collapse(list, deleted, (s) => (s.sourceId != null ? `${s.source}:${s.sourceId}` : s.id), (kept, s) => ({ ...kept, notes: { ...s.notes, ...kept.notes } }));
+
+/** The same sentence kept twice: the newer copy, with what only the other has and both copies' own sentences. */
+export const collapseQuotes = (list: Quote[], deleted: Deleted) =>
+  collapse(list, deleted, quoteKey, (kept, q) => {
+    const own = [...(kept.own ?? []), ...(q.own ?? []).filter((o) => !kept.own?.some((x) => x.id === o.id))];
+    return { ...q, ...(Object.fromEntries(Object.entries(kept).filter(([, v]) => v !== undefined)) as unknown as Quote), ...(own.length ? { own } : {}) };
+  });
+
+/** One file for each language: a sentence alone is too little for a note. */
+export const quoteFiles = (quotes: Quote[]): [string, string][] =>
+  [...new Set(quotes.map((q) => q.lang))].sort().map((lang) => {
+    const name = LANG_TAG[lang] ?? lang;
+    return [`notes/句子/${fileName(name)}.md`, quotesMarkdown(name, quotes.filter((q) => q.lang === lang))];
+  });
 
 export function songPath(s: Song): string {
   return `notes/歌詞/${fileName(`${s.artist} - ${s.title}`)} (${s.id.slice(0, 6)}).md`;
@@ -241,11 +258,12 @@ export function syncNow(): Promise<SyncStatus> {
 
 async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   const base = await head(cfg);
-  const [rn, rc, rs, rp] = await Promise.all([
+  const [rn, rc, rs, rp, rq] = await Promise.all([
     readRemote<NotebookEntry>(cfg, base.commit, 'data/notebook.json'),
     readRemote<Card>(cfg, base.commit, 'data/cards.json'),
     readRemote<Song>(cfg, base.commit, 'data/songs.json'),
     readRemote<PieceMemo>(cfg, base.commit, 'data/pieces.json'),
+    readRemote<Quote>(cfg, base.commit, 'data/quotes.json'),
   ]);
 
   const nDel = mergeDeleted(loadDeleted('notebook'), rn.deleted);
@@ -257,6 +275,8 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   const pDel = mergeDeleted(loadDeleted('pieces'), rp.deleted);
   // The id is the piece itself, so there are no two copies to fold.
   const pieces = mergeItems(loadPieceMemos(), rp.items, pDel).sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1));
+  const qDel = mergeDeleted(loadDeleted('quotes'), rq.deleted);
+  const quotes = collapseQuotes(mergeItems(loadQuotes(), rq.items, qDel), qDel);
 
   withoutDirty(() => {
     saveNotebook(nb.items);
@@ -267,6 +287,8 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
     saveDeleted('songs', songs.deleted);
     savePieceMemos(pieces);
     saveDeleted('pieces', pDel);
+    saveQuotes(quotes.items);
+    saveDeleted('quotes', quotes.deleted);
   });
 
   // Markdown mirror: write every note, remove files of notes that are gone
@@ -274,6 +296,7 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   const wanted = new Map([
     ...nb.items.map((e): [string, string] => [notePath(e), toMarkdown(e)]),
     ...songs.items.map((x): [string, string] => [songPath(x), songMarkdown(x)]),
+    ...quoteFiles(quotes.items),
   ]);
   const stale = (tree.tree as { path: string; type: string }[])
     .filter((t) => t.type === 'blob' && t.path.startsWith('notes/') && t.path.endsWith('.md') && !wanted.has(t.path))
@@ -284,11 +307,12 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
     { path: 'data/cards.json', mode: '100644', type: 'blob', content: fileText(cards.items, cards.deleted) },
     { path: 'data/songs.json', mode: '100644', type: 'blob', content: fileText(songs.items, songs.deleted) },
     { path: 'data/pieces.json', mode: '100644', type: 'blob', content: fileText(pieces, pDel) },
+    { path: 'data/quotes.json', mode: '100644', type: 'blob', content: fileText(quotes.items, quotes.deleted) },
     ...[...wanted].map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })),
     ...stale.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })),
   ];
   const next = await gh(cfg, '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree, tree: entries }) });
-  const counts = `筆記 ${nb.items.length} 則、單字卡 ${cards.items.length} 張、歌詞 ${songs.items.length} 首${pieces.length ? `、詞塊的記憶救星 ${pieces.length} 句` : ''}`;
+  const counts = `筆記 ${nb.items.length} 則、單字卡 ${cards.items.length} 張、歌詞 ${songs.items.length} 首${pieces.length ? `、詞塊的記憶救星 ${pieces.length} 句` : ''}${quotes.items.length ? `、句子 ${quotes.items.length} 句` : ''}`;
   if (next.sha === base.tree) {
     clearDirty();
     return { at: Date.now(), ok: true, message: `已是最新（${counts}）。` };
