@@ -156,6 +156,19 @@ describe('what a German card holds', () => {
   });
 });
 
+describe('English beside the Chinese', () => {
+  it('goes along with a word and is found for its card, but not kept on it', () => {
+    const w = toEntry(find('ver+stehen'));
+    expect(w.en).toMatch(/^understand/);
+    expect(germanCard({ ...w, en: undefined })?.en).toBe(w.en);
+    expect(draftCard(de, w)).not.toHaveProperty('en');
+    expect(germanCard(nvvEntry(NVV[0]))?.en).toBe(NVV[0].en);
+  });
+  it('names the look-alike a word must not be taken for', () => {
+    expect(toEntry(find('be+kommen')).en).toMatch(/（≠ become）$/);
+  });
+});
+
 describe('collecting', () => {
   const drafts = (...ws: DeWord[]): CardDraft[] => ws.map((w) => draftCard(de, toEntry(w)));
 

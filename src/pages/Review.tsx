@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
 import { CardMemo } from '../components/CardMemo';
-import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
+import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
@@ -155,6 +155,7 @@ export default function Review() {
                 {card.writing ? <span className="hj" lang={lang.code}>{card.writing}</span> : null}
               </div>
               <p className="review-meaning">{card.meaning || <span className="muted">（還沒寫意思，可到單字卡頁補上）</span>}</p>
+              <CardEnglish lang={lang} card={card} />
               <CardOrigin lang={lang} card={card} />
               <CardMemo card={card} />
               {card.related.length ? <div className="muted small">聯想：{card.related.join('、')}</div> : null}

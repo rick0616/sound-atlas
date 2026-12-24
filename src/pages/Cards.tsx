@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
 import { CardMemo } from '../components/CardMemo';
-import { cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
+import { cardEnglish, CardEnglish, cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
 import { importPieceMemos, loadPieceMemos, usePieceMemos, type PieceMemo } from '../core/pieceMemos';
@@ -37,13 +37,18 @@ export default function Cards() {
   const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : cards;
   const scope = picked.size ? `選取的 ${picked.size} 張` : `全部 ${cards.length} 張`;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  /** With the learner's lines for the pieces of the word, which are not on the card itself. */
+  /** With what is looked up for a card and not kept on it: the English, and the learner's lines for the pieces of the word. */
   const forAnki = () => chosen.map((c) => {
     const lines = (lang.piecesOf?.({ id: cardInfo(lang, c)?.id, etymology: c.etymology }) ?? []).flatMap((p) => {
       const m = pieceMemos.find((x) => x.id === p.id);
       return m ? [`${p.piece} ${m.memo}`] : [];
     });
-    return lines.length ? { ...c, memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : c;
+    const en = cardEnglish(lang, c);
+    return {
+      ...c,
+      ...(en ? { meaning: [c.meaning, en].filter(Boolean).join('｜') } : {}),
+      ...(lines.length ? { memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : {}),
+    };
   });
   const stamp = new Date().toISOString().slice(0, 10);
 
@@ -130,6 +135,7 @@ export default function Cards() {
                   <span className={`card-status ${c.srs && c.srs.due <= now ? 'due' : ''}`} title={c.srs ? `已複習 ${c.srs.reps} 次${c.srs.lapses ? `，忘記 ${c.srs.lapses} 次` : ''}` : '還沒學過'}>{statusLabel(c.srs, now)}</span>
                 </div>
                 <input className="meaning-edit" defaultValue={c.meaning} placeholder="意思" onBlur={(e) => e.target.value !== c.meaning && updateCard(c.id, { meaning: e.target.value })} />
+                <CardEnglish lang={lang} card={c} />
                 <CardOrigin lang={lang} card={c} />
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}

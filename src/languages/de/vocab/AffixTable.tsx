@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { DeWordChip } from '../DeWordChip';
 import { usePieceMemos } from '../../../core/pieceMemos';
-import { PieceMemo } from '../Breakdown';
+import { English, PieceMemo } from '../Breakdown';
 import { memoPiece, withAffix, type Entry } from '../breakdown';
 import { PREFIXES, SUFFIXES, type Affix } from '../focus/pieces';
 
@@ -35,7 +35,7 @@ function Affixes({ kind, list }: { kind: 'pre' | 'suf'; list: Affix[] }) {
           <div key={a.forms[0]} className={`de-affix ${on ? 'on' : ''}`}>
             <button type="button" className="de-affix-head" aria-expanded={on} onClick={() => setOpen(on ? null : a.forms[0])}>
               <b className={`k-${kind}`} lang="de">{a.forms.map(show).join('／')}</b>
-              <span>{a.gloss}</span>
+              <span>{a.gloss} <English en={a.en} cognate={a.cognate} /></span>
               <small className="muted">{words.length} 個字</small>
               {memos.has(id) && !on ? <span className="memo-line">{memos.get(id)}</span> : null}
             </button>
@@ -56,7 +56,7 @@ function Affixes({ kind, list }: { kind: 'pre' | 'suf'; list: Affix[] }) {
 export default function AffixTable() {
   return (
     <>
-      <p>點一個前綴或後綴，看站上用到它的字。意思是傾向，不是公式：同一個前綴常有兩三種用法，細節看後面的「不可分前綴」和「可分前綴」兩節。點開後也能寫自己的「記憶救星」，有這個前綴或後綴的字都會看到。</p>
+      <p>點一個前綴或後綴，看站上用到它的字。意思是傾向，不是公式：同一個前綴常有兩三種用法，細節看後面的「不可分前綴」和「可分前綴」兩節。標「同源」的英文和它是同一個來源（-heit 就是 -hood），可以拿來記。點開後也能寫自己的「記憶救星」，有這個前綴或後綴的字都會看到。</p>
       <h2>前綴（首）</h2>
       <Affixes kind="pre" list={PREFIXES} />
       <h2>後綴（尾）</h2>

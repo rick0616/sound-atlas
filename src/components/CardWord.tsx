@@ -12,6 +12,17 @@ export function cardInfo(lang: LanguageModule, card: Card) {
   return info && card.pos && info.lemma !== card.lemma ? undefined : info;
 }
 
+/** The card's word in English, from the language's lists; '' when they have none or the card's own meaning says it. */
+export function cardEnglish(lang: LanguageModule, card: Card): string {
+  const en = cardInfo(lang, card)?.en ?? '';
+  return en && !card.meaning.toLowerCase().includes(en.split('（')[0].toLowerCase()) ? en : '';
+}
+
+export function CardEnglish({ lang, card }: { lang: LanguageModule; card: Card }) {
+  const en = cardEnglish(lang, card);
+  return en ? <div className="en" lang="en">{en}</div> : null;
+}
+
 /** Opens a card's word: the lookup page, or the word drawer for a language without one. */
 export function CardLink({ lang, card, className, children }: { lang: LanguageModule; card: Card; className?: string; children: ReactNode }) {
   const open = useWordPanel();

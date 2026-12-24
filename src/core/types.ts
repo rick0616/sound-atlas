@@ -12,6 +12,8 @@ export interface WordEntry {
   text: string;
   /** Meaning in Traditional Chinese. */
   gloss: string;
+  /** Meaning in English, shown beside `gloss` where the language is close to it (German). */
+  en?: string;
   /** Optional hand-written pronunciation (overrides the analyser in lists). */
   pron?: string;
   /** What to speak when it differs from `text`: German nouns with their article (die Erfahrung). */
@@ -284,6 +286,8 @@ export interface CardInfo {
   related: string[];
   /** Meaning, for words added without one. */
   meaning: string;
+  /** The same in English; looked up for every card shown, not kept on it. */
+  en?: string;
   /** Which word of the lists it is, for its lookup page (`lemma=`) and `WordBrief`. */
   id?: string;
   /** How the word is built with the meaning of each piece, on one line. */

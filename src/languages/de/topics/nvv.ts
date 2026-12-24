@@ -17,6 +17,7 @@ export interface Nvv {
   /** True when the NVV carries a passive meaning corresponding to `simple` (Passiversatz). */
   passive?: boolean;
   gloss: string;
+  en: string;
   register: '書面' | '中性';
   example: { sentence: string; pieces: string[]; gloss: string };
 }
@@ -143,6 +144,7 @@ export const NVV: Nvv[] = [
     verb: V_STELLEN,
     simple: v('bereitstellen', 'bereit|stellen', 'stell', '提供、準備好供使用', { gov: '+Akk', en: 'provide, make available', level: 'B2' }),
     gloss: '提供、讓……可供使用',
+    en: 'make available, provide',
     register: '書面',
     example: ex(
       'Die Bibliothek stellt allen Studierenden kostenlose Arbeitsplätze zur Verfügung.',
@@ -157,6 +159,7 @@ export const NVV: Nvv[] = [
     verb: V_STELLEN,
     simple: S_BEZWEIFELN,
     gloss: '質疑、對……提出疑問',
+    en: 'question, call into question',
     register: '中性',
     example: ex(
       'Nach dem neuen Gutachten stellte niemand mehr die Sicherheit der Brücke in Frage.',
@@ -171,6 +174,7 @@ export const NVV: Nvv[] = [
     verb: V_STELLEN,
     simple: v('beantragen', 'be+antragen', 'trag', '申請、提出提案', { gov: '+Akk', en: 'apply for', level: 'B2' }),
     gloss: '提出申請、提案',
+    en: 'submit an application',
     register: '中性',
     example: ex(
       'Wer ein Stipendium erhalten möchte, muss bis Ende Mai einen Antrag stellen.',
@@ -184,6 +188,7 @@ export const NVV: Nvv[] = [
     noun: N_AUSSICHT,
     verb: V_STELLEN,
     gloss: '允諾前景、預告可能給予',
+    en: 'hold out the prospect of',
     register: '書面',
     example: ex(
       'Die Geschäftsleitung hat den Beschäftigten für das nächste Jahr eine Prämie in Aussicht gestellt.',
@@ -197,6 +202,7 @@ export const NVV: Nvv[] = [
     noun: N_DISKUSSION,
     verb: V_STELLEN,
     gloss: '提出供討論、付諸討論',
+    en: 'put up for discussion',
     register: '書面',
     example: ex(
       'Auf der heutigen Sitzung möchten wir den neuen Entwurf zur Diskussion stellen.',
@@ -211,6 +217,7 @@ export const NVV: Nvv[] = [
     verb: V_STELLEN,
     simple: v('beweisen', 'be+weisen', 'weis', '證明、證實', { gov: '+Akk', en: 'prove, demonstrate', level: 'B1' }),
     gloss: '展現並證明（能力、實力）',
+    en: 'prove, demonstrate',
     register: '書面',
     example: ex(
       'In der Praxisphase konnte sie ihr Organisationstalent eindrucksvoll unter Beweis stellen.',
@@ -227,6 +234,7 @@ export const NVV: Nvv[] = [
     verb: V_BRINGEN,
     simple: S_AUSDRUECKEN,
     gloss: '表達、流露出',
+    en: 'express',
     register: '書面',
     example: ex(
       'In seiner Rede brachte der Bürgermeister seine Wertschätzung für die ehrenamtliche Arbeit zum Ausdruck.',
@@ -241,6 +249,7 @@ export const NVV: Nvv[] = [
     verb: V_BRINGEN,
     simple: S_ANSPRECHEN,
     gloss: '主動提及、提出來談',
+    en: 'bring up, raise',
     register: '中性',
     example: ex(
       'Sie hat das Problem der langen Wartezeiten direkt im Gespräch zur Sprache gebracht.',
@@ -255,6 +264,7 @@ export const NVV: Nvv[] = [
     verb: V_BRINGEN,
     simple: v('abschließen', 'ab|schließen', 'schließ', '完成、畢業；鎖門；簽訂合約或保險', { en: 'complete; lock; conclude', level: 'B1' }),
     gloss: '完成、使……圓滿結束',
+    en: 'bring to a conclusion',
     register: '書面',
     example: ex(
       'Trotz kleiner Verzögerungen wollen wir das Projekt noch vor dem Herbst zum Abschluss bringen.',
@@ -269,6 +279,7 @@ export const NVV: Nvv[] = [
     verb: V_BRINGEN,
     simple: v('erfahren', 'er+fahren', 'fahr', '得知、獲悉；經歷', { aux: 'haben', gov: '+Akk / von +Dat', en: 'learn, find out; experience', level: 'B1' }),
     gloss: '打聽到、查明、獲悉',
+    en: 'find out',
     register: '書面',
     example: ex(
       'Die Journalistin versuchte, die genauen Hintergründe des Vorfalls in Erfahrung zu bringen.',
@@ -283,6 +294,7 @@ export const NVV: Nvv[] = [
     verb: V_BRINGEN,
     simple: v('beenden', 'be+enden', 'end', '結束、終止', { gov: '+Akk', en: 'end, finish', level: 'B1' }),
     gloss: '把……做完、徹底完成',
+    en: 'finish, see through',
     register: '中性',
     example: ex(
       'Erst wenn wir diese Aufgabe zu Ende gebracht haben, beginnen wir mit dem nächsten Kapitel.',
@@ -298,6 +310,7 @@ export const NVV: Nvv[] = [
     noun: N_FRAGE,
     verb: V_KOMMEN,
     gloss: '納入考慮、適用、有可能',
+    en: 'be an option, be possible',
     register: '中性',
     example: ex(
       'Für diese Position kommt nur eine Person mit mehrjähriger Berufserfahrung in Frage.',
@@ -313,6 +326,7 @@ export const NVV: Nvv[] = [
     simple: S_AUSDRUECKEN,
     passive: true,
     gloss: '表現出來、顯露出來',
+    en: 'be expressed, show',
     register: '書面',
     example: ex(
       'In dem Brief kam seine große Enttäuschung deutlich zum Ausdruck.',
@@ -328,6 +342,7 @@ export const NVV: Nvv[] = [
     simple: S_ANSPRECHEN,
     passive: true,
     gloss: '被提及、被談論到',
+    en: 'come up, be mentioned',
     register: '中性',
     example: ex(
       'Während der gesamten Besprechung ist das Thema Urlaubsplanung gar nicht zur Sprache gekommen.',
@@ -343,6 +358,7 @@ export const NVV: Nvv[] = [
     simple: v('einsetzen', 'ein|setzen', 'setz', '投入、使用；派任', { en: 'deploy, use', level: 'B2' }),
     passive: true,
     gloss: '投入使用、派上用場',
+    en: 'be used, be deployed',
     register: '書面',
     example: ex(
       'Bei der Sanierung des Altbaus kommen ausschließlich umweltfreundliche Materialien zum Einsatz.',
@@ -356,6 +372,7 @@ export const NVV: Nvv[] = [
     noun: N_ERGEBNIS,
     verb: V_KOMMEN,
     gloss: '得出結果、達成結論',
+    en: 'reach a conclusion',
     register: '中性',
     example: ex(
       'Nach langen Verhandlungen sind beide Seiten endlich zu einem gemeinsamen Ergebnis gekommen.',
@@ -372,6 +389,7 @@ export const NVV: Nvv[] = [
     verb: V_NEHMEN,
     simple: v('hinnehmen', 'hin|nehmen', 'nehm', '忍受、無奈接受', { gov: '+Akk', en: 'accept, put up with', level: 'B2' }),
     gloss: '無奈接受、承擔（不利條件）',
+    en: 'put up with, accept',
     register: '中性',
     example: ex(
       'Für die ruhige Lage am Stadtrand nimmt er den längeren Arbeitsweg gern in Kauf.',
@@ -386,6 +404,7 @@ export const NVV: Nvv[] = [
     verb: V_NEHMEN,
     simple: v('beanspruchen', 'be+anspruchen', 'sprech', '佔用、使用、要求享有', { gov: '+Akk', en: 'claim, take up', level: 'B2' }),
     gloss: '使用（服務、權利）；佔用（時間、精力）',
+    en: 'make use of; take up (time)',
     register: '書面',
     example: ex(
       'Die Reparatur der Heizungsanlage hat leider mehr Zeit in Anspruch genommen als geplant.',
@@ -402,6 +421,7 @@ export const NVV: Nvv[] = [
     prepCase: 'akk',
     simple: v('berücksichtigen', 'be+rücksichtigen', 'seh', '考慮、顧及', { gov: '+Akk', en: 'take into account', level: 'B2' }),
     gloss: '體諒、顧及（+Akk）',
+    en: 'show consideration for',
     register: '中性',
     example: ex(
       'Im Mehrfamilienhaus sollte man abends auf die Nachbarn Rücksicht nehmen.',
@@ -418,6 +438,7 @@ export const NVV: Nvv[] = [
     prepCase: 'akk',
     simple: v('beziehen', 'be+ziehen', 'zieh', '涉及、指涉、以……為依據', { refl: true, gov: 'auf +Akk', en: 'refer to', level: 'B2' }),
     gloss: '提及、援引、針對……回覆（+Akk）',
+    en: 'refer to',
     register: '書面',
     example: ex(
       'Mit diesem Schreiben nehme ich Bezug auf unser gestriges Telefonat.',
@@ -434,6 +455,7 @@ export const NVV: Nvv[] = [
     prepCase: 'dat',
     simple: v('äußern', 'äußern', 'äußer', '表達意見、表態', { refl: true, gov: 'zu +Dat', en: 'comment on', level: 'B2' }),
     gloss: '對……表明立場、表態（+Dat）',
+    en: 'comment on, take a position on',
     register: '書面',
     example: ex(
       'Der Sprecher des Ministeriums wollte noch nicht zu den aktuellen Vorwürfen Stellung nehmen.',
@@ -450,6 +472,7 @@ export const NVV: Nvv[] = [
     prepCase: 'akk',
     simple: v('beeinflussen', 'be+einflussen', 'fließ', '影響', { gov: '+Akk', en: 'influence', level: 'B2' }),
     gloss: '對……施加影響（+Akk）',
+    en: 'influence, exert influence on',
     register: '書面',
     example: ex(
       'Die Eltern versuchten nicht, auf die Studienwahl ihrer Tochter Einfluss zu nehmen.',
@@ -463,6 +486,7 @@ export const NVV: Nvv[] = [
     noun: N_KENNTNIS,
     verb: V_NEHMEN,
     gloss: '知悉、記下、正式備悉',
+    en: 'take note of',
     register: '書面',
     example: ex(
       'Der Vorstand nahm die Kritik der Mitglieder ohne weiteren Kommentar zur Kenntnis.',
@@ -479,6 +503,7 @@ export const NVV: Nvv[] = [
     verb: V_ZIEHEN,
     simple: v('erwägen', 'er+wägen', 'wäg', '考慮、斟酌', { gov: '+Akk', en: 'consider, contemplate', level: 'C1' }),
     gloss: '納入考量、仔細考慮',
+    en: 'take into consideration',
     register: '書面',
     example: ex(
       'Wir sollten auch eine Verschiebung des Termins ernsthaft in Betracht ziehen.',
@@ -493,6 +518,7 @@ export const NVV: Nvv[] = [
     verb: V_ZIEHEN,
     simple: S_BEZWEIFELN,
     gloss: '懷疑、質疑',
+    en: 'cast doubt on',
     register: '書面',
     example: ex(
       'Niemand im Ausschuss zog die Glaubwürdigkeit der vorgelegten Zahlen in Zweifel.',
@@ -506,6 +532,7 @@ export const NVV: Nvv[] = [
     noun: N_VERANTWORTUNG,
     verb: V_ZIEHEN,
     gloss: '追究責任、問責',
+    en: 'hold accountable',
     register: '書面',
     example: ex(
       'Für den Datenverlust wurden die zuständigen Abteilungsleiter zur Verantwortung gezogen.',
@@ -520,6 +547,7 @@ export const NVV: Nvv[] = [
     verb: V_ZIEHEN,
     simple: v('vergleichen', 'ver+gleichen', 'gleich', '把……與……比較', { gov: 'mit +Dat', en: 'compare with', level: 'B1' }),
     gloss: '做比較、加以對照',
+    en: 'draw a comparison',
     register: '書面',
     example: ex(
       'In dem Aufsatz zieht die Autorin einen direkten Vergleich zwischen beiden Bildungssystemen.',
@@ -536,6 +564,7 @@ export const NVV: Nvv[] = [
     verb: V_TREFFEN,
     simple: v('entscheiden', 'ent+scheiden', 'scheid', '決定', { gov: '+Akk / über +Akk', en: 'decide', level: 'B1' }),
     gloss: '做出決定',
+    en: 'make a decision',
     register: '中性',
     example: ex(
       'Vor dem Umzug ins Ausland musste die Familie eine schwierige Entscheidung treffen.',
@@ -550,6 +579,7 @@ export const NVV: Nvv[] = [
     verb: V_TREFFEN,
     simple: v('vereinbaren', 'ver+einbaren', 'einbar', '約定、商定', { gov: '+Akk', en: 'agree on, arrange', level: 'B2' }),
     gloss: '達成協議、做出約定',
+    en: 'make an agreement',
     register: '書面',
     example: ex(
       'Die beiden Firmen haben eine verbindliche Vereinbarung über die Lieferfristen getroffen.',
@@ -564,6 +594,7 @@ export const NVV: Nvv[] = [
     verb: V_TREFFEN,
     simple: v('wählen', 'wählen', 'wähl', '選擇；投票選舉', { gov: '+Akk', en: 'choose, select', level: 'B1' }),
     gloss: '做出選擇',
+    en: 'make a choice',
     register: '中性',
     example: ex(
       'Bei so vielen Kursangeboten fällt es nicht leicht, eine gute Wahl zu treffen.',
@@ -577,6 +608,7 @@ export const NVV: Nvv[] = [
     noun: N_MASSNAHME,
     verb: V_TREFFEN,
     gloss: '採取措施、實施對策',
+    en: 'take a measure',
     register: '書面',
     example: ex(
       'Die Stadtverwaltung traf sofort eine wirksame Maßnahme gegen den zunehmenden Verkehrslärm.',
@@ -593,6 +625,7 @@ export const NVV: Nvv[] = [
     verb: V_FINDEN,
     simple: v('lösen', 'lösen', 'lös', '解決', { gov: '+Akk', en: 'solve', level: 'B1' }),
     gloss: '找到解決辦法',
+    en: 'find a solution',
     register: '中性',
     example: ex(
       'Gemeinsam mit dem Kundendienst konnten wir rasch eine praktische Lösung finden.',
@@ -608,6 +641,7 @@ export const NVV: Nvv[] = [
     simple: v('anerkennen', 'an|er+kennen', 'kenn', '正式承認、認可（學歷、成就）', { gov: '+Akk', en: 'officially recognize', level: 'B2' }),
     passive: true,
     gloss: '獲得認可、受到肯定',
+    en: 'gain recognition',
     register: '書面',
     example: ex(
       'Ihre langjährige Forschung findet inzwischen auch international große Anerkennung.',
@@ -623,6 +657,7 @@ export const NVV: Nvv[] = [
     simple: v('beachten', 'be+achten', 'acht', '注意、遵守', { gov: '+Akk', en: 'pay attention to', level: 'B2' }),
     passive: true,
     gloss: '受到重視、引起注意',
+    en: 'receive attention',
     register: '書面',
     example: ex(
       'In der öffentlichen Debatte fand dieser wichtige Aspekt bisher kaum Beachtung.',
@@ -638,6 +673,7 @@ export const NVV: Nvv[] = [
     simple: v('zustimmen', 'zu|stimmen', 'stimm', '同意、贊成', { gov: '+Dat', en: 'agree, approve', level: 'B2' }),
     passive: true,
     gloss: '獲得贊同、得到支持',
+    en: 'meet with approval',
     register: '書面',
     example: ex(
       'Der Vorschlag zur flexiblen Arbeitszeit hat in der Belegschaft breite Zustimmung gefunden.',
@@ -654,6 +690,7 @@ export const NVV: Nvv[] = [
     verb: V_SETZEN,
     simple: v('starten', 'starten', 'start', '啟動、開始', { aux: 'haben/sein', gov: '+Akk', en: 'start, set in motion', level: 'B1' }),
     gloss: '啟動、使……開始運轉',
+    en: 'set in motion',
     register: '書面',
     example: ex(
       'Mit dieser Reform setzte die Regierung eine langfristige Umstellung im Energiesektor in Gang.',
@@ -667,6 +704,7 @@ export const NVV: Nvv[] = [
     noun: N_KRAFT,
     verb: V_SETZEN,
     gloss: '使（法律、規定）生效實施',
+    en: 'put into force',
     register: '書面',
     example: ex(
       'Das Parlament hat die neue Verordnung bereits zum Jahresbeginn in Kraft gesetzt.',
@@ -681,6 +719,7 @@ export const NVV: Nvv[] = [
     verb: V_SETZEN,
     simple: v('informieren', 'informieren', 'informier', '通知、告知', { gov: 'über +Akk', en: 'inform about', level: 'B1' }),
     gloss: '正式通知、告知（某人某事）',
+    en: 'inform, notify',
     register: '書面',
     example: ex(
       'Bitte setzen Sie mich rechtzeitig über mögliche Änderungen im Zeitplan in Kenntnis.',
@@ -695,6 +734,7 @@ export const NVV: Nvv[] = [
     verb: V_SETZEN,
     simple: v('riskieren', 'riskieren', 'riskier', '冒……的風險', { gov: '+Akk', en: 'risk, jeopardize', level: 'B2' }),
     gloss: '拿……去冒險、把……當賭注',
+    en: 'risk, put at stake',
     register: '中性',
     example: ex(
       'Wegen eines kurzfristigen Gewinns sollte man das Vertrauen der Kunden nicht aufs Spiel setzen.',
@@ -710,6 +750,7 @@ export const NVV: Nvv[] = [
     noun: N_VERFUEGUNG,
     verb: V_STEHEN,
     gloss: '可供使用、隨時待命',
+    en: 'be available',
     register: '中性',
     example: ex(
       'Bei technischen Fragen steht Ihnen unser Supportteam montags bis freitags zur Verfügung.',
@@ -723,6 +764,7 @@ export const NVV: Nvv[] = [
     noun: N_VORDERGRUND,
     verb: V_STEHEN,
     gloss: '居於首要位置、成為焦點',
+    en: 'be in the foreground, be the focus',
     register: '中性',
     example: ex(
       'Bei diesem Austauschprogramm steht der direkte Kontakt zwischen den Teilnehmenden im Vordergrund.',
@@ -738,6 +780,7 @@ export const NVV: Nvv[] = [
     prep: 'mit',
     prepCase: 'dat',
     gloss: '與……保持聯繫；與……有關聯（+Dat）',
+    en: 'be in contact with; be connected with',
     register: '書面',
     example: ex(
       'Unser Institut steht seit vielen Jahren mit mehreren europäischen Hochschulen in Verbindung.',
@@ -754,6 +797,7 @@ export const NVV: Nvv[] = [
     prepCase: 'dat',
     simple: v('widersprechen', 'wider+sprechen', 'sprech', '反駁、違背、相矛盾', { gov: '+Dat', en: 'contradict', level: 'B2' }),
     gloss: '與……相矛盾、相抵觸（+Dat）',
+    en: 'contradict, be at odds with',
     register: '書面',
     example: ex(
       'Seine aktuelle Aussage steht im Widerspruch zu dem früheren Bericht.',
@@ -767,6 +811,7 @@ export const NVV: Nvv[] = [
     noun: N_DISKUSSION,
     verb: V_STEHEN,
     gloss: '正在討論中、成為議題',
+    en: 'be under discussion',
     register: '書面',
     example: ex(
       'Eine Erhöhung der Gebühren stand in diesem Jahr überhaupt nicht zur Diskussion.',
@@ -782,6 +827,7 @@ export const NVV: Nvv[] = [
     noun: N_KRAFT,
     verb: V_TRETEN,
     gloss: '（法律、條約、規定）開始生效',
+    en: 'come into force',
     register: '書面',
     example: ex(
       'Das neue Datenschutzgesetz ist am ersten Juli in Kraft getreten.',
@@ -798,6 +844,7 @@ export const NVV: Nvv[] = [
     prepCase: 'dat',
     simple: v('kontaktieren', 'kontaktieren', 'kontaktier', '聯繫、聯絡', { gov: '+Akk', en: 'contact', level: 'B1' }),
     gloss: '與……取得聯繫（+Dat）',
+    en: 'get in touch with',
     register: '書面',
     example: ex(
       'Nach der Messe traten mehrere potenzielle Partner mit unserem Büro in Verbindung.',
@@ -813,6 +860,7 @@ export const NVV: Nvv[] = [
     noun: N_ROLLE,
     verb: V_SPIELEN,
     gloss: '扮演角色、舉足輕重、有影響',
+    en: 'play a role',
     register: '中性',
     example: ex(
       'Bei der Wahl des Studienorts spielen die Lebenshaltungskosten oft eine wichtige Rolle.',
@@ -831,6 +879,7 @@ export const NVV: Nvv[] = [
     prepCase: 'dat',
     simple: v('kritisieren', 'kritisieren', 'kritisier', '批評', { gov: '+Akk', en: 'criticize', level: 'B1' }),
     gloss: '對……提出批評（+Dat）',
+    en: 'criticize',
     register: '書面',
     example: ex(
       'Viele Fahrgäste übten scharfe Kritik an den wiederholten Zugausfällen.',

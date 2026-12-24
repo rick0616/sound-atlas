@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 35,
+    date: '2026-12-24 09:40',
+    title: '德文：每個字都有英文，詞塊標出同源的英文',
+    items: [
+      { text: '站上的德文單字、詞塊和動詞片語，中文旁邊都有英文意思；已經存的單字卡不用重加，匯出 Anki 也會帶著。', to: '/de/vocab/news' },
+      { text: '詞塊另外標「同源」：和德文同一個來源的英文，意思不一定相同，拿來記字形。werfen 是 throw，同源的是 warp；-heit 就是 -hood。', to: '/de/lookup?q=wegwerfen' },
+      { text: '長得像但意思不同的會寫 ≠，例如 bekommen 是 receive（≠ become）。', to: '/de/lookup?q=bekommen' },
+    ],
+  },
+  {
     id: 34,
     date: '2026-12-24 09:14',
     title: '德文：每一塊都能寫記憶救星',

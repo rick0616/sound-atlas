@@ -7,7 +7,7 @@
 import { useWordPanel } from '../../components/WordPanel';
 import { useLang } from '../../pages/useLang';
 import { AddSet } from '../../components/AddSet';
-import { afterArticle, ARTICLE, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
+import { afterArticle, ARTICLE, englishOf, glossLine, morphLabel, toEntry, type DeWord } from './lexicon';
 
 /** The article, coloured by gender. */
 export function Article({ w }: { w: DeWord }) {
@@ -29,6 +29,7 @@ export function DeWordChip({ w, showMorph = false, showGloss = true, colloc }: {
       </b>
       {showMorph ? <span className="chip-pron" lang="de">{morphLabel(w.morph)}</span> : null}
       {showGloss ? <small>{glossLine(w)}</small> : null}
+      {showGloss && w.en ? <small className="en" lang="en">{englishOf(w)}</small> : null}
     </button>
   );
 }
@@ -38,7 +39,7 @@ export function DeInlineWord({ w, colloc }: { w: DeWord; colloc?: boolean }) {
   const lang = useLang();
   const open = useWordPanel();
   return (
-    <button type="button" className="iw" lang="de" onClick={() => lang && open(lang, toEntry(w, colloc))} title={w.gloss}>
+    <button type="button" className="iw" lang="de" onClick={() => lang && open(lang, toEntry(w, colloc))} title={w.en ? `${w.gloss}｜${englishOf(w)}` : w.gloss}>
       <Article w={w} />
       {w.refl ? 'sich ' : ''}
       {afterArticle(w)}

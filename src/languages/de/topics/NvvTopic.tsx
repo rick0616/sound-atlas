@@ -58,6 +58,7 @@ function matchesNvv(item: Nvv, q: string): boolean {
     item.id,
     item.phrase,
     item.gloss,
+    item.en,
     item.register,
     item.prep,
     item.noun.text,
@@ -416,7 +417,7 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
                         </div>
                       </div>
 
-                      <p className="filler-meaning">{item.gloss}</p>
+                      <p className="filler-meaning">{item.gloss} <span className="en" lang="en">{item.en}</span></p>
 
                       <div
                         className="small muted"

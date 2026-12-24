@@ -10,6 +10,7 @@ export function WordChip({ lang, word, showPron = true }: { lang: LanguageModule
       <b>{word.text}</b>
       {pron && pron !== word.text ? <span className="chip-pron">[{pron}]</span> : null}
       {word.gloss ? <small>{word.gloss}</small> : null}
+      {word.en ? <small className="en" lang="en">{word.en}</small> : null}
     </button>
   );
 }

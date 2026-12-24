@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { entries, partsLine, partsOf, readPartsLine, type Part } from './breakdown';
 import { parseDeDict } from './dict';
 import { MORE_PREFIXES, MORE_SUFFIXES, WORD_GLOSS } from './dictGlosses';
-import { builtEntry, dictParts } from './dictParts';
-import { PREFIXES, SUFFIXES } from './focus/pieces';
+import { builtEntry, dictParts, pieceEnglish } from './dictParts';
+import { PREFIXES, ROOTS, SUFFIXES } from './focus/pieces';
 
 const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
 const d = parseDeDict(read('de-dict.tsv'), read('de-forms.tsv'));
@@ -97,5 +97,32 @@ describe('meanings of the pieces', () => {
     const known = { pre: PREFIXES.flatMap((a) => a.forms), suf: SUFFIXES.flatMap((a) => a.forms) };
     expect([...MORE_PREFIXES.keys()].filter((k) => known.pre.includes(k))).toEqual([]);
     expect([...MORE_SUFFIXES.keys()].filter((k) => known.suf.includes(k))).toEqual([]);
+  });
+});
+
+describe('a piece in English', () => {
+  const en = (parts: Part[], dict: typeof d | null = null) => parts.map((p) => pieceEnglish(p, dict)?.en ?? '');
+  it('every listed root, prefix and suffix has one', () => {
+    for (const x of [...ROOTS.values(), ...PREFIXES, ...SUFFIXES]) expect(x.en, x.gloss).toMatch(/^[A-Za-z(-][A-Za-zü ,;:.()-]*$/);
+  });
+  it('comes with the English word of the same origin, translation or not', () => {
+    expect(partsOf('weg|werfen', 'V').map((p) => pieceEnglish(p, null)?.cognate)).toEqual(['away', 'warp']);
+    expect(pieceEnglish(partsOf('Frei+heit')[1], null)).toMatchObject({ en: '-ness, -ity', cognate: '-hood' });
+  });
+  it('goes by the word a root comes from, and leaves out linking sounds and verb endings', () => {
+    expect(en(partsOf('Rück+zug'))).toEqual(['back', 'pull, move']);
+    expect(en(partsOf('Arbeit+s+zeit'))).toEqual(['work', '', 'time']);
+    expect(en([{ text: 'en', kind: 'suf', gloss: '動詞字尾' }, { text: 'in', kind: 'pre', gloss: '不、非' }])).toEqual(['', '']);
+  });
+  it('is the same on a card, read back from its line', () => {
+    for (const e of entries().filter((_, k) => k % 7 === 0 && _.parts.length > 1)) {
+      expect(en(readPartsLine(partsLine(e.parts))!), e.w.text).toEqual(en(e.parts.filter((p) => p.kind !== 'link')));
+    }
+  });
+  it('asks the dictionary for words the lists do not have', () => {
+    const notenbank: Part = { text: 'notenbank', kind: 'root', gloss: '央行' };
+    expect(en([notenbank])).toEqual(['']);
+    expect(en([notenbank], d)[0]).toMatch(/bank/);
+    expect(en([{ ...notenbank, gloss: 'central bank' }], d)).toEqual(['']);
   });
 });
