@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 45,
-    date: '2026-12-24 19:29',
+    date: '2026-12-24 19:27',
     title: '修正：網站剛更新時看不到詞頻',
     items: [
       { text: '修正網站更新後的十分鐘內，瀏覽器還在用舊的資料檔，查單字時少了「值不值得背」那一行，或把常見的字標成「少見」。', to: '/de/lookup?q=Realit%C3%A4t' },
