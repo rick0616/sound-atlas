@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 43,
-    date: '2026-12-24 18:40',
+    date: '2026-12-24 19:14',
     title: '德文：每個字都有例句，也會說值不值得背',
     items: [
       { text: '站上整理的 2,076 個德文字現在都有例句和中文翻譯，以前只有 760 個。從這裡加的單字卡，複習時也能考例句挖空。', to: '/de/lookup?q=beantworten' },
