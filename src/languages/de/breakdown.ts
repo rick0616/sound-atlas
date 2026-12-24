@@ -339,6 +339,23 @@ export const CLARITY = {
 const KIND = { pre: '首', root: '根', suf: '尾', link: '連' } as const;
 export const kindLabel = (k: PartKind) => KIND[k];
 
+/**
+ * A piece as the learner's own line for it (core/pieceMemos.ts) knows it: one for
+ * all spellings of a root (werf, wurf → werfen; Stand → stehen) and for the
+ * spellings of an affix that share a row in the affix table (-heit, -keit).
+ */
+export function memoPiece(p: Part): { id: string; piece: string } | null {
+  if (p.kind === 'link') return null;
+  if (p.kind === 'root') {
+    const word = p.base ?? p.text;
+    const base = ROOTS.get(word.toLowerCase())?.base ?? word;
+    // Haus and haus are one piece; the spelling in the word is shown.
+    return { id: `de:root:${base.toLowerCase()}`, piece: base.toLowerCase() === word.toLowerCase() ? word : base };
+  }
+  const affix = (p.kind === 'pre' ? PREFIX_BY_FORM : SUFFIX_BY_FORM).get(p.text);
+  return { id: `de:${p.kind}:${affix?.forms[0] ?? p.text}`, piece: p.kind === 'pre' ? `${p.text}-` : `-${p.text}` };
+}
+
 /** Is there anything to see in the breakdown? A plain word is one root and nothing else. */
 export const isBuilt = (parts: Part[]) => parts.length > 1;
 

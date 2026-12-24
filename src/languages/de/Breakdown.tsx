@@ -3,15 +3,18 @@
  * with the meaning of each piece: `WordBrief` for the drawer and cards,
  * `WordDetail` for the lookup page. Data and search: breakdown.ts.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { WordDetailProps } from '../../core/types';
 import { draftCard } from '../../core/cards';
+import { setPieceMemo, usePieceMemos } from '../../core/pieceMemos';
+import { MemoField, useMemoDraft } from '../../components/CardMemo';
 import { AddCardForm, DictionaryPanel, PosTags } from '../../components/DictionaryPanel';
 import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
 import {
-  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, pick, readPartsLine, sameSpelling, themeTitle, unfinished,
+  CLARITY, families, find, findByMeaning, guess, isBuilt, kindLabel, label, memoPiece, pick, readPartsLine, sameSpelling, themeTitle, unfinished,
   type Entry, type Part,
 } from './breakdown';
 import { Article, DeWordChip } from './DeWordChip';
@@ -26,19 +29,66 @@ import { stammformen } from './verbs';
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
 const isRemark = (gloss: string) => /^（.*）$/.test(gloss);
 
-export function Blocks({ parts, small, whole }: { parts: Part[]; small?: boolean; whole?: boolean }) {
+/** The learner's own line for one piece, the same on every word that has it. */
+export function PieceMemo({ id, piece, kind, saved, onWrite }: { id: string; piece: string; kind: Part['kind']; saved: string; onWrite?: () => void }) {
+  const draft = useMemoDraft(saved, (memo) => setPieceMemo({ id, lang: 'de', piece }, memo));
   return (
-    <div className={`de-blocks ${small ? 'small' : ''} ${whole ? 'whole' : ''}`}>
-      {parts.map((p, k) => (
-        <div key={k} className={`de-block k-${p.kind}`}>
-          <div className="de-block-kind">{kindLabel(p.kind)}</div>
-          <div className="de-block-text" lang="de">{p.text}</div>
-          {p.base ? <div className="de-block-base" lang="de">← {p.base}</div> : null}
-          <div className={`de-block-gloss ${isRemark(p.gloss) ? 'muted' : ''}`}>{p.gloss}</div>
-        </div>
-      ))}
+    <MemoField
+      {...draft} onChange={(t) => { onWrite?.(); draft.onChange(t); }} id={id} title={<b className={`k-${kind}`} lang="de">{piece}</b>}
+      label={`${piece} 的記憶救星`} placeholder={`寫一句，有 ${piece} 的字都會看到`}
+    />
+  );
+}
+
+/**
+ * The pieces of a word side by side, `finer` for the same word cut down to the
+ * smallest pieces, and below them the learner's line for each piece that has
+ * one. Tapping a piece writes one.
+ */
+export function Blocks({ parts, finer, small, whole }: { parts: Part[]; finer?: Part[]; small?: boolean; whole?: boolean }) {
+  const memos = new Map(usePieceMemos().map((m) => [m.id, m.memo]));
+  const [opened, setOpened] = useState<string[]>([]);
+  const lines = useRef<HTMLDivElement>(null);
+  // A line stays once written in, so that emptying it moves nothing under the pointer.
+  const keep = (id: string) => setOpened((x) => (x.includes(id) ? x : [...x, id]));
+  const write = (id: string) => {
+    // In the tap itself, or phones do not bring up the keyboard.
+    flushSync(() => keep(id));
+    lines.current?.querySelector<HTMLTextAreaElement>(`[data-memo="${id}"]`)?.focus();
+  };
+  const row = (list: Part[], cls: string) => (
+    <div className={`de-blocks ${cls}`}>
+      {list.map((p, k) => {
+        const m = memoPiece(p);
+        return (
+          <div key={k} className={`de-block k-${p.kind}`}>
+            <div className="de-block-kind">{kindLabel(p.kind)}</div>
+            <div className="de-block-text" lang="de">{p.text}</div>
+            {p.base ? <div className="de-block-base" lang="de">← {p.base}</div> : null}
+            <div className={`de-block-gloss ${isRemark(p.gloss) ? 'muted' : ''}`}>{p.gloss}</div>
+            {m ? <button type="button" className={`de-block-memo ${memos.has(m.id) ? 'on' : ''}`} aria-label={`寫 ${m.piece} 的記憶救星`} title="寫記憶救星" onClick={() => write(m.id)}>✎</button> : null}
+          </div>
+        );
+      })}
     </div>
   );
+  const seen = new Map([...parts, ...(finer ?? [])].flatMap((p) => { const m = memoPiece(p); return m ? [[m.id, { ...m, kind: p.kind }] as const] : []; }));
+  const shown = [...seen.values()].filter((m) => memos.has(m.id) || opened.includes(m.id));
+  return (
+    <>
+      {row(parts, `${small ? 'small' : ''} ${whole ? 'whole' : ''}`)}
+      {finer ? <><p className="muted small">再拆到最小：</p>{row(finer, 'small')}</> : null}
+      {shown.length ? <div className="de-memos" ref={lines}>{shown.map((m) => <PieceMemo key={m.id} {...m} saved={memos.get(m.id) ?? ''} onWrite={() => keep(m.id)} />)}</div> : null}
+    </>
+  );
+}
+
+/** The line written for a root, on the word that is nothing but that root: werfen itself. */
+function RootMemo({ part }: { part: Part }) {
+  const memos = usePieceMemos();
+  const m = memoPiece(part);
+  const saved = memos.find((x) => x.id === m?.id)?.memo;
+  return m && saved ? <div className="de-memos"><PieceMemo {...m} kind={part.kind} saved={saved} /></div> : null;
 }
 
 export function ClarityTag({ level }: { level: Clarity }) {
@@ -80,18 +130,27 @@ export function Example({ e }: { e: Entry }) {
   ) : null;
 }
 
+const briefParts = ({ id, etymology }: { id?: string; etymology?: string }) =>
+  (id ? pick('', id)?.parts : undefined) ?? (etymology ? readPartsLine(etymology) : null);
+
+/** The pieces `WordBrief` shows for a card, for its export. */
+export const piecesOf = (word: { id?: string; etymology?: string }) => {
+  const parts = briefParts(word) ?? [];
+  return isBuilt(parts) ? parts.flatMap((p) => memoPiece(p) ?? []) : [];
+};
+
 /**
  * Blocks and memory path only: drawer, card list, back of a card. A word that is
  * only in the dictionary has no id; its pieces are read from the card's own line.
  */
 export function WordBrief({ id, etymology }: { id?: string; etymology?: string }) {
   const e = id ? pick('', id) : undefined;
-  const parts = e?.parts ?? (etymology ? readPartsLine(etymology) : null);
+  const parts = briefParts({ id, etymology });
   if (!parts) return etymology ? <div className="muted small">詞源：{etymology}</div> : null;
   if (!isBuilt(parts) && !e?.focus) return null;
   return (
     <div className="de-brief">
-      {isBuilt(parts) ? <Blocks parts={parts} small /> : null}
+      {isBuilt(parts) ? <Blocks parts={parts} small /> : <RootMemo part={parts[0]} />}
       {e ? <Memory e={e} /> : null}
     </div>
   );
@@ -238,7 +297,12 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
         </div>
       </div>
       {others.length && onPick ? <p className="muted small">也可能是：<span className="de-others">{pickButtons(others)}</span></p> : null}
-      {isBuilt(e.parts) ? <Blocks parts={e.parts} /> : <p className="muted small">這個字本身就是詞根，不能再拆；看下面的詞族，記一個會一串。</p>}
+      {isBuilt(e.parts) ? <Blocks key={e.key} parts={e.parts} /> : (
+        <>
+          <p className="muted small">這個字本身就是詞根，不能再拆；看下面的詞族，記一個會一串。</p>
+          <RootMemo key={e.key} part={e.parts[0]} />
+        </>
+      )}
       <Memory e={e} />
       <Example e={e} />
       <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
@@ -265,13 +329,7 @@ function Compounded({ word, entry, words, parts, literal, listed }: NewWord & { 
         </div>
         <span className="de-clarity c-guess">推測</span>
       </div>
-      <Blocks parts={words} whole />
-      {parts.length > words.length ? (
-        <>
-          <p className="muted small">再拆到最小：</p>
-          <Blocks parts={parts} small />
-        </>
-      ) : null}
+      <Blocks key={entry.lemma} parts={words} whole finer={parts.length > words.length ? parts : undefined} />
       <p className="muted small">
         {listed ? '字典有收這個字，但沒有寫它怎麼組成。' : '字典沒有收這個字。'}這是用字典裡的詞拼出來的拆法，可能不對；實際意思不一定等於字面。
       </p>
@@ -327,7 +385,7 @@ function Unlisted({ also = [], ...props }: WordDetailProps & { also?: Entry[] })
               </div>
               <span className={`de-clarity ${built ? 'c-0' : 'c-guess'}`}>{built ? '字典拆解' : '推測'}</span>
             </div>
-            <Blocks parts={parts} />
+            <Blocks key={lemma} parts={parts} />
             <p className="muted small">
               {built ? '拆法來自 Wiktionary 的詞源，沒有逐字校對。' : '字典沒有寫這個字怎麼組成。這是用認得的字拼出來的拆法，可能不對。'}
             </p>

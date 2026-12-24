@@ -52,6 +52,7 @@ function fakeGitHub(input: string, init: RequestInit = {}) {
 const { setConfig, syncNow, mergeItems, collapseNotebook, collapseCards } = await import('./sync');
 const { addCard, loadCards, removeCards } = await import('./cards');
 const { fromStudy, loadNotebook, saveEntry, updateEntry } = await import('./notebook');
+const { loadPieceMemos, setPieceMemo } = await import('./pieceMemos');
 const { saveSong, loadSongs, updateSong, deleteSong } = await import('./lyrics');
 
 const study = (id: string, title: string) => ({
@@ -207,5 +208,32 @@ describe('sync through GitHub', () => {
     for (const [k, v] of safariStore) store.set(k, v);
     await syncNow();
     expect(loadSongs()).toEqual([]);
+  });
+});
+
+describe('memos for pieces of words', () => {
+  it('reach the other browser, where the newer line and a removal win', async () => {
+    const zer = { id: 'de:pre:zer', lang: 'de', piece: 'zer-' };
+    const memo = () => loadPieceMemos().find((m) => m.id === zer.id)?.memo;
+    const later = () => new Promise((r) => setTimeout(r, 3));
+    newBrowser();
+    setPieceMemo(zer, '撕紙的聲音');
+    expect(await syncNow()).toMatchObject({ ok: true, message: expect.stringContaining('詞塊的記憶救星 1 句') });
+    newBrowser();
+    await later();
+    await syncNow();
+    expect(memo()).toBe('撕紙的聲音');
+    setPieceMemo(zer, '碎掉');
+    await syncNow();
+    newBrowser();
+    await syncNow();
+    expect(memo()).toBe('碎掉');
+    expect((await syncNow()).message).toContain('已是最新');
+    await later();
+    setPieceMemo(zer, '');
+    await syncNow();
+    newBrowser();
+    await syncNow();
+    expect(memo()).toBeUndefined();
   });
 });

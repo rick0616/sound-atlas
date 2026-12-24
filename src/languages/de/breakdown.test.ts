@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { entries, families, find, findByMeaning, guess, label, partsLine, partsOf } from './breakdown';
+import { entries, families, find, findByMeaning, guess, label, memoPiece, partsLine, partsOf, readPartsLine } from './breakdown';
+import { piecesOf } from './Breakdown';
 import { FOCUS, FOCUS_THEMES } from './focus';
 import { PREFIXES, SUFFIXES } from './focus/pieces';
 import { headword } from './lexicon';
@@ -125,5 +126,31 @@ describe('news and work words', () => {
       return !tokens.some((t) => find(t).some((e) => e.focus === f));
     });
     expect(bad.map((f) => `${f.w.text}: ${f.ex.de}`)).toEqual([]);
+  });
+});
+
+describe('the piece a memo belongs to', () => {
+  const ids = (split: string) => partsOf(split).flatMap((p) => memoPiece(p)?.id ?? []);
+  it('is one for all spellings of a root, and none for a linking sound', () => {
+    expect(ids('Vor+wurf')).toEqual(['de:pre:vor', 'de:root:werfen']);
+    expect(ids('vor|werfen')).toEqual(['de:pre:vor', 'de:root:werfen']);
+    expect(ids('Arbeit+s+los+ig+keit')).toEqual(['de:root:arbeit', 'de:suf:los', 'de:suf:ig', 'de:suf:heit']);
+    // The dictionary calls it Stand, the site stehen.
+    expect(memoPiece({ text: 'ständ', kind: 'root', gloss: '', base: 'Stand' })).toEqual({ id: 'de:root:stehen', piece: 'stehen' });
+    expect(memoPiece({ text: 'haus', kind: 'root', gloss: '' })).toEqual({ id: 'de:root:haus', piece: 'haus' });
+  });
+  it('is shown as it stands in the word', () => {
+    expect(partsOf('Un+ab+häng+ig+keit').map((p) => memoPiece(p)!.piece)).toEqual(['un-', 'ab-', 'hängen', '-ig', '-keit']);
+  });
+  it('is the same on a card, read back from its line', () => {
+    for (const e of entries().filter((_, k) => k % 7 === 0 && _.parts.length > 1)) {
+      const back = readPartsLine(partsLine(e.parts));
+      expect(back?.flatMap((p) => memoPiece(p)?.id ?? []), e.w.text).toEqual(e.parts.flatMap((p) => memoPiece(p)?.id ?? []));
+    }
+  });
+  it('comes with a card for its export', () => {
+    expect(piecesOf({ etymology: 'zer-（弄碎） ＋ stör（stören 打擾） ＋ -ung（名詞）' }).map((p) => p.piece)).toEqual(['zer-', 'stören', '-ung']);
+    expect(piecesOf({ etymology: '外來語' })).toEqual([]);
+    expect(piecesOf({})).toEqual([]);
   });
 });

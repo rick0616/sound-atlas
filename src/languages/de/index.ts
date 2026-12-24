@@ -23,7 +23,7 @@ import { ENGLISH_SECTIONS } from './vocab/English';
 import NvvTopic from './topics/NvvTopic';
 import { analyzeGerman } from './pronounce';
 import { RULES_DE } from './rules';
-import { WordBrief, WordDetail } from './Breakdown';
+import { piecesOf, WordBrief, WordDetail } from './Breakdown';
 import { FocusNews, FocusWork } from './vocab/FocusWords';
 import AffixTable from './vocab/AffixTable';
 import { FOCUS } from './focus';
@@ -44,6 +44,7 @@ export const german: LanguageModule = {
   analyze: analyzeGerman,
   WordDetail,
   WordBrief,
+  piecesOf,
   lookupSamples: ['Voraussetzung', 'Unabhängigkeit', 'gewährleisten', 'Maßnahmen', 'angekündigt', 'über|setzen', 'über+setzen', '前提', '協商', 'Die Regierung kündigt neue Maßnahmen an.', 'Bücher', 'Kater', 'Universität'],
   lookupPlaceholder: '輸入德文單字、變化形、句子，或中文意思：Voraussetzung、Maßnahmen、前提',
   dictionary: germanDictionary,

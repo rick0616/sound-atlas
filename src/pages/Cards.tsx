@@ -2,9 +2,10 @@ import { useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
 import { CardMemo } from '../components/CardMemo';
-import { CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
+import { cardInfo, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { Headword } from '../components/Headword';
+import { importPieceMemos, loadPieceMemos, usePieceMemos, type PieceMemo } from '../core/pieceMemos';
 import { queue, statusLabel } from '../core/srs';
 import { SpeakButton } from '../components/Speak';
 import { useLang } from './useLang';
@@ -19,6 +20,7 @@ function CardSentence({ card }: { card: Card }) {
 export default function Cards() {
   const lang = useLang();
   const cards = useCards(lang?.code);
+  const pieceMemos = usePieceMemos();
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [deck, setDeck] = useState(() => localStorage.getItem(DECK_KEY) || `Sound Atlas::${lang?.name ?? ''}`);
   const [msg, setMsg] = useState('');
@@ -35,13 +37,21 @@ export default function Cards() {
   const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : cards;
   const scope = picked.size ? `選取的 ${picked.size} 張` : `全部 ${cards.length} 張`;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  /** With the learner's lines for the pieces of the word, which are not on the card itself. */
+  const forAnki = () => chosen.map((c) => {
+    const lines = (lang.piecesOf?.({ id: cardInfo(lang, c)?.id, etymology: c.etymology }) ?? []).flatMap((p) => {
+      const m = pieceMemos.find((x) => x.id === p.id);
+      return m ? [`${p.piece} ${m.memo}`] : [];
+    });
+    return lines.length ? { ...c, memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : c;
+  });
   const stamp = new Date().toISOString().slice(0, 10);
 
   const send = async () => {
     setBusy(true);
     setMsg('');
     try {
-      const r = await sendToAnki(chosen, deck);
+      const r = await sendToAnki(forAnki(), deck);
       setMsg(`已送到 Anki：新增 ${r.added} 張${r.skipped ? `，${r.skipped} 張已存在而略過` : ''}（牌組「${deck}」，筆記類型「${ANKI_MODEL}」）。`);
     } catch (e) {
       setMsg(String((e as Error).message));
@@ -52,9 +62,14 @@ export default function Cards() {
 
   const importJson = async (f: File) => {
     try {
-      const incoming: Card[] = JSON.parse(await f.text());
+      const data = JSON.parse(await f.text());
+      // Backups made before pieces had memos are the list of cards alone.
+      const incoming: Card[] = Array.isArray(data) ? data : data?.cards;
       if (!Array.isArray(incoming)) throw new Error();
-      setMsg(`匯入 ${importCards(incoming.filter((c) => c?.id && c.lemma))} 張。`);
+      const memos: PieceMemo[] = Array.isArray(data?.pieces) ? data.pieces : [];
+      const added = importCards(incoming.filter((c) => c?.id && c.lemma));
+      const lines = memos.length ? importPieceMemos(memos.filter((m) => m?.id && m.memo)) : 0;
+      setMsg(`匯入 ${added} 張${lines ? `，詞塊的記憶救星 ${lines} 句` : ''}。`);
     } catch (e) {
       setMsg((e as Error).message || '這個檔案不是 Sound Atlas 的備份。');
     }
@@ -86,8 +101,8 @@ export default function Cards() {
           <input value={deck} onChange={(e) => { setDeck(e.target.value); localStorage.setItem(DECK_KEY, e.target.value); }} />
         </label>
         <button className="btn primary" disabled={!cards.length || busy} onClick={send}>{busy ? '傳送中…' : `送到 Anki（${scope}）`}</button>
-        <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-${lang.code}-${stamp}.txt`, toAnkiTSV(chosen, deck))}>下載 Anki TSV</button>
-        <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-cards-${stamp}.json`, JSON.stringify(loadCards(), null, 1), 'application/json')}>備份</button>
+        <button className="btn" disabled={!cards.length} onClick={() => download(`sound-atlas-${lang.code}-${stamp}.txt`, toAnkiTSV(forAnki(), deck))}>下載 Anki TSV</button>
+        <button className="btn" disabled={!cards.length && !pieceMemos.length} onClick={() => download(`sound-atlas-cards-${stamp}.json`, JSON.stringify({ cards: loadCards(), pieces: loadPieceMemos() }, null, 1), 'application/json')}>備份</button>
         <button className="btn" onClick={() => file.current?.click()}>匯入備份</button>
         <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
         {picked.size ? (
