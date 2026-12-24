@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 54,
+    date: '2026-12-24 22:15',
+    title: '單字卡：自動依文章分組',
+    items: [
+      { text: '從句子本存進單字卡的字，會自動標上是哪篇文章，以前存的也有。點文章名就只看或只複習那一篇的字。', to: '/de/cards' },
+      { text: '送到 Anki 時也會帶上文章標籤。', to: '/de/cards' },
+    ],
+  },
+  {
     id: 53,
     date: '2026-12-24 21:55',
     title: '句子本：同一個字可以標好幾種',

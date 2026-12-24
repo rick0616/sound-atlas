@@ -85,7 +85,7 @@
 
 - **點字查詢**：網站上任何單字都能點；歌詞、單字卡和德文例句裡的每個字也能點。點了會播放發音（瀏覽器 TTS）、打開抽屜顯示意思與發音，並附外部連結（YouGlish、Forvo，以及 Naver、Jisho、DWDS、Duden 等該語言的字典）。
 - **單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、原句與翻譯，還有自己寫的「記憶救星」。德文的每一塊（zer-、werfen、-ung）也能各寫一句，所有含這塊的字共用。
-  - **複習**：間隔重複，除了翻卡片也能打字作答：例句挖空、看意思寫字、德文名詞的性與複數。可以自己加主題，只複習一個主題。
+  - **複習**：間隔重複，除了翻卡片也能打字作答：例句挖空、看意思寫字、德文名詞的性與複數。可以自己加主題，只複習一個主題；德文從句子本存進來的字會自動依文章分組，也能只複習一篇。
   - **Anki**：下載 TSV，或用 AnkiConnect 一鍵送進 Anki；也能從 Anki 匯入純文字筆記或整個牌組，連複習進度一起帶回來。
   - 日文漢字詞用斷詞推測讀音，也可以用 `r=<讀音>` 指定（`#/ja/lookup?q=学校&r=がっこう`）。
 - **筆記本**：vid-translate 的教材（單字、文法、摘要、章節）按「存到 Sound Atlas」就存進來。自動加 #語言 #程度 #來源 標籤，可再加自己的標籤，用標籤（全部符合）加文字搜尋篩選；單字可點去看發音與詞源、加入單字卡；每則或篩選結果可匯出 Markdown（YAML front matter 含 tags，Obsidian 可用）。資料存在瀏覽器，可備份／匯入 JSON。
@@ -124,7 +124,7 @@ src/
     cards.ts          單字卡；srs.ts 是間隔重複的排程，pieceMemos.ts 是詞塊的記憶救星
     notebook.ts       筆記本（vid-translate 的教材）
     ankiNotes.ts      讀 Anki 的筆記（匯出檔、欄位內容）；ankiImport.ts 把它們變成單字卡並合併
-    quiz.ts           填空：出題與批改；topics.ts 是單字卡的主題
+    quiz.ts           填空：出題與批改；topics.ts 是單字卡的主題與文章
     pieces.ts         把句子切成可以點的字（歌詞、例句）
     quotes.ts         句子本：讀貼上的文字、點回原文的連結、骨架、回譯的逐字對照
     explain.ts        「原形」的唯一判準：抽屜、查詢頁、單字卡都用它
@@ -192,7 +192,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - **單字卡**：有 `analyze`、`dictionary` 或 `cardFor` 的語言就能收卡。改 `cardFields` 或 `toAnkiTSV` 的版面時，`ankiImport.test.ts` 會檢查從這裡送出的卡片讀不讀得回來。
 - **例句點字**：要讓例句的每個字都能點，用 `TapText`（單字卡、複習、填空、德文例句都用它），斷詞在 `src/core/pieces.ts`，跟歌詞頁共用。德文由模組的 `wordIn` 照句子判斷：先看拆開的可分動詞和虛詞表，再查站上的字表與內建字典。
 - **填空**：`src/core/quiz.ts` 依複習次數輪流出題，對錯只用來建議評分。語言特有的部分（ä 打成 ae、變化形、性與複數、漢字的讀音）由模組的 `quiz` 提供，沒有也能考例句挖空和看意思寫字。
-- **主題**：`Card.topics` 是使用者加的；沒加過就用字表的主題（`CardInfo.topics`，德文 24 組），後者不存進卡片。
+- **主題**：`Card.topics` 是使用者加的；沒加過就用字表的主題（`CardInfo.topics`，德文 24 組），後者不存進卡片。文章也不存：`sortArticles` 用卡片的例句對回句子本，找不到才用 `Card.source`。
 - **句子本**：`src/core/quotes.ts` 的 `readPaste` 分開句子和網址，`backLink` 用 `#:~:text=` 連回原文（只接受 http／https），`articlesOf` 把同一篇的句子收成一組，`patternOf` 取骨架，`highlights` 取標起來的字，`lastSource` 找下一句要沿用的出處，`compare` 逐字比對。
 
 ### 新增語言

@@ -460,7 +460,17 @@ describe('pages render without crashing', () => {
     for (const t of ['Zustimmung', 'stößt', 'tagesschau']) expect(front, t).not.toContain(t);
     // A card made from the sentence leads back to the page, too.
     store.set('sound-atlas:cards', JSON.stringify([{ id: 'c', lang: 'de', word: 'Zustimmung', lemma: 'Zustimmung', pron: '', roman: '', meaning: '贊同', related: [], createdAt: 0, sentence: text, source: 'Streit・tagesschau.de' }]));
-    expect(render('/de/cards')).toContain('source-tag');
+    const cards = render('/de/cards');
+    expect(cards).toContain('source-tag');
+    // It is listed under its article, and can be reviewed with it; the title does not go with the question.
+    expect(seen(cards)).toContain('文章：Streit');
+    expect(cards.match(/class="card-row/g)).toHaveLength(1);
+    expect(render('/de/cards?article=Streit')).toContain('/de/cards/review?article=Streit');
+    expect(render('/de/cards?article=Anderes').match(/class="card-row/g)).toHaveLength(1);
+    const review = render('/de/cards/review?article=Streit');
+    expect(/<summary.*?<\/summary>/s.exec(review)![0].replace(/<!-- -->/g, '')).toMatch(/作答：[^<>]*・只複習一篇文章</);
+    expect(review).toMatch(/新 (?:<!-- -->)?1</);
+    expect(render('/de/cards/review?article=Anderes')).toContain('「Anderes」今天複習完了');
     store.clear();
   });
 });

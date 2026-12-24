@@ -254,14 +254,22 @@ export function cardFields(c: Card) {
   };
 }
 
-/** Tags of a note: the site, the language and the card's topics (主題::政治與選舉); a tag has no spaces. */
+/** A card on its way to Anki, with the article it is from (`sortArticles`). */
+export type AnkiCard = Card & { article?: string };
+
+/** Tags of a note: the site, the language, the card's topics (主題::政治與選舉) and its article; a tag has no spaces, and :: in one starts a level. */
 export const TOPIC_TAG = '主題::';
-export const ankiTags = (c: Pick<Card, 'lang' | 'topics'>) => ['sound-atlas', c.lang, ...(c.topics ?? []).map((t) => TOPIC_TAG + t.replace(/\s+/g, '_'))];
+const ARTICLE_TAG = '文章::';
+export const ankiTags = (c: Pick<AnkiCard, 'lang' | 'topics' | 'article'>) => [
+  'sound-atlas', c.lang,
+  ...(c.topics ?? []).map((t) => TOPIC_TAG + t.replace(/\s+/g, '_')),
+  ...(c.article ? [ARTICLE_TAG + c.article.replace(/::+/g, ':').replace(/\s+/g, '_')] : []),
+];
 
 const tsvCell = (s: string) => s.replace(/[\t\r\n]+/g, ' ');
 
 /** Anki "Notes in Plain Text" with file headers (Anki ≥ 2.1.55), Basic note type. */
-export function toAnkiTSV(cards: Card[], deck: string): string {
+export function toAnkiTSV(cards: AnkiCard[], deck: string): string {
   const rows = cards.map((c) => {
     const f = cardFields(c);
     const front = `<div style="font-size:2em">${f.Word}</div>${f.Sentence ? `<div>${f.Sentence}</div>` : ''}`;
@@ -320,7 +328,7 @@ export async function invoke(action: string, params: object = {}): Promise<any> 
 }
 
 /** Create note type + deck if missing, then add the cards. Returns how many were added. */
-export async function sendToAnki(cards: Card[], deck: string): Promise<{ added: number; skipped: number }> {
+export async function sendToAnki(cards: AnkiCard[], deck: string): Promise<{ added: number; skipped: number }> {
   await invoke('version');
   const models: string[] = await invoke('modelNames');
   if (!models.includes(ANKI_MODEL)) {

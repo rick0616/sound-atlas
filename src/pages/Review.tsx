@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { cardFront, cardSentence, getNewPerDay, reviewCard, setProgress, useCardPos, useCards, type Card } from '../core/cards';
 import { CardMemo } from '../components/CardMemo';
 import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
 import { CardSource } from '../components/QuoteBits';
 import { Headword } from '../components/Headword';
+import { useScope } from '../components/Topics';
 import { QuizFront, QuizPick, QuizResult, useQuizData, type Answered } from '../components/Quiz';
 import { cut, loadQuiz, questionFor, saveQuiz, suggest, type QuizSettings } from '../core/quiz';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, type Grade, type Srs } from '../core/srs';
-import { sortTopics, withTopic } from '../core/topics';
 import { speakIfVoice, stopSpeaking } from '../core/tts';
 import { SpeakButton } from '../components/Speak';
 import { TapText } from '../components/TapText';
@@ -35,7 +35,7 @@ function Sentence({ lang, card, form, shown }: { lang: LanguageModule; card: Car
 
 /**
  * Study the language's cards in the browser: front, 顯示答案 or an answer typed
- * (填空), then 重來 / 困難 / 良好 / 簡單. `?topic=` keeps to the cards of one topic.
+ * (填空), then 重來 / 困難 / 良好 / 簡單. `?topic=` keeps to the cards of one topic, `?article=` to those of one article.
  */
 export default function Review() {
   // Another language is another session: its own answers to undo, and no card left open.
@@ -55,12 +55,9 @@ function Session() {
   const [autoSpeak, setAutoSpeak] = useState(() => localStorage.getItem(SPEAK_KEY) === '1');
   const [settings, setSettings] = useState(loadQuiz);
   const [answered, setAnswered] = useState<Answered>();
-  const [params, setParams] = useSearchParams();
-  const topic = params.get('topic');
   useCardPos(lang, cards);
   const ready = useQuizData(lang, settings.on);
-  const topics = useMemo(() => (lang ? sortTopics(lang, cards) : undefined), [lang, cards]);
-  const some = useMemo(() => (topics ? withTopic(cards, topics, topic) : cards), [cards, topics, topic]);
+  const { topics, articles, article, name, some, choose, known } = useScope(lang, cards);
 
   const limit = (lang ? getNewPerDay(lang.code) : 20) + (extra.day === dayStart(now) ? extra.n : 0);
   const q = queue(cards, now, limit, some);
@@ -179,15 +176,21 @@ function Session() {
 
       {cards.length ? (
         <details className="review-options">
-          <summary className="small">作答：{settings.on ? '填空' : '翻卡片'}{topics?.list.length ? `・主題：${topic ?? '全部'}` : ''}</summary>
+          {/* The title of an article often has the word that is asked: it is not shown here. */}
+          <summary className="small">作答：{settings.on ? '填空' : '翻卡片'}{article ? '・只複習一篇文章' : topics.list.length || articles.list.length ? `・主題：${name ?? '全部'}` : ''}</summary>
           <QuizPick lang={lang} value={settings} onChange={change} />
-          {topics?.list.length ? (
+          {topics.list.length || articles.list.length ? (
             <label className="small">
-              主題{' '}
-              <select value={topic ?? ''} onChange={(e) => { setParams(e.target.value ? { topic: e.target.value } : {}, { replace: true }); setPinned(undefined); cover(); }}>
+              {articles.list.length ? '主題或文章' : '主題'}{' '}
+              <select
+                value={name ? `${article ? 'article' : 'topic'}:${name}` : ''}
+                onChange={(e) => { const [, by, to] = /^(topic|article):(.*)$/s.exec(e.target.value) ?? []; choose(by ? { [by]: to } : {}); setPinned(undefined); cover(); }}
+              >
                 <option value="">全部（{cards.length}）</option>
-                {topic && !topics.list.some((t) => t.topic === topic) ? <option>{topic}</option> : null}
-                {topics.list.map((t) => <option key={t.topic} value={t.topic}>{t.topic}（{t.count}）</option>)}
+                {name && !known ? <option value={`${article ? 'article' : 'topic'}:${name}`}>{name}</option> : null}
+                {([['topic', '主題', topics], ['article', '文章', articles]] as const).map(([by, label, { list }]) => (list.length ? (
+                  <optgroup key={by} label={label}>{list.map((t) => <option key={t.topic} value={`${by}:${t.topic}`}>{t.topic}（{t.count}）</option>)}</optgroup>
+                ) : null))}
               </select>
             </label>
           ) : null}
@@ -250,8 +253,8 @@ function Session() {
         </div>
       ) : (
         <div className="review-done">
-          <h2>{topic ? `「${topic}」今天複習完了 🎉` : '今天的卡片複習完了 🎉'}</h2>
-          {topic ? <p><button className="btn" onClick={() => setParams({}, { replace: true })}>複習全部主題</button></p> : null}
+          <h2>{name ? `「${name}」今天複習完了 🎉` : '今天的卡片複習完了 🎉'}</h2>
+          {name ? <p><button className="btn" onClick={() => choose()}>複習全部卡片</button></p> : null}
           {q.nextDue ? (
             <p>還有 {q.learningCount} 張學習中的卡片，下一張約 {formatWait(q.nextDue - now)}後（{new Date(q.nextDue).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}）回來；留在這頁會自動出現。</p>
           ) : null}
