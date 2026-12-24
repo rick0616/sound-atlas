@@ -376,6 +376,19 @@ describe('pages render without crashing', () => {
     expect(ctx('enttäuscht', 'Das Ergebnis hat viele Beobachter enttäuscht.')).toContain('「enttäuscht」是 enttäuschen 的變化形');
     expect(ctx('enttäuscht', 'Ich bin sehr enttäuscht.')).not.toContain('的變化形');
     expect(textOf(render('/de/lookup?q=herangewachsen'))).toContain('也可能是：heranwachsen');
+    // A verb of the dictionary and one of the site, with sich in the sentence, without it, and alone.
+    const flood = ctx('zeichnet&lemma=abzeichnen', 'In den Flutgebieten zeichnet sich keine Entspannung ab.');
+    for (const t of ['sich abzeichnen', '看得出來', '不加 sich：abzeichnen']) expect(flood, t).toContain(t);
+    const copy = ctx('zeichnet&lemma=abzeichnen', 'Er zeichnet das Bild ab.');
+    for (const t of ['加 sich：sich abzeichnen', '看得出來']) expect(copy, t).toContain(t);
+    expect(copy).not.toContain('不加 sich');
+    expect(ctx('treffen', 'Wir treffen uns um acht.')).toContain('不加 sich：treffen');
+    expect(ctx('treffen', 'Wir treffen eine Entscheidung.')).toContain('加 sich：sich treffen');
+    expect(textOf(render('/de/lookup?q=sich%20abzeichnen'))).toContain('不加 sich：abzeichnen');
+    // There is no beeilen without it.
+    const hurry = textOf(render('/de/lookup?q=beeilen'));
+    expect(hurry).toContain('sich beeilen');
+    expect(hurry).not.toContain('加 sich：');
     const rules = textOf(render('/de/topics/fugen-s'));
     for (const t of ['Regierungs-', '一定加 s', 'Regierungschef', 'Schutzmaßnahme', '照順序問這 8 題']) expect(rules, t).toContain(t);
     const odd = textOf(render('/de/topics/fugen-s?w=Umweltsschutz'));

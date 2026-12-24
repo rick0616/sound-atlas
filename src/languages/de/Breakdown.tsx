@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { Link } from 'react-router-dom';
-import type { WordDetailProps } from '../../core/types';
+import type { WordDetailProps, WordEntry } from '../../core/types';
 import { draftCard } from '../../core/cards';
 import { setPieceMemo, usePieceMemos } from '../../core/pieceMemos';
 import { MemoField, useMemoDraft } from '../../components/CardMemo';
@@ -24,9 +24,10 @@ import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
 import { ConnectorBrief, ConnectorUse, TwinLink } from './Connector';
 import { auxiliaryOf, verbsIn } from './participle';
+import { hasSich, onlySich, REFLEXIVE, withSich } from './reflexive';
 import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
 import type { Clarity, FocusArea } from './focus/format';
-import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
+import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, senseOf, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
 import { connectorAt, connectorPhrase, findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
@@ -264,20 +265,42 @@ function Hits({ list, onPick }: { list: Entry[]; onPick?: (id: string) => void }
   );
 }
 
-/** The verb a word is the participle of in its sentence (participle.ts), once the dictionary is here. */
-function useVerbIn(word: string, sentence: string | undefined): string | undefined {
+/** The dictionary where a sentence asks for it; what is there without it does not wait. */
+function useDictIf(asks: boolean): DeDict | null {
   const [dict, setDict] = useState(deDictNow);
-  const asks = !!sentence && !!auxiliaryOf(word, sentence);
   useEffect(() => {
     if (!asks || dict) return;
     let live = true;
     loadDeDict().then((d) => live && setDict(d), () => {});
     return () => { live = false; };
   }, [asks, dict]);
+  return dict;
+}
+
+/** The verb a word is the participle of in its sentence (participle.ts), once the dictionary is here. */
+function useVerbIn(word: string, sentence: string | undefined): string | undefined {
+  const asks = !!sentence && !!auxiliaryOf(word, sentence);
+  const dict = useDictIf(asks);
   return useMemo(() => (asks && dict ? verbsIn(dict, word, sentence)[0] : undefined), [asks, dict, word, sentence]);
 }
 
-export function WordDetail({ children, ...props }: WordDetailProps) {
+/** A word's page; `sich`: it was looked up with it. */
+type DetailProps = WordDetailProps & { sich?: boolean };
+
+/** A verb with or without its sich: the one that is not at the top. */
+const OtherSich = ({ sich, here, gloss }: { sich: WordEntry; here: boolean; gloss?: string }) => (here ? (gloss ? (
+  <p className="de-sich">不加 sich：<b lang="de">{sich.text}</b> {gloss}</p>
+) : null) : (
+  <p className="de-sich">加 sich：<b lang="de">{sich.say}</b> {sich.gloss}{sich.en ? <span className="en" lang="en"> {sich.en}</span> : null}</p>
+));
+
+export function WordDetail(props: WordDetailProps) {
+  const asked = props.id ? undefined : /^sich (\p{L}+)$/iu.exec(props.query.trim())?.[1];
+  // sich verlaufen is in the lists as it is.
+  return asked && REFLEXIVE.has(asked) ? <WordPage {...props} query={asked} phrase={undefined} sich /> : <WordPage {...props} />;
+}
+
+function WordPage({ children, ...props }: DetailProps) {
   const { query, id, phrase, onPick, context } = props;
   const verb = useVerbIn(cleanQuery(query), id ? undefined : context?.sentence);
   if (CJK.test(query) && !id) {
@@ -466,7 +489,7 @@ const AlsoThere = ({ dict, word, onPick }: { dict: DeDict | null; word: string; 
 ) : null);
 
 /** A word the lists only have as a form of another one, unless the dictionary knows it as a word of its own; `sure`: the sentence says it is that form. */
-function Inflected({ e, sure, ...props }: WordDetailProps & { e: Entry; sure: boolean }) {
+function Inflected({ e, sure, ...props }: DetailProps & { e: Entry; sure: boolean }) {
   const { query, onPick, context } = props;
   const { dict } = useDict();
   const word = cleanQuery(query);
@@ -590,7 +613,7 @@ function ConnectorDetail({ p, c, ...props }: WordDetailProps & { p: Phrase; c: C
 
 const AREA: Record<FocusArea, string> = { news: '新聞', work: '職場', talk: '口語' };
 
-function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
+function Detail({ e, ...props }: DetailProps & { e: Entry }) {
   const { lang, query, onPick, context } = props;
   const pickButtons = (list: Entry[]) => list.map((x) => (
     <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
@@ -598,7 +621,10 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
   const { w, focus } = e;
   const link = connectorAt(e);
   const others = [...new Set([...sameSpelling(e), ...find(query, context?.sentence)])].filter((x) => x !== e).slice(0, 6);
-  const { meaning, ...card } = draftCard(lang, toEntry(w));
+  const dict = useDictIf(!!context?.sentence && w.pos === 'V' && REFLEXIVE.has(w.text));
+  const sich = w.pos === 'V' && !w.refl ? withSich(dict, w.text, senseOf(w)) : undefined;
+  const here = !!sich && (!!props.sich || (!!dict && !!context?.sentence && hasSich(dict, w.text, context.sentence)));
+  const { meaning, ...card } = here ? { ...draftCard(lang, sich), pos: POS_LABEL.V } : draftCard(lang, toEntry(w));
   const fixed = phrasesWith(e);
   return (
     <>
@@ -606,12 +632,12 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       <div className="dict-head">
         <div>
           <div className="lemma">
-            <span lang="de"><Article w={w} />{w.pos === 'N' ? afterArticle(w) : label(e)}</span>
-            <SpeakButton text={headword(w)} lang={lang.ttsLang} />
+            <span lang="de"><Article w={w} />{w.pos === 'N' ? afterArticle(w) : here ? sich.say : label(e)}</span>
+            <SpeakButton text={here ? sich.say! : headword(w)} lang={lang.ttsLang} />
           </div>
           <PosTags pos={POS_LABEL[w.pos]} />
-          <div className="gloss">{w.gloss}</div>
-          {w.en ? <div className="en" lang="en">{englishOf(w)}</div> : null}
+          <div className="gloss">{here ? sich.gloss : w.gloss}</div>
+          {here ? <div className="en" lang="en">{sich.en}</div> : w.en ? <div className="en" lang="en">{englishOf(w)}</div> : null}
           {forms(w) ? <div className="muted small" lang="de">{forms(w)}</div> : null}
         </div>
         <div className="de-tags">
@@ -623,6 +649,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
           ) : null}
         </div>
       </div>
+      {sich ? <OtherSich sich={sich} here={here} gloss={w.gloss} /> : null}
       <EntryWorth e={e} />
       {others.length && onPick ? <p className="muted small">也可能是：<span className="de-others">{pickButtons(others)}</span></p> : null}
       {isBuilt(e.parts) ? <Blocks key={e.key} parts={e.parts} /> : (
@@ -633,7 +660,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       )}
       <Memory e={e} />
       <Example e={e} />
-      <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      <AddCardForm key={String(here)} card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
       {link ? <ConnectorUse c={link} /> : null}
       {isTwin(w.text) ? <TwinLink word={w.text} /> : null}
       <SynonymSection e={e} onPick={onPick} />
@@ -685,7 +712,7 @@ function ExampleSource({ ex }: { ex: DictExample }) {
 }
 
 /** A word only the dictionary has, shown like the site's own: `fresh` for one it lacks, too, made of words it knows. */
-function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: DeDict; lemma: string; fresh?: NewWord }) {
+function DictDetail({ dict, lemma, fresh, ...props }: DetailProps & { dict: DeDict; lemma: string; fresh?: NewWord }) {
   const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
   const more = deMore.now();
@@ -701,23 +728,27 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
   const say = sayOf(own) ?? own.lemma;
   const line = pos === 'N' ? nounLine(own) : pos === 'V' ? verbLine(own) : '';
   const en = [...new Set(own.senses.slice(0, 2).map((x) => shortSense(x)))].filter(Boolean).join('; ');
-  const from = [cut?.tag === '字典拆解' ? '拆法' : '', extra?.zh === zh && zh ? '中文意思' : ''].filter(Boolean).join('、');
+  const sich = !fresh && pos === 'V' ? withSich(dict, lemma) : undefined;
+  const only = !!sich && onlySich(dict, lemma);
+  const here = !!sich && (only || !!props.sich || (!!context?.sentence && hasSich(dict, lemma, context.sentence)));
+  const from = [cut?.tag === '字典拆解' ? '拆法' : '', extra?.zh === zh && zh && !here ? '中文意思' : ''].filter(Boolean).join('、');
   return (
     <>
       <div className="dict-panel de-detail">
         <div className="dict-head">
           <div>
-            <div className="lemma"><Headword text={say} lang="de" /><SpeakButton text={say} lang={lang.ttsLang} /></div>
+            <div className="lemma"><Headword text={here ? sich.say! : say} lang="de" /><SpeakButton text={here ? sich.say! : say} lang={lang.ttsLang} /></div>
             <PosTags pos={entry.pos ?? own.pos} />
-            {zh ? <div className="gloss">{zh}</div> : null}
+            {here || zh ? <div className="gloss">{here ? sich.gloss : zh}</div> : null}
             {cut?.literal ? <div className="gloss"><span className="muted small">字面</span> {cut.literal}</div> : null}
-            {en ? <div className="en" lang="en">{en}</div> : null}
+            {here || en ? <div className="en" lang="en">{here ? sich.en : en}</div> : null}
             {line && line !== own.lemma ? <div className="muted small" lang="de">{line}</div> : null}
           </div>
           <div className="de-tags">
             {cut ? <span className={`de-clarity ${cut.tag === '推測' ? 'c-guess' : 'c-0'}`}>{cut.tag}</span> : null}
           </div>
         </div>
+        {sich && !only ? <OtherSich sich={sich} here={here} gloss={zh || en} /> : null}
         {fresh || own.pos === '專有名詞' ? null : <WorthLine worth={dictWorth(lemma, own.pos)} loaded={!!more} />}
         {own.lemma !== word ? (
           <p className="muted small">「<span lang="de">{word}</span>」{fresh ? '應該是它的變化形' : <>是 <b lang="de">{own.lemma}</b> 的變化形</>}。</p>
@@ -731,7 +762,7 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
           {from ? `${from}取自 Wiktionary，沒有逐字校對。` : ''}
         </p>
         {ex ? <Sentence de={ex.de} zh={ex.translation} source={<ExampleSource ex={ex} />} /> : null}
-        <AddCard lang={lang} entry={entry} context={context} />
+        <AddCard key={String(here)} lang={lang} entry={here ? { ...entry, say: sich.say, gloss: sich.gloss } : entry} context={context} />
         {isTwin(lemma) ? <TwinLink word={lemma} /> : null}
         {pos ? (
           <>
@@ -765,7 +796,7 @@ function Folded({ title, ...props }: WordDetailProps & { lemma?: string; title: 
  * (compounds.ts); without the dictionary, the pieces the site knows are tried on it.
  * `lemma`: what it is a form of where the sentence tells.
  */
-function Unlisted({ also = [], lemma: known, ...props }: WordDetailProps & { also?: Entry[]; lemma?: string }) {
+function Unlisted({ also = [], lemma: known, ...props }: DetailProps & { also?: Entry[]; lemma?: string }) {
   const { lang, query, onPick, context } = props;
   const word = cleanQuery(query);
   const { dict, failed } = useDict();
