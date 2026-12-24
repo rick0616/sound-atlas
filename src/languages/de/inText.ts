@@ -11,6 +11,7 @@ import { cleanQuery, dictFirst, dictWord, sayOf } from './dictionary';
 import { functionWord } from './functionWords';
 import { toEntry } from './lexicon';
 import { deMore } from './more';
+import { verbsIn } from './participle';
 import { connectorPhrase } from './phrases';
 
 /** Other words shown beside the likeliest one. */
@@ -155,14 +156,25 @@ const worth = (d: DeDict, lemma: string, form: string) =>
 export async function germanWordIn(text: string, sentence = ''): Promise<TappedWord | undefined> {
   // Without the second file there is only no Chinese for words the site does not have.
   const [d] = await Promise.all([loadDeDict(), deMore.get().catch(() => null)]);
+  const found = wordOf(d, text, sentence);
+  const [verb, ...more] = verbsIn(d, cleanQuery(text), sentence);
+  if (!verb || (found && [verb, ...more].includes(found.word.text))) return found;
+  const others = [...more.map((l) => wordFor(d, l)), ...(found ? [found.word, ...found.others] : [])].filter((w) => w.text !== verb);
+  return { word: wordFor(d, verb), others: others.slice(0, OTHERS) };
+}
+
+const site = (e: Entry): WordEntry => toEntry(e.w);
+
+function wordFor(d: DeDict, lemma: string): WordEntry {
+  const e = find(lemma).find((x) => x.w.text === lemma);
+  // With `say` it is this word and no form of another: falls is not der Fall.
+  return e ? site(e) : { say: lemma, ...dictWord(d, lemma) };
+}
+
+function wordOf(d: DeDict, text: string, sentence: string): TappedWord | undefined {
   const form = cleanQuery(text).replace(/’/g, "'");
   const first = beginsSentence(sentence, form);
-  const site = (e: Entry): WordEntry => toEntry(e.w);
-  const word = (lemma: string): WordEntry => {
-    const e = find(lemma).find((x) => x.w.text === lemma);
-    // With `say` it is this word and no form of another: falls is not der Fall.
-    return e ? site(e) : { say: lemma, ...dictWord(d, lemma) };
-  };
+  const word = (lemma: string) => wordFor(d, lemma);
 
   const verb = splitVerb(d, form, sentence);
   if (verb) return { word: word(verb), others: [] };

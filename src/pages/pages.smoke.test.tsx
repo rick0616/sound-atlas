@@ -367,6 +367,15 @@ describe('pages render without crashing', () => {
     expect(textOf(render('/de/topics/fugen-s'))).toContain('正在載入字典');
     setDeDictLoader(async () => [read('de-dict.tsv'), read('de-forms.tsv')]);
     await Promise.all([loadDeDict(), deFugen.get()]);
+    // With the dictionary here: a participle in its sentence is the verb, alone it is what the dictionary has.
+    const ctx = (q: string, s: string) => textOf(render(`/de/lookup?q=${q}&ctx=${encodeURIComponent(s)}`));
+    const grown = ctx('herangewachsen', 'Kinshasa ist zu einer der größten Städte Afrikas herangewachsen.');
+    for (const t of ['「herangewachsen」是 heranwachsen 的變化形', '也可能是：herangewachsen', 'wuchs heran']) expect(grown, t).toContain(t);
+    expect(ctx('verhindert', 'Die Polizei hat Schlimmeres verhindert.')).toContain('字典另外收了 verhindert');
+    // The site has the adjective as well.
+    expect(ctx('enttäuscht', 'Das Ergebnis hat viele Beobachter enttäuscht.')).toContain('「enttäuscht」是 enttäuschen 的變化形');
+    expect(ctx('enttäuscht', 'Ich bin sehr enttäuscht.')).not.toContain('的變化形');
+    expect(textOf(render('/de/lookup?q=herangewachsen'))).toContain('也可能是：heranwachsen');
     const rules = textOf(render('/de/topics/fugen-s'));
     for (const t of ['Regierungs-', '一定加 s', 'Regierungschef', 'Schutzmaßnahme', '照順序問這 8 題']) expect(rules, t).toContain(t);
     const odd = textOf(render('/de/topics/fugen-s?w=Umweltsschutz'));

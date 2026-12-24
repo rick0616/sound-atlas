@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 56,
+    date: '2026-12-25 06:51',
+    title: '德文分詞會看句子判斷是不是動詞',
+    items: [
+      { text: 'ist … herangewachsen、wurde … abgesagt、hat … gewonnen 這類完成式和被動，點下去會是動詞原形 heranwachsen、absagen、gewinnen，不再先顯示同形的形容詞。', to: '/de/lookup?q=herangewachsen&ctx=Kinshasa%20ist%20zu%20einer%20der%20gr%C3%B6%C3%9Ften%20St%C3%A4dte%20Afrikas%20herangewachsen.' },
+      { text: '只是形容狀態的（Er ist überzeugt）照舊是形容詞；另一種讀法都還點得到。' },
+    ],
+  },
+  {
     id: 55,
     date: '2026-12-25 01:35',
     title: '沒有網路也能複習單字卡',
