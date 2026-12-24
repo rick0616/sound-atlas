@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 34,
-    date: '2026-12-24 09:21',
+    date: '2026-12-24 09:14',
     title: '德文：每一塊都能寫記憶救星',
     items: [
       { text: '點一下拆解裡的任何一塊（右上角有 ✎），就能替它寫一句自己的聯想。寫一次，所有含這一塊的字都看得到：在 vorwerfen 替 werfen 寫的，查 Vorwurf、wegwerfen 也會出現。', to: '/de/lookup?q=vorwerfen' },
