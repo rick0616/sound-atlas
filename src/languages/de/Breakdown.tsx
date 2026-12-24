@@ -22,13 +22,15 @@ import { Article, DeWordChip, DictWordChip } from './DeWordChip';
 import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry } from './dict';
 import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
+import { ConnectorBrief, ConnectorUse } from './Connector';
 import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
 import type { Clarity, FocusArea } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
 import { stammformen } from './verbs';
-import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
+import { connectorAt, connectorPhrase, findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
 import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
+import type { Connector } from './topics/connectors';
 import { REGISTER, REPLY_GROUPS, type Reply } from './topics/replies';
 import { FALSE_FRIENDS } from './vocab/english';
 import { shortForm } from './functionWords';
@@ -170,14 +172,16 @@ export const piecesOf = (word: { id?: string; etymology?: string }) => {
  */
 export function WordBrief({ id, etymology }: { id?: string; etymology?: string }) {
   const e = wordOf(id);
-  const nvv = id ? phraseById(id)?.nvv : undefined;
+  const { nvv, connector } = (id && phraseById(id)) || {};
+  if (connector) return <div className="de-brief"><ConnectorBrief c={connector} /></div>;
+  const link = e && connectorAt(e);
   const parts = briefParts({ id, etymology });
   if (!parts) return etymology ? <div className="muted small">詞源：{etymology}</div> : null;
   return (
     <div className="de-brief">
       {nvv ? <p className="small muted"><span lang="de">{headword(nvv.noun)}</span> {nvv.noun.gloss} ＋ <span lang="de">{nvv.verb.text}</span></p> : null}
       {isBuilt(parts) ? <Blocks parts={parts} small /> : <RootMemo part={parts[0]} />}
-      {e ? <><Memory e={e} />{nvv ? null : <><SynonymBrief e={e} /><EntryWorth e={e} /></>}</> : null}
+      {e ? <><Memory e={e} />{nvv ? null : <>{link ? <ConnectorBrief c={link} /> : null}<SynonymBrief e={e} /><EntryWorth e={e} /></>}</> : null}
     </div>
   );
 }
@@ -289,10 +293,11 @@ export function WordDetail({ children, ...props }: WordDetailProps) {
     );
   }
 
-  // Jein and Doch! are replies too, but a word the lists have comes first: Quatsch, stimmt.
-  const typed = !id && (/\s/.test(query.trim()) || !find(query).length) ? findPhrases(query) : undefined;
+  // Jein and Doch! are replies too, but a word the lists have comes first: Quatsch, stimmt. A connector is no form of one: statt, halber.
+  const typed = !id && (/\s/.test(query.trim()) || !find(query).length || (!context?.sentence && connectorPhrase(query))) ? findPhrases(query) : undefined;
   const fixed = id ? phraseById(id) : typed?.exact;
   if (fixed?.reply) return <><ReplyDetail {...props} p={fixed} r={fixed.reply} />{children}</>;
+  if (fixed?.connector) return <><ConnectorDetail {...props} p={fixed} c={fixed.connector} />{children}</>;
   if (fixed?.word) return <><PhraseDetail {...props} p={fixed} word={fixed.word} />{children}</>;
   const parts = typed && (typed.list.length ? typed.list : phrasesIn(query));
   if (parts?.length) {
@@ -536,6 +541,31 @@ function ReplyDetail({ p, r, lang, query, context }: WordDetailProps & { p: Phra
   );
 }
 
+/** mit Blick auf, hingegen: how it is used, what it gets mixed up with, and the dictionary's entry if it has one. */
+function ConnectorDetail({ p, c, ...props }: WordDetailProps & { p: Phrase; c: Connector }) {
+  const { lang, query, context, onPick } = props;
+  const { dict } = useDict();
+  const { meaning, ...card } = draftCard(lang, p.entry);
+  const others = findPhrases(p.text).list.filter((x) => x !== p);
+  return (
+    <>
+      <div className="dict-panel de-detail">
+        <div className="dict-head">
+          <div>
+            <div className="lemma"><span lang="de">{p.text}</span><SpeakButton text={p.text} lang={lang.ttsLang} /></div>
+            <div className="gloss">{p.gloss}</div>
+            <div className="en" lang="en">{p.en}</div>
+          </div>
+        </div>
+        <ConnectorUse c={c} examples />
+        {others.length ? <div className="example-set"><h4>也是口語接話</h4><PhraseHits list={others} onPick={onPick} /></div> : null}
+        <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      </div>
+      {dict && entriesOf(dict, c.text).length ? <Folded {...props} lemma={c.text} title="這個拼法的其他意思、詞源" /> : null}
+    </>
+  );
+}
+
 const AREA: Record<FocusArea, string> = { news: '新聞', work: '職場', talk: '口語' };
 
 function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
@@ -544,6 +574,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
     <button key={x.key} type="button" className="link-btn" lang="de" onClick={() => onPick?.(x.key)}>{label(x)}</button>
   ));
   const { w, focus } = e;
+  const link = connectorAt(e);
   const others = [...new Set([...sameSpelling(e), ...find(query, context?.sentence)])].filter((x) => x !== e).slice(0, 6);
   const { meaning, ...card } = draftCard(lang, toEntry(w));
   const fixed = phrasesWith(e);
@@ -581,6 +612,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       <Memory e={e} />
       <Example e={e} />
       <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
+      {link ? <ConnectorUse c={link} /> : null}
       <SynonymSection e={e} onPick={onPick} />
       {fixed.length ? <div className="example-set"><h4>片語與固定搭配</h4><PhraseHits key={e.key} list={fixed} onPick={onPick} /></div> : null}
       <Families parts={e.parts} self={e} />

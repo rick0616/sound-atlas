@@ -15,7 +15,7 @@ describe('phrases', () => {
     for (const p of phrases()) {
       expect(phraseById(p.id)).toBe(p);
       expect(p.gloss && p.en, p.text).toBeTruthy();
-      expect(p.reply ?? pick('', wordId(p.word!)), p.text).toBeDefined();
+      expect(p.reply ?? p.connector ?? pick('', wordId(p.word!)), p.text).toBeDefined();
       const [x] = p.examples;
       expect(x.form && x.text.includes(x.form), `${p.text}: ${x.text}`).toBe(true);
     }
@@ -51,6 +51,15 @@ describe('looking up a phrase', () => {
       jein: 'Jein.', 'Na ja': 'Na ja.', 'Kommt drauf an!': 'Kommt drauf an.', 'ich verstehe nur Bahnhof': 'Ich versteh nur Bahnhof.',
     })) expect(findPhrases(q).exact?.text, q).toBe(text);
     expect(findPhrases('Haus')).toEqual({ list: [] });
+  });
+  it('a connector by any of its spellings, but not one the word lists have', () => {
+    for (const [q, text] of Object.entries({
+      hingegen: 'hingegen', 'mit hilfe': 'mithilfe', 'so dass': 'sodass', andererseits: 'einerseits … andererseits', 'mit Blick auf': 'mit Blick auf',
+    })) expect(findPhrases(q).exact?.text, q).toBe(text);
+    // Dank is thanks, jedoch and entsprechend are words of the lists.
+    for (const q of ['Dank', 'Laut', 'jedoch', 'entsprechend']) expect(findPhrases(q).exact?.connector, q).toBeUndefined();
+    expect(findPhrases('doch').list.map((p) => p.text)).toEqual(['doch', 'Doch!']);
+    expect(findPhrases('Doch').exact?.reply).toBeDefined();
   });
   it('a reply inside a sentence, only when it is long enough to be one', () => {
     expect(texts(phrasesIn('Mensch, das geht mir auf den Keks!'))).toEqual(['Das geht mir auf den Keks.']);

@@ -75,6 +75,7 @@ ab | | 從…起 | from … on
 ob | | 是否 | whether, if
 dass | | 引導子句，不用翻 | that
 da | | 那裡；因為 | there; because
+während | | 當…的時候、在…期間；對比兩邊：而 | while, during; whereas
 bitte | | 請；不客氣 | please
 mehr | | 更多、更；nicht mehr 不再 | more
 ja | | 是；句子中間是語氣詞：…耶（驚訝）、你也知道 | yes; (surprise, or: as you know)
