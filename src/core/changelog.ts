@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 37,
-    date: '2026-12-24 10:40',
+    date: '2026-12-24 10:28',
     title: '德文：查動詞片語，近義詞怎麼分',
     items: [
       { text: '單字查詢可以查片語：zur Verfügung stellen、sich freuen auf 這類 237 個，用德文、中文或英文（make a decision）都找得到；貼一整句，也會列出裡面用到的名詞＋動詞片語。', to: '/de/lookup?q=zur%20Verf%C3%BCgung%20stellen' },
