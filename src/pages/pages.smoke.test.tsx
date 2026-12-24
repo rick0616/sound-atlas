@@ -201,6 +201,17 @@ describe('pages render without crashing', () => {
     expect(render('/de/lookup?q=übersetzen&lemma=' + encodeURIComponent('V:über|setzen'))).toContain('ˈyːbɐˌzɛtsən');
   });
 
+  it('German lookup takes English meanings, without pronouncing them as German', () => {
+    const html = render('/de/lookup?q=announce');
+    for (const t of ['的德文', 'ankündigen', '正在查字典']) expect(html, t).toContain(t);
+    expect(html).not.toContain('youglish');
+    expect(render('/de/lookup?q=announce&lemma=' + encodeURIComponent('V:an|kündigen'))).toContain('youglish');
+    expect(render('/de/lookup?q=become')).toContain('youglish'); // not on the site: German until the dictionary says otherwise
+    const gift = render('/de/lookup?q=gift');
+    for (const t of ['用英文找', '毒藥']) expect(gift, t).toContain(t);
+    expect(render('/de/lookup?q=Unabhängigkeit')).not.toContain('用英文找');
+  });
+
   it('German lookup of a word outside the lists: from the dictionary, a guess, or nothing', async () => {
     expect(render('/de/lookup?q=Schmetterling')).toContain('正在查字典');
     const read = (f: string) => readFileSync(`public/data/${f}`, 'utf8');
@@ -220,6 +231,14 @@ describe('pages render without crashing', () => {
     // Macht is a word of its own, not only a form of machen; picked, it stays that.
     for (const url of ['/de/lookup?q=Macht', '/de/lookup?q=Macht&lemma=Macht']) expect(render(url)).toContain('「<span lang="de">Macht</span>」的拆解');
     expect(render('/de/lookup?q=gefunden')).toContain('找到');
+    // English that only the dictionary knows; a German phrase stays one.
+    const become = render('/de/lookup?q=become');
+    for (const t of ['小心長得像的', 'bekommen', 'werden']) expect(become, t).toContain(t);
+    expect(become).not.toContain('youglish');
+    expect(render('/de/lookup?q=interest%20rate')).toContain('Zinssatz');
+    expect(render('/de/lookup?q=police')).toContain('德文也有');
+    expect(render('/de/lookup?q=war')).toContain('用英文找');
+    expect(render('/de/lookup?q=neue%20Regierung')).toContain('逐詞查詢');
   });
 
   it('news and work words list every theme with breakdown and example', () => {

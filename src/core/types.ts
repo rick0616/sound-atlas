@@ -3,7 +3,7 @@
  * `LanguageModule`; the UI only talks to this interface, so adding a language
  * means adding a folder under src/languages/ and registering it.
  */
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 export type ModuleStatus = 'ready' | 'preview' | 'planned';
 
@@ -371,7 +371,7 @@ export interface PitchCandidate {
 
 export interface WordDetailProps {
   lang: LanguageModule;
-  /** As typed or clicked: may be inflected, or a Chinese meaning. */
+  /** As typed or clicked: may be inflected, or a Chinese or English meaning. */
   query: string;
   /** Picks one word when several fit (`CardInfo.id`). */
   id?: string;
@@ -379,6 +379,10 @@ export interface WordDetailProps {
   onPick?: (id: string) => void;
   /** The sentence the word was clicked in. */
   context?: { sentence?: string; translation?: string; source?: string };
+  /** The query is several words, not one word with its article. */
+  phrase?: boolean;
+  /** The page's own parts on the query as a text of this language (pronunciation, links): left out when it is only a meaning. */
+  children?: ReactNode;
 }
 
 export interface LanguageModule {
