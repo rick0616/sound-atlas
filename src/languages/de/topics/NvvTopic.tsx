@@ -6,7 +6,7 @@ import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
 import { Chip, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
 import { useWordPanel } from '../../../components/WordPanel';
-import { nvvEntry } from '../cards';
+import { nvvEntry } from '../phrases';
 import { DeInlineWord } from '../DeWordChip';
 import { headword } from '../lexicon';
 import { ABLAUT, isDeWordBase } from './ablaut';

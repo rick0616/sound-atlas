@@ -503,7 +503,7 @@ export const NVV: Nvv[] = [
     verb: V_ZIEHEN,
     simple: v('erwägen', 'er+wägen', 'wäg', '考慮、斟酌', { gov: '+Akk', en: 'consider, contemplate', level: 'C1' }),
     gloss: '納入考量、仔細考慮',
-    en: 'take into consideration',
+    en: 'take into consideration, take into account',
     register: '書面',
     example: ex(
       'Wir sollten auch eine Verschiebung des Termins ernsthaft in Betracht ziehen.',

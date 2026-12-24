@@ -128,6 +128,8 @@ const PAGES: PageHelp[] = [
       '變化形會找回原形：Maßnahmen → Maßnahme、angekündigt → ankündigen。貼一整句再點 kündigt，會依句尾的 an 找到 ankündigen。',
       '輸入中文或英文也可以：前提 → Voraussetzung，announce → ankündigen。英文前面加 to 先列動詞，加 the 先列名詞；第一次用英文找會下載內建字典（約 2 MB）。',
       'gift、kind 這類德文英文都有的字會先當德文，按上面的「用英文找」就換成英文的意思。',
+      '片語也查得到：打 zur Verfügung stellen、Entscheidung treffen，或中英文意思（做出決定、make a decision）。貼一整句會列出裡面用到的名詞＋動詞片語。片語頁一樣能「＋ 加入單字卡」。',
+      '單字下面的「近義詞」說明同一組字怎麼分，按「用例句比較」看每個字的例句。寫「意思相近」的是依翻譯自動找的，沒有逐字校對，用法不一定能互換。',
       '「可直翻」是拆開就懂，「部分直翻」要轉一個彎，「無法直翻」就整個字記。記憶路徑是幫助聯想的說法，不等於嚴謹的詞源。',
       '詞塊旁標「同源」的英文，和德文是同一個來源，不一定是翻譯：werfen 是 throw，同源的是 warp。長得像但意思不同的寫 ≠，例如 bekommen（≠ become）。',
       '沒有標記的拆解是站上自己整理的。標「字典拆解」的取自 Wiktionary 的詞源，沒有逐字校對；標「推測」的是用認得的字拼出來的，請用下方的 DWDS、Duden 確認。',

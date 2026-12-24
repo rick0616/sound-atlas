@@ -27,14 +27,25 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
-    id: 37,
-    date: '2026-12-24 10:17',
+    id: 38,
+    date: '2026-12-24 10:40',
     title: '單字卡：從 Anki 匯入',
     items: [
       { text: '單字卡頁多了「從 Anki 匯入」。從這裡送到 Anki 的卡片會自動認出來；自己的牌組也可以，選好哪一欄是單字、哪一欄是意思就行。', to: '/ko/cards' },
       { text: '「從開著的 Anki 讀取」會連複習進度一起帶回來，接著 Anki 的間隔往下排；選 Anki 匯出的純文字檔則只有內容。', to: '/ko/cards' },
       { text: '已經有的卡片不會重複，也不會蓋掉你在這裡寫的內容；匯入後可以馬上按「↶ 復原」。' },
       { text: '卡片很多時，單字卡頁一次列 100 張，不會卡住。' },
+    ],
+  },
+  {
+    id: 37,
+    date: '2026-12-24 10:28',
+    title: '德文：查動詞片語，近義詞怎麼分',
+    items: [
+      { text: '單字查詢可以查片語：zur Verfügung stellen、sich freuen auf 這類 237 個，用德文、中文或英文（make a decision）都找得到；貼一整句，也會列出裡面用到的名詞＋動詞片語。', to: '/de/lookup?q=zur%20Verf%C3%BCgung%20stellen' },
+      { text: '片語在查詢頁也能加入單字卡，新加的卡片會附例句。查一個單字時，下面會列出它常用的片語。', to: '/de/lookup?q=Entscheidung' },
+      { text: '近義詞專題：verzögern、sich verspäten、verschieben 等 70 組，先講怎麼分，每個字再附用法和例句，可以整組加入單字卡。', to: '/de/topics/synonyms' },
+      { text: '查詢、抽屜和單字卡背面也會列出近義詞，已經存的卡片不用重加。', to: '/de/lookup?q=verz%C3%B6gern' },
     ],
   },
   {

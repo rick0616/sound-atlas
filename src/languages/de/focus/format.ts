@@ -75,16 +75,20 @@ function parseType(type: string): Pick<DeWord, 'pos' | 'gender' | 'plural' | 're
   return out;
 }
 
-export function parseFocusLine(line: string, theme: FocusTheme): FocusWord {
-  const f = line.split('｜');
-  if (f.length !== 8) throw new Error(`focus/${theme.id}: expected 8 fields: ${line}`);
-  const [form, type, root, gloss, en, path, de, zh] = f;
+/** A word from the first five fields of a line, with its finer split. */
+export function parseWord([form, type, root, gloss, en]: string[]): { w: DeWord; split: string } {
   const [split, given] = form.split('=');
   const t = parseType(type);
   const morph = given ?? (t.pos === 'V' ? verbMorph(split) : coarseMorph(split));
+  return { w: { text: split.replace(/[+|]/g, ''), morph, ...t, root, gloss, en }, split };
+}
+
+export function parseFocusLine(line: string, theme: FocusTheme): FocusWord {
+  const f = line.split('｜');
+  if (f.length !== 8) throw new Error(`focus/${theme.id}: expected 8 fields: ${line}`);
+  const [path, de, zh] = f.slice(5);
   return {
-    w: { text: split.replace(/[+|]/g, ''), morph, ...t, root, gloss, en },
-    split,
+    ...parseWord(f),
     clarity: Number(path[0]) as Clarity,
     hint: path.slice(2),
     ex: { de, zh },

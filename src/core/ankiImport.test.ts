@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cardEnglish } from '../components/CardWord';
 import { allWords } from '../languages/de/allWords';
-import { nvvEntry } from '../languages/de/cards';
 import { toEntry } from '../languages/de/lexicon';
+import { nvvEntry } from '../languages/de/phrases';
 import { NVV } from '../languages/de/topics/nvv';
 import { VERB_PREPS } from '../languages/de/topics/verbPrep';
 import { deckQuery, draftFromAnki, draftsFromAnki, importDrafts, mergeDrafts, readAnkiDeck, readAnkiFile, undoImport, type AnkiDraft } from './ankiImport';

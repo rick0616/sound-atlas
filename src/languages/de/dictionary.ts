@@ -51,7 +51,7 @@ const PAST = new Set(['brachte', 'suchten', 'schliefen', 'begaben']);
 /**
  * Is `word`, which the site's lists only have as a form of `e` or by another
  * capital letter, more likely the dictionary's own word: Macht (machen), Leben
- * (leben), enden (Ende), bekannt (bekennen)? Not gefunden (finden) or zeit (Zeit).
+ * (leben), falls (Fall), bekannt (bekennen)? Not gefunden (finden) or zeit (Zeit).
  */
 export function dictFirst(d: DeDict, word: string, e?: Entry, sentence?: string): boolean {
   const own = entriesOf(d, word);

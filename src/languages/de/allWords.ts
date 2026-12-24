@@ -15,6 +15,7 @@ import { DECL_NOUNS } from './tools/declNouns';
 import { ENGLISH_WORDS } from './vocab/english';
 import { NVV } from './topics/nvv';
 import { FOCUS } from './focus';
+import { SYNONYM_WORDS } from './topics/synonymWords';
 
 export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'vocab/prefixMap', words: PREFIX_MAP_WORDS },
@@ -28,6 +29,7 @@ export const WORD_SOURCES: { source: string; words: DeWord[] }[] = [
   { source: 'vocab/english', words: ENGLISH_WORDS },
   { source: 'topics/nvv', words: NVV.flatMap((n) => [n.noun, n.verb, ...(n.simple ? [n.simple] : [])]) },
   { source: 'focus', words: FOCUS.map((f) => f.w) },
+  { source: 'topics/synonyms', words: SYNONYM_WORDS.map((s) => s.w) },
 ];
 
 export const allWords = (): DeWord[] => WORD_SOURCES.flatMap((s) => s.words);
