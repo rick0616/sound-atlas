@@ -6,7 +6,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
+import { TapText } from '../../components/TapText';
 import type { WordEntry } from '../../core/types';
+import { useLang } from '../../pages/useLang';
 import { find, type Entry } from './breakdown';
 import { Article, DeAddSet, DeWordChip, DictWordChip } from './DeWordChip';
 import { afterArticle, type DePos, type DeWord } from './lexicon';
@@ -19,6 +21,20 @@ type Pick = (id: string) => void;
 /** die Frist, sich weigern: with the article in its colour. */
 function Name({ w }: { w: DeWord }) {
   return <b lang="de"><Article w={w} />{w.refl ? <span className="muted">sich </span> : null}{afterArticle(w)}</b>;
+}
+
+/** An example sentence; a tap on a word explains it. */
+export function Sentence({ de, zh }: { de: string; zh?: string }) {
+  const lang = useLang();
+  return (
+    <div className="de-example">
+      <SpeakButton text={de} lang="de-DE" />
+      <div>
+        <div lang="de">{lang ? <TapText lang={lang} text={de} translation={zh} /> : de}</div>
+        {zh ? <div className="muted small">{zh}</div> : null}
+      </div>
+    </div>
+  );
 }
 
 const PHRASES_SHOWN = 6;
@@ -47,10 +63,7 @@ export function SynonymRows({ group, self, onPick, examples }: { group: SynonymG
           {m.e === self || !onPick ? <Name w={m.e.w} /> : <button type="button" className="link-btn" onClick={() => onPick(m.e.key)}><Name w={m.e.w} /></button>}
           <span>{m.use}</span>
           {examples ? (
-            <div className="de-example">
-              <SpeakButton text={m.ex.de} lang="de-DE" />
-              <div><div lang="de">{m.ex.de}</div><div className="muted small">{m.ex.zh}</div></div>
-            </div>
+            <Sentence {...m.ex} />
           ) : null}
         </li>
       ))}

@@ -28,7 +28,7 @@ import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEn
 import { stammformen } from './verbs';
 import { findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deMore, moreOf } from './more';
-import { inSets, PhraseHits, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
+import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets, useOnce } from './Related';
 import { FALSE_FRIENDS } from './vocab/english';
 
 /** 沒有意思可寫的詞尾（der Vorsitz·end·er）用括號，顯示時淡一點。 */
@@ -136,17 +136,6 @@ export function Memory({ e }: { e: Entry }) {
   ) : null;
 }
 
-function Sentence({ de, zh }: { de: string; zh?: string }) {
-  return (
-    <div className="de-example">
-      <SpeakButton text={de} lang="de-DE" />
-      <div>
-        <div lang="de">{de}</div>
-        {zh ? <div className="muted small">{zh}</div> : null}
-      </div>
-    </div>
-  );
-}
 
 export function Example({ e }: { e: Entry }) {
   return e.ex ? <Sentence {...e.ex} /> : null;
