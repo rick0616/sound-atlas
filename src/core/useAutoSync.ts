@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { getConfig, getStatus, syncNow } from './sync';
 import { DIRTY_EVENT, isDirty } from './tombstones';
 
-/** Pull on open / when the tab comes back, push ~20 s after edits and when the tab is left. */
+/** Pull on open / when the tab or the network comes back, push ~20 s after edits and when the tab is left. */
 export function useAutoSync() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -20,10 +20,12 @@ export function useAutoSync() {
     go();
     window.addEventListener(DIRTY_EVENT, onDirty);
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', go);
     return () => {
       clearTimeout(timer);
       window.removeEventListener(DIRTY_EVENT, onDirty);
       document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', go);
     };
   }, []);
 }

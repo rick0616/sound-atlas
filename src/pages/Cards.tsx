@@ -5,6 +5,7 @@ import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
 import { CardEnglish, CardLink, CardOrigin, NoCards, SenseTag } from '../components/CardWord';
 import { PosTags } from '../components/DictionaryPanel';
+import { OfflineNote } from '../components/OfflineNote';
 import { CardSource } from '../components/QuoteBits';
 import { Headword } from '../components/Headword';
 import { QuizPick } from '../components/Quiz';
@@ -115,6 +116,7 @@ export default function Cards() {
             <input type="number" min={0} max={999} value={perDay} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); setPerDay(n); setNewPerDay(lang.code, n); }} /> 張
           </label>
           <QuizPick lang={lang} value={quiz} onChange={(s) => { setQuiz(s); saveQuiz(s); }} />
+          <OfflineNote code={lang.code} />
         </div>
       ) : null}
       <TopicPick topics={topics} all={cards.length} value={article ? undefined : topic} onChange={(t) => pick(t === null ? {} : { topic: t })} />

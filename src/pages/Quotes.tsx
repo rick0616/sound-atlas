@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNo
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { MemoField, useMemoDraft } from '../components/CardMemo';
 import { hlStyle, QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
+import { OfflineNote } from '../components/OfflineNote';
 import { SpeakButton } from '../components/Speak';
 import { download } from '../core/cards';
 import {
@@ -276,6 +277,7 @@ function List({ lang }: { lang: LanguageModule }) {
           </p>
           {ready.length ? <Link className={`btn ${toDo ? 'primary' : ''}`} to={`/${lang.code}/quotes/review`}>{toDo ? '開始回譯' : '今天練完了'}</Link> : null}
           {ready.length < quotes.length ? <span className="small muted">{quotes.length - ready.length} 句還沒有中文，補上才會排進回譯。</span> : null}
+          <OfflineNote code={lang.code} />
         </div>
       ) : null}
 

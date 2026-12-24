@@ -76,6 +76,29 @@ function kuromojiDictPlugin(): Plugin {
   };
 }
 
+/**
+ * The service worker (src/sw.js) with this build's page and files in it, so that what is
+ * kept for use without a network always belongs together.
+ */
+function offlinePlugin(): Plugin {
+  const template = path.join(path.dirname(fileURLToPath(import.meta.url)), 'src/sw.js');
+  return {
+    name: 'offline',
+    apply: 'build',
+    writeBundle(options, bundle) {
+      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/')).sort();
+      const index = bundle['index.html'];
+      if (index?.type !== 'asset') throw new Error('offline: the build has no index.html');
+      const source = fs.readFileSync(template, 'utf8');
+      const page = String(index.source);
+      const version = createHash('sha256').update(JSON.stringify([source, files, page])).digest('hex').slice(0, 10);
+      const put: Record<string, string> = { "'__VERSION__'": JSON.stringify(version), __FILES__: JSON.stringify(files), __INDEX__: JSON.stringify(page) };
+      const out = source.replace(/'__VERSION__'|__FILES__|__INDEX__/g, (k) => put[k]);
+      fs.writeFileSync(path.resolve(options.dir ?? 'dist', 'sw.js'), out);
+    },
+  };
+}
+
 /** A hash of every file in public/data, for the addresses made by src/core/dataUrl.ts. */
 function dataVersions(): Record<string, string> {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public/data');
@@ -87,7 +110,7 @@ function dataVersions(): Record<string, string> {
 export default defineConfig({
   base: './',
   define: { __DATA_VERSIONS__: JSON.stringify(dataVersions()) },
-  plugins: [react(), espeakDataPlugin(), kuromojiDictPlugin()],
+  plugins: [react(), espeakDataPlugin(), kuromojiDictPlugin(), offlinePlugin()],
   optimizeDeps: {
     exclude: ['@spelling-creator/spellophone'],
     include: ['kuromoji/src/dict/DynamicDictionaries', 'kuromoji/src/Tokenizer'],

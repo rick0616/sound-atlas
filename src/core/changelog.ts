@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 55,
+    date: '2026-12-25 01:35',
+    title: '沒有網路也能複習單字卡',
+    items: [
+      { text: '有網路時打開過一次，之後離線也能打開網站：複習單字卡、回譯、收句子、查字典都可以。單字卡頁出現「✓ 已存到這個裝置」就表示好了。', to: '/de/cards' },
+      { text: '可以裝到手機主畫面，像 App 一樣開。iPhone 主畫面和 Safari 的資料是分開的，要先同步或匯入備份。', to: '/guide/data' },
+      { text: '離線時的進度先存在裝置裡，連上網會自動同步。', to: '/sync' },
+    ],
+  },
+  {
     id: 54,
     date: '2026-12-24 22:15',
     title: '單字卡：自動依文章分組',

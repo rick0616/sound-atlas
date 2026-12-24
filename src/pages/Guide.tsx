@@ -312,6 +312,19 @@ function Data() {
       <p>repo 裡的內容：<code>data/*.json</code> 是給網站讀的；<code>notes/</code> 底下每則筆記、每首歌各一個 Markdown 檔，句子本是一種語言一個檔，可以直接用 Obsidian 的 Git 外掛當筆記庫。</p>
       <p className="muted">token 只存在這個瀏覽器，只會送到 api.github.com。停用同步會移除 token，但不會刪資料。</p>
 
+      <h2>沒有網路也能用</h2>
+      <p>有網路時打開過一次，之後沒有網路也能打開網站：複習單字卡（翻卡片和填空）、回譯、收句子、看專題都可以，像 Anki 一樣。離線時的複習進度和修改先存在裝置裡，有設定同步的話，連上網就會自動同步。</p>
+      <ol className="guide-steps">
+        <li>有網路時打開單字卡頁，等上面出現「✓ 已存到這個裝置」。字典只存你有單字卡或句子的語言，德文實際下載約 4.5 MB。</li>
+        <li>
+          想像 App 一樣開，就裝到主畫面。<b>iPhone</b>：用 Safari 打開網站，按分享 →「加入主畫面」。<b>Android</b>：Chrome 的選單 →「加到主畫面」或「安裝應用程式」。<b>電腦</b>：Chrome、Edge 網址列右邊的安裝圖示。
+        </li>
+        <li>
+          <b>iPhone 要多一步</b>：主畫面的 Sound Atlas 和 Safari 的資料是分開的。先在 Safari 同步或備份，再從主畫面打開，設定<Link to="/sync">同步</Link>或匯入備份，等「✓ 已存到這個裝置」出現一次。Mac 用 Safari「加入 Dock」也一樣。
+        </li>
+      </ol>
+      <p>還是需要網路的：同步、搜尋歌詞、Google 翻譯、點回原文、外部字典，以及韓文查字時向 Wiktionary 查的部分。日文例句的斷詞字典較大（約 20 MB），用過一次才會存。發音要裝置裡有那個語言的語音；Chrome 的「Google」語音要連網，沒有網路時會自動改用裝置裡的，裝置裡沒有就不會出聲。</p>
+
       <h2>從其他工具連過來</h2>
       <p>vid-translate 的韓文字幕可以直接點詞跳到這裡。其他工具也能用同樣的網址格式：</p>
       <pre className="guide-code">#/ko/lookup?q=&lt;詞&gt;&amp;ctx=&lt;原句&gt;&amp;tr=&lt;翻譯&gt;&amp;src=&lt;出處&gt;</pre>

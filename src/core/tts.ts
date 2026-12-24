@@ -138,14 +138,18 @@ export function setVoiceName(lang: string, name: string | null): void {
   else localStorage.removeItem(VOICE_KEY(lang));
 }
 
+/** Without a network, a voice that is not on the device says nothing. */
+const speaks = (v: SpeechSynthesisVoice) => v.localService || typeof navigator === 'undefined' || navigator.onLine !== false;
+
 export function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
   const chosen = getVoiceName(lang);
-  const all = voicesFor(lang);
+  const all = voicesFor(lang).filter(speaks);
   if (chosen) {
     const v = all.find((x) => x.name === chosen);
     if (v) return v;
   }
-  return listVoices(lang)[0];
+  const list = listVoices(lang);
+  return list.find(speaks) ?? list[0];
 }
 
 const RATE_KEY = 'sound-atlas:rate';
