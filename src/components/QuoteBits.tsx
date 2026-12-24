@@ -41,12 +41,12 @@ export function ReasonTags({ lang, quote, secret }: { lang: LanguageModule; quot
   ));
 }
 
-/** Where a card's sentence is from: the page itself, when the sentence is in the 句子本. */
-export function CardSource({ card }: { card: Card }) {
+/** Where a card's sentence is from: the page itself, when the sentence is in the 句子本. `title`: with the article's name. */
+export function CardSource({ card, title = true }: { card: Card; title?: boolean }) {
   const quotes = useQuotes(card.lang);
   const key = card.sentence ? quoteKey({ lang: card.lang, text: card.sentence }) : '';
   const quote = key ? quotes.find((q) => quoteKey(q) === key) : undefined;
-  if (quote && (quote.url || quote.source)) return <div><SourceTag quote={quote} title /></div>;
+  if (quote && (quote.url || quote.source)) return <div><SourceTag quote={quote} title={title} /></div>;
   return card.source ? <div className="muted small">🎬 {card.source}</div> : null;
 }
 

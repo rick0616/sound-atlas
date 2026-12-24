@@ -284,6 +284,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D20 ✅ | Claude | 專題〈複合名詞什麼時候加 s〉：`fugen.ts` 是規則（`FUGE_RULES`，照順序，第一個符合的算）、切複合詞與查詢；`topics/fugenWords.ts` 是八個問題、要背的詞、陷阱與練習，寫成 `Arbeit+s+platz｜工作崗位`。每題的百分比由 `topics/fugen.test.ts` 對 `public/data/de-fugen.tsv` 重算；改規則或重跑 `scripts/build_de_fugen.py` 後數字變了，測試會指出要改哪一個 | 4 | D13 |
 | D21 ✅ | Claude | 連接詞專題的「da- 和 wo-」分頁：`topics/connectorTwins.ts`（成對的字、不能換的字、英文對照、練習；動詞寫在 `*…*` 裡，測試會檢查位置）與 `topics/TwinsTab.tsx`。放在同一個專題，因為差別就是動詞位置。篇數也由 `scripts/count_de_connectors.py` 算（`TWIN_NEWS`），加一對要重跑；查詢頁由 `Connector.tsx` 的 `TwinLink` 連過來 | 2 | D17 |
 | D22 ✅ | Claude | 句子本標重點：`Quote.marks` 是「原因 → 字的位置」（和 `slots` 一樣是 `wordsOf` 的位置，字數變了就清掉），`highlights` 換成文字範圍，`reasonsOf` 給標籤與匯出。出處由 `lastSource` 從最後收的一句取得（24 小時內），不放在表單狀態裡，離開頁面才不會不見 | 2 | D18 |
+| D23 ✅ | Claude | 單字卡依文章分組：`topics.ts` 的 `sortArticles` 用例句對回句子本，不存進卡片，所以舊卡片也有、文章改名會跟著變。和主題分開列，網址 `?article=`；送到 Anki 是 `文章::` 標籤 | 1 | D18 |
 | D6 | Claude | 整篇閱讀：貼上文章，標出值得背但還沒收的字，邊讀邊收句子。詞形還原與可分動詞重組已由 `inText.ts` 完成；**不做德文歌詞**（使用者已 B2～C1，改做句子本 D18） | 6 | D18 |
 | D19 | Claude | 句子本延伸：句型依功能分類（讓步、對比、因果、引述、下結論）當寫作工具箱；新聞句換成口語；每週用收過的骨架寫短文 | 6 | D18 |
 

@@ -878,6 +878,9 @@ tr.row-on td { background: var(--accent-soft); }
 .quiz-solution { font-size: 1.4rem; font-weight: 600; overflow-wrap: anywhere; }
 .grade.suggested { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
 .topic-pick { margin: 0.8rem 0; }
+.article-pick { align-items: center; gap: 0.4rem; margin: 0.8rem 0; }
+.article-tag { max-width: min(20rem, 100%); cursor: pointer; }
+.article-tag span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick-bar { align-items: center; }
 .topic-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .tag-x { border: 0; background: none; color: inherit; font: inherit; padding: 0 0 0 0.3rem; cursor: pointer; }

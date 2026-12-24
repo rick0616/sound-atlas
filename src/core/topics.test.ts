@@ -3,9 +3,10 @@ import { draftFromAnki } from './ankiImport';
 import { guessMapping, mappedWords, parseAnkiText, sortNotes } from './ankiNotes';
 import { cardFields, loadCards, saveCards, toAnkiTSV, type Card } from './cards';
 import { getLanguage } from './registry';
+import type { Quote } from './quotes';
 import { queue } from './srs';
 import { collapseCards } from './sync';
-import { cardTopics, NO_TOPIC, setTopic, sortTopics, topicsFromTags, withTopic } from './topics';
+import { cardTopics, NO_TOPIC, setTopic, sortArticles, sortTopics, topicsFromTags, withTopic } from './topics';
 
 const store = new Map<string, string>();
 vi.stubGlobal('localStorage', {
@@ -49,6 +50,41 @@ describe('topics of cards', () => {
   it('survive folding two copies of a card', () => {
     const [c] = collapseCards([make('Tisch', { updatedAt: 9 }), make('Tisch', { topics: ['家具'], definition: 'ein Möbel', updatedAt: 1 })], {}).items;
     expect(c).toMatchObject({ topics: ['家具'], definition: 'ein Möbel' });
+  });
+});
+
+describe('articles of cards', () => {
+  const kept = (id: string, text: string, rest: Partial<Quote> = {}): Quote => ({ id, lang: 'de', createdAt: 0, text, ...rest });
+  const ZEIT = 'https://www.zeit.de/strom';
+  const quotes = [
+    kept('a', 'Der Strom fiel aus.', { url: ZEIT }), kept('b', 'Es blieb dunkel.', { url: `${ZEIT}#:~:text=Es`, source: 'Stromausfall in der Klinik' }),
+    kept('c', 'Die Mieten steigen.', { url: 'https://www.faz.net/mieten.html' }), kept('d', 'Ein Satz von nirgendwo.'),
+  ];
+  const of = (cards: Card[], list = quotes) => {
+    const a = sortArticles(de, cards, list);
+    return { names: cards.map((c) => a.of.get(c.id)?.[0]), list: a.list };
+  };
+  it('are found by the sentence, also for one kept without a title', () => {
+    const cards = [make('Strom', { sentence: 'Der Strom fiel aus.', source: 'zeit.de' }), make('dunkel', { sentence: '„Es blieb dunkel“', source: 'x' }), make('Miete', { sentence: 'Die Mieten steigen.' }), make('Satz', { sentence: 'Ein Satz von nirgendwo.' }), make('Tisch')];
+    const { names, list } = of(cards);
+    expect(names).toEqual(['Stromausfall in der Klinik', 'Stromausfall in der Klinik', '…/mieten.html', undefined, undefined]);
+    // The article with the latest card first.
+    expect(list).toEqual([{ topic: '…/mieten.html', count: 1 }, { topic: 'Stromausfall in der Klinik', count: 2 }]);
+    expect(withTopic(cards, sortArticles(de, cards, quotes), 'Stromausfall in der Klinik').map((c) => c.lemma)).toEqual(['Strom', 'dunkel']);
+  });
+  it('are read from the card once the sentence is gone; a site alone is no article', () => {
+    const sources = ['Stromausfall in der Klinik・zeit.de', 'Deutsch perfekt 5/2026', 'zeit.de', 'Was wird aus Booking.com', undefined];
+    expect(of(sources.map((source) => make('x', { sentence: 'Weg.', source })), []).names).toEqual(['Stromausfall in der Klinik', 'Deutsch perfekt 5/2026', undefined, 'Was wird aus Booking.com', undefined]);
+  });
+  it('with one title on two sites are told apart, and are only for a language with a 句子本', () => {
+    const two = [kept('a', 'Eins.', { url: 'https://zeit.de/a', source: 'Kommentar' }), kept('b', 'Zwei.', { url: 'https://faz.net/b', source: 'Kommentar' })];
+    expect(of([make('a', { sentence: 'Eins.' }), make('b', { sentence: 'Zwei.' })], two).names).toEqual(['Kommentar・zeit.de', 'Kommentar・faz.net']);
+    expect(sortArticles(getLanguage('ko')!, [make('x', { lang: 'ko', source: 'IU – 밤편지' })], []).list).toEqual([]);
+  });
+  it('go to Anki as a tag, and do not come back as a topic', () => {
+    const file = toAnkiTSV([{ ...make('Schachspiel', { meaning: '西洋棋', topics: ['休閒'] }), article: 'Schach:: ein  Spiel' }], 'x');
+    expect(file.trim().split('\t').at(-1)).toBe('sound-atlas de 主題::休閒 文章::Schach:_ein_Spiel');
+    expect(draftFromAnki(de, sortNotes(parseAnkiText(file)).own[0]).topics).toEqual(['休閒']);
   });
 });
 

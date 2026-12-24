@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useRef, useState } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import { ankiUrl, ANKI_MODEL, ANKI_URL_KEY, cardEnglish, cardInfo, download, getNewPerDay, cardFront, cardSentence, importCards, loadCards, removeCards, sendToAnki, setNewPerDay, setProgress, toAnkiTSV, updateCard, useCardPos, useCards, type Card } from '../core/cards';
 import { AnkiImport } from '../components/AnkiImport';
 import { CardMemo } from '../components/CardMemo';
@@ -8,11 +8,10 @@ import { PosTags } from '../components/DictionaryPanel';
 import { CardSource } from '../components/QuoteBits';
 import { Headword } from '../components/Headword';
 import { QuizPick } from '../components/Quiz';
-import { CardTopics, TopicForm, TopicNames, TopicPick } from '../components/Topics';
+import { ArticlePick, CardTopics, TopicForm, TopicNames, TopicPick, useScope } from '../components/Topics';
 import { importPieceMemos, loadPieceMemos, usePieceMemos, type PieceMemo } from '../core/pieceMemos';
 import { loadQuiz, saveQuiz } from '../core/quiz';
 import { queue, statusLabel } from '../core/srs';
-import { sortTopics, withTopic } from '../core/topics';
 import { SpeakButton } from '../components/Speak';
 import { TapText } from '../components/TapText';
 import type { LanguageModule } from '../core/types';
@@ -40,22 +39,22 @@ export default function Cards() {
   const file = useRef<HTMLInputElement>(null);
   const [perDay, setPerDay] = useState(() => (lang ? getNewPerDay(lang.code) : 20));
   const [quiz, setQuiz] = useState(loadQuiz);
-  const [params, setParams] = useSearchParams();
-  const topics = useMemo(() => (lang ? sortTopics(lang, cards) : undefined), [lang, cards]);
+  const scoped = useScope(lang, cards);
   useCardPos(lang, cards);
-  if (!lang || !topics) return <Navigate to="/" replace />;
+  if (!lang) return <Navigate to="/" replace />;
 
   const now = Date.now();
-  // A topic that lost its last card is no longer there to pick.
-  const topic = topics.list.find((t) => t.topic === params.get('topic'))?.topic ?? null;
-  const some = withTopic(cards, topics, topic);
+  const { topics, articles, choose } = scoped;
+  // A topic or an article that lost its last card is no longer there to pick.
+  const { topic, article, name, some } = scoped.known ? scoped : { topic: null, article: null, name: null, some: cards };
+  const pick = (to?: { topic?: string; article?: string }) => { choose(to); setPicked(new Set()); setShown(PAGE); };
   const q = queue(cards, now, perDay, some);
   const toStudy = q.newCount + q.reviewCount + some.filter((c) => c.srs?.state === 'learning' && c.srs.due <= now).length;
 
   const chosen = picked.size ? cards.filter((c) => picked.has(c.id)) : some;
-  const scope = picked.size ? `選取的 ${picked.size} 張` : topic ? `「${topic}」${some.length} 張` : `全部 ${cards.length} 張`;
+  const scope = picked.size ? `選取的 ${picked.size} 張` : article ? `這篇文章 ${some.length} 張` : topic ? `「${topic}」${some.length} 張` : `全部 ${cards.length} 張`;
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  /** With what is looked up for a card and not kept on it: the English, the topics, and the learner's lines for the pieces of the word. */
+  /** With what is looked up for a card and not kept on it: the English, the topics, the article, and the learner's lines for the pieces of the word. */
   const forAnki = () => chosen.map((c) => {
     const lines = (lang.piecesOf?.({ id: cardInfo(lang, c)?.id, etymology: c.etymology }) ?? []).flatMap((p) => {
       const m = pieceMemos.find((x) => x.id === p.id);
@@ -63,7 +62,7 @@ export default function Cards() {
     });
     const en = cardEnglish(lang, c);
     return {
-      ...c, topics: topics.of.get(c.id),
+      ...c, topics: topics.of.get(c.id), article: articles.of.get(c.id)?.[0],
       ...(en ? { meaning: [c.meaning, en].filter(Boolean).join('｜') } : {}),
       ...(lines.length ? { memo: [c.memo, ...new Set(lines)].filter(Boolean).join('\n') } : {}),
     };
@@ -110,7 +109,7 @@ export default function Cards() {
             <span className="n-learn">學習中 {q.learningCount}</span>
             <span className="n-review">待複習 {q.reviewCount}</span>
           </p>
-          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review${topic ? `?topic=${encodeURIComponent(topic)}` : ''}`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
+          <Link className={`btn ${toStudy ? 'primary' : ''}`} to={`/${lang.code}/cards/review${name ? `?${article ? 'article' : 'topic'}=${encodeURIComponent(name)}` : ''}`}>{toStudy ? '開始複習' : '今天複習完了'}</Link>
           <label className="small muted">
             每日新卡{' '}
             <input type="number" min={0} max={999} value={perDay} onChange={(e) => { const n = Math.max(0, Number(e.target.value) || 0); setPerDay(n); setNewPerDay(lang.code, n); }} /> 張
@@ -118,7 +117,8 @@ export default function Cards() {
           <QuizPick lang={lang} value={quiz} onChange={(s) => { setQuiz(s); saveQuiz(s); }} />
         </div>
       ) : null}
-      <TopicPick topics={topics} all={cards.length} value={topic} onChange={(t) => { setParams(t === null ? {} : { topic: t }, { replace: true }); setPicked(new Set()); setShown(PAGE); }} />
+      <TopicPick topics={topics} all={cards.length} value={article ? undefined : topic} onChange={(t) => pick(t === null ? {} : { topic: t })} />
+      <ArticlePick articles={articles} value={article} onChange={(a) => pick(a === null ? {} : { article: a })} />
       <TopicNames topics={topics} />
 
       <div className="toolbar">
@@ -153,7 +153,9 @@ export default function Cards() {
 
       {cards.length ? (
         <div className="card-list">
-          {some.slice(0, shown).map((c) => (
+          {some.slice(0, shown).map((c) => {
+            const from = articles.of.get(c.id)?.[0];
+            return (
             <div key={c.id} className={`card-row ${picked.has(c.id) ? 'picked' : ''}`}>
               <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} aria-label={`選取 ${cardFront(c)}`} />
               <div className="card-main">
@@ -173,11 +175,14 @@ export default function Cards() {
                 <CardMemo card={c} />
                 {c.related.length ? <div className="muted small">聯想：{c.related.join('、')}</div> : null}
                 <CardSentence lang={lang} card={c} />
-                <CardSource card={c} />
-                <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []} />
+                <CardSource card={c} title={!from} />
+                <CardTopics lang={lang} id={c.id} topics={topics.of.get(c.id) ?? []}>
+                  {from ? <button type="button" className={`tag article-tag ${from === article ? 'on' : ''}`} aria-pressed={from === article} title="只看這篇的卡片" onClick={() => pick(from === article ? {} : { article: from })}><span>文章：{from}</span></button> : null}
+                </CardTopics>
               </div>
             </div>
-          ))}
+            );
+          })}
           {some.length > shown ? <button type="button" className="btn" onClick={() => setShown(shown + PAGE)}>再顯示 {Math.min(PAGE, some.length - shown)} 張（還有 {some.length - shown} 張）</button> : null}
         </div>
       ) : (
