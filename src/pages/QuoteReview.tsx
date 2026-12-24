@@ -5,11 +5,12 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { SourceTag } from '../components/QuoteBits';
+import { QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
 import { TypeField, useQuizData } from '../components/Quiz';
 import { SpeakButton } from '../components/Speak';
 import {
-  compare, NEW_PER_DAY, patternOf, reviewable, reviewQuote, scoreOf, suggestGrade, updateQuote, useQuotes, type Mark, type Marked, type Quote,
+  compare, NEW_PER_DAY, patternOf, reasonsOf, reviewable, reviewQuote, scoreOf, suggestGrade, updateQuote, useQuotes, whyAt, type Mark, type Marked, type Quote,
+  type Why,
 } from '../core/quotes';
 import { dayStart, formatWait, GRADE_LABEL, previews, queue, statusLabel, type Grade, type Srs } from '../core/srs';
 import type { LanguageModule } from '../core/types';
@@ -19,8 +20,17 @@ const GRADES: Grade[] = [1, 2, 3, 4];
 
 const MARKS: Record<Exclude<Mark, 'same'>, string> = { near: '同一個字，詞尾或拼法不同', moved: '用對了，位置不同', off: '原句沒有這個字／你少了這個字' };
 
-function Line({ lang, words }: { lang: LanguageModule; words: Marked[] }) {
-  return <span lang={lang.code}>{words.map((w, k) => <span key={k}>{k ? ' ' : ''}{w.mark === 'same' ? w.word : <mark className={`m-${w.mark}`}>{w.word}</mark>}</span>)}</span>;
+/** `kept`: the words the sentence was kept for, underlined, as the colours here say how they were written. */
+function Line({ lang, words, kept }: { lang: LanguageModule; words: Marked[]; kept?: Map<number, Why> }) {
+  return (
+    <span lang={lang.code}>
+      {words.map((w, k) => {
+        const word = w.mark === 'same' ? w.word : <mark className={`m-${w.mark}`}>{w.word}</mark>;
+        const why = kept?.get(k);
+        return <span key={k}>{k ? ' ' : ''}{why ? <b className={`kept hl-${why}`}>{word}</b> : word}</span>;
+      })}
+    </span>
+  );
 }
 
 export default function QuoteReview() {
@@ -61,6 +71,10 @@ function Session({ lang }: { lang: LanguageModule }) {
   const marks = useMemo(() => (shown && q ? compare(lang, typed, q.text) : undefined), [lang, shown, q?.id, loaded]);
   const score = marks && q ? scoreOf(q, marks.text) : undefined;
   const suggested = score ? suggestGrade(score, hinted) : 3;
+
+  /** Shown on request before answering: the pattern, and the words it was kept for. */
+  const pattern = q ? patternOf(q) : '';
+  const reasons = q ? reasonsOf(q) : [];
 
   const cover = () => { setTyped(''); setShown(false); setHinted(false); };
   const grade = (g: Grade) => {
@@ -119,9 +133,10 @@ function Session({ lang }: { lang: LanguageModule }) {
         <form className="review-card quiz-form" key={`${q.id}:${undo.length}`} onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); setShown(true); }}>
           <p className="quiz-ask muted small">看中文，寫回{lang.name}</p>
           <p className="quote-ask">{q.translation}</p>
-          {patternOf(q) ? hinted
-            ? <p className="quote-pattern" lang={lang.code}>{patternOf(q)}</p>
-            : <p><button type="button" className="link-btn small" onClick={() => setHinted(true)}>想不起來？看骨架</button></p> : null}
+          {reasons.length ? <p className="quote-reasons"><span className="small muted">這句要記的是</span><ReasonTags lang={lang} quote={q} secret={!hinted} /></p> : null}
+          {hinted
+            ? pattern ? <p className="quote-pattern" lang={lang.code}>{pattern}</p> : null
+            : pattern || reasons.some((r) => r.words) ? <p><button type="button" className="link-btn small" onClick={() => setHinted(true)}>想不起來？看{pattern ? '骨架' : '標起來的字'}</button></p> : null}
           <TypeField lang={lang} value={typed} onChange={setTyped} label={`用${lang.name}寫出整句`} focus long />
           <div className="review-answer"><button className={`btn show-answer ${typed.trim() ? 'primary' : ''}`}>{typed.trim() ? '和原句對照' : '不知道，看原句'}</button></div>
           <p className="muted small review-keys">鍵盤：Enter 對照</p>
@@ -129,17 +144,18 @@ function Session({ lang }: { lang: LanguageModule }) {
       ) : q && marks && score ? (
         <div className="review-card" key={`${q.id}:${undo.length}:shown`}>
           <p>{q.translation}</p>
+          {reasons.length ? <p className="quote-reasons"><span className="small muted">這句要記的是</span><ReasonTags lang={lang} quote={q} /></p> : null}
           <Result lang={lang} quote={q} marks={marks} typed={typed} />
           {typed.trim() ? (
             <p className="muted small">
-              {score.pattern ? '骨架' : '原句'}的 {score.total} 個字，用對 {score.same} 個{score.near ? `，${score.near} 個差一點` : ''}{hinted ? '（看過骨架）' : ''}。換個說法也可能是對的，評分自己決定。
+              {score.pattern ? '骨架' : '原句'}的 {score.total} 個字，用對 {score.same} 個{score.near ? `，${score.near} 個差一點` : ''}{hinted ? '（看過提示）' : ''}。換個說法也可能是對的，評分自己決定。
             </p>
           ) : null}
           <div className="quote-after">
             <SourceTag quote={q} title />
             {q.note ? <p className="small">筆記：{q.note}</p> : null}
             {q.own?.length ? <p className="small">你仿寫過：<span lang={lang.code}>{q.own[0].text}</span></p> : null}
-            <Link className="small-link" to={`${home}/${q.id}`}>骨架・仿寫 →</Link>
+            <Link className="small-link" to={`${home}/${q.id}`}>{reasons.some((r) => r.words) ? '' : '標重點・'}骨架・仿寫 →</Link>
           </div>
           {early ? (
             <>
@@ -180,8 +196,8 @@ function Result({ lang, quote, marks, typed }: { lang: LanguageModule; quote: Qu
   return (
     <div className="quote-diff" role="status">
       {wrote ? <div><small className="muted">你寫的</small><p><Line lang={lang} words={marks.typed} /></p></div> : null}
-      <div><small className="muted">原句</small><p>{wrote ? <Line lang={lang} words={marks.text} /> : <span lang={lang.code}>{quote.text}</span>} <SpeakButton text={quote.text} lang={lang.ttsLang} /></p></div>
-      {wrote && used.length ? <p className="small quote-legend">{used.map((m) => <span key={m}><mark className={`m-${m}`}>字</mark> {MARKS[m]}</span>)}</p> : null}
+      <div><small className="muted">原句</small><p>{wrote ? <Line lang={lang} words={marks.text} kept={whyAt(quote.marks)} /> : <QuoteText lang={lang} quote={quote} />} <SpeakButton text={quote.text} lang={lang.ttsLang} /></p></div>
+      {wrote && used.length ? <p className="small quote-legend">{used.map((m) => <span key={m}><mark className={`m-${m}`}>字</mark> {MARKS[m]}</span>)}{whyAt(quote.marks).size ? <span><b className="kept">字</b> 你標起來的</span> : null}</p> : null}
       {wrote && !used.length ? <p className="verdict good">✓ 和原句一樣</p> : null}
     </div>
   );

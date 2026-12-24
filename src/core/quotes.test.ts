@@ -4,8 +4,8 @@ import { german } from '../languages/de';
 import { setDeDictLoader } from '../languages/de/dict';
 import { deMore } from '../languages/de/more';
 import {
-  addQuotes, articlesOf, backLink, bookmarklet, cleanText, cleanUrl, compare, correctionPrompt, loadQuotes, patternOf, quotesMarkdown, quotesWith,
-  readPaste, reviewable, reviewQuote, scoreOf, siteOf, sourceLine, suggestGrade, updateQuote, type Quote,
+  addQuotes, articleName, articlesOf, backLink, bookmarklet, cleanText, cleanUrl, clearSource, compare, correctionPrompt, highlights, lastSource, loadQuotes, paint, patternOf,
+  quotesMarkdown, quotesWith, readPaste, reasonsOf, reviewable, reviewQuote, scoreOf, siteOf, sourceLine, suggestGrade, updateQuote, type Quote,
 } from './quotes';
 
 const store = new Map<string, string>();
@@ -66,15 +66,56 @@ describe('keeping sentences', () => {
     expect(a.createdAt).toBeGreaterThan(b.createdAt);
     expect(reviewable(loadQuotes())).toEqual([a]);
   });
-  it('drops the blanks when the words change, not for a corrected letter', () => {
-    const [{ id }] = addQuotes([{ lang: 'de', text: TEXT }]);
+  it('drops the blanks and the marked words when the words change, not for a corrected letter', () => {
+    const [{ id }] = addQuotes([{ lang: 'de', text: TEXT, why: ['link'], marks: { link: [3, 8] } }]);
     updateQuote(id, { slots: SLOTS });
-    expect(updateQuote(id, { text: TEXT.replace('breite', 'große') })?.slots).toEqual(SLOTS);
-    expect(updateQuote(id, { text: 'Der Vorschlag stößt auf Zustimmung.' })?.slots).toBeUndefined();
+    expect(updateQuote(id, { text: TEXT.replace('breite', 'große') })).toMatchObject({ slots: SLOTS, marks: { link: [3, 8] } });
+    const other = updateQuote(id, { text: 'Der Vorschlag stößt auf Zustimmung.' })!;
+    expect([other.slots, other.marks, other.why]).toEqual([undefined, undefined, ['link']]);
   });
   it('is scheduled like a card', () => {
     const [q] = addQuotes([{ lang: 'de', text: TEXT, translation: '中文' }]);
     expect(reviewQuote(q, 4)?.srs).toMatchObject({ state: 'review', interval: 4 });
+  });
+});
+
+describe('the words it was kept for', () => {
+  const words = (q: Quote) => highlights(q).map((h) => [h.why, q.text.slice(h.from, h.to)]);
+  it('are one stretch when in a row, without the punctuation around them', () => {
+    expect(words(quote({ marks: { link: [3, 8], phrase: [2, 4, 5, 6] } }))).toEqual([['phrase', 'stößt'], ['link', 'zwar'], ['phrase', 'auf breite Zustimmung'], ['link', 'aber']]);
+    expect(words(quote({ text: 'Es („so der Rat“)  bleibt.', marks: { tone: [1, 2, 3], words: [4] } }))).toEqual([['tone', 'so der Rat'], ['words', 'bleibt']]);
+    expect(highlights(quote({ marks: { words: [99] } }))).toEqual([]);
+  });
+  it('have one reason each; the same again takes it off', () => {
+    const one = paint(paint(undefined, 8, 'link'), 3, 'link');
+    expect(one).toEqual({ link: [3, 8] });
+    expect(paint(one, 3, 'build')).toEqual({ link: [8], build: [3] });
+    expect(paint(paint(one, 3, 'link'), 8, 'link')).toEqual({});
+  });
+  it('are named with the reason, also one without words', () => {
+    expect(reasonsOf(quote({ why: ['tone'], marks: { link: [3, 8] } }))).toEqual([{ why: 'link', words: 'zwar … aber' }, { why: 'tone', words: '' }]);
+    expect(reasonsOf(quote())).toEqual([]);
+  });
+});
+
+describe('where the next sentence is from', () => {
+  const HOUR = 3_600_000;
+  const list = [quote({ id: 'new', createdAt: 10 * HOUR, url: PAGE, source: 'Streit' }), quote({ id: 'old', createdAt: HOUR, url: 'https://www.zeit.de/a', source: 'Mieten' })];
+  it('is where the last one was, for a day or until it is cleared', () => {
+    expect(lastSource(list, 11 * HOUR)?.id).toBe('new');
+    expect(lastSource([...list].reverse(), 11 * HOUR)?.id).toBe('new');
+    expect(lastSource(list, 40 * HOUR)).toBeUndefined();
+    // The last one has no source: the one before it is another matter.
+    expect(lastSource([quote({ createdAt: 11 * HOUR }), ...list], 12 * HOUR)).toBeUndefined();
+    clearSource('new');
+    expect(lastSource(list, 11 * HOUR)).toBeUndefined();
+    expect(lastSource([quote({ id: 'newer', createdAt: 11 * HOUR, url: PAGE }), ...list], 12 * HOUR)?.id).toBe('newer');
+  });
+  it('has the name it was kept with, whatever comes after the page', () => {
+    expect(articleName(list, `${PAGE}?utm_source=x#:~:text=Der`)).toBe('Streit');
+    expect(articleName(list, 'https://www.zeit.de/b')).toBeUndefined();
+    expect(articleName([quote({ url: 'https://www.zeit.de/', source: 'Eins' })], 'https://www.zeit.de')).toBeUndefined();
+    expect(articleName(list, 'https://')).toBeUndefined();
   });
 });
 
@@ -131,10 +172,10 @@ describe('with the dictionary', () => {
 });
 
 describe('out of the site', () => {
-  const q = quote({ url: PAGE, source: 'Streit [Update]', translation: '中文', why: ['build'], slots: SLOTS, own: [{ id: 'o', text: 'Mein Plan stößt auf Kritik.' }] });
+  const q = quote({ url: PAGE, source: 'Streit [Update]', translation: '中文', why: ['build'], marks: { link: [3, 8] }, slots: SLOTS, own: [{ id: 'o', text: 'Mein Plan stößt auf Kritik.' }] });
   it('Markdown has the way back to the page', () => {
     const md = quotesMarkdown('德文', [q]);
-    for (const t of [`> ${TEXT}`, '- 骨架：… stößt zwar auf …', '- 好在：句構', '- 仿寫：Mein Plan', `[Streit \\[Update\\]・tagesschau.de](<${PAGE}>)`]) expect(md).toContain(t);
+    for (const t of [`> ${TEXT.replace('zwar', '==zwar==').replace('aber', '==aber==')}`, '- 骨架：… stößt zwar auf …', '- 為什麼收：連接詞 zwar … aber；文法', '- 仿寫：Mein Plan', `[Streit \\[Update\\]・tagesschau.de](<${PAGE}>)`]) expect(md).toContain(t);
   });
   it('asks for a correction with the sentence and its pattern', () => {
     const p = correctionPrompt(german, q, 'Mein Plan stößt auf Kritik.');
