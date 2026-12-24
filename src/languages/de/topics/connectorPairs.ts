@@ -257,7 +257,15 @@ export interface ConnectorQuestion {
 }
 
 /** id｜sentence with _｜translation｜right=why｜wrong=why｜wrong=why */
-export const CONNECTOR_QUIZ: ConnectorQuestion[] = `
+export const parseQuestions = (lines: string): ConnectorQuestion[] => lines.trim().split('\n').map((l) => {
+  const f = l.split('｜');
+  if (f.length !== 6) throw new Error(`connectorPairs quiz: expected 6 fields: ${l}`);
+  const [id, sentence, zh, ...rest] = f;
+  const options = rest.map((x) => { const [text, ...why] = x.split('='); return { text, why: why.join('=') }; });
+  return { id, sentence, zh, answer: options[0].text, options: [...options].sort((a, b) => a.text.localeCompare(b.text, 'de')) };
+});
+
+export const CONNECTOR_QUIZ = parseQuestions(`
 voll｜Das Restaurant ist sehr teuer. _ ist es jeden Abend voll.｜那間餐廳很貴，卻每晚客滿。｜Dennoch=這麼貴照理不會客滿，結果還是客滿。｜Folglich=「可見、因此」：貴不會推論出客滿。｜Andernfalls=「否則」：前面沒有要求任何事。
 mieten｜Im Westen sinken die Mieten, im Osten _ steigen sie.｜西部房租下降，東部則上漲。｜hingegen=西部和東部兩個對象在比較。｜folglich=西部下降推論不出東部上漲。｜trotz=是介系詞，後面要接名詞。
 proteste-gen｜_ der Proteste hält die Regierung an ihrem Plan fest.｜儘管有抗議，政府仍堅持計畫。｜Ungeachtet=介系詞＋Genitiv：der Proteste。｜Obwohl=後面要接有動詞的子句，這裡只有名詞。｜Dennoch=副詞，後面要直接接動詞。
@@ -294,13 +302,7 @@ front｜Die Verhandlungen dauern an. _ wird an der Front weiter gekämpft.｜談
 hotel｜Das Hotel ist schön, _ etwas laut.｜旅館很漂亮，只是有點吵。｜allerdings=先稱讚，再補一個缺點。｜hingegen=要有第二個對象來比較。｜folglich=「因此」：漂亮不會導致吵。
 jubilaeum｜_ des Jubiläums gibt es ein großes Konzert.｜為了慶祝週年，將舉辦大型音樂會。｜Anlässlich=值此紀念、慶祝的場合。｜Mangels=「因為缺乏」：週年並沒有缺。｜Nachdem=後面要接子句，不能只接名詞。
 personal｜Die Kosten steigen. _ kommt, dass Personal fehlt.｜成本上升，再加上人手不足。｜Hinzu=Hinzu kommt, dass …：再加上一件事。｜Zudem=意思對，但句型不同：Zudem fehlt Personal。｜Darüber hinaus=意思對，但不跟 kommt, dass 連用。
-`.trim().split('\n').map((l) => {
-  const f = l.split('｜');
-  if (f.length !== 6) throw new Error(`connectorPairs quiz: expected 6 fields: ${l}`);
-  const [id, sentence, zh, ...rest] = f;
-  const options = rest.map((x) => { const [text, ...why] = x.split('='); return { text, why: why.join('=') }; });
-  return { id, sentence, zh, answer: options[0].text, options: [...options].sort((a, b) => a.text.localeCompare(b.text, 'de')) };
-});
+`);
 
 /** The sentence with the answer in it. */
 export const solved = (x: ConnectorQuestion) => x.sentence.replace('_', x.answer);

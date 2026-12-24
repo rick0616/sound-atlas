@@ -13,8 +13,10 @@ import { InlineWord } from '../../../components/WordChip';
 import { ConnectorFacts, ConnectorTags, newsLevel } from '../Connector';
 import { connectorWord } from '../phrases';
 import {
-  CONNECTOR_QUIZ, CONNECTOR_SETS, CONVERSIONS, FIELDS, SHAPES, solved, TOGETHER, type ConnectorSet,
+  CONNECTOR_QUIZ, CONNECTOR_SETS, CONVERSIONS, FIELDS, SHAPES, solved, TOGETHER, type ConnectorQuestion, type ConnectorSet,
 } from './connectorPairs';
+import { TwinsTab } from './TwinsTab';
+import { TWIN_QUIZ, TWINS } from './connectorTwins';
 import { caseLabel, CONNECTOR_GROUPS, connectorOf, CONNECTORS, KINDS, type Connector } from './connectors';
 import { useDeck } from './useDeck';
 
@@ -234,10 +236,10 @@ function Order({ lang }: { lang: LanguageModule }) {
   );
 }
 
-function Quiz({ lang }: { lang: LanguageModule }) {
-  const deck = useDeck(CONNECTOR_QUIZ.length);
+function Quiz({ lang, questions }: { lang: LanguageModule; questions: ConnectorQuestion[] }) {
+  const deck = useDeck(questions.length);
   const [picked, setPicked] = useState<string | null>(null);
-  const x = CONNECTOR_QUIZ[deck.at];
+  const x = questions[deck.at];
   const [before, after] = x.sentence.split('_');
   const done = picked !== null;
   return (
@@ -282,6 +284,7 @@ export default function ConnectorsTopic({ lang }: { lang: LanguageModule }) {
       <TopicTabs
         tabs={[
           { id: 'sets', label: `容易搞混（${CONNECTOR_SETS.length} 組）`, content: <Sets lang={lang} /> },
+          { id: 'wo-da', label: `da- 和 wo-（${TWINS.length} 對）`, content: <TwinsTab lang={lang} /> },
           { id: 'list', label: `全部列表（${CONNECTORS.length}）`, content: <List lang={lang} /> },
           { id: 'order', label: '動詞放哪裡', content: <Order lang={lang} /> },
           {
@@ -291,7 +294,10 @@ export default function ConnectorsTopic({ lang }: { lang: LanguageModule }) {
               <>
                 <h2>選連接詞（{CONNECTOR_QUIZ.length} 題）</h2>
                 <p>有的看意思，有的看動詞位置，有的看後面的格。選完會說明每個選項為什麼對、為什麼錯。</p>
-                <Quiz lang={lang} />
+                <Quiz lang={lang} questions={CONNECTOR_QUIZ} />
+                <h2>da- 還是 wo-（{TWIN_QUIZ.length} 題）</h2>
+                <p>先看動詞在哪裡，再看意思。</p>
+                <Quiz lang={lang} questions={TWIN_QUIZ} />
               </>
             ),
           },

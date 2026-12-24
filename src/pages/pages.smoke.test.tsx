@@ -396,6 +396,13 @@ describe('pages render without crashing', () => {
     const quiz = render('/de/topics/connectors?tab=quiz');
     for (const t of ['Andernfalls', 'Dennoch', 'Folglich']) expect(quiz, t).toContain(t);
     expect(quiz).not.toContain('照理不會客滿');
+    const twins = textOf(render('/de/topics/connectors?tab=wo-da'));
+    for (const t of ['weshalb die Klinik Patienten verlegen musste', 'wobei 不是 whereby', 'whereas', '看起來成對，其實不能換']) expect(twins, t).toContain(t);
+    for (const [q, t] of [['wobei', 'wobei der Fahrer'], ['weswegen', 'weswegen sie ihren Flug'], ['trotzdem', 'Obwohl es regnet']]) {
+      const page = render(`/de/lookup?q=${q}`);
+      expect(textOf(page), q).toContain(t);
+      expect(page, q).toContain('/de/topics/connectors?tab=wo-da');
+    }
     // A connector only the topic has, and one of the word lists.
     for (const [q, t] of [['hingegen', 'set=jedoch'], ['jenseits', 'set=jenseits'], ['jedoch', 'set=jedoch'], ['mit%20Blick%20auf', 'set=hinsichtlich'], ['mithin', 'tab=list']]) {
       const page = render(`/de/lookup?q=${q}`);

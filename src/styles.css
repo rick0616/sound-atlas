@@ -1008,6 +1008,8 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-fields tr:nth-child(even) td { padding-top: 0.3rem; }
 .de-fields td.de-verb { background: var(--accent-soft); font-weight: 600; }
 .de-place { white-space: nowrap; }
+.de-twin-line { align-items: flex-start; flex-wrap: nowrap; margin-top: 0.35rem; }
+.de-twin-en { margin: 0.2rem 0 0; }
 .de-shape { display: block; white-space: nowrap; }
 .de-unit { display: inline-block; } /* no line may start after its hyphen, nor may a row of them run on */
 .de-fuge { color: var(--warm); }

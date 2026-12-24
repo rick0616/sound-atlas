@@ -8,6 +8,7 @@ import { useLang } from '../../pages/useLang';
 import { Sentence } from './Related';
 import { setsOf } from './topics/connectorPairs';
 import { CONNECTOR_GROUPS, kindLabel, KINDS, REGISTERS, type Connector } from './topics/connectors';
+import { NO_TWINS, TWINS } from './topics/connectorTwins';
 import { inNews, LEVELS, levelOf } from './worth';
 
 const REGISTER_CLASS = { a: 'badge ok', b: 'badge', o: 'badge warn', g: 'badge warn' } as const;
@@ -69,6 +70,27 @@ export function ConnectorUse({ c, examples = false }: { c: Connector; examples?:
       {sets.length ? null : (
         <Link className="small-link de-conn-more" to={to(`tab=list&group=${c.group}`)}>連接詞專題：{CONNECTOR_GROUPS.find((g) => g.id === c.group)!.title} →</Link>
       )}
+    </div>
+  );
+}
+
+/** On the lookup page of deshalb, weshalb: the other half in a sentence, and the way to the comparison. */
+export function TwinLink({ word }: { word: string }) {
+  const lang = useLang();
+  const pair = TWINS.find((t) => t.d === word || t.w === word);
+  const alone = NO_TWINS.filter((n) => n.word === word);
+  return (
+    <div className="example-set">
+      <h4>da- 還是 wo-</h4>
+      {pair ? (
+        <>
+          <p className="small"><b lang="de">{pair.d}</b> 動詞在第二位，<b lang="de">{pair.w}</b> 動詞放最後，都是「{pair.zh}」。</p>
+          <Sentence de={pair.two.text} zh={pair.gloss} />
+          <Sentence de={pair.one.text} />
+        </>
+      ) : null}
+      {alone.map((n) => <p key={n.zh} className="small"><b>當「{n.zh}」時：</b>{n.instead}</p>)}
+      <Link className="small-link de-conn-more" to={`/${lang?.code ?? 'de'}/topics/connectors?tab=wo-da`}>看 da- 和 wo- 的對照 →</Link>
     </div>
   );
 }

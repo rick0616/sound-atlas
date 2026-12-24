@@ -22,7 +22,7 @@ import { Article, DeWordChip, DictWordChip } from './DeWordChip';
 import { deDictNow, entriesOf, lemmasFor, loadDeDict, type DeDict, type DeEntry } from './dict';
 import { knownWord, newWord, type NewWord } from './compounds';
 import { dictParts, foreignFamily, foreignParts, pieceEnglish } from './dictParts';
-import { ConnectorBrief, ConnectorUse } from './Connector';
+import { ConnectorBrief, ConnectorUse, TwinLink } from './Connector';
 import { borrowed, chineseOf, cleanQuery, dictFirst, dictionaryEntry, dictWord, nounLine, sayOf, verbLine } from './dictionary';
 import type { Clarity, FocusArea } from './focus/format';
 import { afterArticle, englishOf, headword, isAdjNoun, pluralOf, POS_LABEL, toEntry, wordId, type DePos, type DeWord } from './lexicon';
@@ -30,6 +30,7 @@ import { stammformen } from './verbs';
 import { connectorAt, connectorPhrase, findPhrases, phraseById, phrasesByEnglish, phrasesByMeaning, phrasesIn, phrasesWith, simpleOf, type Phrase } from './phrases';
 import { deExamples, deMore, exampleOf, moreOf, useOnce, type DictExample } from './more';
 import { inSets, PhraseHits, Sentence, SimilarWords, SynonymBrief, SynonymSection, SynonymSets } from './Related';
+import { isTwin } from './topics/connectorTwins';
 import type { Connector } from './topics/connectors';
 import { REGISTER, REPLY_GROUPS, type Reply } from './topics/replies';
 import { FALSE_FRIENDS } from './vocab/english';
@@ -547,6 +548,8 @@ function ConnectorDetail({ p, c, ...props }: WordDetailProps & { p: Phrase; c: C
   const { dict } = useDict();
   const { meaning, ...card } = draftCard(lang, p.entry);
   const others = findPhrases(p.text).list.filter((x) => x !== p);
+  // weswegen is listed with weshalb, but has a pair of its own.
+  const twin = [cleanQuery(query).toLowerCase(), c.text].find(isTwin);
   return (
     <>
       <div className="dict-panel de-detail">
@@ -558,6 +561,7 @@ function ConnectorDetail({ p, c, ...props }: WordDetailProps & { p: Phrase; c: C
           </div>
         </div>
         <ConnectorUse c={c} examples />
+        {twin ? <TwinLink word={twin} /> : null}
         {others.length ? <div className="example-set"><h4>也是口語接話</h4><PhraseHits list={others} onPick={onPick} /></div> : null}
         <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
       </div>
@@ -613,6 +617,7 @@ function Detail({ e, ...props }: WordDetailProps & { e: Entry }) {
       <Example e={e} />
       <AddCardForm card={context?.sentence ? { ...card, word: query.trim(), ...context } : card} initialMeaning={meaning} />
       {link ? <ConnectorUse c={link} /> : null}
+      {isTwin(w.text) ? <TwinLink word={w.text} /> : null}
       <SynonymSection e={e} onPick={onPick} />
       {fixed.length ? <div className="example-set"><h4>片語與固定搭配</h4><PhraseHits key={e.key} list={fixed} onPick={onPick} /></div> : null}
       <Families parts={e.parts} self={e} />
@@ -709,6 +714,7 @@ function DictDetail({ dict, lemma, fresh, ...props }: WordDetailProps & { dict: 
         </p>
         {ex ? <Sentence de={ex.de} zh={ex.translation} source={<ExampleSource ex={ex} />} /> : null}
         <AddCard lang={lang} entry={entry} context={context} />
+        {isTwin(lemma) ? <TwinLink word={lemma} /> : null}
         {pos ? (
           <>
             <SynonymSets noun={noun} onPick={onPick} />

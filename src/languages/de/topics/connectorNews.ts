@@ -209,3 +209,27 @@ export const CONNECTOR_NEWS: Record<string, number> = {
   'nebst': 5,
   'wider': 41,
 };
+
+/** The same for each word of connectorTwins.ts alone, in any use. */
+export const TWIN_NEWS: Record<string, number> = {
+  deshalb: 4348,
+  weshalb: 281,
+  deswegen: 1296,
+  weswegen: 50,
+  dadurch: 1823,
+  wodurch: 152,
+  daraufhin: 908,
+  woraufhin: 51,
+  dabei: 7351,
+  wobei: 315,
+  damit: 10093,
+  womit: 164,
+  demnach: 3591,
+  wonach: 634,
+  hingegen: 1698,
+  wohingegen: 21,
+  dazu: 6884,
+  wozu: 102,
+  darüber: 3334,
+  worüber: 62,
+};
