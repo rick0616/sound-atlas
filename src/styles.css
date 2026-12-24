@@ -479,6 +479,7 @@ button.card-word { padding: 0; text-align: left; }
 .memo-label { flex: none; font-size: 0.78rem; line-height: 1.6rem; color: var(--memo-ink); }
 .memo textarea { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; line-height: 1.6rem; resize: none; overflow: hidden; field-sizing: content; }
 .memo-add { align-self: flex-start; padding: 0; }
+.memo-line { flex: 1 1 100%; font-size: 0.88rem; color: var(--memo-ink); white-space: pre-line; }
 .review-back .memo { max-width: 32rem; }
 .review-back .memo-add { align-self: auto; }
 .hj:lang(de) { font-family: inherit; }
@@ -870,6 +871,13 @@ tr.row-on td { background: var(--accent-soft); }
 :root[data-theme='dark'] { --k-pre: #f0968a; --k-pre-bg: #3a211e; --k-root: #8db4ec; --k-root-bg: #1f2a3a; --k-suf: #c9a2ee; --k-suf-bg: #2d2238; }
 .de-blocks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.9rem 0; }
 .de-block { flex: 0 1 auto; min-width: 4.2rem; max-width: 12rem; padding: 0.45rem 0.7rem 0.55rem; border-radius: 10px; text-align: center; background: var(--k-root-bg); }
+/* The pencil's button covers the whole piece. */
+.de-block { position: relative; }
+.de-block-memo { position: absolute; inset: 0; display: flex; justify-content: flex-end; padding: 0.2rem 0.3rem; border: 0; border-radius: inherit; background: none; font-size: 0.8rem; line-height: 1; color: var(--muted); cursor: pointer; }
+.de-block-memo.on { color: var(--memo-ink); font-weight: 700; }
+.de-memos { display: grid; gap: 0.35rem; margin: 0.5rem 0; }
+.de-memos .memo-label b.k-root { color: var(--k-root); }
+.de-memos .memo-label { font-size: 0.95rem; max-width: 45%; overflow-wrap: anywhere; }
 .de-block.k-pre { background: var(--k-pre-bg); }
 .de-block.k-suf { background: var(--k-suf-bg); }
 .de-block.k-link { min-width: 0; background: none; border: 1px dashed var(--line); }
@@ -886,11 +894,13 @@ tr.row-on td { background: var(--accent-soft); }
 .de-blocks.small .de-block.k-link { min-width: 0; }
 .de-blocks.small .de-block-kind { display: none; }
 .de-blocks.small .de-block-text { font-size: 1.02rem; }
+.de-blocks.small .de-block:not(.k-link) .de-block-text { padding: 0 0.7rem; }
 .de-blocks.small .de-block-gloss { font-size: 0.78rem; }
 .de-memory { margin: 0.5rem 0; line-height: 1.6; }
 .de-memory-label { display: inline-block; margin-right: 0.5rem; padding: 0 0.45rem; border-radius: 6px; font-size: 0.78rem; background: var(--warm-soft); color: var(--warm); }
 .de-example { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.5rem 0; }
 .de-brief { text-align: left; }
+.review-back .de-brief { width: 100%; max-width: 32rem; }
 .review-back .de-brief .de-blocks { justify-content: center; }
 .review-back .de-brief .de-memory { text-align: center; }
 .de-clarity { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid transparent; font: inherit; font-size: 0.78rem; white-space: nowrap; background: var(--accent-soft); color: var(--accent); }

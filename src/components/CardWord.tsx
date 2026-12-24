@@ -6,7 +6,7 @@ import { cardWord, collectsCards, type Card } from '../core/cards';
 import { useWordPanel } from './WordPanel';
 
 /** What the language's lists know about a card's word; its sentence is left out, the card already says which word it is. */
-function cardInfo(lang: LanguageModule, card: Card) {
+export function cardInfo(lang: LanguageModule, card: Card) {
   const info = lang.cardFor?.({ ...cardWord(card), context: undefined });
   // A card with a part of speech was saved under its dictionary form: enden is not a form of das Ende.
   return info && card.pos && info.lemma !== card.lemma ? undefined : info;

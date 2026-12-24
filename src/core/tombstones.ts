@@ -2,7 +2,7 @@
  * Shared bits for syncing: deletion records (so a delete on one browser
  * removes the item everywhere) and a "dirty" flag set by local edits.
  */
-export type Kind = 'notebook' | 'cards' | 'songs';
+export type Kind = 'notebook' | 'cards' | 'songs' | 'pieces';
 
 const KEY = 'sound-atlas:deleted';
 export const DIRTY_EVENT = 'sound-atlas:dirty';

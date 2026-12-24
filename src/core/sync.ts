@@ -5,6 +5,7 @@
  *   data/notebook.json   { version, items, deleted }
  *   data/cards.json      { version, items, deleted }
  *   data/songs.json      { version, items, deleted }   saved lyrics + line notes
+ *   data/pieces.json     { version, items, deleted }   the learner's lines for pieces of words
  *   notes/<語言>/<title> (<id>).md   read-only Markdown mirror of each notebook entry
  *   notes/歌詞/<artist> - <title> (<id>).md   lyrics with the learner's line notes
  *
@@ -14,6 +15,7 @@
 import { cardKey, loadCards, saveCards, type Card } from './cards';
 import { loadSongs, writeSongs, type Song } from './lyrics';
 import { fileName, LANG_TAG, loadNotebook, saveNotebook, toMarkdown, type NotebookEntry } from './notebook';
+import { loadPieceMemos, savePieceMemos, type PieceMemo } from './pieceMemos';
 import { upgrade, type Stored } from './store';
 import { clearDirty, loadDeleted, saveDeleted, stamp, withoutDirty, type Deleted } from './tombstones';
 
@@ -238,10 +240,11 @@ export function syncNow(): Promise<SyncStatus> {
 
 async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   const base = await head(cfg);
-  const [rn, rc, rs] = await Promise.all([
+  const [rn, rc, rs, rp] = await Promise.all([
     readRemote<NotebookEntry>(cfg, base.commit, 'data/notebook.json'),
     readRemote<Card>(cfg, base.commit, 'data/cards.json'),
     readRemote<Song>(cfg, base.commit, 'data/songs.json'),
+    readRemote<PieceMemo>(cfg, base.commit, 'data/pieces.json'),
   ]);
 
   const nDel = mergeDeleted(loadDeleted('notebook'), rn.deleted);
@@ -250,6 +253,9 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
   const cards = collapseCards(mergeItems(loadCards(), rc.items, cDel), cDel);
   const sDel = mergeDeleted(loadDeleted('songs'), rs.deleted);
   const songs = collapseSongs(mergeItems(loadSongs(), rs.items, sDel), sDel);
+  const pDel = mergeDeleted(loadDeleted('pieces'), rp.deleted);
+  // The id is the piece itself, so there are no two copies to fold.
+  const pieces = mergeItems(loadPieceMemos(), rp.items, pDel).sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1));
 
   withoutDirty(() => {
     saveNotebook(nb.items);
@@ -258,6 +264,8 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
     saveDeleted('cards', cards.deleted);
     writeSongs(songs.items);
     saveDeleted('songs', songs.deleted);
+    savePieceMemos(pieces);
+    saveDeleted('pieces', pDel);
   });
 
   // Markdown mirror: write every note, remove files of notes that are gone
@@ -274,11 +282,12 @@ async function attempt(cfg: SyncConfig): Promise<SyncStatus> {
     { path: 'data/notebook.json', mode: '100644', type: 'blob', content: fileText(nb.items, nb.deleted) },
     { path: 'data/cards.json', mode: '100644', type: 'blob', content: fileText(cards.items, cards.deleted) },
     { path: 'data/songs.json', mode: '100644', type: 'blob', content: fileText(songs.items, songs.deleted) },
+    { path: 'data/pieces.json', mode: '100644', type: 'blob', content: fileText(pieces, pDel) },
     ...[...wanted].map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })),
     ...stale.map((path) => ({ path, mode: '100644', type: 'blob', sha: null })),
   ];
   const next = await gh(cfg, '/git/trees', { method: 'POST', body: JSON.stringify({ base_tree: base.tree, tree: entries }) });
-  const counts = `筆記 ${nb.items.length} 則、單字卡 ${cards.items.length} 張、歌詞 ${songs.items.length} 首`;
+  const counts = `筆記 ${nb.items.length} 則、單字卡 ${cards.items.length} 張、歌詞 ${songs.items.length} 首${pieces.length ? `、詞塊的記憶救星 ${pieces.length} 句` : ''}`;
   if (next.sha === base.tree) {
     clearDirty();
     return { at: Date.now(), ok: true, message: `已是最新（${counts}）。` };

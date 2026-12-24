@@ -410,6 +410,8 @@ export interface LanguageModule {
   /** How the word is built, shown on the lookup page and, shorter (`WordBrief`), in the drawer and on cards. `id`: `CardInfo.id`; a word without one is read from `etymology`. */
   WordDetail?: ComponentType<WordDetailProps>;
   WordBrief?: ComponentType<{ id?: string; etymology?: string }>;
+  /** The pieces of that word that can have a line of the learner's own (core/pieceMemos.ts). */
+  piecesOf?(word: { id?: string; etymology?: string }): { id: string; piece: string }[];
   /** Etymology, meanings and related words; loads data lazily. */
   dictionary?: (query: string, lemma?: string) => Promise<DictEntry>;
   /**

@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 34,
+    date: '2026-12-24 09:14',
+    title: '德文：每一塊都能寫記憶救星',
+    items: [
+      { text: '點一下拆解裡的任何一塊（右上角有 ✎），就能替它寫一句自己的聯想。寫一次，所有含這一塊的字都看得到：在 vorwerfen 替 werfen 寫的，查 Vorwurf、wegwerfen 也會出現。', to: '/de/lookup?q=vorwerfen' },
+      { text: '查詢頁、單字抽屜、單字卡、複習翻到答案時和新聞、職場單字都能寫；〈前綴後綴中文意思表〉點開前綴或後綴也能寫，寫過的會直接列在表上。', to: '/de/vocab/affixes' },
+      { text: '備份、GitHub 同步和匯出 Anki 都會帶著；打到一半切走 App 或關掉分頁也會存。', to: '/de/cards' },
+    ],
+  },
+  {
     id: 33,
     date: '2026-12-24 09:04',
     title: '單字卡：記憶救星',
