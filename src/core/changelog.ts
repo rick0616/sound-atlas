@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 41,
+    date: '2026-12-24 18:30',
+    title: '德文：每個字都有例句，也會說值不值得背',
+    items: [
+      { text: '站上整理的 2,076 個德文字現在都有例句和中文翻譯，以前只有 760 個。從這裡加的單字卡，複習時也能考例句挖空。', to: '/de/lookup?q=beantworten' },
+      { text: '每個字標出「優先背、值得背、看懂就好、少見」，並寫出在新聞和日常對話裡多常用到。依據是約 2.2 萬篇 tagesschau 報導和影集字幕；工作上用得到、但這兩種地方少見的字會另外說明。', to: '/de/lookup?q=Verz%C3%B6gerung' },
+      { text: '新聞單字、職場單字可以勾「值得背的排前面」。用中文或英文找德文時，每個結果也有標，方便挑一個來背。', to: '/de/vocab/news' },
+      { text: '從字典查到的字，有例句的多了將近一倍，大多附中文或英文翻譯，加進單字卡時會一起帶進去。', to: '/de/lookup?q=Schuldenbremse' },
+    ],
+  },
+  {
     id: 40,
     date: '2026-12-24 11:12',
     title: '德文：更多近義詞，字典裡的字也有中文和拆解',

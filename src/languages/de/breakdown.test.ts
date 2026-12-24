@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { entries, families, find, findByMeaning, guess, label, memoPiece, partsLine, partsOf, readPartsLine } from './breakdown';
+import { entries, families, find, findByMeaning, formIn, guess, label, memoPiece, partsLine, partsOf, readPartsLine } from './breakdown';
 import { piecesOf } from './Breakdown';
 import { FOCUS, FOCUS_THEMES } from './focus';
+import { EXAMPLES } from './focus/examples';
 import { PREFIXES, SUFFIXES } from './focus/pieces';
 import { headword } from './lexicon';
 import { expectUniqueIds, isCleanSentence } from './testKit';
@@ -126,6 +127,22 @@ describe('news and work words', () => {
       return !tokens.some((t) => find(t).some((e) => e.focus === f));
     });
     expect(bad.map((f) => `${f.w.text}: ${f.ex.de}`)).toEqual([]);
+  });
+});
+
+describe('examples', () => {
+  it('every word has one, with a translation, that uses it', () => {
+    const bad = entries().flatMap((e) => {
+      const { de = '', zh = '' } = e.ex ?? {};
+      const ok = isCleanSentence(de) && /[.!?]$/.test(de) && /[。！？]$/.test(zh) && formIn(e, de);
+      return ok ? [] : [`${e.key}: ${de} ${zh}`];
+    });
+    expect(bad).toEqual([]);
+  });
+  it('the ones written for the other lists belong to a word, and none is there twice', () => {
+    const own = new Map(entries().map((e) => [e.key, e.ex]));
+    expect([...EXAMPLES].filter(([key, ex]) => own.get(key) !== ex).map(([key]) => key)).toEqual([]);
+    expect(new Set([...EXAMPLES.values()].map((x) => x.de)).size).toBe(EXAMPLES.size);
   });
 });
 

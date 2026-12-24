@@ -2,7 +2,7 @@
  * What belongs next to a word: fixed phrases it is used in (phrases.ts) and
  * near-synonyms with what sets them apart (topics/synonyms.ts).
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Headword } from '../../components/Headword';
 import { SpeakButton } from '../../components/Speak';
@@ -10,7 +10,7 @@ import type { WordEntry } from '../../core/types';
 import { find, type Entry } from './breakdown';
 import { Article, DeAddSet, DeWordChip, DictWordChip } from './DeWordChip';
 import { afterArticle, type DePos, type DeWord } from './lexicon';
-import { deSite, siteSynonyms, type Once } from './more';
+import { deSite, siteSynonyms, useOnce } from './more';
 import type { Phrase } from './phrases';
 import { nounSets, sameMeaning, sharesMeaning, synonymsOf, type SynonymGroup, type SynonymNoun } from './topics/synonyms';
 
@@ -93,17 +93,6 @@ function Synonyms({ group, self, noun, onPick }: { group: SynonymGroup; self?: E
       <DeAddSet words={group.members.map((m) => m.e.w)} />
     </div>
   );
-}
-
-/** A data file that is fetched when a page needs it; null until it is there, and for good when it cannot be had. */
-export function useOnce<T>(file: Once<T>): T | null {
-  const [data, setData] = useState(file.now);
-  useEffect(() => {
-    let live = true;
-    file.get().then((d) => live && setData(d), () => undefined);
-    return () => { live = false; };
-  }, [file]);
-  return data;
 }
 
 const SIMILAR_SHOWN = 8;

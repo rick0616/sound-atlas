@@ -144,6 +144,7 @@ it('hints do not show the word', () => {
     if (card.example) expect(q, card.lemma).toBeDefined();
     if (q?.kind === 'cloze') { asked++; expect(checkText(de, q.answer, q.answer, card)).toBe('right'); }
   }
-  expect(asked).toBeGreaterThan(800);
+  expect(asked).toBeGreaterThan(2000);
   expect(loadCards()).toEqual([]);
-});
+  // Every German word has a sentence to check: slow on a busy machine.
+}, 20_000);

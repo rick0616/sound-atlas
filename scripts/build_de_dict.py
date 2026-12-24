@@ -392,7 +392,7 @@ def site_words() -> set[str]:
     and the lines of focus/ (Sozial+ver+sicher+ung｜…)."""
     out = set()
     for p in (ROOT / 'src/languages/de').rglob('*.ts'):
-        if p.name.endswith('.test.ts') or p.name == 'dictGlosses.ts':
+        if p.name.endswith('.test.ts') or p.name in ('dictGlosses.ts', 'loanRoots.ts'):
             continue
         text = p.read_text(encoding='utf-8')
         found = re.findall(r"\btext: '([^' ]+)'", text) + re.findall(r"\b[a-z]\w*\('([^' ]{3,})', '", text)

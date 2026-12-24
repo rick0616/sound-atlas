@@ -62,11 +62,10 @@ describe('what Wiktionary adds', () => {
     deSite.setLoader(async () => read('de-site.tsv'));
     await Promise.all([deMore.get(), deSite.get()]);
   });
-  it('is a Chinese meaning, synonyms and a sentence', () => {
+  it('is a Chinese meaning and synonyms', () => {
     const v = moreOf('vertreiben', '動詞')!;
     expect(v.zh).toContain('趕走');
     expect(v.synonyms.map((s) => s.word)).toContain('verjagen');
-    expect(v.example).toMatch(/vertreiben/);
     expect(moreOf('vertreiben', '名詞')).toBeUndefined();
     expect(siteSynonyms('Bedingung', 'N')).toEqual([expect.objectContaining({ word: 'Voraussetzung', say: 'die Voraussetzung' })]);
   });

@@ -298,9 +298,10 @@ export interface CardInfo {
   topics?: string[];
 }
 
-/** An example sentence written for the site; `form` is the word as it stands there (Maßnahmen). */
+/** An example sentence of the site's or a dictionary's; `form` is the word as it stands there (Maßnahmen). */
 export interface CardExample {
   text: string;
+  /** '' when there is none. */
   translation: string;
   form?: string;
 }
@@ -334,6 +335,8 @@ export interface DictEntry {
   say?: string;
   /** How the word is built, one line, kept on cards as its etymology. */
   built?: string;
+  /** An example sentence for cards whose word was not clicked in one. */
+  example?: CardExample;
   /** Pronunciation the dictionary gives, kept on cards in place of the analyser's. */
   pron?: string;
   /** Parts of speech of `lemma` in Chinese (名詞, 動詞, な形容詞…), most likely first. */

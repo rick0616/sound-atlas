@@ -277,6 +277,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D12 ✅ | Claude | 用英文找德文（`byEnglish.ts`）：先列站上 `en` 相符的字，再列字典釋義相符的字，整個釋義相符排在只含這個字的前面，同分時常用字在前；括號裡的說明、同源字、已不用的意思不算。站上有的德文字優先當德文，和英文同形不同義的列在 `LOOK_ALIKES`（測試會核對）；其他同形字由 `germanFirst` 照詞頻決定 | 3 | D11 |
 | D13 ✅ | Claude | 片語查詢（`phrases.ts`）：把 `nvv.ts` 和 `verbPrep.ts` 併成一份清單，id 為 `P:<原 id>`，用德文、中文、英文都能查，也從整句裡找出名詞＋動詞片語；卡片帶例句。近義詞：每組在 `topics/synonymData.ts`，格式是「@id｜中文｜英文、!怎麼分、字｜用法｜例句｜翻譯」，其他清單沒有的字列在同一個檔案最後，由 `synonymWords.ts` 登記到 `allWords.ts`；沒有寫到的字由 `sameMeaning` 找英文相同、中文也有共同字的，畫面上標明是自動找的 | 4 | D12 |
 | D14 ✅ | Claude | 近義詞補名詞：每組動詞、形容詞多一行 `=die Verzögerung 延誤｜…`，`nounSets` 讓名詞頁也顯示同一組。字典補充檔 `de-more.tsv`／`de-site.tsv`（`build_de_more.py`、`more.ts`）：中文意思、近義詞、例句。Wiktionary 的近義詞收得很寬（arbeiten → wirken），所以 `sharesMeaning` 要求中文有共同的字才列；站上 2,076 個字裡約 1,490 個有近義詞可看。外來字（`focus/loanRoots.ts`）：約 490 個詞根加固定字尾，沒列到的詞根用釋義裡拼法相近的英文字認（`foreignParts`），長得像的列在 `NOT_LOAN`。字典的字改用 `DictDetail`，版面和站上的字相同 | 4 | D13 |
+| D15 ✅ | Claude | 例句補齊：站上每個字都有例句和中文（`focus/examples.ts`，介系詞搭配沿用 `verbPrep.ts` 的例句；測試要求每句都用到該字）。新增單字清單時要一併寫例句，否則測試不過。字典詞的例句在 `de-examples.tsv`（`build_de_examples.py`），新聞常見而語料沒有好句子的字寫在 `scripts/de_examples.txt`，會優先採用。值不值得背（`worth.ts`、`Worth.tsx`）：取新聞篇數與字幕名次較常見的一邊分級；語料少見但工作、生活需要的字列在 `NEEDED`，職場清單的字自動算在內 | 4 | D14 |
 | D6 | Claude | `explain`／`segment`／`grammarIn`：詞形還原、可分動詞重組、德文歌詞 | 6 | D2、D4、AG-DE-10 |
 
 為什麼這樣分：

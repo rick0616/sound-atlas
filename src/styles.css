@@ -953,6 +953,13 @@ tr.row-on td { background: var(--accent-soft); }
 button.de-clarity { cursor: pointer; }
 button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 :root[data-theme='dark'] .de-clarity.c-3 { background: #1d3427; color: #7fd1a0; }
+.de-worth { margin: 0.5rem 0; line-height: 1.7; }
+.de-worth .small { display: block; }
+.de-worth-tag { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 6px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.de-worth-tag.w-first { background: var(--accent); color: #fff; border-color: transparent; }
+.de-worth-tag.w-good, .de-worth-tag.w-work { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.de-hit .de-worth-tag { margin-left: auto; align-self: center; }
+.de-source { font-size: 0.78rem; }
 .de-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
 .de-others { display: inline-flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
 .dict-panel > h3:first-child { margin-top: 0; }

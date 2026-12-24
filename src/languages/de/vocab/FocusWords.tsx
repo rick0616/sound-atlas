@@ -12,8 +12,12 @@ import { Article } from '../DeWordChip';
 import { FOCUS_THEMES } from '../focus';
 import type { Clarity, FocusArea } from '../focus/format';
 import { afterArticle, englishOf, headword, toEntry } from '../lexicon';
+import { deSite, useOnce } from '../more';
+import { EntryWorth } from '../Worth';
+import { byWorth } from '../worth';
 
 const HIDE_KEY = 'sound-atlas:de-hide-zh';
+const SORT_KEY = 'sound-atlas:de-by-worth';
 
 function Row({ e, hide }: { e: Entry; hide: boolean }) {
   const lang = useLang()!;
@@ -27,6 +31,7 @@ function Row({ e, hide }: { e: Entry; hide: boolean }) {
           <Article w={e.w} />{e.w.refl ? 'sich ' : ''}{afterArticle(e.w)}
         </Link>
         <SpeakButton text={headword(e.w)} lang={lang.ttsLang} />
+        <EntryWorth e={e} tag />
         <ClarityTag level={e.focus!.clarity} />
         <span className="de-word-add"><QuickAdd lang={lang} word={toEntry(e.w)} /></span>
       </div>
@@ -50,12 +55,15 @@ function FocusWords({ area }: { area: FocusArea }) {
   const lang = useLang();
   const [params, setParams] = useSearchParams();
   const [hide, setHide] = useState(() => localStorage.getItem(HIDE_KEY) === '1');
+  const [sorted, setSorted] = useState(() => localStorage.getItem(SORT_KEY) === '1');
+  const often = useOnce(deSite);
   const [level, setLevel] = useState<Clarity | null>(null);
   const themes = FOCUS_THEMES.filter((t) => t.area === area);
   const theme = themes.find((t) => t.id === params.get('theme')) ?? themes[0];
   if (!lang) return null;
   const inTheme = entries().filter((e) => e.focus?.theme === theme.id);
-  const list = level === null ? inTheme : inTheme.filter((e) => e.focus!.clarity === level);
+  const chosen = level === null ? inTheme : inTheme.filter((e) => e.focus!.clarity === level);
+  const list = sorted && often ? [...chosen].sort(byWorth) : chosen;
   return (
     <>
       <div className="chips">
@@ -72,6 +80,9 @@ function FocusWords({ area }: { area: FocusArea }) {
       <div className="toolbar de-focus-tools">
         <label className="small">
           <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); }} /> 先遮住意思
+        </label>
+        <label className="small">
+          <input type="checkbox" checked={sorted} onChange={(e) => { setSorted(e.target.checked); localStorage.setItem(SORT_KEY, e.target.checked ? '1' : '0'); }} /> 值得背的排前面
         </label>
         <span className="de-levels">
           {([3, 2, 1, 0] as Clarity[]).filter((l) => inTheme.some((e) => e.focus!.clarity === l)).map((l) => (

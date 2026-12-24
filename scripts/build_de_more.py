@@ -1,10 +1,11 @@
-"""Chinese meanings, near-synonyms and example sentences for the German dictionary (public/data/de-dict.tsv).
+"""Chinese meanings, near-synonyms and frequency for the German dictionary (public/data/de-dict.tsv).
 
 Inputs, all Wiktionary text extracted by Wiktextract and published at https://kaikki.org/ (CC BY-SA 4.0 and GFDL):
-  * German Wiktionary   https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz  (synonyms, examples)
+  * German Wiktionary   https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz  (synonyms; examples for build_de_examples.py)
   * Chinese Wiktionary  https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz  (Chinese meanings)
   * English Wiktionary  https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl  (its translation
     tables put German and Chinese words side by side, one table per meaning)
+  * de-freq.tsv, made by build_de_freq.py.
   * public/data/de-dict.tsv, and the site's own word lists for the words in de-site.tsv.
   * OpenCC (pip install opencc-python-reimplemented) turns simplified characters into those of Taiwan.
 
@@ -13,14 +14,15 @@ Usage (each `cut` keeps the fields needed, so that nothing large has to stay on 
     curl -s https://kaikki.org/dictionary/downloads/de/de-extract.jsonl.gz | gunzip | python3 scripts/build_de_more.py cut de > de.jsonl
     curl -s https://kaikki.org/dictionary/downloads/zh/zh-extract.jsonl.gz | gunzip | python3 scripts/build_de_more.py cut zh > zh.jsonl
     curl -s https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl | python3 scripts/build_de_more.py cut en > en.jsonl
-    python3 scripts/build_de_more.py build de.jsonl zh.jsonl en.jsonl public/data
+    python3 scripts/build_de_more.py build de.jsonl zh.jsonl en.jsonl de-freq.tsv public/data
 
 Outputs (UTF-8, tab-separated):
 
-  de-more.tsv  lemma  part of speech (Chinese)  Chinese meaning  near-synonyms (| between)  example sentence
-               one row per row of de-dict.tsv that has any of them
-  de-site.tsv  the same without meaning and example for the words of the site's own lists, small enough to
-               fetch with every lookup; each synonym with its article and Chinese meaning: die Frist=期限
+  de-more.tsv  lemma  part of speech (Chinese)  Chinese meaning  near-synonyms (| between)  reports  rank in subtitles
+               one row per row of de-dict.tsv that has any of them; the numbers are those of build_de_freq.py
+  de-site.tsv  the same without meaning for the words of the site's own lists, small enough to fetch with every
+               lookup; each synonym with its article and Chinese meaning: die Frist=期限. Words that are not in
+               de-dict.tsv have no part of speech.
 """
 import json
 import re
@@ -244,13 +246,15 @@ def from_german(rows: list[list[str]], path: Path) -> tuple[dict, dict]:
     return {k: v[:MAX_SYNONYMS] for k, v in synonyms.items() if v}, examples
 
 
-def build(de: Path, zh: Path, en: Path, out_dir: Path) -> None:
+def build(de: Path, zh: Path, en: Path, freq: Path, out_dir: Path) -> None:
     sys.path.insert(0, str(ROOT / 'scripts'))
     from build_de_dict import site_words
     rows = dict_rows(out_dir / 'de-dict.tsv')
     meaning = meanings(rows, zh, en)
-    synonyms, examples = from_german(rows, de)
+    synonyms, _ = from_german(rows, de)
     site = site_words()
+    often = {lemma: n for lemma, *n in (l.split('\t') for l in freq.read_text(encoding='utf-8').splitlines()[1:])}
+    never = ['', '']
     article = {'m': 'der ', 'f': 'die ', 'n': 'das ', 'pl': 'die '}
     #: der Vorgesetzte is listed as Vorgesetzter: no article for those.
     say = {(r[0], r[1]): article[r[2].split('|')[0]] + r[0] for r in reversed(rows) if r[1] == '名詞' and r[2] and 'adj' not in r[7]}
@@ -260,19 +264,20 @@ def build(de: Path, zh: Path, en: Path, out_dir: Path) -> None:
         if key in seen:
             continue
         seen.add(key)
-        fields = [meaning.get(key, ''), '|'.join(synonyms.get(key, [])), examples.get(key, '')]
+        fields = [meaning.get(key, ''), '|'.join(synonyms.get(key, [])), *often.get(r[0], never)]
         if any(fields):
             more.append('\t'.join([*key, *fields]))
-        if r[0] in site and key in synonyms:
-            own.append('\t'.join([*key, '|'.join(f'{say.get((w, r[1]), w)}={meaning.get((w, r[1]), "")}' for w in synonyms[key])]))
+        if r[0] in site and (key in synonyms or r[0] in often):
+            own.append('\t'.join([*key, '|'.join(f'{say.get((w, r[1]), w)}={meaning.get((w, r[1]), "")}' for w in synonyms.get(key, [])), *often.get(r[0], never)]))
+    own += ['\t'.join([w, '', '', *often[w]]) for w in sorted(site - {k[0] for k in seen}) if w in often]
     (out_dir / 'de-more.tsv').write_text('\n'.join(more) + '\n', encoding='utf-8')
     (out_dir / 'de-site.tsv').write_text('\n'.join(own) + '\n', encoding='utf-8')
     print(f'{len(more)} rows: {sum(k in meaning for k in seen)} meanings, {sum(k in synonyms for k in seen)} with synonyms, '
-          f'{sum(k in examples for k in seen)} examples; {len(own)} site words')
+          f'{sum(k[0] in often for k in seen)} with a frequency; {len(own)} site words')
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'cut':
         cut(sys.argv[2])
     else:
-        build(*(Path(a) for a in sys.argv[2:6]))
+        build(*(Path(a) for a in sys.argv[2:7]))
