@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 42,
-    date: '2026-12-24 11:29',
+    date: '2026-12-24 11:41',
     title: '例句裡的每個字都能點',
     items: [
       { text: '單字卡、複習、填空和德文單字查詢的例句，遇到不認識的字直接點：下面跳出抽屜，有意思、發音和拆解，也能順手加入單字卡。點抽屜裡的那句例句可以接著查下一個字。', to: '/de/cards' },
