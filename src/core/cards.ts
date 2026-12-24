@@ -28,6 +28,8 @@ export interface Card extends Stored {
   writing?: string;
   etymology?: string;
   related: string[];
+  /** 記憶救星: the learner's own line for remembering the word. */
+  memo?: string;
   sentence?: string;
   translation?: string;
   source?: string;
@@ -221,8 +223,11 @@ export function cardFields(c: Card) {
     // Anki skips a note whose first field it already has, so words spelled alike need the label here.
     Word: esc(cardFront(c)) + (c.sense ? ` <small>（${esc(c.sense)}）</small>` : ''),
     Pronunciation: c.pron ? `[${esc(c.pron)}] <span class=rm>${esc(c.roman)}</span>` : '',
-    // The Anki note type has no part-of-speech field: it goes in front of the meaning.
-    Meaning: [c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning)].join(''),
+    // The Anki note type has no field for the part of speech or the memo: they go before and after the meaning.
+    Meaning: [
+      c.pos ? `〔${esc(c.pos)}〕` : '', esc(c.meaning),
+      c.memo ? `<div style="font-size:16px;font-weight:400">記憶救星：${esc(c.memo).replace(/\n/g, '<br>')}</div>` : '',
+    ].join(''),
     Etymology: [c.writing ? `<span class=hj>${esc(c.writing)}</span>` : '', esc(c.etymology ?? '')].filter(Boolean).join(' '),
     Related: esc(c.related.join('、')),
     Sentence: markSentence(c),

@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 33,
+    date: '2026-12-24 09:06',
+    title: '單字卡：記憶救星',
+    items: [
+      { text: '每張單字卡多了「記憶救星」：寫一句自己的聯想，複習翻到答案時會和拆解一起出現。韓文、日文、德文都能用。', to: '/de/cards' },
+      { text: '加入單字卡時就能寫，也可以之後在單字卡頁、複習的答案、查詢頁或單字抽屜裡補上和修改，離開欄位就會存。', to: '/de/lookup?q=Haushaltsplanung' },
+      { text: '備份、GitHub 同步和匯出 Anki 都會帶著它；在 Anki 裡排在意思下面。', to: '/de/cards' },
+      { text: '修正手機上複習很長的德文字時，字和發音鈕超出卡片。', to: '/de/cards/review' },
+    ],
+  },
+  {
     id: 32,
     date: '2026-12-24 08:29',
     title: '德文：拆新聞裡的複合詞',

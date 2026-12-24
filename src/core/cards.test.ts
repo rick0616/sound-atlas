@@ -17,6 +17,13 @@ describe('anki export', () => {
     expect(f.Meaning).toBe('學校');
     expect(cardFields({ ...card, pos: '名詞' }).Meaning).toBe('〔名詞〕學校');
   });
+  it('puts the memo below the meaning, line breaks kept and HTML escaped', () => {
+    const f = cardFields({ ...card, memo: '學校 = 학+교\n<唸硬音>' });
+    expect(f.Meaning).toMatch(/^學校<div [^>]*>記憶救星：學校 = 학\+교<br>&lt;唸硬音&gt;<\/div>$/);
+    const row = toAnkiTSV([{ ...card, memo: 'a\nb' }], 'x').trim().split('\n');
+    expect(row).toHaveLength(6);
+    expect(row[5]).toContain('記憶救星：a<br>b');
+  });
   it('writes Anki file headers and one tab-separated row per card', () => {
     const tsv = toAnkiTSV([card], 'Sound Atlas::韓文');
     const lines = tsv.trim().split('\n');

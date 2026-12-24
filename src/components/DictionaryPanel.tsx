@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { DictEntry, LanguageModule } from '../core/types';
 import { addCard, analyzeWithReading, cardKey, joinPos, useCards, type Card } from '../core/cards';
+import { CardMemo, MemoField } from './CardMemo';
 import { Headword } from './Headword';
 import { SpeakButton } from './Speak';
 import { WordChip } from './WordChip';
@@ -159,12 +160,14 @@ function AddCard({ lang, entry, context }: { lang: LanguageModule; entry: DictEn
   return <AddCardForm card={card} initialMeaning={defaultMeaning(entry)} />;
 }
 
-/** Meaning field + "add" button; used with or without a dictionary entry. */
+/** Meaning and memo fields + "add" button; used with or without a dictionary entry. */
 export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; initialMeaning?: string }) {
   const cards = useCards(card.lang);
   const [meaning, setMeaning] = useState(initialMeaning);
+  const [memo, setMemo] = useState('');
   useEffect(() => setMeaning(initialMeaning), [initialMeaning, card.lemma, card.say, card.sense]);
-  const saved = cards.some((c) => cardKey(c) === cardKey(card));
+  useEffect(() => setMemo(''), [card.lemma, card.say, card.sense]);
+  const saved = cards.find((c) => cardKey(c) === cardKey(card));
 
   return (
     <div className="add-card">
@@ -172,8 +175,9 @@ export function AddCardForm({ card, initialMeaning = '' }: { card: CardDraft; in
       {saved ? (
         <Link to={`/${card.lang}/cards`} className="btn ok">已加入 ✓ 看單字卡</Link>
       ) : (
-        <button type="button" className="btn primary" onClick={() => addCard({ ...card, meaning: meaning.trim() })}>＋ 加入單字卡</button>
+        <button type="button" className="btn primary" onClick={() => addCard({ ...card, meaning: meaning.trim(), ...(memo.trim() ? { memo: memo.trim() } : {}) })}>＋ 加入單字卡</button>
       )}
+      {saved ? <CardMemo key={saved.id} card={saved} open /> : <MemoField value={memo} onChange={setMemo} />}
     </div>
   );
 }

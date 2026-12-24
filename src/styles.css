@@ -471,6 +471,16 @@ button.card { color: inherit; background: var(--panel); cursor: pointer; }
 .card-main .row { flex-wrap: wrap; row-gap: 0.3rem; }
 .card-word { font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 button.card-word { padding: 0; text-align: left; }
+/* 記憶救星: the learner's own line on a card */
+:root { --memo-bg: #fff8e1; --memo-line: #ecd48a; --memo-ink: #7a5a00; }
+:root[data-theme='dark'] { --memo-bg: #2e2817; --memo-line: #5f5024; --memo-ink: #e6c766; }
+.memo { flex: 1 1 100%; box-sizing: border-box; display: flex; align-items: flex-start; gap: 0.6rem; width: 100%; padding: 0.4rem 0.7rem; border: 1px solid var(--memo-line); border-radius: 10px; background: var(--memo-bg); text-align: left; }
+.memo:focus-within { outline: 2px solid var(--memo-line); }
+.memo-label { flex: none; font-size: 0.78rem; line-height: 1.6rem; color: var(--memo-ink); }
+.memo textarea { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; line-height: 1.6rem; resize: none; overflow: hidden; field-sizing: content; }
+.memo-add { align-self: flex-start; padding: 0; }
+.review-back .memo { max-width: 32rem; }
+.review-back .memo-add { align-self: auto; }
 .hj:lang(de) { font-family: inherit; }
 .meaning-edit { flex: none; width: 100%; }
 .help { margin-top: 2rem; max-width: 46em; }
@@ -800,7 +810,8 @@ tr.row-on td { background: var(--accent-soft); }
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 1.6rem 1.4rem 1.1rem; max-width: 40rem; margin: 0 auto; text-align: center;
 }
-.review-word { font-size: 2.6rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; }
+.review-word { font-size: 2.6rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; flex-wrap: wrap; justify-content: center; }
+.review-word > * { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .review-sentence { font-size: 1.15rem; line-height: 1.8; margin: 0.6rem 0 0; }
 .review-sentence b { color: var(--warm); }
 .review-back { border-top: 1px dashed var(--line); margin-top: 1.1rem; padding-top: 1rem; display: grid; gap: 0.35rem; justify-items: center; }
