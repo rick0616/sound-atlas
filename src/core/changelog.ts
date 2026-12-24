@@ -27,6 +27,16 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 57,
+    date: '2026-12-25 07:20',
+    title: '德文動詞加不加 sich，意思分開列',
+    items: [
+      { text: '句子裡的動詞帶 sich 時，點下去會顯示帶 sich 的意思。Es zeichnet sich keine Entspannung ab 是 sich abzeichnen（看得出來、顯現），不是 abzeichnen（照著畫）。', to: '/de/lookup?q=zeichnet&lemma=abzeichnen&ctx=In%20den%20Flutgebieten%20zeichnet%20sich%20keine%20Entspannung%20ab.' },
+      { text: '查詢頁把兩種意思並排列出，新加了 400 多個動詞帶 sich 的中文，例如 sich enthalten（棄權）、sich zuspitzen（惡化）。', to: '/de/lookup?q=enthalten' },
+      { text: '加進單字卡時，sich abzeichnen 和 abzeichnen 是兩張不同的卡。' },
+    ],
+  },
+  {
     id: 56,
     date: '2026-12-25 06:51',
     title: '德文分詞會看句子判斷是不是動詞',

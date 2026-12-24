@@ -974,6 +974,7 @@ button.de-clarity.on { border-color: currentColor; font-weight: 600; }
 .de-hit .de-worth-tag { margin-left: auto; align-self: center; }
 .de-source { font-size: 0.78rem; }
 .de-tags { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+.de-sich { margin: 0.5rem 0; padding: 0.45rem 0.8rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; line-height: 1.7; }
 .de-others { display: inline-flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }
 .dict-panel > h3:first-child { margin-top: 0; }
 .de-hits { display: grid; gap: 0.4rem; }

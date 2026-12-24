@@ -126,7 +126,7 @@ function Drawer({ open: tapped, close }: { open: Open; close: () => void }) {
               <SpeakButton text={open.word.say ?? open.word.text} lang={lang.ttsLang} label="播放" />
             </div>
           )}
-          {other ? <p className="muted small">「<span lang={lang.code}>{open.word.form}</span>」{context ? '在這句裡' : ''}是 <b lang={lang.code}>{info?.say ?? open.word.text}</b>。</p> : null}
+          {other ? <p className="muted small">「<span lang={lang.code}>{open.word.form}</span>」{context ? '在這句裡' : ''}是 <b lang={lang.code}>{info?.say ?? open.word.say ?? open.word.text}</b>。</p> : null}
           {found?.others.length ? (
             <p className="muted small">
               也可能是：{found.others.map((o) => (

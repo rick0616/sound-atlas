@@ -7,7 +7,7 @@ import { entriesOf, type DeDict } from './dict';
 
 type Aux = 'haben' | 'sein' | 'werden';
 
-const AUX = new Map<string, Aux>([
+export const AUX = new Map<string, Aux>([
   ...'habe hab hast hat haben habt hatte hattest hatten hattet hätte hättest hätten hättet'.split(' ').map((w) => [w, 'haben'] as const),
   ...'bin bist ist sind seid war warst waren wart sei seist seien wäre wärst wären wärt'.split(' ').map((w) => [w, 'sein'] as const),
   ...'werde wirst wird werden werdet wurde wurdest wurden wurdet würde würdest würden würdet'.split(' ').map((w) => [w, 'werden'] as const),
@@ -16,7 +16,7 @@ const AUX = new Map<string, Aux>([
 const AFTER = new Map<string, Aux>([...AUX, ['sein', 'sein'], ['worden', 'werden']]);
 
 /** What a clause can go on with after its verb is complete. */
-const JOINS = new Set(['und', 'oder', 'aber', 'sondern', 'denn', 'als', 'wie', 'sowie']);
+export const JOINS = new Set(['und', 'oder', 'aber', 'sondern', 'denn', 'als', 'wie', 'sowie']);
 
 /** Adjectives of their own beside werden or sein, whatever verb they once came from: wird bekannt, ist erwachsen. */
 const ADJECTIVES: Partial<Record<Aux, Set<string>>> = {
@@ -24,11 +24,15 @@ const ADJECTIVES: Partial<Record<Aux, Set<string>>> = {
   sein: new Set('abgelegen abgestumpft ausgereift ausgewachsen erwachsen gedrungen gelegen geschieden heruntergekommen umgekehrt unterlegen veraltet verbittert verschieden verschossen verschuldet verschwommen verstopft verwitwet verzweifelt'.split(' ')),
 };
 
+/** The words of each clause, as far as the marks in the sentence tell. */
+export const clausesOf = (sentence: string): string[][] =>
+  sentence.split(/[.!?…:;,–—()„“”"»«]+|\s-\s/).map((c) => c.match(/[\p{L}\p{N}]+/gu) ?? []);
+
 /** The auxiliary that a word at the end of its clause belongs to: hat … gefunden, gefunden wurde. */
 export function auxiliaryOf(form: string, sentence: string): Aux | undefined {
   const first = beginsSentence(sentence, form);
   if (!/^\p{L}+[tn]$/u.test(form) || (/^\p{Lu}/u.test(form) && !first)) return undefined;
-  const clauses = sentence.split(/[.!?…:;,–—()„“”"»«]+|\s-\s/).map((c): string[] => c.match(/[\p{L}\p{N}]+/gu) ?? []);
+  const clauses = clausesOf(sentence);
   const at = clauses.findIndex((c) => c.includes(form));
   if (at < 0) return undefined;
   const k = clauses[at].indexOf(form);

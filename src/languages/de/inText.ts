@@ -4,7 +4,7 @@
  * but two thirds of the words in an ordinary sentence only the dictionary has.
  */
 import type { TappedWord, WordEntry } from '../../core/types';
-import { beginsSentence, candidates, clauseEnds, find, partsLine, pick, unfinished, type Entry } from './breakdown';
+import { beginsSentence, candidates, clauseEnds, find, isBuilt, partsLine, pick, unfinished, type Entry } from './breakdown';
 import { newWord } from './compounds';
 import { entriesOf, lemmasFor, loadDeDict, type DeDict } from './dict';
 import { cleanQuery, dictFirst, dictWord, sayOf } from './dictionary';
@@ -13,6 +13,7 @@ import { toEntry } from './lexicon';
 import { deMore } from './more';
 import { verbsIn } from './participle';
 import { connectorPhrase } from './phrases';
+import { hasSich, onlySich, verbBySich, withSich } from './reflexive';
 
 /** Other words shown beside the likeliest one. */
 const OTHERS = 3;
@@ -156,8 +157,22 @@ const worth = (d: DeDict, lemma: string, form: string) =>
 export async function germanWordIn(text: string, sentence = ''): Promise<TappedWord | undefined> {
   // Without the second file there is only no Chinese for words the site does not have.
   const [d] = await Promise.all([loadDeDict(), deMore.get().catch(() => null)]);
+  const found = verbIn(d, text, sentence);
+  // zeichnet sich ab is no drawing.
+  const { text: lemma = '', say = lemma, sense, etymology } = found?.word ?? {};
+  const sich = say === lemma ? withSich(d, lemma, sense) : undefined;
+  const only = !!sich && onlySich(d, lemma);
+  if (!found || !sich || !(only || hasSich(d, lemma, sentence))) return found;
+  const parts = find(lemma).find((x) => x.w.text === lemma && x.w.pos === 'V')?.parts ?? [];
+  const built = etymology ?? (isBuilt(parts) ? partsLine(parts) : undefined);
+  return { word: { ...sich, ...(built ? { etymology: built } : {}) }, others: [...(only ? [] : [found.word]), ...found.others].slice(0, OTHERS) };
+}
+
+function verbIn(d: DeDict, text: string, sentence: string): TappedWord | undefined {
   const found = wordOf(d, text, sentence);
-  const [verb, ...more] = verbsIn(d, cleanQuery(text), sentence);
+  const form = cleanQuery(text);
+  const own = found?.word.text === form ? verbBySich(d, form, sentence) : undefined;
+  const [verb, ...more] = own ? [own] : verbsIn(d, form, sentence);
   if (!verb || (found && [verb, ...more].includes(found.word.text))) return found;
   const others = [...more.map((l) => wordFor(d, l)), ...(found ? [found.word, ...found.others] : [])].filter((w) => w.text !== verb);
   return { word: wordFor(d, verb), others: others.slice(0, OTHERS) };

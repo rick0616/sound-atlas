@@ -47,7 +47,7 @@ Abart｜變種 Abbau｜拆除、削減 Abend｜晚上 aber｜但是 Aberglaube�
 abgeordnet｜被派出的 Abgeordnete｜議員 abhören｜竊聽 Abiturient｜高中畢業生 Abo｜訂閱 abrechnen｜結算 Abrechnung｜結算
 abreden｜約定 Abrüstung｜裁軍 Absatz｜銷售、段落 Abschlag｜預付款、折價 abschleppen｜拖吊 Abschnitt｜段、章節 absenden｜寄出
 absperren｜封鎖 Absturz｜墜毀 Abtreibung｜墮胎 abwärts｜往下 Abwasser｜廢水 Abwehr｜防禦 abwesend｜不在場的 abwickeln｜處理、清算
-Abwicklung｜處理、清算 Account｜帳號 Acetyl｜乙醯基 Acht｜注意 acht｜八 Acker｜耕地 Action｜動作（英） Adel｜貴族 Adler｜老鷹
+Abwicklung｜處理、清算 abzeichnen｜照著畫下來；簽核 Account｜帳號 Acetyl｜乙醯基 Acht｜注意 acht｜八 Acker｜耕地 Action｜動作（英） Adel｜貴族 Adler｜老鷹
 Administration｜行政當局 Administrator｜系統管理員 Adresse｜地址 Affäre｜醜聞、事件 Affe｜猴子 Affenpocken｜猴痘 Afrika｜非洲
 afrikanisch｜非洲的 Agent｜代理人、特務 Agentur｜機構、署 Aggregat｜機組 Ägypten｜埃及 ahmen｜模仿 Ahn｜祖先 ahnen｜預感 ähnlich｜類似的
 Airline｜航空公司 Akademie｜學院 Akt｜行為 Akte｜檔案 Akteur｜參與者 Aktie｜股票 Aktion｜行動 Aktionär｜股東 Aktivist｜運動人士
