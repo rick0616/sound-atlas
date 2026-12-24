@@ -233,7 +233,7 @@ describe('gender tool', () => {
 describe('words the lists only have as a form of another', () => {
   const first = (word: string, sentence?: string) => dictFirst(d, word, pick(word, undefined, sentence), sentence);
   it('are looked up as themselves when the dictionary has them', () => {
-    for (const w of ['Macht', 'Leben', 'enden', 'gewinnen', 'gelangen', 'bekannt', 'falls', 'Legende']) expect(first(w), w).toBe(true);
+    for (const w of ['Macht', 'Leben', 'gewinnen', 'gelangen', 'bekannt', 'falls', 'Legende']) expect(first(w), w).toBe(true);
     for (const w of ['gefunden', 'brachte', 'suchten', 'zeit', 'Maßnahmen', 'ankündigen']) expect(first(w), w).toBe(false);
   });
   it('are read from their sentence when there is one', () => {

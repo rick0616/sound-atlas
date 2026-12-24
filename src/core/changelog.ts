@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 37,
+    date: '2026-12-24 10:40',
+    title: '德文：查動詞片語，近義詞怎麼分',
+    items: [
+      { text: '單字查詢可以查片語：zur Verfügung stellen、sich freuen auf 這類 237 個，用德文、中文或英文（make a decision）都找得到；貼一整句，也會列出裡面用到的名詞＋動詞片語。', to: '/de/lookup?q=zur%20Verf%C3%BCgung%20stellen' },
+      { text: '片語在查詢頁也能加入單字卡，新加的卡片會附例句。查一個單字時，下面會列出它常用的片語。', to: '/de/lookup?q=Entscheidung' },
+      { text: '近義詞專題：verzögern、sich verspäten、verschieben 等 70 組，先講怎麼分，每個字再附用法和例句，可以整組加入單字卡。', to: '/de/topics/synonyms' },
+      { text: '查詢、抽屜和單字卡背面也會列出近義詞，已經存的卡片不用重加。', to: '/de/lookup?q=verz%C3%B6gern' },
+    ],
+  },
+  {
     id: 36,
     date: '2026-12-24 10:00',
     title: '德文查詢：用英文找德文',

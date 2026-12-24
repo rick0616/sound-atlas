@@ -104,7 +104,7 @@ export interface Found<T> extends Fit {
 }
 
 /** `bonus`: what speaks for a word besides its senses; for the part of speech asked for, add 20 to it. */
-function search<T>(list: T[], senses: (x: T) => string[], bonus: (x: T) => number, q: string): Found<T>[] {
+export function search<T>(list: T[], senses: (x: T) => string[], bonus: (x: T) => number, q: string): Found<T>[] {
   const run = (text: string) =>
     list
       .map((hit): Found<T> => ({ hit, ...fit(senses(hit), text) }))

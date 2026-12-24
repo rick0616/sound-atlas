@@ -192,7 +192,7 @@ export default function Lookup() {
               <button key={s} className="chip" onClick={() => setParams({ q: s })}><b>{s}</b></button>
             ))}
           </div>
-          {WordDetail ? <p className="muted">變化形也查得到（Maßnahmen、angekündigt），也可以輸入中文或英文意思找德文，或貼一整句再逐詞點開。</p> : lang.words.length ? <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p> : null}
+          {WordDetail ? <p className="muted">變化形和片語也查得到（Maßnahmen、eine Entscheidung treffen），也可以輸入中文或英文意思找德文，或貼一整句再逐詞點開。</p> : lang.words.length ? <p className="muted">也可以輸入中文釋義搜尋例字，例如「學校」。</p> : null}
         </div>
       )}
     </section>
