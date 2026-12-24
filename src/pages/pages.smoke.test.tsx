@@ -429,6 +429,17 @@ describe('pages render without crashing', () => {
     expect(list).toMatch(/<a class="tag static source-tag" href="https:\/\/www\.tagesschau\.de\/a\.html#:~:text=[^"]*" target="_blank" rel="noopener noreferrer"/);
     expect(list).not.toContain('javascript:');
     for (const t of ['↗ tagesschau.de', '… stößt auf ….', '1 句還沒有中文', '開始回譯']) expect(seen(list), t).toContain(t);
+    // Two of one article are listed under its title, the latest article open and the others closed.
+    const more = (id: string, text: string, url: string, createdAt: number) => ({ ...quote, id, text, url, createdAt, source: undefined });
+    store.set('sound-atlas:quotes', JSON.stringify([
+      more('q3', 'Es bleibt offen.', quote.url, 3), quote,
+      more('q4', 'Die Mieten steigen.', 'https://www.zeit.de/mieten.html', -1), more('q5', 'Das Geld fehlt.', 'https://www.zeit.de/mieten.html', -2),
+    ]));
+    const grouped = render('/de/quotes');
+    for (const t of ['Streit', '…/mieten.html', '↗ zeit.de', '↗ 這一句', '2 句']) expect(seen(grouped), t).toContain(t);
+    expect(textOf(grouped)).toContain('Es bleibt offen.');
+    expect(textOf(grouped)).not.toContain('Die Mieten steigen.');
+    expect(grouped.match(/aria-expanded="(?:true|false)"/g)).toEqual(['aria-expanded="true"', 'aria-expanded="false"']);
     const one = render('/de/quotes/q1');
     for (const t of ['抽出骨架', '仿寫一句自己的', '現在練這一句']) expect(one, t).toContain(t);
     expect(render('/de/quotes/none')).toContain('找不到這一句');
