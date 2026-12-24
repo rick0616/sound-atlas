@@ -28,7 +28,7 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 35,
-    date: '2026-12-24 09:49',
+    date: '2026-12-24 09:40',
     title: '德文：每個字都有英文，詞塊標出同源的英文',
     items: [
       { text: '站上的德文單字、詞塊和動詞片語，中文旁邊都有英文意思；已經存的單字卡不用重加，匯出 Anki 也會帶著。', to: '/de/vocab/news' },
