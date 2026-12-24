@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
+import { hlStyle, QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
 import { TypeField, useQuizData } from '../components/Quiz';
 import { SpeakButton } from '../components/Speak';
 import {
@@ -21,13 +21,13 @@ const GRADES: Grade[] = [1, 2, 3, 4];
 const MARKS: Record<Exclude<Mark, 'same'>, string> = { near: '同一個字，詞尾或拼法不同', moved: '用對了，位置不同', off: '原句沒有這個字／你少了這個字' };
 
 /** `kept`: the words the sentence was kept for, underlined, as the colours here say how they were written. */
-function Line({ lang, words, kept }: { lang: LanguageModule; words: Marked[]; kept?: Map<number, Why> }) {
+function Line({ lang, words, kept }: { lang: LanguageModule; words: Marked[]; kept?: Map<number, Why[]> }) {
   return (
     <span lang={lang.code}>
       {words.map((w, k) => {
         const word = w.mark === 'same' ? w.word : <mark className={`m-${w.mark}`}>{w.word}</mark>;
-        const why = kept?.get(k);
-        return <span key={k}>{k ? ' ' : ''}{why ? <b className={`kept hl-${why}`}>{word}</b> : word}</span>;
+        const whys = kept?.get(k);
+        return <span key={k}>{k ? ' ' : ''}{whys ? <b className="kept" style={hlStyle(whys, false, 3)}>{word}</b> : word}</span>;
       })}
     </span>
   );

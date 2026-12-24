@@ -27,6 +27,14 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 53,
+    date: '2026-12-24 21:55',
+    title: '句子本：同一個字可以標好幾種',
+    items: [
+      { text: '例如 treffen 標單字，eine Entscheidung treffen 整組標搭配：那個字的底色會分成兩色，複習時兩種都列出來。', to: '/de/quotes' },
+    ],
+  },
+  {
     id: 52,
     date: '2026-12-24 21:45',
     title: '句子本：標出為什麼收這句',
