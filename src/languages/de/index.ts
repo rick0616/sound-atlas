@@ -146,7 +146,7 @@ export const german: LanguageModule = {
       id: 'connectors',
       title: '連接詞：jedoch、dennoch、hingegen 怎麼分',
       native: 'Konnektoren',
-      summary: `B2 以上新聞和書面德文的 ${CONNECTORS.length} 個連接詞與介系詞：容易搞混的一組一組對照，動詞放哪裡、接第幾格、平常說法是什麼、新聞裡多常見，最後有練習。`,
+      summary: `B2 以上新聞和書面德文的 ${CONNECTORS.length} 個連接詞與介系詞：容易搞混的一組一組對照，deshalb／weshalb、dabei／wobei 差在哪，動詞放哪裡、接第幾格、平常說法是什麼、新聞裡多常見，最後有練習。`,
       Component: ConnectorsTopic,
     },
     {

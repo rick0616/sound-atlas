@@ -9,6 +9,7 @@ Usage:  pip install pyarrow
 Writes src/languages/de/topics/connectorNews.ts. A connector counts with its other spellings; von is also vom, zu
 zum and zur, an am; the halves of a pair have to be in one sentence. A preposition needs a word after it (nicht
 "findet statt."). Lines marked `*` are left out: their spelling is mostly something else (da, etwa, neben).
+The pairs of connectorTwins.ts (deshalb, weshalb) are counted word by word.
 """
 import os
 import re
@@ -34,6 +35,13 @@ def connectors() -> list[tuple[str, str, list[str]]]:
     return out
 
 
+def twins() -> list[str]:
+    """deshalb, weshalb: the first two fields of the pairs in connectorTwins.ts."""
+    text = (TOPICS / 'connectorTwins.ts').read_text(encoding='utf-8')
+    pairs = text.split('const TWIN_LINES = `\n')[1].split('\n`')[0]
+    return [w for line in pairs.splitlines() for w in line.split('｜')[:2]]
+
+
 def runs(half: str) -> list[tuple[str, ...]]:
     """Every way a run of words can stand: im Vergleich zu, im Vergleich zum."""
     out: list[tuple[str, ...]] = [()]
@@ -49,6 +57,10 @@ for name, kind, spellings in connectors():
         first, _, second = s.partition(' … ')
         for run in runs(first):
             START.setdefault(run[0], []).append((name, kind, run, runs(second) if second else None))
+
+#: Counted on their own, in any use: weshalb without weswegen.
+for w in twins():
+    START.setdefault(w, []).append(('=' + w, 'Adv', (w,), None))
 
 
 def used(text: str) -> set[str]:
@@ -82,7 +94,9 @@ def main(news: Path) -> None:
             count.update(found)
     names = [name for name, _, _ in connectors()]
     lines = ['/** Reports of tagesschau.de (2018–2023) with each connector, of %d. Written by scripts/count_de_connectors.py. */' % len(reports),
-             'export const CONNECTOR_NEWS: Record<string, number> = {', *(f"  '{n}': {count[n]}," for n in names), '};', '']
+             'export const CONNECTOR_NEWS: Record<string, number> = {', *(f"  '{n}': {count[n]}," for n in names), '};', '',
+             '/** The same for each word of connectorTwins.ts alone, in any use. */',
+             'export const TWIN_NEWS: Record<string, number> = {', *(f"  {w}: {count['=' + w]}," for w in twins()), '};', '']
     (TOPICS / 'connectorNews.ts').write_text('\n'.join(lines), encoding='utf-8')
     print(' · '.join(f'{n} {count[n]}' for n in sorted(names, key=lambda n: -count[n])))
 

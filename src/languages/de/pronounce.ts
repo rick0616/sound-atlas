@@ -183,7 +183,7 @@ const OVERRIDE: Record<string, string> = {
   mithilfe: 'mɪtˈhɪlfə', anhand: 'anˈhant', anstelle: 'anˈʃtɛlə', anstatt: 'anˈʃtat', zugunsten: 'tsuˈɡʊnstən', zulasten: 'tsuˈlastən', zuliebe: 'tsuˈliːbə', vonseiten: 'fɔnˈzaɪ̯tən', inmitten: 'ɪnˈmɪtən', fernab: 'fɛʁnˈʔap', mitsamt: 'mɪtˈzamt', nebst: 'neːpst',
   zunächst: 'tsuˈnɛːçst', zuvor: 'tsuˈfoːɐ̯', inzwischen: 'ɪnˈtsvɪʃən', mittlerweile: 'mɪtlɐˈvaɪ̯lə', unterdessen: 'ʊntɐˈdɛsən', währenddessen: 'vɛːʁəntˈdɛsən', zugleich: 'tsuˈɡlaɪ̯ç',
   zudem: 'tsuˈdeːm', überdies: 'yːbɐˈdiːs', obendrein: 'ˌoːbənˈdʁaɪ̯n', gleichermaßen: 'ˈɡlaɪ̯çɐˈmaːsən', insbesondere: 'ɪnsbəˈzɔndəʁə', zumindest: 'tsuˈmɪndəst', letztendlich: 'lɛtstˈʔɛntlɪç', kurzum: 'kʊʁtsˈʔʊm',
-  hierzu: 'hiːɐ̯ˈtsuː', hierbei: 'hiːɐ̯ˈbaɪ̯', diesbezüglich: 'ˈdiːsbəˌtsyːklɪç', hinaus: 'hɪˈnaʊ̯s', hinweg: 'hɪnˈvɛk', hinzu: 'hɪnˈtsuː', voran: 'foˈʁan', gegenteil: 'ˈɡeːɡənˌtaɪ̯l', vorfeld: 'ˈfoːɐ̯ˌfɛlt', endeffekt: 'ˈɛntʔɛˌfɛkt',
+  hierzu: 'hiːɐ̯ˈtsuː', hierbei: 'hiːɐ̯ˈbaɪ̯', hiermit: 'ˈhiːɐ̯mɪt', diesbezüglich: 'ˈdiːsbəˌtsyːklɪç', hinaus: 'hɪˈnaʊ̯s', hinweg: 'hɪnˈvɛk', hinzu: 'hɪnˈtsuː', voran: 'foˈʁan', gegenteil: 'ˈɡeːɡənˌtaɪ̯l', vorfeld: 'ˈfoːɐ̯ˌfɛlt', endeffekt: 'ˈɛntʔɛˌfɛkt',
   asylbewerber: 'aˈzyːlbəˌvɛʁbɐ', zivilist: 'tsiviˈlɪst', urteil: 'ˈʊʁtaɪ̯l', vorurteil: 'ˈfoːɐ̯ʔʊʁˌtaɪ̯l',
   vorab: 'foːɐ̯ˈʔap', unternehmen: 'ˌʊntɐˈneːmən',
   überschwemmung: 'ˌyːbɐˈʃvɛmʊŋ', befürworten: 'bəˈfyːɐ̯ˌvɔʁtən', verursachen: 'fɛɐ̯ˈʔuːɐ̯ˌzaxən', gegebenenfalls: 'ɡəˈɡeːbənənˌfals',

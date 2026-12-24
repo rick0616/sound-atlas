@@ -27,6 +27,17 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 51,
+    date: '2026-12-24 21:30',
+    title: '德文：deshalb 和 weshalb、dabei 和 wobei 差在哪',
+    items: [
+      { text: '連接詞專題多一頁「da- 和 wo-」：10 對字各用同一件事寫兩次，看動詞怎麼移動，並說明寫作時怎麼選。', to: '/de/topics/connectors?tab=wo-da' },
+      { text: '哪些看起來成對、其實不能換（damit「為了」、danach、darum…），還有 wobei 和 bei dem 怎麼選。', to: '/de/topics/connectors?tab=wo-da' },
+      { text: '英文的 thereby、whereby、whereupon、whereas 對照，以及最容易翻錯的四個，例如 wobei 不是 whereby。', to: '/de/topics/connectors?tab=wo-da' },
+      { text: '練習多 20 題。查 deshalb、wobei 這些字時，也會看到另一半怎麼用。', to: '/de/topics/connectors?tab=quiz' },
+    ],
+  },
+  {
     id: 50,
     date: '2026-12-24 20:50',
     title: '德文：複合名詞什麼時候加 s 的專題',

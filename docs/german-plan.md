@@ -282,6 +282,7 @@ export function declineNP(noun: NounInfo, det: Det, adj: string | null, c: Case,
 | D17 ✅ | Claude | 專題〈連接詞〉：`topics/connectors.ts` 一行一個（種類＋格＋語體｜平常說法｜意思｜英文｜用法｜例句），`topics/connectorPairs.ts` 是易混淆對照、動詞位置與練習。不在單字清單裡的經 `phrases.ts` 進入查詢、例句點字與單字卡（id 為 `P:c-<id>`），已在清單裡的（jedoch、angesichts）沿用原本的字，查詢頁多一段用法（`Connector.tsx`）。新聞篇數由 `scripts/count_de_connectors.py` 算；字形和別的用法分不開的在該行標 `*`，不顯示。改了字或別名要重跑 | 4 | D13 |
 | D18 ✅ | Claude | 句子本（`core/quotes.ts`）：貼上句子與網址、點回原文、抽骨架、仿寫、回譯，查單字時列出收過的句子 | 6 | D16 |
 | D20 ✅ | Claude | 專題〈複合名詞什麼時候加 s〉：`fugen.ts` 是規則（`FUGE_RULES`，照順序，第一個符合的算）、切複合詞與查詢；`topics/fugenWords.ts` 是八個問題、要背的詞、陷阱與練習，寫成 `Arbeit+s+platz｜工作崗位`。每題的百分比由 `topics/fugen.test.ts` 對 `public/data/de-fugen.tsv` 重算；改規則或重跑 `scripts/build_de_fugen.py` 後數字變了，測試會指出要改哪一個 | 4 | D13 |
+| D21 ✅ | Claude | 連接詞專題的「da- 和 wo-」分頁：`topics/connectorTwins.ts`（成對的字、不能換的字、英文對照、練習；動詞寫在 `*…*` 裡，測試會檢查位置）與 `topics/TwinsTab.tsx`。放在同一個專題，因為差別就是動詞位置。篇數也由 `scripts/count_de_connectors.py` 算（`TWIN_NEWS`），加一對要重跑；查詢頁由 `Connector.tsx` 的 `TwinLink` 連過來 | 2 | D17 |
 | D6 | Claude | 整篇閱讀：貼上文章，標出值得背但還沒收的字，邊讀邊收句子。詞形還原與可分動詞重組已由 `inText.ts` 完成；**不做德文歌詞**（使用者已 B2～C1，改做句子本 D18） | 6 | D18 |
 | D19 | Claude | 句子本延伸：句型依功能分類（讓步、對比、因果、引述、下結論）當寫作工具箱；新聞句換成口語；每週用收過的骨架寫短文 | 6 | D18 |
 
