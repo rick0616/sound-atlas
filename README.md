@@ -188,7 +188,7 @@ src/
       testKit.ts      德文資料測試共用的檢查
     shared/           跨語言內容（中日韓四字成語、同形異義詞、日韓文法與發音比較），由 ko、ja 共同註冊
 public/data/          字典與詞表（來源見〈資料來源〉）；public/audio/mc/ 是中古音音檔
-scripts/              產生 public/data 的 Python 腳本，用法寫在每個檔案開頭
+scripts/              產生 public/data 和網站圖示（build_icons.py）的 Python 腳本，用法寫在每個檔案開頭
 ```
 
 幾個跨檔案的規則：
