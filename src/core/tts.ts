@@ -1,4 +1,8 @@
-/** Thin wrapper over the browser's Web Speech API (free, offline on macOS/iOS). */
+/**
+ * Says a text: a German word with a recording by a person is played (recordings.ts), anything else
+ * is read by the browser's Web Speech API (free, offline on macOS/iOS).
+ */
+import { loadRecordings, playRecordings, recordingsFor, stopRecording } from './recordings';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 const listeners = new Set<() => void>();
@@ -164,14 +168,27 @@ export function setRate(r: number): void {
 }
 
 export function stopSpeaking(): void {
+  stopRecording();
   if (!ttsAvailable()) return;
   window.speechSynthesis.cancel();
 }
 
+/** The recordings to play for a text; none without a network, which they need. */
+const recorded = (text: string, lang: string) => (typeof navigator !== 'undefined' && navigator.onLine === false ? undefined : recordingsFor(text, lang));
+
 export function speak(text: string, lang: string): void {
+  stopSpeaking();
+  // For the next time, on a page that has not asked for them (the notebook).
+  void loadRecordings(lang);
+  const recordings = recorded(text, lang);
+  // 0.9 is the speed the slider starts at: a person at their own pace.
+  if (recordings) playRecordings(recordings, getRate() / 0.9, () => readAloud(text, lang));
+  else readAloud(text, lang);
+}
+
+function readAloud(text: string, lang: string): void {
   if (!ttsAvailable()) return;
   const synth = window.speechSynthesis;
-  synth.cancel();
   // über|setzen, über+setzen: morpheme marks typed into a lookup are not read out.
   const u = new SpeechSynthesisUtterance(text.replace(/(?<=\p{L})[+|](?=\p{L})/gu, ''));
   u.lang = lang;
@@ -187,7 +204,7 @@ export function speak(text: string, lang: string): void {
 }
 
 export function speakIfVoice(text: string, lang: string): boolean {
-  if (!ttsAvailable() || !hasVoiceFor(lang)) return false;
+  if (!recorded(text, lang) && !hasVoiceFor(lang)) return false;
   speak(text, lang);
   return true;
 }

@@ -223,6 +223,8 @@ button.chip:hover:not(:disabled) { border-color: var(--accent); background: var(
 /* ---------- analysis */
 .analysis { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--shadow); }
 .analysis-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.analysis-say { display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; flex-shrink: 0; }
+.recording { font-size: 0.8rem; }
 .spelled { font-size: 1.05rem; color: var(--muted); overflow-wrap: anywhere; }
 .pron { font-size: 2.1rem; font-weight: 700; color: var(--warm); line-height: 1.25; overflow-wrap: anywhere; }
 .roman { font-family: ui-monospace, Menlo, monospace; color: var(--muted); }

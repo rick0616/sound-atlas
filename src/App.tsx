@@ -5,6 +5,7 @@ import {
   getRate, setRate, hasVoiceFor, ttsAvailable,
   listVoices, getVoiceName, setVoiceName, onVoicesChanged, pickVoice, speak,
 } from './core/tts';
+import { loadRecordings } from './core/recordings';
 import { WordPanelProvider } from './components/WordPanel';
 import Home from './pages/Home';
 import LangHome from './pages/LangHome';
@@ -45,7 +46,8 @@ function RateControl() {
   );
 }
 
-const SAMPLE: Record<string, string> = { ko: '안녕하세요', ja: 'こんにちは' };
+// The German one is a sentence: single words are played from recordings, not read by the voice.
+const SAMPLE: Record<string, string> = { ko: '안녕하세요', ja: 'こんにちは', de: 'Guten Tag, wie geht es Ihnen?' };
 
 function VoiceControl({ lang }: { lang: string }) {
   const [, bump] = useState(0);
@@ -103,6 +105,8 @@ function Layout() {
   useAutoSync();
   const { lang } = useParams();
   const mod = getLanguage(lang);
+  // Before the first tap: a phone may not play a sound that starts later.
+  useEffect(() => { if (mod) void loadRecordings(mod.ttsLang); }, [mod]);
   const cards = useCards();
   const quotes = useQuotes();
   const count = (list: { lang: string }[]) => (mod ? list.filter((x) => x.lang === mod.code).length : 0);
@@ -170,7 +174,7 @@ function Layout() {
         {mod?.code === 'ja'
           ? '發音以東京標準語為準，由規則引擎從假名推導，漢字的讀音由 kuromoji 斷詞推測；單詞的音調（アクセント）取自 UniDic（BSD 授權），複合詞、活用形與句子的音調尚未支援；字典取自 JMdict／KANJIDIC2（EDRDG，CC BY-SA 4.0）。語音使用瀏覽器內建 TTS。'
           : mod?.code === 'de'
-            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。語音使用瀏覽器內建 TTS。'
+            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。單字優先播放 Wikimedia Commons 的真人錄音，沒有錄音的字和句子使用瀏覽器內建 TTS。'
             : '發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS。'}
       </footer>
     </>

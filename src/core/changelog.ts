@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 59,
+    date: '2026-12-25 09:30',
+    title: '德文單字改放真人錄音',
+    items: [
+      { text: '點德文單字會播放母語者的錄音，字典裡約 94% 的字都有；名詞會連冠詞一起播。沒有錄音的字、句子和離線時，還是用瀏覽器的語音。', to: '/de/lookup?q=Entscheidung' },
+      { text: '在頁首換德文語音時，會先唸一句範例。' },
+    ],
+  },
+  {
     id: 58,
     date: '2026-12-25 08:15',
     title: '專題、文法、音變規則、背單字和工具頁變清爽了',
