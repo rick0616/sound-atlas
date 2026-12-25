@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { PiperOffer } from '../components/PiperVoice';
+import { PiperVoices } from '../components/PiperVoice';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { getLanguage } from '../core/registry';
 import { changeDateTime, changelog, markChangesSeen, seenChangeId, useHasNewChanges } from '../core/changelog';
@@ -92,11 +92,10 @@ function Start() {
       <h2>德文、韓文的 AI 語音</h2>
       <p>沒有真人錄音的字和句子，平常用瀏覽器的語音唸。德文和韓文可以改用下載的 AI 語音，在你的裝置上合成，內容不會送到別的地方。第一次唸要等幾秒，之後每句約一到三秒，舊手機會更慢。</p>
       <ul>
-        <li><b>德文 Thorsten</b>：唸句子和長單字；日期、年份和 z. B.、Mio. 這類縮寫會唸成完整的字。少於 8 個字母的單字它唸不好，沒有錄音時仍用瀏覽器的語音。</li>
+        <li><b>德文 Thorsten（男聲）、Kerstin（女聲）</b>：唸句子和長單字；日期、年份和 z. B.、Mio. 這類縮寫會唸成完整的字。Kerstin 的聲音比較清楚，兩個都下載的話可以隨時切換。少於 8 個字母的單字它們唸不好，沒有錄音時仍用瀏覽器的語音。</li>
         <li><b>韓文 KSS</b>：唸兩個音節以上的單字和句子，唸的就是站上顯示的實際發音（신라 → 실라），3시、2.4% 這類數字也會唸對。單音節的字仍用瀏覽器的語音。這個語音的授權（CC BY-NC-SA 4.0）只限非商業使用。</li>
       </ul>
-      <PiperOffer lang="de" always />
-      <PiperOffer lang="ko" always />
+      <PiperVoices />
       <p className="muted">專題裡的中古漢語使用預錄 AI 人聲擬音（漢火擬音），台語優先用教育部辭典真人音檔；系統沒有語音或缺檔時再改用 eSpeak-NG 模擬。</p>
     </>
   );

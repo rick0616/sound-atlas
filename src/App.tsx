@@ -3,10 +3,10 @@ import { HashRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useParam
 import { getLanguage, languages } from './core/registry';
 import {
   getRate, setRate, hasVoiceFor, ttsAvailable,
-  listVoices, setVoiceName, PIPER, prepareSpeech, usesPiper, onVoicesChanged, pickVoice, speak,
+  listVoices, setVoiceName, piperFor, prepareSpeech, onVoicesChanged, pickVoice, speak,
 } from './core/tts';
-import { canPiper, DOWNLOAD_MB, usePiper } from './core/piper/voice';
-import { piperLang, VOICES } from './core/piper/voices';
+import { canPiper, DOWNLOAD_MB, usePipers } from './core/piper/voice';
+import { pipersOf, VOICES } from './core/piper/voices';
 import { choosePiper } from './components/PiperVoice';
 import { WordPanelProvider } from './components/WordPanel';
 import Home from './pages/Home';
@@ -55,19 +55,20 @@ function VoiceControl({ lang }: { lang: string }) {
   const sample = SAMPLE[lang.split('-')[0]] ?? '';
   const [, bump] = useState(0);
   useEffect(() => onVoicesChanged(() => bump((n) => n + 1)), []);
-  const code = piperLang(lang);
-  const piper = usePiper(code);
+  const pipers = usePipers();
   const voices = listVoices(lang);
-  const more = code && canPiper() ? VOICES[code] : undefined;
-  if (!ttsAvailable() || voices.length + (more ? 1 : 0) < 2) return null;
-  const current = usesPiper(lang) ? PIPER : pickVoice(lang)?.name ?? '';
+  const more = canPiper() ? pipersOf(lang) : [];
+  if (!ttsAvailable() || voices.length + more.length < 2) return null;
+  const chosen = piperFor(lang);
+  const current = chosen ? VOICES[chosen].choice : pickVoice(lang)?.name ?? '';
   return (
     <select
       className="voice"
       title="選擇語音"
       value={current}
       onChange={(e) => {
-        if (code && e.target.value === PIPER) return void choosePiper(code);
+        const piper = more.find((id) => VOICES[id].choice === e.target.value);
+        if (piper) return void choosePiper(piper);
         setVoiceName(lang, e.target.value);
         speak(sample, lang);
       }}
@@ -75,7 +76,10 @@ function VoiceControl({ lang }: { lang: string }) {
       {voices.map((v) => (
         <option key={v.name} value={v.name}>{v.name}</option>
       ))}
-      {more ? <option value={PIPER}>{more.name}（AI{piper.is === 'ready' ? '' : piper.is === 'loading' ? `，下載中 ${piper.percent}%` : `，下載 ${DOWNLOAD_MB} MB`}）</option> : null}
+      {more.map((id) => {
+        const [voice, state] = [VOICES[id], pipers[id]];
+        return <option key={id} value={voice.choice}>{voice.name}（AI {voice.who}{state.is === 'ready' ? '' : state.is === 'loading' ? `，下載中 ${state.percent}%` : `，下載 ${DOWNLOAD_MB} MB`}）</option>;
+      })}
     </select>
   );
 }
@@ -169,7 +173,7 @@ function Layout() {
           ))}
         </nav>
       ) : null}
-      {mod && ttsAvailable() && !hasVoiceFor(mod.ttsLang) && !usesPiper(mod.ttsLang) ? (
+      {mod && ttsAvailable() && !hasVoiceFor(mod.ttsLang) && !piperFor(mod.ttsLang) ? (
         <p className="banner">
           這台裝置似乎沒有 {mod.nativeName} 語音。macOS：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入 {mod.ttsLang} 語音。
         </p>
@@ -181,7 +185,7 @@ function Layout() {
         {mod?.code === 'ja'
           ? '發音以東京標準語為準，由規則引擎從假名推導，漢字的讀音由 kuromoji 斷詞推測；單詞的音調（アクセント）取自 UniDic（BSD 授權），複合詞、活用形與句子的音調尚未支援；字典取自 JMdict／KANJIDIC2（EDRDG，CC BY-SA 4.0）。約 1,300 個常用字播放 Tofugu／WaniKani 的真人錄音（CC BY-SA 4.0），其餘使用瀏覽器內建 TTS。'
           : mod?.code === 'de'
-            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。單字優先播放 Wikimedia Commons 的真人錄音，沒有錄音的字和句子使用瀏覽器內建 TTS，或下載的 AI 語音 Thorsten（Piper）。'
+            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。單字優先播放 Wikimedia Commons 的真人錄音，沒有錄音的字和句子使用瀏覽器內建 TTS，或下載的 AI 語音 Thorsten、Kerstin（Piper）。'
             : '發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS，或下載的 AI 語音 KSS（Piper；CC BY-NC-SA 4.0，限非商業使用）。'}
       </footer>
     </>

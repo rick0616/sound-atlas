@@ -20,8 +20,9 @@ async function kept(store: string, url: string, load: boolean): Promise<ArrayBuf
   return have.arrayBuffer();
 }
 
-async function start({ lang, store, model, wasm, espeakData }: Start) {
-  const [runtime, voice, espeak] = await Promise.all([
+async function start({ voice, store, model, wasm, espeakData }: Start) {
+  const { lang, shelves = [] } = VOICES[voice];
+  const [runtime, weights, espeak] = await Promise.all([
     kept(store, wasm, true),
     kept(store, model, false),
     createEspeak({ dataUrl: espeakData, wasmUrl: new URL(espeakWasmUrl, self.location.href).href, languages: [lang] }),
@@ -29,7 +30,7 @@ async function start({ lang, store, model, wasm, espeakData }: Start) {
   // GitHub Pages cannot send the headers that more threads need.
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmBinary = runtime;
-  return { lang, espeak, session: await ort.InferenceSession.create(new Uint8Array(voice)) };
+  return { lang, shelves, espeak, session: await ort.InferenceSession.create(new Uint8Array(weights)) };
 }
 
 let ready: ReturnType<typeof start> | undefined;
@@ -44,7 +45,7 @@ self_.onmessage = async ({ data }) => {
   const { id, text, slowness, rate } = data;
   wanted = id;
   try {
-    const { lang, espeak, session } = await ready!;
+    const { lang, shelves, espeak, session } = await ready!;
     const sentences = numbersOf(SAYABLE[lang](text), (clause) => espeak.phonemes(clause, { voice: lang }), lang);
     if (!sentences.length) throw new Error('nothing to say');
     for (const [k, numbers] of sentences.entries()) {
@@ -58,7 +59,7 @@ self_.onmessage = async ({ data }) => {
         scales: new ort.Tensor('float32', [0.5, slowness, 0.333], [3]),
       });
       let made = output.data as Float32Array;
-      for (const shelf of VOICES[lang].shelves ?? []) made = shelve(made, SAMPLE_RATE, shelf);
+      for (const shelf of shelves) made = shelve(made, SAMPLE_RATE, shelf);
       const samples = loud(resample(made, SAMPLE_RATE, rate));
       self_.postMessage({ id, samples, last: k === sentences.length - 1 }, [samples.buffer]);
     }

@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 64,
+    date: '2026-12-25 11:12',
+    title: '德文 AI 語音多了女聲 Kerstin',
+    items: [
+      { text: '在頁首的語音選單選 Kerstin 下載（約 67 MB，只下載一次），之後沒有網路也能用。唸句子時比 Thorsten 清楚。', to: '/de/quotes' },
+      { text: '兩個語音可以都留著隨時切換，不要的在說明頁移除。', to: '/guide' },
+    ],
+  },
+  {
     id: 63,
     date: '2026-12-25 11:04',
     title: 'AI 語音比較清楚，不再悶悶的',

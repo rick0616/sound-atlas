@@ -113,11 +113,11 @@ describe('tts Chinese locale separation', () => {
 describe('the voices that can be downloaded', () => {
   afterEach(() => { vi.doUnmock('./piper/voice'); vi.unstubAllGlobals(); vi.resetModules(); });
 
-  async function chosen({ ready = true, voices = [makeVoice('Google Deutsch', 'de-DE'), makeVoice('Google 한국의', 'ko-KR')] } = {}) {
+  async function chosen({ ready = true, choice = 'piper', voices = [makeVoice('Google Deutsch', 'de-DE'), makeVoice('Google 한국의', 'ko-KR')] } = {}) {
     vi.resetModules();
     const [piper, browser] = [[] as string[], [] as string[]];
-    vi.doMock('./piper/voice', () => ({ canPiper: () => true, piperState: () => ({ is: ready ? 'ready' : 'none' }), speakPiper: (l: string, t: string) => piper.push(`${l} ${t}`), stopPiper: () => {}, warmPiper: () => {} }));
-    vi.stubGlobal('localStorage', { getItem: (k: string) => (k.startsWith('sound-atlas:voice:') ? 'piper' : null) });
+    vi.doMock('./piper/voice', () => ({ canPiper: () => true, piperState: () => ({ is: ready ? 'ready' : 'none' }), speakPiper: (id: string, t: string) => piper.push(`${id} ${t}`), stopPiper: () => {}, warmPiper: () => {} }));
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k.startsWith('sound-atlas:voice:') ? choice : null) });
     vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
     vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(text: string) { this.text = text; } });
     vi.stubGlobal('window', { speechSynthesis: { getVoices: () => voices, addEventListener: () => {}, cancel: () => {}, speak: (u: { text: string }) => browser.push(u.text) } });
@@ -127,13 +127,13 @@ describe('the voices that can be downloaded', () => {
   it('read German sentences and long words, and leave short words to the browser', async () => {
     const { speak, piper, browser } = await chosen();
     for (const t of ['Das ist gut.', 'Rechtsschutzversicherung', 'Küche']) speak(t, 'de-DE');
-    expect([piper, browser]).toEqual([['de Das ist gut.', 'de Rechtsschutzversicherung'], ['Küche']]);
+    expect([piper, browser]).toEqual([['thorsten Das ist gut.', 'thorsten Rechtsschutzversicherung'], ['Küche']]);
   });
 
   it('read Korean from two syllables on, and leave a syllable or a letter to the browser', async () => {
     const { speak, piper, browser } = await chosen();
     for (const t of ['신라', '비가 와요.', '꽃', 'ㄱ', 'ㅏ 다르고 ㅓ 다르다']) speak(t, 'ko-KR');
-    expect([piper, browser]).toEqual([['ko 신라', 'ko 비가 와요.'], ['꽃', 'ㄱ', 'ㅏ 다르고 ㅓ 다르다']]);
+    expect([piper, browser]).toEqual([['kss 신라', 'kss 비가 와요.'], ['꽃', 'ㄱ', 'ㅏ 다르고 ㅓ 다르다']]);
   });
 
   it('read everything where the browser has no voice, and only their own languages', async () => {
@@ -142,7 +142,16 @@ describe('the voices that can be downloaded', () => {
     speak('꽃', 'ko-KR');
     expect(speakIfVoice('Er kam.', 'de-DE')).toBe(true);
     speak('おはようございます', 'ja-JP');
-    expect([piper, browser]).toEqual([['de Küche', 'ko 꽃', 'de Er kam.'], ['おはようございます']]);
+    expect([piper, browser]).toEqual([['thorsten Küche', 'kss 꽃', 'thorsten Er kam.'], ['おはようございます']]);
+  });
+
+  it('are chosen by name where a language has two', async () => {
+    const { speak, piperFor, piper, browser } = await chosen({ choice: 'piper:kerstin' });
+    for (const t of ['Das ist gut.', 'Küche']) speak(t, 'de-DE');
+    // There is no Korean voice of that name.
+    speak('비가 와요.', 'ko-KR');
+    expect(piperFor('de-DE')).toBe('kerstin');
+    expect([piper, browser]).toEqual([['kerstin Das ist gut.'], ['Küche', '비가 와요.']]);
   });
 
   it('give way to the browser when they are not on the device any more', async () => {

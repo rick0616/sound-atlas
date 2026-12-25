@@ -1,10 +1,10 @@
 /**
  * Says a text: a German word with a recording by a person is played (recordings.ts), anything else
  * is read by the voice chosen in the header: one of the browser's Web Speech API (free, offline on
- * macOS/iOS), or for German and Korean the one that can be downloaded (piper/).
+ * macOS/iOS), or for German and Korean one of those that can be downloaded (piper/).
  */
 import { canPiper, piperState, speakPiper, stopPiper, warmPiper } from './piper/voice';
-import { piperLang, VOICES } from './piper/voices';
+import { pipersOf, VOICES, type PiperId } from './piper/voices';
 import { loadRecordings, playRecordings, recordingsFor, stopRecording } from './recordings';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
@@ -146,20 +146,18 @@ export function setVoiceName(lang: string, name: string | null): void {
   listeners.forEach((fn) => fn());
 }
 
-/** The name the downloaded voice is chosen by; no voice of a browser is called this. */
-export const PIPER = 'piper';
-/** The language of the downloaded voice where it is the one that reads. */
-function piperFor(lang: string) {
-  const code = piperLang(lang);
-  return code && getVoiceName(lang) === PIPER && piperState(code).is === 'ready' && canPiper() ? code : undefined;
+/** The downloaded voice, where one is chosen and on this device. */
+export function piperFor(lang: string): PiperId | undefined {
+  const chosen = getVoiceName(lang);
+  const id = pipersOf(lang).find((v) => VOICES[v].choice === chosen);
+  return id && piperState(id).is === 'ready' && canPiper() ? id : undefined;
 }
-export const usesPiper = (lang: string) => !!piperFor(lang);
 
 /** Before the first tap: loads what is needed to say a word or sentence at once. */
 export function prepareSpeech(lang: string): void {
   void loadRecordings(lang);
-  const code = piperFor(lang);
-  if (code) warmPiper(code);
+  const piper = piperFor(lang);
+  if (piper) warmPiper(piper);
 }
 
 /** Without a network, a voice that is not on the device says nothing. */
@@ -208,8 +206,8 @@ export function speak(text: string, lang: string): void {
 }
 
 function readOut(text: string, lang: string): void {
-  const code = piperFor(lang);
-  if (code && (VOICES[code].reads(text) || !hasVoiceFor(lang))) speakPiper(code, text, getRate() / 0.9, () => readAloud(text, lang));
+  const piper = piperFor(lang);
+  if (piper && (VOICES[piper].reads(text) || !hasVoiceFor(lang))) speakPiper(piper, text, getRate() / 0.9, () => readAloud(text, lang));
   else readAloud(text, lang);
 }
 
@@ -231,7 +229,7 @@ function readAloud(text: string, lang: string): void {
 }
 
 export function speakIfVoice(text: string, lang: string): boolean {
-  if (!recorded(text, lang) && !usesPiper(lang) && !hasVoiceFor(lang)) return false;
+  if (!recorded(text, lang) && !piperFor(lang) && !hasVoiceFor(lang)) return false;
   speak(text, lang);
   return true;
 }
