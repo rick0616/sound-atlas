@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 62,
+    date: '2026-12-25 10:55',
+    title: '修好歌詞頁和小螢幕手機的版面',
+    items: [
+      { text: '歌詞頁「我的歌詞」的歌名擠成一團，改回一行一首。', to: '/ko/lyrics' },
+      { text: '螢幕較窄的手機（例如 iPhone SE、mini）整頁會左右滑動，現在不會了。' },
+    ],
+  },
+  {
     id: 61,
     date: '2026-12-25 10:45',
     title: '網站換了新圖示',

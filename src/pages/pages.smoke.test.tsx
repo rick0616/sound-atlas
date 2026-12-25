@@ -231,6 +231,15 @@ describe('pages render without crashing', () => {
     expect(html).toContain('粵語「學」hok6');
   });
 
+  it('every side list has the box its links are laid out in', () => {
+    // styles.css lays out `.side-items a`; links straight inside .side-list run together on one line.
+    for (const path of ['/ko/lyrics', '/ko/topics/dialects', '/de/vocab/news']) {
+      const nav = render(path).match(/<nav class="side-list".*?<\/nav>/s)?.[0] ?? '';
+      expect(nav, path).toContain('class="side-items');
+      expect(nav.slice(0, nav.indexOf('class="side-items')).match(/<a /g)?.length ?? 0, path).toBeLessThanOrEqual(1);
+    }
+  });
+
   it('kanji-on renders clickable Middle Chinese readings and phonetic guide', () => {
     const html = render('/ja/topics/kanji-on');
     expect(html).toContain('中古漢語擬音');

@@ -72,15 +72,17 @@ export default function Lyrics() {
 
   return (
     <div className="split">
-      <nav className="side-list">
-        <Link to={`/${lang.code}/lyrics/new`} className={!song ? 'on' : ''}>＋ 載入歌詞</Link>
-        {songs.length ? <h4>我的歌詞</h4> : null}
-        {songs.map((s) => (
-          <Link key={s.id} to={`/${lang.code}/lyrics/${s.id}`} className={s.id === song?.id ? 'on' : ''}>
-            {s.title}
-            <small className="muted"> · {s.artist}</small>
-          </Link>
-        ))}
+      <nav className="side-list" aria-label="歌詞">
+        <div className="side-items plain">
+          <Link to={`/${lang.code}/lyrics/new`} className={!song ? 'on' : ''}>＋ 載入歌詞</Link>
+          {songs.length ? <h4>我的歌詞</h4> : null}
+          {songs.map((s) => (
+            <Link key={s.id} to={`/${lang.code}/lyrics/${s.id}`} className={s.id === song?.id ? 'on' : ''}>
+              {s.title}
+              <small className="muted"> · {s.artist}</small>
+            </Link>
+          ))}
+        </div>
       </nav>
       <div>
         {song ? (
