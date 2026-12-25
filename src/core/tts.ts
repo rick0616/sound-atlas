@@ -1,4 +1,10 @@
-/** Thin wrapper over the browser's Web Speech API (free, offline on macOS/iOS). */
+/**
+ * Says a text: a German word with a recording by a person is played (recordings.ts), anything else
+ * is read by the voice chosen in the header: one of the browser's Web Speech API (free, offline on
+ * macOS/iOS), or for German the one that can be downloaded (piper/voice.ts).
+ */
+import { canPiper, piperState, speakPiper, stopPiper, warmPiper } from './piper/voice';
+import { loadRecordings, playRecordings, recordingsFor, stopRecording } from './recordings';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
 const listeners = new Set<() => void>();
@@ -136,6 +142,21 @@ export function getVoiceName(lang: string): string | null {
 export function setVoiceName(lang: string, name: string | null): void {
   if (name) localStorage.setItem(VOICE_KEY(lang), name);
   else localStorage.removeItem(VOICE_KEY(lang));
+  listeners.forEach((fn) => fn());
+}
+
+/** The name the downloaded voice is chosen by; no voice of a browser is called this. */
+export const PIPER = 'piper';
+export const speaksPiper = (lang: string) => normLang(lang).split('-')[0] === 'de';
+export const usesPiper = (lang: string) => speaksPiper(lang) && getVoiceName(lang) === PIPER && piperState().is === 'ready' && canPiper();
+
+/** It learned from sentences: a short word alone (Küche, tun) comes out worse than from the browser. */
+const forPiper = (text: string, lang: string) => usesPiper(lang) && (/\s/.test(text.trim()) || text.length >= 8 || !hasVoiceFor(lang));
+
+/** Before the first tap: loads what is needed to say a word or sentence at once. */
+export function prepareSpeech(lang: string): void {
+  void loadRecordings(lang);
+  if (usesPiper(lang)) warmPiper();
 }
 
 /** Without a network, a voice that is not on the device says nothing. */
@@ -164,14 +185,33 @@ export function setRate(r: number): void {
 }
 
 export function stopSpeaking(): void {
+  stopRecording();
+  stopPiper();
   if (!ttsAvailable()) return;
   window.speechSynthesis.cancel();
 }
 
+/** The recordings to play for a text; none without a network, which they need. */
+const recorded = (text: string, lang: string) => (typeof navigator !== 'undefined' && navigator.onLine === false ? undefined : recordingsFor(text, lang));
+
 export function speak(text: string, lang: string): void {
+  stopSpeaking();
+  // For the next time, on a page that has not asked for them (the notebook).
+  void loadRecordings(lang);
+  const recordings = recorded(text, lang);
+  // 0.9 is the speed the slider starts at: a person at their own pace.
+  if (recordings) playRecordings(recordings, getRate() / 0.9, () => readOut(text, lang));
+  else readOut(text, lang);
+}
+
+function readOut(text: string, lang: string): void {
+  if (forPiper(text, lang)) speakPiper(text, getRate() / 0.9, () => readAloud(text, lang));
+  else readAloud(text, lang);
+}
+
+function readAloud(text: string, lang: string): void {
   if (!ttsAvailable()) return;
   const synth = window.speechSynthesis;
-  synth.cancel();
   // über|setzen, über+setzen: morpheme marks typed into a lookup are not read out.
   const u = new SpeechSynthesisUtterance(text.replace(/(?<=\p{L})[+|](?=\p{L})/gu, ''));
   u.lang = lang;
@@ -187,7 +227,7 @@ export function speak(text: string, lang: string): void {
 }
 
 export function speakIfVoice(text: string, lang: string): boolean {
-  if (!ttsAvailable() || !hasVoiceFor(lang)) return false;
+  if (!recorded(text, lang) && !usesPiper(lang) && !hasVoiceFor(lang)) return false;
   speak(text, lang);
   return true;
 }

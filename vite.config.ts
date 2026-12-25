@@ -11,6 +11,7 @@ const ESPEAK_DATA_FILES = [
   'en_dict.gz',
   'cmn_dict.gz',
   'yue_dict.gz',
+  'de_dict.gz',
 ] as const;
 
 function espeakDataPlugin(): Plugin {
@@ -76,6 +77,9 @@ function kuromojiDictPlugin(): Plugin {
   };
 }
 
+/** 15 MB that only the German AI voice needs: kept when that is downloaded (src/core/piper/voice.ts). */
+const LATER = /\/ort-wasm-[^/]*\.wasm$/;
+
 /**
  * The service worker (src/sw.js) with this build's page and files in it, so that what is
  * kept for use without a network always belongs together.
@@ -86,7 +90,7 @@ function offlinePlugin(): Plugin {
     name: 'offline',
     apply: 'build',
     writeBundle(options, bundle) {
-      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/')).sort();
+      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/') && !LATER.test(f)).sort();
       const index = bundle['index.html'];
       if (index?.type !== 'asset') throw new Error('offline: the build has no index.html');
       const source = fs.readFileSync(template, 'utf8');
@@ -111,8 +115,10 @@ export default defineConfig({
   base: './',
   define: { __DATA_VERSIONS__: JSON.stringify(dataVersions()) },
   plugins: [react(), espeakDataPlugin(), kuromojiDictPlugin(), offlinePlugin()],
+  // The voice loads its parts when it is first needed.
+  worker: { format: 'es' },
   optimizeDeps: {
-    exclude: ['@spelling-creator/spellophone'],
+    exclude: ['@spelling-creator/spellophone', 'onnxruntime-web'],
     include: ['kuromoji/src/dict/DynamicDictionaries', 'kuromoji/src/Tokenizer'],
   },
 });

@@ -3,8 +3,10 @@ import { HashRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useParam
 import { getLanguage, languages } from './core/registry';
 import {
   getRate, setRate, hasVoiceFor, ttsAvailable,
-  listVoices, getVoiceName, setVoiceName, onVoicesChanged, pickVoice, speak,
+  listVoices, setVoiceName, PIPER, prepareSpeech, speaksPiper, usesPiper, onVoicesChanged, pickVoice, speak,
 } from './core/tts';
+import { canPiper, DOWNLOAD_MB, usePiper } from './core/piper/voice';
+import { choosePiper } from './components/PiperVoice';
 import { WordPanelProvider } from './components/WordPanel';
 import Home from './pages/Home';
 import LangHome from './pages/LangHome';
@@ -45,28 +47,33 @@ function RateControl() {
   );
 }
 
-const SAMPLE: Record<string, string> = { ko: '안녕하세요', ja: 'こんにちは' };
+// The German one is a sentence: single words are played from recordings, not read by the voice.
+const SAMPLE: Record<string, string> = { ko: '안녕하세요', ja: 'こんにちは', de: 'Guten Tag, wie geht es Ihnen?' };
 
 function VoiceControl({ lang }: { lang: string }) {
+  const sample = SAMPLE[lang.split('-')[0]] ?? '';
   const [, bump] = useState(0);
   useEffect(() => onVoicesChanged(() => bump((n) => n + 1)), []);
+  const piper = usePiper();
   const voices = listVoices(lang);
-  if (!ttsAvailable() || voices.length < 2) return null;
-  const current = getVoiceName(lang) ?? pickVoice(lang)?.name ?? '';
+  const more = speaksPiper(lang) && canPiper();
+  if (!ttsAvailable() || voices.length + (more ? 1 : 0) < 2) return null;
+  const current = usesPiper(lang) ? PIPER : pickVoice(lang)?.name ?? '';
   return (
     <select
       className="voice"
       title="選擇語音"
       value={current}
       onChange={(e) => {
+        if (e.target.value === PIPER) return void choosePiper(lang, sample);
         setVoiceName(lang, e.target.value);
-        bump((n) => n + 1);
-        speak(SAMPLE[lang.split('-')[0]] ?? '', lang);
+        speak(sample, lang);
       }}
     >
       {voices.map((v) => (
         <option key={v.name} value={v.name}>{v.name}</option>
       ))}
+      {more ? <option value={PIPER}>Thorsten（AI{piper.is === 'ready' ? '' : piper.is === 'loading' ? `，下載中 ${piper.percent}%` : `，下載 ${DOWNLOAD_MB} MB`}）</option> : null}
     </select>
   );
 }
@@ -103,6 +110,8 @@ function Layout() {
   useAutoSync();
   const { lang } = useParams();
   const mod = getLanguage(lang);
+  // Before the first tap: a phone may not play a sound that starts later.
+  useEffect(() => { if (mod) prepareSpeech(mod.ttsLang); }, [mod]);
   const cards = useCards();
   const quotes = useQuotes();
   const count = (list: { lang: string }[]) => (mod ? list.filter((x) => x.lang === mod.code).length : 0);
@@ -158,7 +167,7 @@ function Layout() {
           ))}
         </nav>
       ) : null}
-      {mod && ttsAvailable() && !hasVoiceFor(mod.ttsLang) ? (
+      {mod && ttsAvailable() && !hasVoiceFor(mod.ttsLang) && !usesPiper(mod.ttsLang) ? (
         <p className="banner">
           這台裝置似乎沒有 {mod.nativeName} 語音。macOS：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入 {mod.ttsLang} 語音。
         </p>
@@ -170,7 +179,7 @@ function Layout() {
         {mod?.code === 'ja'
           ? '發音以東京標準語為準，由規則引擎從假名推導，漢字的讀音由 kuromoji 斷詞推測；單詞的音調（アクセント）取自 UniDic（BSD 授權），複合詞、活用形與句子的音調尚未支援；字典取自 JMdict／KANJIDIC2（EDRDG，CC BY-SA 4.0）。語音使用瀏覽器內建 TTS。'
           : mod?.code === 'de'
-            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。語音使用瀏覽器內建 TTS。'
+            ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。單字優先播放 Wikimedia Commons 的真人錄音，沒有錄音的字和句子使用瀏覽器內建 TTS，或下載的 AI 語音 Thorsten（Piper）。'
             : '發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS。'}
       </footer>
     </>

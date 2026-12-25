@@ -52,6 +52,12 @@ reports a word is in, out of 21,847 of 2018–2023
 rank in the FrequencyWords list of film subtitles.
 Regenerate with `scripts/build_de_more.py` (its docstring lists the inputs).
 
+`de-audio.tsv` (word, directory, and the file name when it is not `De-<word>.ogg`) lists the
+recordings by people on Wikimedia Commons for about 47,000 of the words in `de-dict.tsv` and
+`de-forms.tsv`, as named in the English Wiktionary (via https://kaikki.org/dictionary/German/,
+CC BY-SA 4.0). It holds no sound: the site plays the files from Commons and links to their
+pages, which name the author and licence of each. Regenerate with `scripts/build_de_audio.py`.
+
 `de-examples.tsv` (one sentence each for about 26,500 lemmas of `de-dict.tsv`: lemma, part of
 speech, sentence, Chinese or else English translation, number of the sentence in Tatoeba) is
 from Tatoeba (https://tatoeba.org, CC BY 2.0 FR; the authors are on the page of each sentence,

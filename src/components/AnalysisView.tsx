@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Analysis, LanguageModule } from '../core/types';
 import { Headword } from './Headword';
-import { SpeakButton } from './Speak';
+import { RecordingCredit, SpeakButton } from './Speak';
 
 /** `head`: shown and spoken instead of what was analysed (der Umzug for Umzug, übersetzen for über|setzen). */
 export function AnalysisView({ lang, analysis, compact, head }: { lang: LanguageModule; analysis: Analysis; compact?: boolean; head?: string }) {
@@ -15,7 +15,10 @@ export function AnalysisView({ lang, analysis, compact, head }: { lang: Language
           {analysis.phonetic ? <div className="roman" title="國際音標（IPA）">[{analysis.phonetic}]</div> : null}
           {analysis.romanization ? <div className="roman">{analysis.romanization}</div> : null}
         </div>
-        <SpeakButton text={head ?? analysis.input} lang={lang.ttsLang} label="播放" />
+        <div className="analysis-say">
+          <SpeakButton text={head ?? analysis.input} lang={lang.ttsLang} label="播放" />
+          <RecordingCredit text={head ?? analysis.input} lang={lang.ttsLang} />
+        </div>
       </div>
       {analysis.unread ? (
         <p className="muted">看不出讀音：{analysis.unread}</p>

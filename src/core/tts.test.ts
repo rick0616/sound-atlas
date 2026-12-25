@@ -109,3 +109,38 @@ describe('tts Chinese locale separation', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('the downloaded German voice', () => {
+  afterEach(() => { vi.doUnmock('./piper/voice'); vi.unstubAllGlobals(); vi.resetModules(); });
+
+  async function chosen({ ready = true, voices = [makeVoice('Google Deutsch', 'de-DE')] } = {}) {
+    vi.resetModules();
+    const [piper, browser] = [[] as string[], [] as string[]];
+    vi.doMock('./piper/voice', () => ({ canPiper: () => true, piperState: () => ({ is: ready ? 'ready' : 'none' }), speakPiper: (t: string) => piper.push(t), stopPiper: () => {}, warmPiper: () => {} }));
+    vi.stubGlobal('localStorage', { getItem: (k: string) => (k === 'sound-atlas:voice:de' ? 'piper' : null) });
+    vi.stubGlobal('fetch', async () => new Response('', { status: 404 }));
+    vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(text: string) { this.text = text; } });
+    vi.stubGlobal('window', { speechSynthesis: { getVoices: () => voices, addEventListener: () => {}, cancel: () => {}, speak: (u: { text: string }) => browser.push(u.text) } });
+    return { ...(await import('./tts')), piper, browser };
+  }
+
+  it('reads sentences and long words, and leaves short words to the browser', async () => {
+    const { speak, piper, browser } = await chosen();
+    for (const t of ['Das ist gut.', 'Rechtsschutzversicherung', 'Küche']) speak(t, 'de-DE');
+    expect([piper, browser]).toEqual([['Das ist gut.', 'Rechtsschutzversicherung'], ['Küche']]);
+  });
+
+  it('reads everything where the browser has no German voice, and only German', async () => {
+    const { speak, speakIfVoice, piper, browser } = await chosen({ voices: [] });
+    speak('Küche', 'de-DE');
+    expect(speakIfVoice('Er kam.', 'de-DE')).toBe(true);
+    speak('안녕하세요 여러분', 'ko-KR');
+    expect([piper, browser]).toEqual([['Küche', 'Er kam.'], ['안녕하세요 여러분']]);
+  });
+
+  it('gives way to the browser when it is not on the device any more', async () => {
+    const { speak, piper, browser } = await chosen({ ready: false });
+    speak('Das ist gut.', 'de-DE');
+    expect([piper, browser]).toEqual([[], ['Das ist gut.']]);
+  });
+});
