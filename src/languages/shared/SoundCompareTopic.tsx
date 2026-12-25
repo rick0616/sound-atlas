@@ -5,7 +5,7 @@ import { getLanguage } from '../../core/registry';
 import { decompose } from '../ko/hangul';
 import { SpeakButton } from '../../components/Speak';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, Chip, textMatches, TopicTabs, WordWithPron } from '../../components/TopicKit';
+import { CategoryChips, Chip, countLabel, Expandable, ExpandGroup, FilterBar, textMatches, TopicTabs, WordWithPron } from '../../components/TopicKit';
 import {
   buildQuizQuestion,
   CONTRASTS,
@@ -60,12 +60,15 @@ function ContrastCard({
   const koRuleObj = item.koRule ? ko?.rules.find((r) => r.id === item.koRule) : undefined;
 
   return (
-    <div className="idiom">
-      <div className="idiom-head">
-        <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
-        <b>{item.title}</b>
-      </div>
-
+    <Expandable
+      className="idiom" label="說明與例詞"
+      head={(
+        <div className="idiom-head">
+          <b>{item.title}</b>
+          <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
+        </div>
+      )}
+    >
       <p>{item.body}</p>
 
       <div className="vs">
@@ -127,7 +130,7 @@ function ContrastCard({
           ) : null}
         </div>
       ) : null}
-    </div>
+    </Expandable>
   );
 }
 
@@ -184,7 +187,7 @@ function SinoGuessQuiz({
 
   return (
     <div className="tool-card quiz">
-      <div className="chips" style={{ marginBottom: '0.85rem' }}>
+      <div className="pills" style={{ marginBottom: '0.85rem' }}>
         <Chip
           on={mode === 'regular'}
           onClick={() => switchMode('regular')}
@@ -363,16 +366,9 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
     <>
       <p>
         韓語和日語都有大量漢字詞，表面上看來節奏或聲調差很多，底層卻有不少能直接搬來用的規律。
-        這個專題分成三個分頁：先整理 <b>{CONTRASTS.length} 個發音系統對照</b>（哪些可以通用、哪些只有日文或韓文要注意、以及方言例外），
-        再整理 <b>{PAIRS.length} 個漢字音收音對應表</b>，最後是四選一練習，幫你用韓文漢字音反推日文音讀。
+        這裡先整理 <b>{CONTRASTS.length} 個發音系統對照</b>，再用 <b>{PAIRS.length} 個漢字</b>看收音怎麼對應，最後練習從韓文漢字音反推日文音讀。
+        點任何日語或韓語詞彙都會播放發音，並顯示實際讀音、音調或音變推導。
       </p>
-
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>點任何日語或韓語詞彙會直接播放發音並開啟抽屜，顯示實際讀音、IPA、東京式音調或韓語音變推導；
-          規則標籤可以直接連去兩邊的音變規則細看。
-        </p>
-      </div>
 
       <TopicTabs
         tabs={[
@@ -381,9 +377,7 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
             label: '發音系統比較',
             content: (
               <>
-              <h2>1. 發音系統比較（{CONTRASTS.length} 個對照點）</h2>
-
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：發音現象、假名、한글、說明">
                 <CategoryChips
                   items={CONTRASTS}
                   of={(item) => item.kind}
@@ -391,26 +385,17 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
                   value={kind}
                   onChange={setKind}
                 />
-                <label className="field inline">
-                  <input
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="搜尋：發音現象、假名、한글、說明"
-                  />
-                </label>
-              </div>
+                {kind ? <div className="muted small">{KIND_LABEL[kind].desc}</div> : null}
+              </FilterBar>
 
-              {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
-              {kind || q.trim() ? (
-                <p className="muted small">顯示 {contrasts.length} / {CONTRASTS.length} 筆</p>
-              ) : null}
-
+              <ExpandGroup status={countLabel(contrasts.length, CONTRASTS.length, '個')}>
               <div className="idiom-list">
                 {contrasts.map((item) => (
                   <ContrastCard key={item.id} item={item} ja={ja} ko={ko} />
                 ))}
                 {!contrasts.length ? <p className="empty">找不到符合的發音比較條目。</p> : null}
               </div>
+              </ExpandGroup>
               </>
             ),
           },
@@ -419,7 +404,6 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
             label: '漢字音對應',
             content: (
               <>
-              <h2>2. 漢字音對應：從韓文收音猜日文音讀</h2>
               <p>
                 會韓文漢字詞的人學日文音讀時，最穩的線索是<b>收音（韻尾）</b>：中古漢語的 -k、-t、-p、-ŋ、-n、-m 在韓語留下六種收音，
                 對到日語音讀的結尾非常有規律；只看收音就能先篩掉大半錯誤選項（可搭配
@@ -512,8 +496,8 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
               </div>
 
               <div className="vs">
-                <div className="card">
-                  <div className="card-title">組詞促音化與半濁音化</div>
+                <div>
+                  <h3>組詞促音化與半濁音化</h3>
                   <p>入聲收音 ㄱ・ㄹ・ㅂ 對應的 く・き・つ・ち，組詞遇 か・さ・た・は 行常縮成促音 っ：</p>
                   {SOKUON_COMPOUNDS.map((c) => (
                     <div key={c.hanja} className="redup-pair">
@@ -539,8 +523,8 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
                   ))}
                 </div>
 
-                <div className="card">
-                  <div className="card-title">吳音／漢音兩讀</div>
+                <div>
+                  <h3>吳音／漢音兩讀</h3>
                   <p>
                     韓文 -엉／-영／-앵 類的字，在日文常同時有漢音（えい）與吳音（ょう）兩種音讀：
                   </p>
@@ -642,7 +626,6 @@ export default function SoundCompareTopic({ lang }: { lang: LanguageModule }) {
             label: '猜讀練習',
             content: (
               <>
-              <h2>小練習：看韓文漢字音猜日文音讀（四選一）</h2>
               <SinoGuessQuiz ja={ja} ko={ko} />
               </>
             ),

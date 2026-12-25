@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
 import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
+import { Chip, countLabel, Expandable, ExpandGroup, FilterBar, Fold, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
 import { useWordPanel } from '../../../components/WordPanel';
 import { nvvEntry } from '../phrases';
 import { DeInlineWord } from '../DeWordChip';
@@ -310,18 +310,13 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
         <b lang="de">zur Verfügung stellen</b> 代替 <DeInlineWord w={NVV[0].simple!} />、用{' '}
         <b lang="de">in Betracht ziehen</b> 代替 <b lang="de">erwägen</b>。片語裡的介系詞與功能動詞都是固定搭配，換掉就會變成不道地或錯誤的德文。
       </p>
-      <div className="callout">
-        <p style={{ marginBottom: '0.35rem' }}>
-          <b>主動 vs 狀態／被動對照：</b>
+      <Fold label="成對的功能動詞：stellen ↔ stehen">
+        <p>
           同一個名詞常配成對的功能動詞：<b lang="de">stellen</b>（主動提供／提出）↔ <b lang="de">stehen</b>（處於該狀態）、
           <b lang="de">bringen</b>（主動表達／完成）↔ <b lang="de">kommen</b>（顯現／被提及，常帶被動義）、
           <b lang="de">setzen</b>（使生效／啟動）↔ <b lang="de">treten</b>（正式生效／取得聯繫）。
         </p>
-        <p style={{ margin: 0 }}>
-          點 🔊 可聽整組片語或例句，點單字可開啟抽屜查詢（名詞依性別上色：<span className="de-art g-m">der</span> 陽性藍、
-          <span className="de-art g-f">die</span> 陰性紅、<span className="de-art g-n">das</span> 中性綠）。若名詞也收錄在詞根矩陣或母音交替名詞專題中，會附上直達連結。
-        </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -330,7 +325,8 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
             label: `依動詞（${NVV.length}）`,
             content: (
               <>
-                <div className="chips" style={{ marginTop: '0.9rem' }}>
+                <FilterBar q={q} onQ={setQ} placeholder="搜尋：德文、中文、例句">
+                <div className="pills">
                   <Chip
                     on={selectedVerb === null}
                     onClick={() => setSelectedVerb(null)}
@@ -348,54 +344,18 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
                   ))}
                 </div>
 
-                <div className="toolbar" style={{ alignItems: 'center' }}>
-                  <label className="field inline" style={{ flex: '1 1 18rem' }}>
-                    <input
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      placeholder="搜尋：片語、名詞、功能動詞、單一動詞、中文或例句"
-                    />
-                  </label>
-                  {selectedVerb || q.trim() ? (
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => {
-                        setSelectedVerb(null);
-                        setQ('');
-                      }}
-                    >
-                      清除
-                    </button>
-                  ) : null}
-                </div>
-
                 {selectedVerbWord ? (
-                  <div className="callout" style={{ marginTop: '0.3rem' }}>
-                    <div className="row" style={{ flexWrap: 'wrap', alignItems: 'baseline', gap: '0.4rem 0.65rem' }}>
-                      <DeInlineWord w={selectedVerbWord} />
-                      <span className="badge" style={{ marginLeft: 0 }}>
-                        {VERB_COUNTS.get(selectedVerbWord.text) ?? 0} 組
-                      </span>
-                      {selectedVerbWord.aux === 'sein' ? (
-                        <span className="kind-badge k-sense">完成式 sein</span>
-                      ) : null}
-                      <span className="small muted">{VERB_HINTS[selectedVerbWord.text]}</span>
-                    </div>
+                  <div className="small">
+                    <DeInlineWord w={selectedVerbWord} />{selectedVerbWord.aux === 'sein' ? '（完成式 sein）' : ''}：
+                    <span className="muted">{VERB_HINTS[selectedVerbWord.text]}</span>
                   </div>
                 ) : null}
+                </FilterBar>
 
-                {selectedVerb || q.trim() ? (
-                  <p className="muted small">
-                    顯示 {filtered.length} / {NVV.length} 組
-                  </p>
-                ) : null}
-
-                <AddSet lang={lang} words={filtered.map(nvvEntry)} what={selectedVerb || q.trim() ? '這些片語' : '全部片語'} />
-
+                <ExpandGroup status={countLabel(filtered.length, NVV.length, '組')}>
                 <div className="filler-list">
                   {filtered.map((item) => (
-                    <div key={item.id} className="filler">
+                    <Expandable key={item.id} className="filler" label="拆解與例句" head={(<>
                       <div className="filler-head">
                         <div className="filler-main" style={{ alignItems: 'center' }}>
                           <span className="filler-word">
@@ -410,15 +370,13 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
                           ) : null}
                         </div>
                         <div className="filler-badges">
-                          <span className={`kind-badge ${item.register === '書面' ? 'k-form' : 'k-same'}`}>
-                            {item.register}
-                          </span>
+                          <span className="kind-badge">{item.register}</span>
                           {item.passive ? <span className="kind-badge k-local">被動義</span> : null}
                         </div>
                       </div>
 
                       <p className="filler-meaning">{item.gloss} <span className="en" lang="en">{item.en}</span></p>
-
+                      </>)}>
                       <div
                         className="small muted"
                         style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0.25rem 0.85rem', marginBottom: '0.35rem' }}
@@ -446,10 +404,12 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
                           gloss={item.example.gloss}
                         />
                       </ul>
-                    </div>
+                    </Expandable>
                   ))}
                   {!filtered.length ? <p className="empty">找不到符合條件的片語。</p> : null}
                 </div>
+                </ExpandGroup>
+                <AddSet lang={lang} words={filtered.map(nvvEntry)} what={selectedVerb || q.trim() ? '這些片語' : '全部片語'} />
               </>
             ),
           },
@@ -458,7 +418,6 @@ export default function NvvTopic({ lang }: { lang: LanguageModule }) {
             label: '練習',
             content: (
               <>
-                <h2>練習：選對功能動詞</h2>
                 <NvvQuiz lang={lang} hasAblaut={hasAblaut} hasRootMatrix={hasRootMatrix} />
               </>
             ),

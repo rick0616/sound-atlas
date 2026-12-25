@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { Chip, SentenceRow, SpokenLine } from '../../../components/TopicKit';
+import { Chip, SentenceRow, SpokenLine, TopicTabs } from '../../../components/TopicKit';
 import {
   DIALECT_FALSE_FRIENDS,
   DIALECT_REGIONS,
@@ -24,17 +24,10 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         {w('사투리', '方言、地方腔')} 或 {w('방언', '方言')}。方言保存了不同時期的韓語：慶尚道的聲調承襲自中世韓語，
         濟州語還留著本土早已消失的母音 ㆍ，可以和<Link to={`/${lang.code}/topics/history`}>韓語發音史</Link>對照著看。
       </p>
-      <div className="callout">
-        <p>
-          <b>發音提醒：</b>🔊 用的是標準語（<code>ko-KR</code>）語音，方言句子只是「照字唸」，
-          無法重現釜山聲調或濟州母音。
-        </p>
-      </div>
-
-      <h2>六大方言區特色與代表句</h2>
-      <p className="muted">點地圖或下方按鈕切換地區，看語調特色、代表句與常用詞。</p>
-
-      <div className="tool-card dialect-explorer">
+      <TopicTabs tabs={[
+        { id: 'map', label: '六大方言區', content: (<>
+      <p className="muted small">🔊 用的是標準語語音，方言句子只是照字唸，無法重現釜山聲調或濟州母音。</p>
+      <div className="dialect-explorer">
         <div className="dialect-layout">
           <div className="dialect-map-wrap">
             <KoreaDialectMap selected={region.id} onSelect={setRegionId} />
@@ -44,11 +37,12 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
           </div>
 
           <div className="dialect-detail">
-            <div className="chips">
+            <div className="pills">
               {DIALECT_REGIONS.map((r) => (
                 <Chip
                   key={r.id} on={r.id === region.id} onClick={() => setRegionId(r.id)}
-                  label={r.name} sub={`${r.native.split(' · ')[0]}・${r.cities.split('・')[0]}`}
+                  label={r.name}
+                  title={r.native}
                 />
               ))}
             </div>
@@ -101,7 +95,8 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         </div>
       </div>
 
-      <h2>同一句話，六個地區怎麼說？</h2>
+        </>) },
+        { id: 'same', label: '同一句話對照', content: (<>
       <p className="muted">點任何一格可看音變過程。</p>
       <div className="table-wrap">
         <table>
@@ -135,7 +130,8 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>聽懂慶尚道（釜山・大邱）的兩個關鍵</h2>
+        </>) },
+        { id: 'gyeongsang', label: '聽懂慶尚道', content: (<>
 
       <h3>1. 中世韓語留下的高低音調（성조）</h3>
       <p>
@@ -150,15 +146,15 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         外地人模仿釜山腔最常錯在把 -노 到處亂套。-나 和 -노 就像英文的 Yes/No 問句與 Wh- 問句，不能互換：
       </p>
       <div className="vs">
-        <div className="card">
-          <div className="card-title">{GYEONGSANG_Q.yesNo.title}</div>
+        <div>
+          <b>{GYEONGSANG_Q.yesNo.title}</b>
           <p>{GYEONGSANG_Q.yesNo.rule}</p>
           <ul className="sentences filler-examples">
             {GYEONGSANG_Q.yesNo.items.map((it) => <SentenceRow key={it.text} lang={lang} text={it.text} gloss={it.gloss} />)}
           </ul>
         </div>
-        <div className="card">
-          <div className="card-title">{GYEONGSANG_Q.wh.title}</div>
+        <div>
+          <b>{GYEONGSANG_Q.wh.title}</b>
           <p>{GYEONGSANG_Q.wh.rule}</p>
           <ul className="sentences filler-examples">
             {GYEONGSANG_Q.wh.items.map((it) => <SentenceRow key={it.text} lang={lang} text={it.text} gloss={it.gloss} />)}
@@ -169,7 +165,8 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
         補充：網路上把 -노 亂加在句尾是源自特定社群的貶損梗，網路文字裡亂用 -노 容易引起反感。
       </p>
 
-      <h2>小心「方言假朋友」與各地特色詞</h2>
+        </>) },
+        { id: 'friends', label: '方言假朋友', content: (<>
       <p>
         有些詞看起來像標準語，意思卻完全不同；有些則是標準語少用、在方言裡天天聽到：
       </p>
@@ -188,7 +185,7 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
             {DIALECT_FALSE_FRIENDS.map((ff) => (
               <tr key={ff.word}>
                 <td className="big" lang={lang.code}>{w(ff.word, `${ff.region}：${ff.dialectSense}`)}</td>
-                <td><span className="badge" style={{ marginLeft: 0 }}>{ff.region}</span></td>
+                <td>{ff.region}</td>
                 <td>{ff.standardSense}</td>
                 <td>{ff.dialectSense}</td>
                 <td>
@@ -199,6 +196,9 @@ export default function Dialects({ lang }: { lang: LanguageModule }) {
           </tbody>
         </table>
       </div>
+
+        </>) },
+      ]} />
 
       <h2>延伸閱讀</h2>
       <ul>

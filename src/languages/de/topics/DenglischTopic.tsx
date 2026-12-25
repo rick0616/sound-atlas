@@ -203,11 +203,6 @@ export default function DenglischTopic({ lang }: { lang: LanguageModule }) {
       <p>
         <span lang="de">Ich hab das Meeting gecancelt.</span> 這種句子在辦公室、朋友群組、網路上到處都是。難的不是認出英文，而是<b>變成德文之後</b>：動詞怎麼變、名詞是 der、die 還是 das，以及哪些字其實不是英文的意思。
       </p>
-      <div className="callout">
-        <p>
-          最常用的 Denglisch 單字收在<Link to={`/${lang.code}/vocab/talk?theme=talk-denglisch`}>〈口語單字〉</Link>，可以整組加入單字卡。日常對話怎麼接、怎麼聽出被縮短的字，見<Link to={`/${lang.code}/topics/umgangssprache`}>〈口語德文〉</Link>。
-        </p>
-      </div>
       <TopicTabs
         tabs={[
           { id: 'verbs', label: `動詞變化（${DENG_VERBS.length}）`, content: <Verbs lang={lang} /> },
@@ -226,6 +221,11 @@ export default function DenglischTopic({ lang }: { lang: LanguageModule }) {
           },
         ]}
       />
+      <h2>延伸閱讀</h2>
+      <ul>
+        <li><Link to={`/${lang.code}/vocab/talk?theme=talk-denglisch`}>口語單字</Link>：最常用的 Denglisch 單字，可以整組加入單字卡</li>
+        <li><Link to={`/${lang.code}/topics/umgangssprache`}>口語德文</Link>：日常對話怎麼接、怎麼聽出被縮短的字</li>
+      </ul>
     </>
   );
 }

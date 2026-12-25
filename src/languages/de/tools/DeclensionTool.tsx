@@ -210,7 +210,7 @@ function DeclensionTableTab() {
 
   return (
     <>
-      <div className="chips" style={{ marginBottom: '0.8rem' }}>
+      <div className="pills" style={{ marginBottom: '0.8rem' }}>
         <Chip on={mode === 'preset'} onClick={() => setMode('preset')} label="從常用清單選" sub={`${DECL_NOUNS.length} 個`} />
         <Chip on={mode === 'custom'} onClick={() => setMode('custom')} label="自訂名詞" sub="手動輸入" />
       </div>
@@ -310,7 +310,7 @@ function DeclensionTableTab() {
 
       <div className="field">
         <span>冠詞類型</span>
-        <div className="chips">
+        <div className="pills">
           {DET_OPTIONS.map((opt) => (
             <Chip
               key={opt.id}
@@ -326,7 +326,7 @@ function DeclensionTableTab() {
       {det === 'poss' ? (
         <div className="field">
           <span>選擇所有格</span>
-          <div className="chips">
+          <div className="pills">
             {POSS_OPTIONS.map((p) => (
               <Chip
                 key={p}
@@ -350,7 +350,7 @@ function DeclensionTableTab() {
             lang="de"
           />
         </label>
-        <div className="chips" style={{ marginBottom: '0.6rem' }}>
+        <div className="pills" style={{ marginBottom: '0.6rem' }}>
           {QUICK_ADJS.map((a) => (
             <Chip key={a} on={adj.trim() === a} onClick={() => setAdj(a)} label={<span lang="de">{a}</span>} />
           ))}

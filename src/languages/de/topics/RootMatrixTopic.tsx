@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
-import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, countLabel, Expandable, ExpandGroup, FilterBar, Fold, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { DeAddSet, DeInlineWord, DeWordChip, morphLabel } from '../DeWordChip';
 import { ARTICLE, glossLine, isSeparable, verbParts, type DeWord } from '../lexicon';
 import { prefixInfo, type PrefixKind } from '../prefixes';
@@ -89,14 +89,13 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
         這個專題把 {ROOT_ROWS.length} 個高頻詞根與常見前綴動詞整理成兩種視角：<b>依詞根</b>一次看懂整個家族，<b>依前綴</b>跨詞根歸納用法傾向。
       </p>
 
-      <div className="callout">
+      <Fold label="「·」和「|」的意思">
         <p>
-          <b>怎麼看構詞標記：</b>
           <span className="mono">·</span>（例如 <span className="mono" lang="de">ver·stehen</span>）表示<b>不可分</b>（重音在詞根、過去分詞不加 <span className="mono">ge-</span>）；
           <span className="mono">|</span>（例如 <span className="mono" lang="de">auf|stehen</span>、<span className="mono" lang="de">an|er·kennen</span>）表示<b>可分</b>（重音在前綴、主句中拆開且 <span className="mono">ge-</span> 插在中間）。
-          沒列出的組合只是本頁未收錄，不代表德文裡不存在。點任何動詞都能聽發音並開啟 DWDS／Duden 等外部查詢連結。
+          沒列出的組合只是本頁未收錄，不代表德文裡不存在。
         </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -105,26 +104,8 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
             label: `依詞根（${ROOT_ROWS.length}）`,
             content: (
               <>
-                <div className="toolbar">
-                  <label className="field inline" style={{ flex: '1 1 18rem' }}>
-                    <input
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      placeholder="搜尋詞根、動詞、前綴、中文或英文（例：steh、verstehen、搬家）"
-                    />
-                  </label>
-                  {q.trim() ? (
-                    <button type="button" className="btn" onClick={() => setQ('')}>
-                      清除
-                    </button>
-                  ) : null}
-                </div>
-
-                {q.trim() ? (
-                  <p className="muted small">顯示 {filteredRows.length} / {ROOT_ROWS.length} 個詞根</p>
-                ) : null}
-
-                <ExpandGroup>
+                <FilterBar q={q} onQ={setQ} placeholder="搜尋：詞根、動詞、中文、英文" />
+                <ExpandGroup status={countLabel(filteredRows.length, ROOT_ROWS.length, '個詞根')}>
                 <div className="filler-list">
                   {filteredRows.map((row) => (
                     <Expandable
@@ -138,7 +119,6 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                         <div className="filler-main">
                           <span className="filler-word"><DeInlineWord w={row.verb} /></span>
                           <span className="muted">{glossLine(row.verb)}</span>
-                          <span className="badge mono">{row.id}</span>
                         </div>
                         <div className="filler-badges">
                           <span className="badge">{row.verbs.length} 個前綴動詞</span>
@@ -247,7 +227,7 @@ export default function RootMatrixTopic({ lang }: { lang: LanguageModule }) {
                         <div className="muted small" style={{ marginBottom: '0.35rem', fontWeight: 600 }}>
                           {meta.groupTitle}
                         </div>
-                        <div className="chips">
+                        <div className="pills">
                           {COLUMNS_BY_KIND[kind].map((p) => (
                             <Chip
                               key={p}

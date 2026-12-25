@@ -62,7 +62,7 @@ export default function GenderTool() {
         <span>名詞</span>
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="例如 Erfahrung、Haustür、Arbeitszeit" lang="de" />
       </label>
-      <div className="chips" style={{ marginBottom: '0.9rem' }}>
+      <div className="pills" style={{ marginBottom: '0.9rem' }}>
         {EXAMPLES.map((ex) => (
           <Chip key={ex.text} on={word === ex.text} onClick={() => setInput(ex.text)} label={<span lang="de">{ex.text}</span>} sub={ex.sub} />
         ))}

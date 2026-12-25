@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
+import { Fold, TopicTabs } from '../../../components/TopicKit';
 import { OLD } from './oldHangul';
 
 const Old = ({ children }: { children: string }) => <span className="old big">{children}</span>;
@@ -14,12 +15,15 @@ export default function History({ lang }: { lang: LanguageModule }) {
         今天韓語的很多「不規則」——ㅂ 不規則動詞、암탉 為什麼有 ㅌ、햅쌀 為什麼有 ㅂ——其實是幾百年前發音留下的化石。
         這頁從 15 世紀《訓民正音》講到現代，把歷史跟你正在學的音變規則接起來。
       </p>
-      <p className="muted">
-        古韓文需要支援「옛한글」的字型（macOS 的 Apple SD Gothic Neo、Windows 的 Malgun Gothic 都可以）。
-        如果看到方塊或拆開的字母，是字型的問題。
-      </p>
+      <Fold label="古韓文變成方塊？">
+        <p>
+          古韓文需要支援「옛한글」的字型（macOS 的 Apple SD Gothic Neo、Windows 的 Malgun Gothic 都可以）。
+          如果看到方塊或拆開的字母，是字型的問題。
+        </p>
+      </Fold>
 
-      <h2>時代劃分</h2>
+      <TopicTabs tabs={[
+        { id: 'eras', label: '時代劃分', content: (<>
       <ul className="timeline">
         <li><b>古代韓語</b><span className="muted">～10 世紀</span>：三國、統一新羅。沒有自己的文字，用漢字記音（吏讀、鄉札），例如新羅的「鄉歌」。</li>
         <li>
@@ -34,7 +38,8 @@ export default function History({ lang }: { lang: LanguageModule }) {
         <li><b>現代韓語</b><span className="muted">20 世紀～</span>：1933 年《한글 맞춤법 통일안》奠定現代拼寫（含頭音法則）。南北分裂後各自訂規範，見<Link to={`/${lang.code}/topics/north-south`}>〈南北韓差異〉</Link>。</li>
       </ul>
 
-      <h2>訓民正音：照著發音器官造的字</h2>
+        </>) },
+        { id: 'hunmin', label: '訓民正音', content: (<>
       <div className="callout">
         <p className="old" style={{ fontSize: '1.25rem' }}>{OLD.preface}</p>
         <p className="muted">國之語音，異乎中國，與文字不相流通（《訓民正音》序：我國的語音和中國不同，跟漢字不相通）</p>
@@ -63,7 +68,8 @@ export default function History({ lang }: { lang: LanguageModule }) {
         而那些漢字剛好就是中古漢語的聲母代表字。詳見<Link to={`/${lang.code}/topics/sino-korean`}>〈漢字音與中古漢語〉</Link>。
       </p>
 
-      <h2>消失的字母</h2>
+        </>) },
+        { id: 'lost', label: '消失的字母', content: (<>
       <div className="table-wrap">
         <table>
           <thead><tr><th>字母</th><th>名稱</th><th>大約的音</th><th>下場</th><th>例</th></tr></thead>
@@ -97,8 +103,8 @@ export default function History({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>化石：今天的「不規則」從哪來</h2>
-
+        </>) },
+        { id: 'fossils', label: '今天的不規則', content: (<>
       <h3>ㅂ 不規則 ← ㅸ</h3>
       <p>
         {w('덥다', '熱')} → {w('더워요', '熱（敬語）')}、{w('곱다', '美')} → {w('고와요', '美（敬語）')}。
@@ -160,7 +166,8 @@ export default function History({ lang }: { lang: LanguageModule }) {
         刀 갈ㅎ → {w('칼', '刀')}、鼻 고ㅎ → {w('코', '鼻子')}。後兩個就是 ㅎ 結尾名詞把 ㅎ 併進了初聲。
       </p>
 
-      <h2>聲調：中世韓語曾是有聲調的語言</h2>
+        </>) },
+        { id: 'tone', label: '聲調', content: (<>
       <p>
         15 世紀的文獻在字的左邊加點（傍點 방점）標聲調：不加點是低調（平聲），一點是高調（去聲），
         兩點是從低到高的升調（上聲）。
@@ -183,6 +190,9 @@ export default function History({ lang }: { lang: LanguageModule }) {
       <p>
         慶尚道和咸鏡道方言到今天還有高低音調，是中世聲調的直系後代，所以「釜山腔」聽起來抑揚頓挫特別明顯。
       </p>
+
+        </>) },
+      ]} />
 
       <h2>延伸閱讀</h2>
       <ul>

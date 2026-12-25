@@ -4,10 +4,8 @@ import type { LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
 import { SpeakButton } from '../../components/Speak';
-import { Expandable, ExpandGroup } from '../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold } from '../../components/TopicKit';
 import { IDIOMS, KIND_LABEL, type Idiom, type IdiomKind } from './idioms';
-
-const KINDS = Object.keys(KIND_LABEL) as IdiomKind[];
 
 /** Whether Korean and Japanese forms line up one character to one reading. */
 const alignable = (i: Idiom): boolean =>
@@ -41,18 +39,18 @@ function IdiomCard({ i }: { i: Idiom }) {
   const head = (
     <>
       <div className="idiom-head">
-        <span className={`kind-badge k-${i.kind}`}>{KIND_LABEL[i.kind].title}</span>
         <span>{i.meaning}</span>
+        <span className={`kind-badge k-${i.kind}`}>{KIND_LABEL[i.kind].title}</span>
       </div>
       <div className="idiom-langs">
         <div>
-          <small className="muted">中文</small>
+          <small className="muted lang-label">中文</small>
           {i.zh ? (
             <div className="idiom-form">{i.zh} <SpeakButton text={i.zh} lang="zh-TW" /></div>
           ) : <div className="muted">—（沒有固定成語）</div>}
         </div>
         <div>
-          <small className="muted">韓語</small>
+          <small className="muted lang-label">韓語</small>
           {i.ko && ko ? (
             <>
               <div className="idiom-form">
@@ -64,7 +62,7 @@ function IdiomCard({ i }: { i: Idiom }) {
           ) : <div className="muted">—</div>}
         </div>
         <div>
-          <small className="muted">日語</small>
+          <small className="muted lang-label">日語</small>
           {i.ja && ja && kana ? (
             <>
               <div className="idiom-form">
@@ -100,32 +98,21 @@ export default function Idioms(_: { lang: LanguageModule }) {
         但傳到各地後，有的換了字、有的換了詞序，有的連意思都變了，也有各地自己造的。
         會其中一種語言，另外兩種就能猜個大概，只是要小心「假朋友」。
       </p>
-      <div className="callout">
+      <Fold>
         <p>
-          <b>怎麼用：</b>點韓語或日語可以聽發音；中文旁邊的 🔊 用瀏覽器的中文語音。
-          字面能對齊的成語，下面會列出逐字的韓日讀音，順便練習
+          點韓語或日語可以聽發音；中文旁邊的 🔊 用瀏覽器的中文語音。
+          字面能對齊的成語，展開會列出逐字的韓日讀音，順便練習
           <Link to="/ko/topics/sino-korean">韓國漢字音</Link>和<Link to="/ja/topics/kanji-on">日語音讀</Link>的對應。
         </p>
-      </div>
+      </Fold>
 
-      <div className="toolbar">
-        <div className="chips">
-          <button type="button" className={`chip ${kind === null ? 'on' : ''}`} onClick={() => setKind(null)}>
-            <b>全部</b><small>{IDIOMS.length}</small>
-          </button>
-          {KINDS.map((k) => (
-            <button key={k} type="button" className={`chip ${kind === k ? 'on' : ''}`} onClick={() => setKind(k)} title={KIND_LABEL[k].desc}>
-              <b>{KIND_LABEL[k].title}</b><small>{IDIOMS.filter((i) => i.kind === k).length}</small>
-            </button>
-          ))}
-        </div>
-        <label className="field inline">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：漢字、한글、かな、意思" />
-        </label>
-      </div>
-      {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋：漢字、한글、かな、意思">
+        <CategoryChips items={IDIOMS} of={(i) => i.kind} labels={KIND_LABEL} value={kind} onChange={setKind} />
+        {kind ? <div className="muted small">{KIND_LABEL[kind].desc}</div> : null}
+      </FilterBar>
 
-      <ExpandGroup>
+      <ExpandGroup status={countLabel(list.length, IDIOMS.length, '則')}>
+        <div className="idiom-langs lang-head"><span>中文</span><span>韓語</span><span>日語</span></div>
         <div className="idiom-list">
           {list.map((i) => <IdiomCard key={(i.zh ?? '') + (i.ko?.hanja ?? '') + (i.ja?.kanji ?? '')} i={i} />)}
           {!list.length ? <p className="empty">找不到符合的成語。</p> : null}

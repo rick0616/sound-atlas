@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { HashRouter, Link, NavLink, Outlet, Route, Routes, useParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { HashRouter, Link, NavLink, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { getLanguage, languages } from './core/registry';
 import {
   getRate, setRate, hasVoiceFor, ttsAvailable,
@@ -93,8 +93,8 @@ function SyncBadge() {
   const on = !!getConfig();
   const mark = !on ? '' : status?.ok ? ' ✓' : status ? ' ⚠' : '';
   return (
-    <NavLink to="/sync" className={({ isActive }) => (isActive ? 'on' : '')} title={status?.message ?? '設定 GitHub 同步'}>
-      ☁︎{on ? mark : ' 同步'}
+    <NavLink to="/sync" className={({ isActive }) => (isActive ? 'on' : '')} title={status?.message ?? '設定 GitHub 同步'} aria-label={`同步${mark}`}>
+      ☁︎{on ? mark : <span className="wide"> 同步</span>}
     </NavLink>
   );
 }
@@ -123,6 +123,13 @@ function Layout() {
         ...(mod.sentences ? [['quotes', `句子本${quoteCount ? ` ${quoteCount}` : ''}`]] : []),
       ]
     : [];
+  // On a phone the bar is wider than the screen; the open section may be out of sight.
+  const sectionBar = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const [bar, on] = [sectionBar.current, sectionBar.current?.querySelector<HTMLElement>('.active')];
+    if (bar && on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  }, [pathname]);
   return (
     <>
       <header className="top">
@@ -134,9 +141,9 @@ function Layout() {
               {l.status === 'planned' ? <sup>soon</sup> : null}
             </NavLink>
           ))}
-          <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`}>📒 筆記本</NavLink>
-          <NavLink to="/guide" className={({ isActive }) => `guide-link ${isActive ? 'on' : ''}`} title="使用說明與更新紀錄">
-            ？說明<NewDot />
+          <NavLink to="/notebook" className={({ isActive }) => `nb ${isActive ? 'on' : ''}`} aria-label="筆記本" title="筆記本">📒<span className="wide"> 筆記本</span></NavLink>
+          <NavLink to="/guide" className={({ isActive }) => `guide-link ${isActive ? 'on' : ''}`} title="使用說明與更新紀錄" aria-label="說明">
+            ？<span className="wide">說明</span><NewDot />
           </NavLink>
           <SyncBadge />
           <ThemeToggle />
@@ -145,7 +152,7 @@ function Layout() {
         <RateControl />
       </header>
       {mod ? (
-        <nav className="sections">
+        <nav className="sections" ref={sectionBar}>
           {sections.map(([path, label]) => (
             <NavLink key={path} to={`/${mod.code}/${path}`}>{label}</NavLink>
           ))}

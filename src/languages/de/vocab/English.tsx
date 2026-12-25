@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import type { VocabSection } from '../../../core/types';
-import { Chip, SentenceRow, textMatches } from '../../../components/TopicKit';
+import { Chip, countLabel, Expandable, ExpandGroup, FilterBar, SentenceRow, textMatches } from '../../../components/TopicKit';
 import { useLang } from '../../../pages/useLang';
 import { DeGroups, type DeGroup } from '../DeGroups';
 import { DeAddSet, DeInlineWord } from '../DeWordChip';
@@ -52,14 +52,11 @@ export function FromEnglishSection() {
 
   return (
     <>
-      <div className="callout">
-        <p>
-          子音推移只適用<strong>日耳曼語源</strong>的同源詞（拉丁語外來詞如 <span lang="de">telefonieren</span> 不適用）；
-          後綴對應則來自德英共用的拉丁／希臘語源詞彙。點任何詞都能聽發音並打開抽屜查詢字典。
-        </p>
-      </div>
+      <p className="muted">
+        子音推移只適用日耳曼語源的同源詞（拉丁語外來詞如 <span lang="de">telefonieren</span> 不適用）；後綴對應則來自德英共用的拉丁／希臘語源詞彙。
+      </p>
 
-      <div className="chips" style={{ marginBottom: '0.8rem' }}>
+      <div className="pills" style={{ marginBottom: '0.8rem' }}>
         <Chip
           on={filter === null}
           onClick={() => setFilter(null)}
@@ -134,61 +131,31 @@ export function FalseFriendsSection() {
 
   return (
     <>
-      <div className="callout">
-        <p>
-          這裡只收<strong>意思完全不同</strong>、最容易直接套用英文而誤解的德英假朋友（部分重疊的詞不收）。
-          點德文詞可聽發音並開抽屜；例句旁的 🔊 會朗讀整句。
-        </p>
-      </div>
+      <p className="muted">這裡只收意思完全不同、最容易直接套用英文而誤解的德英假朋友，部分重疊的詞不收。</p>
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋：德文、英文、意思" />
 
-      <div className="toolbar">
-        <label className="field inline">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="搜尋：德文、英文、意思"
-          />
-        </label>
-      </div>
-
-      {q.trim() ? (
-        <p className="muted small">顯示 {list.length} / {FALSE_FRIENDS.length} 筆</p>
-      ) : null}
+      <ExpandGroup status={countLabel(list.length, FALSE_FRIENDS.length, '個')}>
+        <div className="idiom-langs lang-head"><span>德文</span><span>真正的意思</span><span>不是</span></div>
+        <div className="idiom-list">
+          {list.map((item) => (
+            <Expandable key={item.id} className="idiom" label="例句" head={(
+              <div className="idiom-langs">
+                <div className="idiom-form"><DeInlineWord w={item.word} /></div>
+                <div>{glossLine(item.word)} <span className="muted" lang="en">({item.word.en})</span></div>
+                <div className="muted"><small className="lang-label">不是 </small><b lang="en">{item.looksLike}</b> {item.looksLikeGloss}</div>
+              </div>
+            )}>
+              {lang ? (
+                <ul className="sentences filler-examples">
+                  <SentenceRow lang={lang} text={item.example.sentence} gloss={item.example.gloss} />
+                </ul>
+              ) : null}
+            </Expandable>
+          ))}
+          {!list.length ? <p className="empty">找不到符合的詞條。</p> : null}
+        </div>
+      </ExpandGroup>
       <DeAddSet words={list.map((item) => item.word)} what={q.trim() ? '這些' : '全部'} />
-
-      <div className="idiom-list">
-        {list.map((item) => (
-          <div key={item.id} className="idiom">
-            <div className="vs">
-              <div className="redup-card">
-                <span className="kind-badge k-sense">長得像</span>
-                <div className="idiom-form" lang="en">{item.looksLike}</div>
-                <div>{item.looksLikeGloss}</div>
-              </div>
-              <div className="redup-card">
-                <span className="kind-badge k-same">真正的意思</span>
-                <div className="idiom-form">
-                  <DeInlineWord w={item.word} />
-                </div>
-                <div>
-                  {glossLine(item.word)}{' '}
-                  <span className="muted" lang="en">({item.word.en})</span>
-                </div>
-              </div>
-            </div>
-            {lang ? (
-              <ul className="sentences filler-examples">
-                <SentenceRow
-                  lang={lang}
-                  text={item.example.sentence}
-                  gloss={item.example.gloss}
-                />
-              </ul>
-            ) : null}
-          </div>
-        ))}
-        {!list.length ? <p className="empty">找不到符合的詞條。</p> : null}
-      </div>
     </>
   );
 }

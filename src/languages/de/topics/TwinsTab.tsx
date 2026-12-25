@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { SpeakButton } from '../../../components/Speak';
 import { TapText } from '../../../components/TapText';
+import { Expandable, ExpandGroup } from '../../../components/TopicKit';
 import { InlineWord } from '../../../components/WordChip';
 import { inNews } from '../worth';
 import { ENGLISH, ENGLISH_TRAPS, NO_TWINS, TWIN_RULES, TWINS, WO_OR_WHICH, type Marked } from './connectorTwins';
@@ -48,20 +49,23 @@ export function TwinsTab({ lang }: { lang: LanguageModule }) {
 
       <h2>{TWINS.length} 對可以互換的</h2>
       <p>每一對都是同一件事的兩種寫法，粗體是動詞。次數是各種用法合計，da- 遠比 wo- 常見，所以 wo- 先求看得懂。</p>
+      <ExpandGroup>
       <div className="filler-list">
         {TWINS.map((t) => (
-          <div className="filler" key={t.d}>
+          <Expandable className="filler" key={t.d} startOpen={t === first} label="兩種寫法" head={(
             <div className="filler-main">
               <span className="filler-word"><InlineWord lang={lang} text={t.d} gloss={t.zh} />／<InlineWord lang={lang} text={t.w} gloss={t.zh} /></span>
               <span>{t.zh}</span>
             </div>
+          )}>
             <Line lang={lang} s={t.two} />
             <Line lang={lang} s={t.one} gloss={t.gloss} />
             <p className="filler-note">{t.note}</p>
             <p className="muted small">新聞裡 <span lang="de">{t.d}</span> {inNews(t.news[0])}，<span lang="de">{t.w}</span> {inNews(t.news[1])}。</p>
-          </div>
+          </Expandable>
         ))}
       </div>
+      </ExpandGroup>
 
       <h2>看起來成對，其實不能換</h2>
       <p>這些字有另一個意思，換成 wo-／da- 的那一半就錯了。</p>

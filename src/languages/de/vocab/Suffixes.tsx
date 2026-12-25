@@ -48,7 +48,7 @@ function NounGenderSection() {
 
   return (
     <>
-      <div className="chips">
+      <div className="pills">
         <Chip
           on={filter === null}
           onClick={() => setFilter(null)}
@@ -150,11 +150,9 @@ function VerbFormationSection() {
   return (
     <>
       <DeGroups groups={VERB_FORMATION} />
-      <div className="callout">
-        <p>
+      <p className="muted">
           <strong>形容詞／名詞＋前綴變動詞</strong>（如 <span lang="de">verbessern</span>、<span lang="de">erleichtern</span>、<span lang="de">befreien</span>）整理在「<Link to="/de/vocab/inseparable">不可分前綴</Link>」那一節，這裡不重複收錄。
-        </p>
-      </div>
+      </p>
     </>
   );
 }

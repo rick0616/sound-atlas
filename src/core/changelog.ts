@@ -27,6 +27,19 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 58,
+    date: '2026-12-25 08:15',
+    title: '專題、文法、音變規則、背單字和工具頁變清爽了',
+    items: [
+      { text: '目錄頁改成一份分好類的清單，不再同一份內容列兩次。手機上從頁首的「換一頁」換到別篇。', to: '/ko/topics' },
+      { text: '例句和說明先收起來，點箭頭或整列就會打開；要一次看完按「全部展開」。', to: '/ko/topics/false-friends' },
+      { text: '每一頁都是先搜尋、再篩選、再看清單。用法說明收成一行，要看再點開。', to: '/ja/topics/fillers' },
+      { text: '很長的專題分成幾個分頁，例如南北韓差異、漢字音、敬語和方言。', to: '/ko/topics/north-south' },
+      { text: '德文〈動詞＋介系詞〉一次只列一個介系詞，搜尋仍然會找全部。', to: '/de/topics/verb-prep' },
+      { text: '工具頁一個工具一個分頁。', to: '/de/tools' },
+    ],
+  },
+  {
     id: 57,
     date: '2026-12-25 07:20',
     title: '德文動詞加不加 sich，意思分開列',

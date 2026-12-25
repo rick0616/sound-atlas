@@ -44,7 +44,7 @@ export function ArticlePick({ articles, value, onChange }: { articles: Topics; v
 /** `value`: null for all the cards, undefined when they are picked by something else. */
 export function TopicPick({ topics, all, value, onChange }: { topics: Topics; all: number; value?: string | null; onChange: (t: string | null) => void }) {
   return topics.list.length ? (
-    <div className="chips topic-pick" role="group" aria-label="主題">
+    <div className="pills topic-pick" role="group" aria-label="主題">
       <Chip on={value === null} onClick={() => onChange(null)} label="全部主題" sub={all} />
       {topics.list.map((t) => <Chip key={t.topic} on={value === t.topic} onClick={() => onChange(value === t.topic ? null : t.topic)} label={t.topic} sub={t.count} />)}
     </div>

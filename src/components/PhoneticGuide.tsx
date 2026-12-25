@@ -6,6 +6,7 @@ import {
   speakMiddleChinese,
   speakTaiwanese,
 } from '../core/phoneticSynth';
+import { Chip } from './TopicKit';
 
 export interface AudioWordProps {
   children: ReactNode;
@@ -298,219 +299,147 @@ const YUE_TONE_ROWS: { sym: string; desc: string; ex: GuideEx[] }[] = [
   { sym: '6（低平 22 / 陽入）', desc: '低低的平調，或低沉短促入聲', ex: [{ ch: '大', reading: 'daai6' }, { ch: '學', reading: 'hok6' }] },
 ];
 
-export interface PhoneticGuideProps {
-  defaultTab?: GuideTab;
-  collapsible?: boolean;
-  defaultOpen?: boolean;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  id?: string;
-}
-
-export function PhoneticGuide({
-  defaultTab = 'mc',
-  collapsible = false,
-  defaultOpen = true,
-  open: controlledOpen,
-  onOpenChange,
-  id = 'phonetic-guide',
-}: PhoneticGuideProps) {
+export function PhoneticGuide({ defaultTab = 'mc' }: { defaultTab?: GuideTab }) {
   const [tab, setTab] = useState<GuideTab>(defaultTab);
-  const [internalOpen, setInternalOpen] = useState(defaultOpen);
-  const isOpen = controlledOpen ?? internalOpen;
-  const setOpen = (next: boolean) => {
-    setInternalOpen(next);
-    onOpenChange?.(next);
-  };
-
   return (
-    <section id={id} className="guide-box">
-      <div className="guide-head">
-        <div>
-          <h3 style={{ margin: 0 }}>音標速查表</h3>
-          <p className="muted small" style={{ margin: '0.2rem 0 0' }}>
-            點例字可以聽（中古漢語為 AI 人聲擬音，台語優先用教育部真人音檔）。
-          </p>
-        </div>
-        {collapsible ? (
-          <button
-            type="button"
-            className="btn"
-            aria-expanded={isOpen}
-            onClick={() => setOpen(!isOpen)}
-          >
-            {isOpen ? '收起音標表 ▲' : '展開音標表 ▼'}
-          </button>
-        ) : null}
+    <section>
+      <p className="muted small">點例字可以聽（中古漢語為 AI 人聲擬音，台語優先用教育部真人音檔）。</p>
+      <div className="pills">
+        <Chip on={tab === 'mc'} onClick={() => setTab('mc')} label="中古漢語" sub="Baxter" />
+        <Chip on={tab === 'nan'} onClick={() => setTab('nan')} label="台語" sub="台羅" />
+        <Chip on={tab === 'yue'} onClick={() => setTab('yue')} label="粵語" sub="粵拼" />
       </div>
 
-      {isOpen ? (
-        <div className="guide-body">
-          <div className="chips guide-tabs" role="tablist" aria-label="音標系統切換">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'mc'}
-              className={`chip ${tab === 'mc' ? 'on' : ''}`}
-              onClick={() => setTab('mc')}
-            >
-              <b>中古漢語（Baxter）</b>
-              <small>切韻轉寫・AI 人聲</small>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'nan'}
-              className={`chip ${tab === 'nan' ? 'on' : ''}`}
-              onClick={() => setTab('nan')}
-            >
-              <b>台語（台羅 Tâi-lô）</b>
-              <small>聲母／韻尾／8 聲調</small>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === 'yue'}
-              className={`chip ${tab === 'yue' ? 'on' : ''}`}
-              onClick={() => setTab('yue')}
-            >
-              <b>粵語（粵拼 Jyutping）</b>
-              <small>陷阱字母／6 調值</small>
-            </button>
+      {tab === 'mc' ? (
+        <>
+          <div className="callout">
+            <p>
+              <b>看懂 Baxter（1992）只要記三件事：</b>
+              ① <span className="mono">p / t / k / ts</span> 不送氣（<span className="mono">ph / th / kh / tsh</span> 才送氣）；
+              ② 字尾大寫 <span className="mono">X / H</span> 是上聲／去聲調號，<b>不唸出聲</b>；
+              ③ 它記錄的是《切韻》的音類，不是確切音值；高本漢、王力、鄭張尚芳等各家擬音不同。
+            </p>
           </div>
+          <h4>聲母（開頭子音）</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {MC_INITIAL_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="mc" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h4>介音、韻尾與四聲</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {MC_RIME_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="mc" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">
+            <b>中古音模型與延伸工具：</b>{' '}
+            <a href="https://github.com/hanhuo-org/niyin" target="_blank" rel="noreferrer">漢火擬音（Hanfire Niyin，Apache-2.0）</a>
+            {' · '}
+            <a href="https://middle-chinese-tts.vercel.app/" target="_blank" rel="noreferrer">Middle Chinese Voice（唐詩中古音朗讀）</a>
+            {' · '}
+            <a href="https://nk2028.shn.hk/tshet-uinh-deriver/" target="_blank" rel="noreferrer">切韻音系自動推導器（切換各家擬音）</a>
+          </p>
+        </>
+      ) : null}
 
-          {tab === 'mc' ? (
-            <>
-              <div className="callout">
-                <p>
-                  <b>看懂 Baxter（1992）只要記三件事：</b>
-                  ① <span className="mono">p / t / k / ts</span> 不送氣（<span className="mono">ph / th / kh / tsh</span> 才送氣）；
-                  ② 字尾大寫 <span className="mono">X / H</span> 是上聲／去聲調號，<b>不唸出聲</b>；
-                  ③ 它記錄的是《切韻》的音類，不是確切音值；高本漢、王力、鄭張尚芳等各家擬音不同。
-                </p>
-              </div>
-              <h4>聲母（開頭子音）</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {MC_INITIAL_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="mc" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <h4>介音、韻尾與四聲</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {MC_RIME_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="mc" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="muted small">
-                <b>中古音模型與延伸工具：</b>{' '}
-                <a href="https://github.com/hanhuo-org/niyin" target="_blank" rel="noreferrer">漢火擬音（Hanfire Niyin，Apache-2.0）</a>
-                {' · '}
-                <a href="https://middle-chinese-tts.vercel.app/" target="_blank" rel="noreferrer">Middle Chinese Voice（唐詩中古音朗讀）</a>
-                {' · '}
-                <a href="https://nk2028.shn.hk/tshet-uinh-deriver/" target="_blank" rel="noreferrer">切韻音系自動推導器（切換各家擬音）</a>
-              </p>
-            </>
-          ) : null}
+      {tab === 'nan' ? (
+        <>
+          <h4>聲母、特殊母音與韻尾</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {NAN_SOUND_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="nan" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h4>頭頂調號對照（台語本調）</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>調號</th><th>調高感受</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {NAN_TONE_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="nan" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">
+            台語真人發音來自{' '}
+            <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noreferrer">教育部臺灣台語常用詞辭典</a>
+            （CC BY-ND 3.0 TW）；個別詞目缺檔或離線時自動改用瀏覽器語音模擬。
+          </p>
+        </>
+      ) : null}
 
-          {tab === 'nan' ? (
-            <>
-              <h4>聲母、特殊母音與韻尾</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {NAN_SOUND_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="nan" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <h4>頭頂調號對照（台語本調）</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>調號</th><th>調高感受</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {NAN_TONE_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="nan" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="muted small">
-                台語真人發音來自{' '}
-                <a href="https://sutian.moe.edu.tw/" target="_blank" rel="noreferrer">教育部臺灣台語常用詞辭典</a>
-                （CC BY-ND 3.0 TW）；個別詞目缺檔或離線時自動改用瀏覽器語音模擬。
-              </p>
-            </>
-          ) : null}
-
-          {tab === 'yue' ? (
-            <>
-              <h4>最容易照英文唸錯的字母</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {YUE_SOUND_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="yue" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <h4>九聲六調（字尾數字 1–6）</h4>
-              <div className="table-wrap">
-                <table>
-                  <thead><tr><th>數字</th><th>音高感受</th><th>點例字聽聲音</th></tr></thead>
-                  <tbody>
-                    {YUE_TONE_ROWS.map((r) => (
-                      <tr key={r.sym}>
-                        <td style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
-                        <td>{r.desc}</td>
-                        <td><ExampleChips kind="yue" items={r.ex} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="muted small">
-                延伸學習：
-                <a href="https://jyutping.org/" target="_blank" rel="noreferrer">粵拼官網互動表</a>
-                {' · '}
-                <a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/" target="_blank" rel="noreferrer">中大《粵語審音配詞字庫》</a>
-              </p>
-            </>
-          ) : null}
-        </div>
+      {tab === 'yue' ? (
+        <>
+          <h4>最容易照英文唸錯的字母</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>符號</th><th>怎麼發音</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {YUE_SOUND_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td className="mono" style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="yue" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <h4>九聲六調（字尾數字 1–6）</h4>
+          <div className="table-wrap">
+            <table>
+              <thead><tr><th>數字</th><th>音高感受</th><th>點例字聽聲音</th></tr></thead>
+              <tbody>
+                {YUE_TONE_ROWS.map((r) => (
+                  <tr key={r.sym}>
+                    <td style={{ whiteSpace: 'nowrap' }}>{r.sym}</td>
+                    <td>{r.desc}</td>
+                    <td><ExampleChips kind="yue" items={r.ex} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="muted small">
+            延伸學習：
+            <a href="https://jyutping.org/" target="_blank" rel="noreferrer">粵拼官網互動表</a>
+            {' · '}
+            <a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/" target="_blank" rel="noreferrer">中大《粵語審音配詞字庫》</a>
+          </p>
+        </>
       ) : null}
     </section>
   );

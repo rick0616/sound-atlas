@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import type { LanguageModule } from '../../../core/types';
 import { SpeakButton } from '../../../components/Speak';
-import { CategoryChips, SentenceRow, TopicTabs, textMatches } from '../../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, SentenceRow, TopicTabs, textMatches } from '../../../components/TopicKit';
 import { DeAddSet, DeWordChip } from '../DeWordChip';
 import { isSeparable, verbParts, type DeWord } from '../lexicon';
 import { VERB_PREFIXES } from '../prefixes';
@@ -72,15 +72,7 @@ function PairColumn({ lang, pair, side }: { lang: LanguageModule; pair: TwoWayPa
   const examples = pair.examples[side];
 
   return (
-    <div
-      style={{
-        background: 'var(--bg)',
-        border: '1px solid var(--line)',
-        borderRadius: '10px',
-        padding: '0.75rem 0.9rem',
-        minWidth: 0,
-      }}
-    >
+    <div>
       <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.45rem' }}>
         <span className={`badge ${isSep ? 'ok' : 'warn'}`} style={{ marginLeft: 0 }}>
           {isSep ? '可分｜重音在前綴' : '不可分｜重音在詞根'}
@@ -113,10 +105,8 @@ function SamplePairCard({ lang, pair }: { lang: LanguageModule; pair: TwoWayPair
   const insepEx = pair.examples.insep.find((e) => e.pieces[0] === pair.p2Insep) ?? pair.examples.insep[0];
 
   return (
-    <div className="card" style={{ marginBottom: '0.9rem' }}>
-      <div className="card-title" style={{ marginBottom: '0.6rem' }} lang="de">
-        {pair.sep.text}
-      </div>
+    <div className="filler">
+      <div className="filler-word" style={{ marginBottom: '0.5rem' }} lang="de">{pair.sep.text}</div>
       <div className="vs">
         <div style={{ minWidth: 0 }}>
           <div className="row" style={{ flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.35rem' }}>
@@ -199,20 +189,17 @@ function StressPractice({ lang }: { lang: LanguageModule }) {
 
   return (
     <>
-      <h2>聽重音練習（{pool.length} 題）</h2>
       <p>
         先播音聽句子裡的動詞重音（或搭配主句拆開／完成式沒有 <span className="mono">ge-</span> 的線索），判斷這一句是<b>可分</b>還是<b>不可分</b>。答完會顯示正解與另一個意思的例句對照。
       </p>
 
-      <div className="toolbar">
-        <CategoryChips
-          items={PRACTICE_POOL}
-          of={(item) => prefixOf(item.pair)}
-          labels={PREFIX_LABELS}
-          value={prefixFilter}
-          onChange={choosePrefix}
-        />
-      </div>
+      <CategoryChips
+        items={PRACTICE_POOL}
+        of={(item) => prefixOf(item.pair)}
+        labels={PREFIX_LABELS}
+        value={prefixFilter}
+        onChange={choosePrefix}
+      />
 
       <div className="tool-card quiz" style={{ maxWidth: '52em' }}>
         <div className="row" style={{ justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
@@ -232,15 +219,7 @@ function StressPractice({ lang }: { lang: LanguageModule }) {
           </span>
         </div>
 
-        <div
-          style={{
-            background: 'var(--bg)',
-            border: '1px solid var(--line)',
-            borderRadius: '10px',
-            padding: '0.9rem 1rem',
-            marginBottom: '0.9rem',
-          }}
-        >
+        <div style={{ marginBottom: '0.9rem' }}>
           {hideSentence && picked === null ? (
             <p className="muted" style={{ margin: 0 }}>句子已隱藏，請點上方「聽句子」聽重音與語序判斷。</p>
           ) : (
@@ -357,7 +336,6 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
             label: '規則',
             content: (
               <>
-                <h2>核心判斷規則</h2>
                 <div className="vgroup">
                   <div className="vgroup-head">
                     <span className="cue">重音位置</span>
@@ -369,13 +347,13 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                     這條規律很實用，但只是大多數成立（★★）：還是有像 <b lang="de">DURCHsetzen</b>（貫徹、勝出）這樣意思抽象卻可分的例外，遇到新詞要一起確認重音與完成式。
                   </p>
                   <div className="vs">
-                    <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '10px', padding: '0.7rem 0.9rem' }}>
+                    <div>
                       <span className="badge ok" style={{ marginLeft: 0 }}>可分（trennbar）</span>
                       <p style={{ margin: '0.45rem 0 0' }}>
                         <b>重音在前綴</b>：意思多半偏<b>具體、空間字面</b>。主句裡前綴拆到句尾；完成式把 <span className="mono">ge-</span> 放在前綴後面（例：<b lang="de">übergesetzt</b>）。
                       </p>
                     </div>
-                    <div style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '10px', padding: '0.7rem 0.9rem' }}>
+                    <div>
                       <span className="badge warn" style={{ marginLeft: 0 }}>不可分（untrennbar）</span>
                       <p style={{ margin: '0.45rem 0 0' }}>
                         <b>重音在詞根</b>：意思多半偏<b>抽象、轉義</b>。主句裡整詞不拆；完成式<b>沒有 <span className="mono">ge-</span></b>（例：<b lang="de">übersetzt</b>）。
@@ -384,10 +362,8 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                   </div>
                 </div>
 
-                <h2>兩組經典範例並排</h2>
-                <p className="muted">
-                  對照重音標記（粗體大寫）、構詞符號（<span className="mono">|</span> 可分、<span className="mono">·</span> 不可分）與完成式。點單字可開啟抽屜查詢與播放；點 🔊 可聽整句。
-                </p>
+                <h2>兩組經典例子</h2>
+                <p className="muted">重音用粗體大寫標出；構詞符號 <span className="mono">|</span> 是可分，<span className="mono">·</span> 是不可分。</p>
                 <SamplePairCard lang={lang} pair={TWO_WAY[0]} />
                 <SamplePairCard lang={lang} pair={TWO_WAY[1]} />
 
@@ -411,7 +387,14 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                   </table>
                 </div>
 
-                <h2>只能一種的兩用前綴動詞</h2>
+              </>
+            ),
+          },
+          {
+            id: 'only-one',
+            label: '只有一種用法',
+            content: (
+              <>
                 <p className="muted">
                   大多數帶這八個前綴的常用動詞，其實已經固定成只有可分或只有不可分其中一種。記得把重音位置和動詞本身綁在一起背。
                 </p>
@@ -422,7 +405,6 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                     <div key={group.prefix} className="vgroup">
                       <div className="vgroup-head" style={{ marginBottom: '0.5rem' }}>
                         <span className="cue" lang="de">{group.prefix}-</span>
-                        <span className="muted small">固定只有一種用法</span>
                       </div>
                       <div className="vs">
                         <div style={{ minWidth: 0 }}>
@@ -462,12 +444,7 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
             label: `成對動詞（${TWO_WAY.length}）`,
             content: (
               <>
-                <h2>同拼法成對動詞（{TWO_WAY.length} 組）</h2>
-                <p className="muted">
-                  每一組左邊是可分（重音在前綴、完成式加 <span className="mono">-ge-</span>），右邊是不可分（重音在詞根、完成式不加 <span className="mono">ge-</span>）。可依前綴篩選或搜尋中文意思、例句。
-                </p>
-
-                <div className="toolbar">
+                <FilterBar q={q} onQ={setQ} placeholder="搜尋：動詞、中文或例句">
                   <CategoryChips
                     items={TWO_WAY}
                     of={prefixOf}
@@ -475,40 +452,31 @@ export default function TwoWayTopic({ lang }: { lang: LanguageModule }) {
                     value={prefixFilter}
                     onChange={setPrefixFilter}
                   />
-                  <label className="field inline">
-                    <input
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      placeholder="搜尋：動詞、釋義、例句"
-                    />
-                  </label>
-                </div>
+                </FilterBar>
 
-                {prefixFilter || q.trim() ? (
-                  <p className="muted small">顯示 {filteredPairs.length} / {TWO_WAY.length} 組</p>
-                ) : null}
-
+                <ExpandGroup status={countLabel(filteredPairs.length, TWO_WAY.length, '組')}>
                 <div className="filler-list">
                   {filteredPairs.map((pair) => (
-                    <div key={pair.id} className="filler">
-                      <div className="filler-head" style={{ marginBottom: '0.6rem' }}>
-                        <div className="filler-main">
-                          <span className="filler-word" lang="de">{pair.sep.text}</span>
-                          <span className="badge" style={{ marginLeft: 0 }} lang="de">{prefixOf(pair)}-</span>
-                        </div>
+                    <Expandable key={pair.id} className="filler" startOpen={pair === TWO_WAY[0]} label="完成式與例句" head={(<>
+                      <span className="filler-word" lang="de">{pair.sep.text}</span>
+                      <div className="vs">
+                        <span><b className="muted small">可分</b> {pair.sep.gloss}</span>
+                        <span><b className="muted small">不可分</b> {pair.insep.gloss}</span>
                       </div>
+                    </>)}>
                       <div className="vs">
                         <PairColumn lang={lang} pair={pair} side="sep" />
                         <PairColumn lang={lang} pair={pair} side="insep" />
                       </div>
                       {pair.note ? <p className="filler-note muted">{pair.note}</p> : null}
                       <DeAddSet words={[pair.sep, pair.insep]} what="這兩個" />
-                    </div>
+                    </Expandable>
                   ))}
                   {filteredPairs.length === 0 ? (
                     <p className="empty">找不到符合的動詞組。</p>
                   ) : null}
                 </div>
+                </ExpandGroup>
               </>
             ),
           },

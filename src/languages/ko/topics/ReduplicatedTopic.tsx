@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, countLabel, Expandable, ExpandGroup, FilterBar, SentenceRow, SpokenLine, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   COLOR_REDUPS,
@@ -14,7 +14,6 @@ import {
   type RedupPattern,
 } from './reduplicated';
 
-const PATTERNS = Object.keys(PATTERN_LABEL) as RedupPattern[];
 
 const matches = (item: RedupItem, q: string) =>
   textMatches(q, [item.text, item.adverbStem, item.pair?.text, item.pair?.diff, item.meaning, item.note, item.example.text, item.example.gloss]);
@@ -82,11 +81,6 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
         從吃播常說的 {w('바삭바삭하다', '酥脆')}、{w('쫄깃쫄깃하다', 'Q彈')}，
         到形容情緒的 {w('싱숭생숭하다', '心神不寧')}、{w('찝찝하다', '心裡毛毛的')}。抓到母音與子音的規律，就能從聲音猜出畫面。
       </p>
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>點韓文字可聽發音、看音變；🔊 播放整句，「看發音」跳到查詢頁看整句的音變。
-        </p>
-      </div>
 
       <TopicTabs
         tabs={[
@@ -95,16 +89,15 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
             label: '陰陽與強弱',
             content: (
               <>
-              <h2>母音陰陽調和與子音三階強弱</h2>
               <p>
                 <b>陽性母音</b>（ㅏ、ㅗ）給人輕巧、明亮、小巧的感覺；<b>陰性母音</b>（ㅓ、ㅜ）則偏大、沉重、昏暗或負面。
                 子音再分<b>平音 → 緊音 → 送氣音</b>三階，語感逐步加強。點一組比較：
               </p>
 
-              <div className="tool-card scenario-box">
-                <div className="chips">
+              <div className="scenario-box">
+                <div className="pills">
                   {SOUND_SYMBOL_GROUPS.map((g) => (
-                    <Chip key={g.id} on={g.id === group.id} onClick={() => setGroupId(g.id)} label={g.title} sub={g.kind === 'vowel' ? '母音對比' : '子音強弱'} />
+                    <Chip key={g.id} on={g.id === group.id} onClick={() => setGroupId(g.id)} label={g.title} sub={g.kind === 'vowel' ? '母音' : '子音'} />
                   ))}
                 </div>
                 <p style={{ margin: 0 }}>{group.concept}</p>
@@ -129,36 +122,14 @@ export default function Reduplicated({ lang }: { lang: LanguageModule }) {
             label: `速查（${REDUPLICATED.length}）`,
             content: (
               <>
-              <h2>{REDUPLICATED.length} 個高頻疊字形容詞速查</h2>
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：한글、意思、例句">
                 <CategoryChips items={REDUPLICATED} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-                <label className="field inline">
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、意思、例句" />
-                </label>
-              </div>
+                <CategoryChips items={REDUPLICATED} of={(item) => item.pattern} labels={PATTERN_LABEL} value={pattern} onChange={setPattern} all="全部結構" />
+                {category ? <div className="muted small">{CATEGORY_LABEL[category].desc}</div> : null}
+                {pattern ? <div className="muted small">{PATTERN_LABEL[pattern].desc}</div> : null}
+              </FilterBar>
 
-              <div className="tag-bar">
-                <button type="button" className={`tag ${pattern === null ? 'on' : ''}`} onClick={() => setPattern(null)}>
-                  全部結構
-                </button>
-                {PATTERNS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    className={`tag ${pattern === p ? 'on' : ''}`}
-                    onClick={() => setPattern(p)}
-                    title={PATTERN_LABEL[p].desc}
-                  >
-                    {PATTERN_LABEL[p].title}
-                    <small>{REDUPLICATED.filter((item) => item.pattern === p).length}</small>
-                  </button>
-                ))}
-              </div>
-
-              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
-              {pattern ? <p className="muted">{PATTERN_LABEL[pattern].desc}</p> : null}
-
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(list.length, REDUPLICATED.length, '個')}>
                 <div className="filler-list">
                   {list.map((item) => (
                     <RedupCard key={item.id} lang={lang} item={item} />

@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   AIZUCHI_LIST,
   BOSS_SAFETY_LABEL,
@@ -143,12 +143,12 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
         {w('やっぱ', '果然')}、{w('ていうか', '話說回來／應該說')}、{w('じゃん', '…嘛／不是嗎')}，以及不停穿插在對話裡的相槌：
         {w('なるほど', '原來如此')}、{w('まじで', '真的假的')}。這些填充詞（フィラー）與附和（相槌）負責爭取思考時間、轉換話題、軟化批評，少了它們整段話會像在照稿唸。
       </p>
-      <div className="callout">
+      <Fold label="和韓文對照">
         <p>
-          <b>怎麼用：</b>點日文詞可聽發音並開單字抽屜；🔊 播放整句。同時有學韓文的話，可以對照
+          同時有學韓文的話，可以對照
           <Link to="/ko/topics/fillers">韓文〈口語填充詞與連接詞〉</Link>（不少表現可以大致對應，如 なんか ↔ 뭔가・막、やっぱり ↔ 역시、ていうか ↔ 아니 근데）。
         </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -157,18 +157,13 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
             label: `詞表（${JA_FILLERS.length}）`,
             content: (
               <>
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：假名、漢字、韓語、中文、例句">
                 <CategoryChips items={JA_FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-                <label className="field inline">
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：假名、漢字、韓語、中文、例句" />
-                </label>
-              </div>
-              <div className="toolbar" style={{ marginTop: 0 }}>
-                <CategoryChips items={JA_FILLERS} of={(item) => item.register} labels={REGISTER_LABEL} value={register} onChange={setRegister} />
-              </div>
-              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
+                <CategoryChips items={JA_FILLERS} of={(item) => item.register} labels={REGISTER_LABEL} value={register} onChange={setRegister} all="全部場合" />
+                {category ? <div className="muted small">{CATEGORY_LABEL[category].desc}</div> : null}
+              </FilterBar>
 
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(list.length, JA_FILLERS.length, '個')}>
                 <div className="filler-list">
                   {list.map((item) => (
                     <FillerCard key={item.id} lang={lang} item={item} />
@@ -184,7 +179,6 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
             label: '相槌',
             content: (
               <>
-              <h2>相槌（あいづち）專區：對方還沒講完就要接！</h2>
               <p>
                 日語對話裡的<b>相槌</b>一般認為比中文、韓語更頻繁，而且常在對方話還沒說完時就插進來：說話者講到一個段落或稍微停頓時，聽者就接上短短的 {w('はい', '是／嗯')}、
                 {w('うん', '嗯')}、{w('そうなんですね', '原來是這樣呢')} 表示「我有在聽、我理解你的感受」。如果從頭到尾安靜聽到對方講完，對方可能反而會擔心你是不是沒在聽或不同意。
@@ -229,7 +223,6 @@ export default function JaFillers({ lang }: { lang: LanguageModule }) {
             label: 'そ- 家族與疊用',
             content: (
               <>
-              <h2>「そ-」連接詞家族一次分清</h2>
               <p>
                 和<Link to="/ko/topics/fillers">韓文「그-」連接詞家族</Link>（그래서、그런데、그러니까…）一樣，日語最常用的連接詞大多來自指示詞「そ」（那樣）。
                 先記住書面・標準形，再把右欄的口語縮約配起來聽，追劇和聽廣播會立刻順很多。

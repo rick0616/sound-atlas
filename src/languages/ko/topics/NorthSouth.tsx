@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
+import { Chip, TopicTabs } from '../../../components/TopicKit';
 import { northToSouth } from '../dueum';
 
 type Pair = [north: string, south: string, gloss: string];
@@ -33,10 +34,8 @@ function DueumConverter({ lang }: { lang: LanguageModule }) {
         <span>輸入北韓寫法（套用南韓的頭音法則）</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 력사、로동、녀자" />
       </label>
-      <div className="chips">
-        {PRESETS.map((p) => (
-          <button key={p} type="button" className="chip" onClick={() => setQ(p)}><b>{p}</b></button>
-        ))}
+      <div className="pills">
+        {PRESETS.map((p) => <Chip key={p} on={q === p} onClick={() => setQ(p)} label={p} />)}
       </div>
       {q.trim() ? (
         <>
@@ -90,14 +89,13 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         北韓的「文化語」（문화어）以平壤話為準。差異集中在<b>拼寫規範、外來語、詞彙和語調</b>，
         語音系統本身大致相同。
       </p>
-      <div className="callout">
-        <p>
-          <b>連名字都不一樣：</b>韓語在南韓叫 {w('한국어', '韓國語（南）')}，在北韓叫 {w('조선말', '朝鮮話（北）')}。
-          南韓稱北韓為 {w('북한', '北韓')}，北韓稱南韓為 {w('남조선', '南朝鮮')}。
-        </p>
-      </div>
+      <p>
+        連名字都不一樣：韓語在南韓叫 {w('한국어', '韓國語（南）')}，在北韓叫 {w('조선말', '朝鮮話（北）')}。
+        南韓稱北韓為 {w('북한', '北韓')}，北韓稱南韓為 {w('남조선', '南朝鮮')}。
+      </p>
 
-      <h2>1. 頭音法則 두음 법칙：最明顯的差別</h2>
+      <TopicTabs tabs={[
+        { id: 'dueum', label: '頭音法則', content: (<>
       <p>
         韓語固有詞本來就不以 ㄹ 開頭，詞首的 ㄴ 遇到 [i]／[j] 也會脫落。漢字音卻有很多 ㄹ、ㄴ 開頭的字，
         像來母的 歷、勞、李，泥母的 女、年。南韓拼寫照著實際發音改寫；北韓從 1950 年代起不改，
@@ -148,7 +146,9 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         <Link to={`/${lang.code}/topics/sino-korean`}>〈漢字音與中古漢語〉</Link>。
       </p>
 
-      <h2>2. 사이시옷：北韓不寫</h2>
+        </>) },
+        { id: 'spelling', label: '拼寫與字母', content: (<>
+      <h2>사이시옷：北韓不寫</h2>
       <p>
         南韓在某些複合詞中間加 ㅅ（사이시옷），標示後字緊音化或 ㄴ 添加。北韓原則上不寫，
         但發音大致一樣：寫法不同，唸法相近。
@@ -168,7 +168,7 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         規則見 <Link to={`/${lang.code}/rules/sai-siot`}>사이시옷</Link>。
       </p>
 
-      <h2>3. 詞尾 -어／-여</h2>
+      <h2>詞尾 -어／-여</h2>
       <p>
         語幹最後是 ㅣ ㅐ ㅔ ㅚ ㅟ ㅢ 時，南韓接 -어，北韓接 -여。實際說話時兩邊都常帶個 [j] 滑音，
         所以北韓的寫法其實更貼近口語。
@@ -185,7 +185,7 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         ]}
       />
 
-      <h2>4. 字母名稱與順序</h2>
+      <h2>字母名稱與順序</h2>
       <p>
         南韓的 ㄱ ㄷ ㅅ 名稱沿用 16 世紀《訓蒙字會》的不規則唸法（기역、디귿、시옷），北韓統一成「ㅣ＋ㅡ」格式。
         雙子音南韓叫「쌍」（雙），北韓叫「된」（硬）。
@@ -211,7 +211,9 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         <p><b>北</b>　ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ ㄲ ㄸ ㅃ ㅆ ㅉ ㅇ</p>
       </div>
 
-      <h2>5. 外來語：北韓偏俄語、寫出緊音</h2>
+        </>) },
+        { id: 'words', label: '外來語與詞彙', content: (<>
+      <h2>外來語：北韓偏俄語、寫出緊音</h2>
       <p>
         北韓的外來語很多經由俄語進來。南韓《外來語標記法》原則上不用 ㄲ ㄸ ㅃ ㅆ ㅉ 標外來語（寫 파리 但很多人唸 [빠리]），
         北韓則直接寫成緊音。
@@ -231,7 +233,7 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
       />
       <p className="muted">北韓的國名常照該國自稱（Polska、Magyar），南韓多照英語。</p>
 
-      <h2>6. 詞彙</h2>
+      <h2>詞彙</h2>
       <p>
         北韓推行「말다듬기」（語言純化），用固有詞取代漢字詞和外來語；南韓則大量吸收英語。
         下面是常被舉的例子，實際使用頻率因人因時而異。
@@ -256,7 +258,8 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <h2>7. 發音與語調</h2>
+        </>) },
+        { id: 'sound', label: '發音與語調', content: (<>
       <ul>
         <li>
           <b>語調：</b>平壤話的句尾語調起伏比首爾話大，常被形容「比較硬、比較衝」；北韓播音員的腔調更是刻意的高亢朗誦體，
@@ -273,6 +276,9 @@ export default function NorthSouth({ lang }: { lang: LanguageModule }) {
       <p className="muted">
         本站語音是南韓的 ko-KR TTS，點北韓寫法聽到的是「南韓人照字唸」，不是平壤腔。想聽真人可以搜 YouTube 的北韓新聞或脫北者訪談。
       </p>
+
+        </>) },
+      ]} />
 
       <h2>延伸閱讀</h2>
       <ul>

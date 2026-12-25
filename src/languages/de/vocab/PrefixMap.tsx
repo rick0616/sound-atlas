@@ -44,14 +44,12 @@ export function InseparableMap() {
 
   return (
     <>
-      <div className="callout">
-        <p>
+      <p className="muted">
           不可分前綴永遠<strong>不重讀</strong>，完成式也<strong>不加 ge-</strong>
           （例如 <span lang="de">ver·stehen → verstanden</span>）。
-          星等是傾向不是絕對：★★★ 很穩、★★ 大多數、★ 只是傾向。點任何詞都能聽發音並開抽屜查字典。
-        </p>
-      </div>
-      <div className="chips" style={{ marginBottom: '0.8rem' }}>
+          星等：★★★ 很穩、★★ 大多數、★ 只是傾向。
+      </p>
+      <div className="pills" style={{ marginBottom: '0.8rem' }}>
         <Chip
           on={selected === null}
           onClick={() => setSelected(null)}
@@ -84,11 +82,7 @@ export function InseparableMap() {
 export function ContrastMap() {
   return (
     <>
-      <div className="callout">
-        <p>
-          單獨背容易混，把同一組動詞並排比對最快記住差別。點一下可連 <span lang="de">sich</span> 一起播放，並查看釋義與字典連結。
-        </p>
-      </div>
+      <p className="muted">單獨背容易混，把同一組動詞並排比對最快記住差別。</p>
       {CONTRASTS.map((c) => (
         <section key={c.id} className="vgroup">
           <div className="vgroup-head">
@@ -125,13 +119,11 @@ export function SeparableMap() {
 
   return (
     <>
-      <div className="callout">
-        <p>
+      <p className="muted">
           可分前綴<strong>重讀在前綴</strong>，主句裡拆到句尾，完成式的 <span lang="de">ge-</span> 插在中間
-          （例如 <span lang="de">aus|gehen → ausgegangen</span>）。每張卡從具體空間義一路延伸到抽象義。
-        </p>
-      </div>
-      <div className="chips" style={{ marginBottom: '0.8rem' }}>
+          （例如 <span lang="de">aus|gehen → ausgegangen</span>）。每個前綴都從具體的空間義一路排到抽象義。
+      </p>
+      <div className="pills" style={{ marginBottom: '0.8rem' }}>
         <Chip
           on={selected === null}
           onClick={() => setSelected(null)}

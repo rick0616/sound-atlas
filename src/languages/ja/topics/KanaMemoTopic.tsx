@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { speak } from '../../../core/tts';
 import { SpeakButton } from '../../../components/Speak';
 import { InlineWord, WordChip } from '../../../components/WordChip';
-import { CategoryChips, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { CategoryChips, FilterBar, textMatches, TopicTabs } from '../../../components/TopicKit';
 import {
   CONTESTED_ORIGINS,
   HANDAKU_PLACES,
@@ -79,12 +79,6 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
         台灣的日語學習者其實有一項大優勢：<b>早就認識漢字</b>。五十音的平假名與片假名全部源自漢字——平假名是漢字的草書（例如「あ」來自「安」），片假名多半取漢字楷書或行書的偏旁筆畫（例如「ア」取「阿」左旁）。與其硬背符號形狀，不如直接用漢字聯想，把同源的平片假名一起記、字源不同的特別標出來，再攻克幾組長太像的假名。
       </p>
 
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>在下方 46 格表中點任一個平假名或片假名會立即播放讀音，並在表下顯示字源拆解；可用標籤切換「平片字源相同（{sameCount} 組）」或「字源不同（{diffCount} 組）」。「易混淆字形」「學習順序」「清音・濁音・半濁音」分頁裡的例字點一下都會開啟發音與音調抽屜。
-        </p>
-      </div>
-
       <TopicTabs
         tabs={[
           {
@@ -92,12 +86,11 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
             label: '字源表',
             content: (
               <>
-              <h2>1. 46 個清音字源與平片對照表</h2>
               <p>
-                共 {KANA_PAIRS.length} 組清音（含撥音 ん／ン 與助詞專用 を／ヲ）。其中 <b>{sameCount} 組平片假名來自同一個漢字</b>，記一個字就同時記住兩種寫法；另外 <b>{diffCount} 組源自不同漢字</b>，已用暖色標籤「異源」標出，避免把兩邊筆畫混在一起。
+                共 {KANA_PAIRS.length} 組清音（含撥音 ん／ン 與助詞專用 を／ヲ）。其中 <b>{sameCount} 組平片假名來自同一個漢字</b>，記一個字就同時記住兩種寫法；另外 <b>{diffCount} 組源自不同漢字</b>，兩個字都列出，用暖色標示。點假名聽讀音，表下會拆解字源。
               </p>
 
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：假名、羅馬字、字源">
                 <CategoryChips
                   items={KANA_PAIRS}
                   of={(pair): OriginKind => (pair.sameSource ? 'same' : 'diff')}
@@ -105,129 +98,32 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
                   value={originFilter}
                   onChange={setOriginFilter}
                 />
-                <label className="field inline">
-                  <input
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="搜尋：假名、羅馬字、字源"
-                  />
-                </label>
-              </div>
+                {originFilter ? <div className="muted small">{ORIGIN_FILTER_LABEL[originFilter].desc}</div> : null}
+              </FilterBar>
 
-              {originFilter ? <p className="muted">{ORIGIN_FILTER_LABEL[originFilter].desc}</p> : null}
-              {originFilter || q.trim() ? (
-                <p className="muted small">
-                  顯示 {filteredPairs.length} / {KANA_PAIRS.length} 組
-                </p>
-              ) : null}
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))',
-                  gap: '0.55rem',
-                  margin: '0.8rem 0 1.2rem',
-                }}
-              >
-                {filteredPairs.map((pair) => {
-                  const isSelected = activePair?.hira.kana === pair.hira.kana;
-                  const hasAlt = !!(pair.hira.hasAltTheory || pair.kata.hasAltTheory);
-                  return (
-                    <div
-                      key={pair.hira.kana}
-                      className="card"
-                      style={{
-                        padding: '0.65rem 0.75rem',
-                        borderColor: isSelected ? 'var(--accent)' : undefined,
-                        background: isSelected ? 'var(--accent-soft)' : undefined,
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '0.35rem',
-                        }}
+              <div className="kana-origins">
+                {filteredPairs.map((pair) => (
+                  <div key={pair.hira.kana} className={activePair === pair ? 'on' : ''}>
+                    {[pair.hira, pair.kata].map((side, k) => (
+                      <button
+                        key={side.kana} type="button" lang={lang.code}
+                        aria-label={`播放${k ? '片' : '平'}假名 ${side.kana}`}
+                        onClick={() => selectAndSpeak(pair.hira.kana, side.kana)}
                       >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
-                          <button
-                            type="button"
-                            className="btn"
-                            lang={lang.code}
-                            style={{
-                              padding: '0.18rem 0.45rem',
-                              fontSize: '1.25rem',
-                              fontWeight: 700,
-                              lineHeight: 1.2,
-                            }}
-                            aria-label={`播放平假名 ${pair.hira.kana}`}
-                            title={`點一下播放「${pair.hira.kana}」`}
-                            onClick={() => selectAndSpeak(pair.hira.kana, pair.hira.kana)}
-                          >
-                            {pair.hira.kana}
-                          </button>
-                          <button
-                            type="button"
-                            className="btn"
-                            lang={lang.code}
-                            style={{
-                              padding: '0.18rem 0.45rem',
-                              fontSize: '1.25rem',
-                              fontWeight: 700,
-                              lineHeight: 1.2,
-                            }}
-                            aria-label={`播放片假名 ${pair.kata.kana}`}
-                            title={`點一下播放「${pair.kata.kana}」`}
-                            onClick={() => selectAndSpeak(pair.hira.kana, pair.kata.kana)}
-                          >
-                            {pair.kata.kana}
-                          </button>
-                        </div>
-                        <span className="mono muted small">{pair.roman}</span>
-                      </div>
-
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          flexWrap: 'wrap',
-                          gap: '0.3rem',
-                          marginTop: '0.45rem',
-                        }}
-                      >
-                        <span className="hj" style={{ fontSize: '1.15rem', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                          {pair.sameSource
-                            ? pair.hira.source
-                            : `${pair.hira.source}／${pair.kata.source}`}
-                        </span>
-                        <div style={{ display: 'flex', gap: '0.25rem', alignItems: 'center', whiteSpace: 'nowrap' }}>
-                          {hasAlt ? (
-                            <span className="badge" title="此字源學界另有不同說法，見下方詳解" style={{ marginLeft: 0 }}>
-                              異說
-                            </span>
-                          ) : null}
-                          <span className={`kind-badge ${pair.sameSource ? 'k-same' : 'k-sense'}`}>
-                            {pair.sameSource ? '同源' : '異源'}
-                          </span>
-                        </div>
-                      </div>
-
-                      {pair.kata.part ? (
-                        <div className="muted small" style={{ marginTop: '0.2rem' }}>
-                          片：{pair.kata.part}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                        {side.kana}
+                      </button>
+                    ))}
+                    <small className="mono muted">{pair.roman}</small>
+                    <span className={pair.sameSource ? 'muted' : 'differ'}>{pair.sameSource ? pair.hira.source : `${pair.hira.source}／${pair.kata.source}`}</span>
+                    {pair.hira.hasAltTheory || pair.kata.hasAltTheory ? <small className="muted" title="此字源學界另有不同說法，見下方">異說</small> : null}
+                  </div>
+                ))}
               </div>
 
               {!filteredPairs.length ? <p className="empty">找不到符合的假名或漢字字源。</p> : null}
 
               {activePair ? (
-                <div className="tool-card" style={{ marginBottom: '1.5rem' }}>
+                <div className="tool-card" style={{ marginBottom: '1.5rem' }} aria-live="polite">
                   <div className="scenario-head">
                     <div className="row" style={{ flexWrap: 'wrap', gap: '0.6rem' }}>
                       <span className="big" lang={lang.code} style={{ fontWeight: 700 }}>
@@ -353,7 +249,6 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
             label: `易混淆字形（${PAIRS.length} 組）`,
             content: (
               <>
-              <h2>2. 容易混淆的假名組（{PAIRS.length} 組）</h2>
               <p>
                 認得五十音之後，最常看錯的其實集中在下面這 {PAIRS.length} 組。抓準「點撇寫法方向」「有沒有繞小圈」「豎畫出不出頭」三個關鍵，就不會在單字裡搞混。點假名可直接聽發音，點例字則會開啟發音抽屜：
               </p>
@@ -431,7 +326,6 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
             label: '學習順序',
             content: (
               <>
-              <h2>3. 建議學習順序（{STEPS.length} 步）</h2>
               <p>
                 不用一開始就把平假名、片假名、濁音、拗音全部混在一起背。建議照以下 {STEPS.length} 步推進，每一步都先透過下方例字讀熟再往下走：
               </p>
@@ -474,7 +368,6 @@ export default function KanaMemoTopic({ lang }: { lang: LanguageModule }) {
             label: '清音・濁音・半濁音',
             content: (
               <>
-              <h2>4. 清音・濁音・半濁音差在哪</h2>
               <p>
                 「清」「濁」兩個字借自中國聲韻學：<b>清音＝聲帶不振動（無聲）</b>，<b>濁音＝聲帶振動（有聲）</b>。日文的清音、濁音就是這樣分的：か k → が g、た t → だ d，發音部位不變，差別只在聲帶有沒有振動。
               </p>

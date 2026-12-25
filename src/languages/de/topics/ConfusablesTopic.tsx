@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, ExpandGroup, Expandable, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
+import { countLabel, ExpandGroup, Expandable, FilterBar, Fold, TopicTabs, sentenceLookup, textMatches } from '../../../components/TopicKit';
 import { Article, DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
 import { headword, type DeWord } from '../lexicon';
 import { CONFUSABLES, splitSentenceByPieces, type ConfusableSet } from './confusables';
@@ -177,15 +177,9 @@ function ClozeQuiz({
 
   return (
     <div className="tool-card quiz">
-      <div className="toolbar" style={{ marginTop: 0, alignItems: 'center' }}>
-        <Chip
-          on={scope === 'all'}
-          onClick={() => selectScope('all')}
-          label="全部隨機"
-          sub={`${ALL_ENTRIES.length} 題`}
-        />
+      <div className="toolbar" style={{ marginTop: 0 }}>
         <label className="field inline" style={{ flex: '1 1 16rem' }}>
-          <span>選擇詞組</span>
+          <span>練習哪一組</span>
           <select
             className="voice"
             style={{ maxWidth: '100%', padding: '0.45rem 0.7rem', fontSize: '0.95rem' }}
@@ -310,11 +304,11 @@ export default function ConfusablesTopic({ lang }: { lang: LanguageModule }) {
       <p>
         到了 B2，很多動詞單獨看都背過，一旦放在同一組裡就容易搞混（例如 <code>erhalten</code>／<code>behalten</code>／<code>enthalten</code>／<code>sich verhalten</code>）。這個專題整理了 {CONFUSABLES.length} 組最常混淆的詞，每組先抓住核心差別，再透過挖空例句直接練習判斷。
       </p>
-      <div className="callout">
+      <Fold label="顏色和符號的意思">
         <p>
-          <b>怎麼用：</b>點任何單字會播放發音並開啟抽屜（含 DWDS、Duden、Verbformen 連結）；名詞依性別標色（<span className="de-art g-m">der</span> 陽性藍、<span className="de-art g-f">die</span> 陰性紅、<span className="de-art g-n">das</span> 中性綠）。構詞符號「<code>|</code>」表示可分前綴，「<code>·</code>」表示不可分或後綴邊界。切到「填空練習」分頁可以隨機刷全部 {ALL_ENTRIES.length} 題，或指定單一組練習。
+          名詞依性別標色（<span className="de-art g-m">der</span> 陽性藍、<span className="de-art g-f">die</span> 陰性紅、<span className="de-art g-n">das</span> 中性綠）。構詞符號「<code>|</code>」表示可分前綴，「<code>·</code>」表示不可分或後綴邊界。
         </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -323,48 +317,23 @@ export default function ConfusablesTopic({ lang }: { lang: LanguageModule }) {
             label: `對照表（${CONFUSABLES.length}）`,
             content: (
               <>
-                <div className="toolbar">
-                  <label className="field inline" style={{ flex: '1 1 18rem' }}>
-                    <input
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      placeholder="搜尋：動詞、前綴、詞根、中文或例句"
-                    />
-                  </label>
-                </div>
-                {q.trim() ? (
-                  <p className="muted small">
-                    顯示 {filtered.length} / {CONFUSABLES.length} 組
-                  </p>
-                ) : null}
-
-                <ExpandGroup>
+                <FilterBar q={q} onQ={setQ} placeholder="搜尋：德文、中文、例句" />
+                <ExpandGroup status={countLabel(filtered.length, CONFUSABLES.length, '組')}>
                   <div className="filler-list">
                     {filtered.map((set) => {
                       const head = (
                         <>
-                          <div className="filler-head">
-                            <span className="filler-word" lang="de">
-                              {set.title}
-                            </span>
-                            <div className="filler-badges">
-                              <span className="badge">{set.words.length} 詞</span>
-                              <span className="badge">{set.items.length} 句</span>
-                            </div>
-                          </div>
-                          <div className="chips" style={{ marginTop: '0.55rem' }}>
+                          <span className="filler-word" lang="de">{set.title}</span>
+                          <p className="filler-note">{set.tip}</p>
+                        </>
+                      );
+                      return (
+                        <Expandable key={set.id} className="filler" head={head} label="單字與例句">
+                          <div className="chips">
                             {set.words.map((w, idx) => (
                               <DeWordChip key={`${set.id}-${idx}`} w={w} showMorph />
                             ))}
                           </div>
-                          <p className="filler-note">
-                            <b>怎麼分：</b>
-                            {set.tip}
-                          </p>
-                        </>
-                      );
-                      return (
-                        <Expandable key={set.id} className="filler" head={head} label={`例句（${set.items.length}）`}>
                           <ul className="sentences filler-examples">
                             {set.items.map((item, idx) => (
                               <BoldSentenceRow
@@ -395,7 +364,6 @@ export default function ConfusablesTopic({ lang }: { lang: LanguageModule }) {
             label: '填空練習',
             content: (
               <>
-                <h2>填空練習</h2>
                 <ClozeQuiz lang={lang} scope={quizScope} onScopeChange={setQuizScope} />
               </>
             ),

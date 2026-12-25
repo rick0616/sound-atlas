@@ -29,7 +29,7 @@ export function DeWordChip({ w, showMorph = false, showGloss = true, colloc }: {
         {w.refl ? <span className="muted">sich </span> : null}
         {afterArticle(w)}
       </b>
-      {showMorph ? <span className="chip-pron" lang="de">{morphLabel(w.morph)}</span> : null}
+      {showMorph && /[+|]/.test(w.morph) ? <span className="chip-pron" lang="de">{morphLabel(w.morph)}</span> : null}
       {showGloss ? <small>{glossLine(w)}</small> : null}
       {showGloss && w.en ? <small className="en" lang="en">{englishOf(w)}</small> : null}
     </button>

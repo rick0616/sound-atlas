@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
 import { SpeakButton } from '../../../components/Speak';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SentenceRow, textMatches, TopicTabs } from '../../../components/TopicKit';
 import {
   DEMO_SENTENCE,
   KOKUJI,
@@ -112,12 +112,6 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
         日文一句話常同時混用<b>漢字</b>、<b>平假名</b>與<b>片假名</b>。因為日文寫句子不加空格，三種文字其實各自負責不同工作：漢字標出實詞、平假名負責文法骨架、片假名讓外來語與擬聲語一眼跳出來。除此之外，日本還自造了「國字（和製漢字）」，並在近代造出許多傳回中文與韓文的「和製漢語」。
       </p>
 
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>點任何詞可以聽發音並打開分析抽屜；例句旁的 🔊 會朗讀整句，「看發音」會帶去查詢頁看長音、促音與音變推導。「和製漢語」分頁的韓語詞也可以點擊發音。
-        </p>
-      </div>
-
       <TopicTabs
         tabs={[
           {
@@ -125,8 +119,7 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
             label: `使用時機（${RULES.length} 條）`,
             content: (
               <>
-              <h2>一句話看懂三種文字分工</h2>
-              <div className="tool-card script-demo">
+              <div className="script-demo">
                 <div className="sc-legend">
                   <span className="kind-badge k-form">漢字：實詞與詞幹</span>
                   <span className="kind-badge k-same">平假名：助詞・詞尾・動詞送假名</span>
@@ -180,8 +173,8 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                 </div>
               </div>
 
-              <h2>1. 平假名・片假名・漢字的使用時機（{RULES.length} 條）</h2>
-              <div className="toolbar">
+              <h2>什麼時候用哪一種</h2>
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：詞彙、假名、規則、例句">
                 <CategoryChips
                   items={RULES}
                   of={(r) => r.kind}
@@ -189,40 +182,30 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                   value={kind}
                   onChange={setKind}
                 />
-                <label className="field inline">
-                  <input
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="搜尋：詞彙、假名、規則、例句"
-                  />
-                </label>
-              </div>
-              {kind ? <p className="muted">{SCRIPT_KIND_LABEL[kind].desc}</p> : null}
-              {kind || q.trim() ? (
-                <p className="muted small">顯示 {rules.length} / {RULES.length} 條規則</p>
-              ) : null}
+                {kind ? <div className="muted small">{SCRIPT_KIND_LABEL[kind].desc}</div> : null}
+              </FilterBar>
 
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(rules.length, RULES.length, '條')}>
                 <div className="filler-list">
                   {rules.map((rule) => (
-                    <Expandable key={rule.id} className="filler" label="例字與例句" head={<>
+                    <Expandable key={rule.id} className="filler" label="說明、例字與例句" head={<>
                       <div className="filler-head">
                         <div className="filler-main">
-                          <b style={{ fontSize: '1.12rem' }}>{rule.title}</b>
+                          <b>{rule.title}</b>
                         </div>
                         <div className="filler-badges">
                           <span className={`kind-badge ${KIND_BADGE[rule.kind]}`}>{SCRIPT_KIND_LABEL[rule.kind].title}</span>
                         </div>
                       </div>
 
-                      <p className="filler-note" style={{ marginTop: '0.4rem' }}>{rule.body}</p>
+                    </>}>
+                      <p className="filler-note">{rule.body}</p>
 
                       {rule.id === 'kata-onomatopoeia' ? (
                         <p className="small" style={{ margin: '0.35rem 0' }}>
                           延伸對照：<Link to={`/${lang.code}/topics/onomatopoeia`}>日語擬聲擬態語（オノマトペ）專題</Link>（比較擬聲片假名與擬態平假名、清濁音對比）。
                         </p>
                       ) : null}
-                    </>}>
                       <div className="script-ex-list">
                         {rule.examples.map((ex) => (
                           <div key={ex.text} className="script-ex">
@@ -257,15 +240,14 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
             label: `國字（${KOKUJI.length}）`,
             content: (
               <>
-              <h2>2. 國字（和製漢字，{KOKUJI.length} 字）</h2>
               <p>
                 「國字」是日本模仿漢字造字法自創的字，多半用<b>會意</b>拼出日本固有事物（如 山＋上＋下＝峠），原則上<b>只有訓讀</b>。這批字絕大多數沒有收進韓文漢字表；只有少數後來類推出音讀（如「働」讀作 どう，用於 労働），或反向傳回中文（如「鱈」傳入繁體中文「鱈魚」）。
               </p>
-              <div className="callout">
+              <Fold label="為什麼沒有「腺」">
                 <p>
-                  <b>少見例外「腺」：</b>1805 年江戶蘭學者宇田川玄真在《医範提綱》中合「肉（月）」與「泉」造出「腺（せん）」字以翻譯荷蘭醫學名詞。因為這個字後來同時傳入中文（汗腺、甲狀腺）與韓文（<span lang="ko">선</span> 腺），所以沒有列在下方「韓文漢字表未收錄」的清單裡。
+                  1805 年江戶蘭學者宇田川玄真在《医範提綱》中合「肉（月）」與「泉」造出「腺（せん）」字以翻譯荷蘭醫學名詞。因為這個字後來同時傳入中文（汗腺、甲狀腺）與韓文（<span lang="ko">선</span> 腺），所以沒有列在下方「韓文漢字表未收錄」的清單裡。
                 </p>
-              </div>
+              </Fold>
 
               <ExpandGroup>
                 <div className="filler-list">
@@ -273,7 +255,7 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                     <Expandable key={item.id} className="filler" head={<>
                       <div className="filler-head">
                         <div className="filler-main">
-                          <span className="filler-word" lang={lang.code} style={{ fontSize: '1.65rem' }}>
+                          <span className="filler-word" lang={lang.code} style={{ fontSize: '1.4rem' }}>
                             <InlineWord
                               lang={lang}
                               text={item.wordKana}
@@ -286,8 +268,8 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                           </span>
                         </div>
                         <div className="filler-badges">
-                          <span className="kind-badge fc-pause">結構：{item.parts}</span>
-                          {item.onYomi ? <span className="badge">音讀：{item.onYomi}</span> : <span className="badge">僅訓讀</span>}
+                          <span className="muted">結構 {item.parts}</span>
+                          {item.onYomi ? <span className="badge">音讀 {item.onYomi}</span> : null}
                         </div>
                       </div>
 
@@ -312,12 +294,11 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
             label: `和製漢語（${WASEI_KANGO.length}）`,
             content: (
               <>
-              <h2>3. 和製漢語（{WASEI_KANGO.length} 詞）：日・韓・中對照</h2>
               <p>
                 江戶蘭學到明治維新時期，日本大量用漢字翻譯西方科學、哲學與近代制度概念，造出許多新詞（如 哲学、電話、科学），或借用古漢語詞形賦予現代新義（如 経済、社会、文化、革命）。這些詞後來透過留學生、翻譯書與報刊傳回中國與韓國，也是為什麼韓文漢字詞和日文這麼像的重要原因。
               </p>
 
-              <div className="toolbar">
+              <FilterBar q={waseiQuery} onQ={setWaseiQuery} placeholder="搜尋：漢字、かな、한글、英文、意思">
                 <CategoryChips
                   items={WASEI_KANGO}
                   of={(item) => item.origin}
@@ -325,29 +306,17 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                   value={waseiOrigin}
                   onChange={setWaseiOrigin}
                 />
-                <label className="field inline">
-                  <input
-                    value={waseiQuery}
-                    onChange={(e) => setWaseiQuery(e.target.value)}
-                    placeholder="搜尋：漢字、かな、한글、英文、意思"
-                  />
-                </label>
-              </div>
-              {waseiOrigin ? <p className="muted">{WASEI_ORIGIN_LABEL[waseiOrigin].desc}</p> : null}
+                {waseiOrigin ? <div className="muted small">{WASEI_ORIGIN_LABEL[waseiOrigin].desc}</div> : null}
+              </FilterBar>
 
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(waseiList.length, WASEI_KANGO.length, '個')}>
+                <div className="idiom-langs lang-head"><span>日語</span><span>韓語</span><span>譯自</span></div>
                 <div className="idiom-list">
                   {waseiList.map((item) => (
-                    <Expandable key={item.id} className="idiom" head={<>
-                      <div className="idiom-head">
-                        <span className={`kind-badge ${ORIGIN_BADGE[item.origin]}`}>{WASEI_ORIGIN_LABEL[item.origin].title}</span>
-                        <b>{item.text}</b>
-                        <span className="muted small mono">← {item.sourceTerm}</span>
-                      </div>
-
+                    <Expandable key={item.id} className="idiom" head={
                       <div className="idiom-langs">
                         <div>
-                          <small className="muted">日語</small>
+                          <small className="muted lang-label">日語</small>
                           <div className="idiom-form" lang={lang.code}>
                             <JaTerm lang={lang} text={item.text} kana={item.kana} gloss={`${item.gloss}（← ${item.sourceTerm}）`} />
                           </div>
@@ -355,7 +324,7 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                         </div>
 
                         <div>
-                          <small className="muted">韓語對應</small>
+                          <small className="muted lang-label">韓語</small>
                           <div className="idiom-form" lang="ko">
                             {ko ? (
                               <InlineWord
@@ -368,16 +337,15 @@ export default function ScriptsTopic({ lang }: { lang: LanguageModule }) {
                             )}
                             <small className="muted">{item.ko.hanja}</small>
                           </div>
-                          <div className="muted small">同形同義漢字詞</div>
                         </div>
 
                         <div>
-                          <small className="muted">對譯概念</small>
+                          <small className="muted lang-label">譯自</small>
                           <div className="mono">{item.sourceTerm}</div>
-                          <div className="muted small">{item.gloss}</div>
+                          <span className={`kind-badge ${ORIGIN_BADGE[item.origin]}`}>{WASEI_ORIGIN_LABEL[item.origin].title}</span>
                         </div>
                       </div>
-                    </>}>
+                    }>
                       <ul className="sentences filler-examples">
                         <SentenceRow lang={lang} text={item.sentence.ja} gloss={item.sentence.zh}>
                           <div className="muted small" lang={lang.code}>{item.sentence.kana}</div>

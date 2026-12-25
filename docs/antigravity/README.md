@@ -19,7 +19,13 @@
 - **可點的詞要乾淨**（日文）：`text` 只放日文本身（漢字、假名），不放羅馬字、括號、斜線、註解。讀音另外放 `kana` 欄位，一律**平假名**（片假名外來語也轉成平假名，例：ラーメン → `らーめん`）。用 `src/languages/ja/testKit.ts` 的 `expectHeadword`、`isCleanSentence` 檢查。
 - **每份資料都要有測試**：比照韓文的 `src/languages/ko/topics/*.test.ts`，至少檢查 id 不重複、必填欄位不為空、可點的詞乾淨、每個分類有足夠的項目，以及工作說明列的內容檢查。
 - **正確性優先於數量**：不確定的讀音、用法、語源寧可不放。不要編造出處、統計數字或「研究指出」。
-- **元件**：專題頁用 `src/components/TopicKit.tsx`（`SentenceRow`、`SpokenLine`、`WordWithPron`、`CategoryChips`、`Chip`、`textMatches`）和 `src/components/WordChip.tsx` 的 `InlineWord`，不要另寫一套。樣式沿用現有 CSS class，需要新的就加在最少的地方。
+- **元件**：專題頁用 `src/components/TopicKit.tsx`（`SentenceRow`、`SpokenLine`、`WordWithPron`、`FilterBar`、`CategoryChips`、`Chip`、`ExpandGroup`、`Expandable`、`TopicTabs`、`Fold`、`textMatches`）和 `src/components/WordChip.tsx` 的 `InlineWord`，不要另寫一套。樣式沿用現有 CSS class，需要新的就加在最少的地方。
+- **版面要少**：
+  - 頁面的 `summary` 只出現在目錄，頁內從元件自己的第一段開始。`Article` 要填 `group`（目錄裡的分類）。
+  - 順序固定：一段引言 → `TopicTabs`（內容多才分）→ `FilterBar`（搜尋，下面是 `CategoryChips`）→ `ExpandGroup status={countLabel(…)}` → 清單。
+  - 清單的每一筆用 `Expandable`：`head` 只放詞、意思和最多兩個標籤，例句與說明放在展開後。同一批詞不要列兩次。
+  - 分頁名稱已經說過的事不再寫一次 `<h2>`；用法、符號說明放 `Fold`，不要放大塊的 `.callout`。
+  - 篩選用 `Chip`（外層 `<div className="pills">`）；可以點來聽的詞才用 `WordChip`（外層 `.chips`）。
 
 ## 交件前
 

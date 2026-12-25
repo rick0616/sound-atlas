@@ -281,7 +281,7 @@ describe('Japanese scripts usage topic (AG-10)', () => {
       '酸素',
       '산소',
       '腺',
-      '一句話看懂三種文字分工',
+      '如果全寫成平假名？',
     ]) {
       expect(html).toContain(token);
     }
