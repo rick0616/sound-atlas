@@ -1,5 +1,6 @@
 import type { Espeak } from '@spelling-creator/spellophone/browser';
 import espeakWasmUrl from '@spelling-creator/spellophone/wasm/espeak-ng.wasm?url';
+import { getOrResumeAudioContext } from './audioContext';
 import { mcAudioUrl } from './mcAudio';
 import { baxterToEspeak, jyutpingToEspeak, tailoToEspeak } from './phonetics';
 import { getRate, hasVoiceFor, speak, speakIfVoice, stopSpeaking, ttsAvailable } from './tts';
@@ -10,28 +11,12 @@ export const MOE_TAIGI_AUDIO_BASE =
   'https://chhoetaigi.github.io/KipSutianDataMirror/public/20261019-0109/imtong/sutiau/';
 
 let playSeq = 0;
-let audioCtx: AudioContext | null = null;
 let activeSource: AudioBufferSourceNode | null = null;
 let activeAudio: HTMLAudioElement | null = null;
 
 let espeakPromise: Promise<Espeak> | null = null;
 let toFloat32Fn: ((samples: Int16Array) => Float32Array<ArrayBuffer>) | null = null;
 const loadedLangs = new Map<string, Promise<void>>();
-
-function getOrResumeAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const Ctx =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctx) return null;
-  if (!audioCtx || audioCtx.state === 'closed') {
-    audioCtx = new Ctx();
-  }
-  if (audioCtx.state === 'suspended') {
-    void audioCtx.resume().catch(() => {});
-  }
-  return audioCtx;
-}
 
 export function stopAllAudio(): void {
   playSeq++;

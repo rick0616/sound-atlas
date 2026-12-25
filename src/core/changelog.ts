@@ -28,10 +28,12 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 export const changelog: ChangeEntry[] = [
   {
     id: 59,
-    date: '2026-12-25 09:30',
-    title: '德文單字改放真人錄音',
+    date: '2026-12-25 09:29',
+    title: '德文發音：單字放真人錄音，句子可以用新的 AI 語音',
     items: [
       { text: '點德文單字會播放母語者的錄音，字典裡約 94% 的字都有；名詞會連冠詞一起播。沒有錄音的字、句子和離線時，還是用瀏覽器的語音。', to: '/de/lookup?q=Entscheidung' },
+      { text: '句子可以改用 AI 語音 Thorsten 來唸。在句子本或頁首的語音選單下載（約 67 MB，只下載一次），之後沒有網路也能用。', to: '/de/quotes' },
+      { text: 'Thorsten 會把日期、年份和縮寫唸完整，例如 am 24. Dezember、1989、z. B.。' },
       { text: '在頁首換德文語音時，會先唸一句範例。' },
     ],
   },

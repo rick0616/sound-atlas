@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { PiperOffer } from '../components/PiperVoice';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { getLanguage } from '../core/registry';
 import { changeDateTime, changelog, markChangesSeen, seenChangeId, useHasNewChanges } from '../core/changelog';
@@ -87,6 +88,10 @@ function Start() {
         <li><b>Windows</b>：設定 → 時間與語言 → 語音，新增韓文語音。</li>
         <li>Chrome 通常自帶 Google 韓文語音；Safari 用系統語音。換完重新整理頁面。</li>
       </ul>
+
+      <h2>德文句子的語音</h2>
+      <p>句子沒有真人錄音，平常用瀏覽器的語音唸。德文可以改用 AI 語音 Thorsten：在你的裝置上合成，句子不會送到別的地方；日期、年份和 z. B.、Mio. 這類縮寫會唸成完整的字。第一次唸要等幾秒，之後每句約一到三秒，舊手機會更慢。很短的單字它唸不好，沒有錄音時仍用瀏覽器的語音。</p>
+      <PiperOffer always />
       <p className="muted">專題裡的中古漢語使用預錄 AI 人聲擬音（漢火擬音），台語優先用教育部辭典真人音檔；系統沒有語音或缺檔時再改用 eSpeak-NG 模擬。</p>
     </>
   );
@@ -323,7 +328,7 @@ function Data() {
           <b>iPhone 要多一步</b>：主畫面的 Sound Atlas 和 Safari 的資料是分開的。先在 Safari 同步或備份，再從主畫面打開，設定<Link to="/sync">同步</Link>或匯入備份，等「✓ 已存到這個裝置」出現一次。Mac 用 Safari「加入 Dock」也一樣。
         </li>
       </ol>
-      <p>還是需要網路的：同步、搜尋歌詞、Google 翻譯、點回原文、外部字典，以及韓文查字時向 Wiktionary 查的部分。日文例句的斷詞字典較大（約 20 MB），用過一次才會存。德文單字的真人錄音也要連網，沒有網路時改用裝置裡的語音。發音要裝置裡有那個語言的語音；Chrome 的「Google」語音要連網，沒有網路時會自動改用裝置裡的，裝置裡沒有就不會出聲。</p>
+      <p>還是需要網路的：同步、搜尋歌詞、Google 翻譯、點回原文、外部字典，以及韓文查字時向 Wiktionary 查的部分。日文例句的斷詞字典較大（約 20 MB），用過一次才會存。德文單字的真人錄音也要連網，沒有網路時改用裝置裡的語音。發音要裝置裡有那個語言的語音；下載過的 Thorsten 不用連網；Chrome 的「Google」語音要連網，沒有網路時會自動改用裝置裡的，裝置裡沒有就不會出聲。</p>
 
       <h2>從其他工具連過來</h2>
       <p>vid-translate 的韓文字幕可以直接點詞跳到這裡。其他工具也能用同樣的網址格式：</p>

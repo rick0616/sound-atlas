@@ -1,8 +1,10 @@
+import { useMaking } from '../core/piper/voice';
 import { useRecordings } from '../core/recordings';
 import { speak, ttsAvailable } from '../core/tts';
 
 /** `name`: what a screen reader says instead of the text, where the text is the answer to a question. */
 export function SpeakButton({ text, lang, label, name }: { text: string; lang: string; label?: string; name?: string }) {
+  const making = useMaking(text);
   if (!ttsAvailable()) return null;
   return (
     <button
@@ -10,12 +12,13 @@ export function SpeakButton({ text, lang, label, name }: { text: string; lang: s
       className="speak"
       title="播放發音"
       aria-label={name ?? `播放 ${text}`}
+      aria-busy={making}
       onClick={(e) => {
         e.stopPropagation();
         speak(text, lang);
       }}
     >
-      🔊{label ? <span>{label}</span> : null}
+      {making ? '⏳' : '🔊'}{label ? <span>{label}</span> : null}
     </button>
   );
 }

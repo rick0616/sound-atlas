@@ -4,7 +4,9 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { MemoField, useMemoDraft } from '../components/CardMemo';
 import { hlStyle, QuoteText, ReasonTags, SourceTag } from '../components/QuoteBits';
 import { OfflineNote } from '../components/OfflineNote';
+import { PiperOffer } from '../components/PiperVoice';
 import { SpeakButton } from '../components/Speak';
+import { speaksPiper } from '../core/tts';
 import { download } from '../core/cards';
 import {
   addQuotes, articleName, articlesOf, bookmarklet, cleanText, cleanUrl, clearSource, correctionPrompt, highlights, importQuotes, lastSource, loadQuotes, NEW_PER_DAY, paint,
@@ -280,6 +282,7 @@ function List({ lang }: { lang: LanguageModule }) {
           <OfflineNote code={lang.code} />
         </div>
       ) : null}
+      {quotes.length && speaksPiper(lang.ttsLang) ? <PiperOffer lang={lang.ttsLang} /> : null}
 
       <Keep lang={lang} given={given} onSaved={() => { if (params.size) setParams({}, { replace: true }); }} />
       <Bookmarklet lang={lang} />
