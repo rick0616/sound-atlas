@@ -1,0 +1,31 @@
+<!doctype html>
+<!--
+  The picture shown where a link to the site is shared (og:image in index.html), 1200 × 630.
+  Needs a font with Korean, Japanese and Chinese. From the root of the repo:
+
+    npx playwright screenshot --viewport-size=1200,630 "file://$PWD/scripts/share.html" public/share.png
+
+  Give the picture a new name when it changes: LINE and Facebook keep the old one by its address.
+-->
+<html lang="zh-Hant">
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      box-sizing: border-box; width: 1200px; height: 630px; margin: 0; padding: 0 90px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #141416; color: #ececef;
+      font-family: Inter, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'PingFang TC', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    .icon { display: block; width: 92px; margin-bottom: 34px; }
+    h1 { margin: 0 0 18px; font-size: 92px; line-height: 1; letter-spacing: -0.03em; }
+    p { margin: 0; font-size: 36px; line-height: 1.5; color: #b9b9c0; }
+    .disc { width: 380px; }
+  </style>
+  <div>
+    <img class="icon" src="../public/icons/512.png" alt="" />
+    <h1>Sound Atlas</h1>
+    <p><span lang="ko">한국어</span>・<span lang="ja">日本語</span>・<span lang="de">Deutsch</span></p>
+    <p>發音、單字、文法</p>
+  </div>
+  <img class="disc" src="../src/assets/disc-white-dot.svg" alt="" />
+</html>

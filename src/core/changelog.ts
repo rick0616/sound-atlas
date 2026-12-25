@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 65,
+    date: '2026-12-25 12:40',
+    title: '分享網站連結時會顯示預覽圖',
+    items: [
+      { text: '把網站連結貼到 LINE 或社群，會出現 Sound Atlas 的圖片和簡介。' },
+      { text: '每頁最下面多了作者的簽名：一張唱片。' },
+    ],
+  },
+  {
     id: 64,
     date: '2026-12-25 11:12',
     title: '德文 AI 語音多了女聲 Kerstin',

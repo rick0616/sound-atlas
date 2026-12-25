@@ -65,7 +65,14 @@ small { font-size: 0.8em; }
 .sections a { padding: 0.35rem 0.8rem; border-radius: 8px; color: var(--ink); white-space: nowrap; }
 .sections a.active { background: var(--ink); color: var(--bg); text-decoration: none; }
 main { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.5rem 7rem; }
-.foot { max-width: 1180px; margin: 0 auto; padding: 1rem 1.5rem 2rem; color: var(--muted); font-size: 0.82rem; }
+.foot {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2.5rem;
+  max-width: 1180px; margin: 0 auto; padding: 1rem 1.5rem 2rem; color: var(--muted); font-size: 0.82rem;
+}
+.foot p { flex: 1 1 20rem; margin: 0; }
+/* The author's mark, the same in every language. Not smaller than 44px, and the dot is always #ff4a1c. */
+.signature { flex: none; width: 64px; height: 64px; background: url('./assets/disc-black-dot.svg') center / contain no-repeat; }
+:root[data-theme='dark'] .signature { background-image: url('./assets/disc-white-dot.svg'); }
 .banner {
   background: var(--warm-soft); color: var(--warm); padding: 0.6rem 1rem; border-radius: var(--radius);
   max-width: 1180px; margin: 1rem auto 0; font-size: 0.92rem;

@@ -133,3 +133,11 @@ it('the site can be put on a home screen: its pictures exist', () => {
   expect(linked).toContain('/icons/180.png');
   for (const src of linked) expect(existsSync(`public${src}`), src).toBe(true);
 });
+
+it('a shared link has its picture, of the size the page says', () => {
+  const page = readFileSync('index.html', 'utf8');
+  const said = (name: string) => page.match(new RegExp(`property="${name}" content="([^"]+)"`))?.[1] ?? '';
+  expect(said('og:image')).toContain(said('og:url'));
+  const png = readFileSync(`public/${said('og:image').slice(said('og:url').length)}`);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)].map(String)).toEqual([said('og:image:width'), said('og:image:height')]);
+});
