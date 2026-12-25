@@ -1,4 +1,9 @@
 /** The voices that can be downloaded, by language: Piper models (https://github.com/OHF-Voice/piper1-gpl), each one speaker. */
+import type { Shelf } from './sound';
+
+/** Of all the voices. */
+export const SAMPLE_RATE = 22050;
+
 export interface PiperVoice {
   name: string;
   url: string;
@@ -8,6 +13,8 @@ export interface PiperVoice {
   sample: string;
   /** It learned from sentences, and a short word alone may come out worse than from the browser: what it is given. */
   reads: (text: string) => boolean;
+  /** Makes a dull voice clearer. */
+  shelves?: Shelf[];
 }
 
 const from = (path: string) => `https://huggingface.co/rhasspy/piper-voices/resolve/6f75de497640247e030d7607ac2a5fe335b6f8e9/${path}`;
@@ -22,6 +29,8 @@ export const VOICES: Record<PiperLang, PiperVoice> = {
     sha256: 'fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f',
     sample: 'Guten Tag, wie geht es Ihnen?',
     reads: (text) => /\s/.test(text.trim()) || text.length >= 8,
+    // Between 1 and 4 kHz he has some 10 dB less than a speaker in a studio.
+    shelves: [{ side: 'low', hz: 300, db: -3 }, { side: 'high', hz: 1300, db: 5 }],
   },
   ko: {
     name: 'KSS',

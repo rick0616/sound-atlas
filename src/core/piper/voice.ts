@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from 'react';
 import ortWasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url';
 import { getOrResumeAudioContext } from '../audioContext';
-import { SAMPLE_RATE, type Answer, type Order, type Start } from './protocol';
+import type { Answer, Order, Start } from './protocol';
 import { VOICES, type PiperLang } from './voices';
 
 const LANGS = Object.keys(VOICES) as PiperLang[];
@@ -168,9 +168,10 @@ export function speakPiper(lang: PiperLang, text: string, speed: number, instead
   if (session) session.type = 'playback';
   const id = order;
   const slowness = 1 / speed;
+  const rate = ctx.sampleRate;
   let at = 0;
   const play = (samples: Float32Array<ArrayBuffer>) => {
-    const buffer = ctx.createBuffer(1, samples.length, SAMPLE_RATE);
+    const buffer = ctx.createBuffer(1, samples.length, rate);
     buffer.copyToChannel(samples, 0);
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -182,7 +183,7 @@ export function speakPiper(lang: PiperLang, text: string, speed: number, instead
     playing.push(source);
   };
 
-  const key = `${lang} ${slowness.toFixed(2)} ${text}`;
+  const key = `${lang} ${rate} ${slowness.toFixed(2)} ${text}`;
   const before = made.get(key);
   if (before) return before.forEach(play);
   busy = text;
@@ -208,7 +209,7 @@ export function speakPiper(lang: PiperLang, text: string, speed: number, instead
     }
   };
   try {
-    hire(lang).postMessage({ id, text, slowness } satisfies Order);
+    hire(lang).postMessage({ id, text, slowness, rate } satisfies Order);
   } catch (e) {
     answer({ id, error: String(e) });
   }

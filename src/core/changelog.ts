@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 63,
+    date: '2026-12-25 11:04',
+    title: 'AI 語音比較清楚，不再悶悶的',
+    items: [
+      { text: '德文 Thorsten 和韓文 KSS 播放時少掉的高音補回來了，s、ch、z 這類子音比較容易分辨。' },
+      { text: 'Thorsten 的聲音本來就偏悶，另外調亮了一點。已經下載的不用重新下載。', to: '/de/lookup' },
+    ],
+  },
+  {
     id: 62,
     date: '2026-12-25 10:55',
     title: '修好歌詞頁和小螢幕手機的版面',

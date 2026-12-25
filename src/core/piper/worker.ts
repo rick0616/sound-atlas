@@ -6,6 +6,8 @@ import { sayable as german } from '../../languages/de/sayable';
 import { sayable as korean } from '../../languages/ko/sayable';
 import { numbersOf } from './phonemes';
 import type { Answer, Order, Start } from './protocol';
+import { loud, resample, shelve } from './sound';
+import { SAMPLE_RATE, VOICES } from './voices';
 
 const SAYABLE = { de: german, ko: korean };
 
@@ -39,7 +41,7 @@ self_.onmessage = async ({ data }) => {
     ready.catch(() => {});
     return;
   }
-  const { id, text, slowness } = data;
+  const { id, text, slowness, rate } = data;
   wanted = id;
   try {
     const { lang, espeak, session } = await ready!;
@@ -55,17 +57,12 @@ self_.onmessage = async ({ data }) => {
         // noise_scale, length_scale, noise_w: the voice's own, but for the speed.
         scales: new ort.Tensor('float32', [0.5, slowness, 0.333], [3]),
       });
-      const samples = loud(output.data as Float32Array);
+      let made = output.data as Float32Array;
+      for (const shelf of VOICES[lang].shelves ?? []) made = shelve(made, SAMPLE_RATE, shelf);
+      const samples = loud(resample(made, SAMPLE_RATE, rate));
       self_.postMessage({ id, samples, last: k === sentences.length - 1 }, [samples.buffer]);
     }
   } catch (e) {
     self_.postMessage({ id, error: String(e) });
   }
 };
-
-/** As loud as it goes: the voice gives each sentence its own loudness. */
-function loud(from: Float32Array): Float32Array<ArrayBuffer> {
-  let max = 1e-8;
-  for (const x of from) max = Math.max(max, Math.abs(x));
-  return Float32Array.from(from, (x) => (x / max) * 0.9);
-}

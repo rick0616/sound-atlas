@@ -118,7 +118,7 @@ src/
     registry.ts       註冊語言（新增語言只改這裡）
     tts.ts            播放發音：有真人錄音的單字放錄音，其餘用選好的語音（Web Speech API 或 Piper）
     recordings.ts     單字的真人錄音：德文（Wikimedia Commons）、日文（Tofugu／WaniKani）
-    piper/            AI 語音（德文 Thorsten、韓文 KSS）：voices.ts 語音清單，voice.ts 下載、保存與播放，worker.ts 合成，phonemes.ts 把文字變成模型的輸入
+    piper/            AI 語音（德文 Thorsten、韓文 KSS）：voices.ts 語音清單，voice.ts 下載、保存與播放，worker.ts 合成，phonemes.ts 把文字變成模型的輸入，sound.ts 播放前調整聲音（換成裝置的取樣率、調亮）
     phonetics.ts      Baxter／台羅／粵拼 → IPA 與 eSpeak 音素
     phoneticSynth.ts  點聽：系統語音 → 教育部台語音檔 → eSpeak-NG（WebAssembly）
     lyrics.ts         LRCLIB 搜尋、LRC 時間軸清除、歌詞存取
