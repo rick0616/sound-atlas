@@ -58,6 +58,10 @@ recordings by people on Wikimedia Commons for about 47,000 of the words in `de-d
 CC BY-SA 4.0). It holds no sound: the site plays the files from Commons and links to their
 pages, which name the author and licence of each. Regenerate with `scripts/build_de_audio.py`.
 
+`ja-audio.tsv` (word, reading) lists about 1,300 recordings of Japanese words by Tofugu and WaniKani
+(https://github.com/tofugu/japanese-vocabulary-pronunciation-audio, CC BY-SA 4.0), those of the speaker with
+a Tokyo accent. It holds no sound: the site plays the files from there. Regenerate with `scripts/build_ja_audio.py`.
+
 `de-examples.tsv` (one sentence each for about 26,500 lemmas of `de-dict.tsv`: lemma, part of
 speech, sentence, Chinese or else English translation, number of the sentence in Tatoeba) is
 from Tatoeba (https://tatoeba.org, CC BY 2.0 FR; the authors are on the page of each sentence,

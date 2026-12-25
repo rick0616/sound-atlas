@@ -25,6 +25,6 @@ export function SpeakButton({ text, lang, label, name }: { text: string; lang: s
 
 /** Says that a word is played from a recording, with the page that names who made it and the licence. */
 export function RecordingCredit({ text, lang }: { text: string; lang: string }) {
-  const page = useRecordings(text, lang)?.at(-1)?.page;
-  return page ? <a className="recording" href={page} target="_blank" rel="noreferrer noopener" title="Wikimedia Commons：錄音的人與授權">真人錄音 ↗</a> : null;
+  const last = useRecordings(text, lang)?.at(-1);
+  return last ? <a className="recording" href={last.page} target="_blank" rel="noreferrer noopener" title={`${last.by}：錄音的人與授權`}>真人錄音 ↗</a> : null;
 }

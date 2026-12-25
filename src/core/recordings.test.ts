@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const tsv = readFileSync('public/data/de-audio.tsv', 'utf8');
 const said: string[] = [];
 let players: FakeAudio[] = [];
 let broken = false;
@@ -24,11 +23,12 @@ async function load(online = true) {
   vi.stubGlobal('localStorage', { getItem: () => null });
   vi.stubGlobal('navigator', { onLine: online });
   vi.stubGlobal('Audio', FakeAudio);
-  vi.stubGlobal('fetch', async () => new Response(tsv));
+  vi.stubGlobal('fetch', async (url: string) => new Response(readFileSync(`public/data/${/[a-z]+-audio\.tsv/.exec(url)![0]}`, 'utf8')));
   vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(text: string) { this.text = text; } });
   vi.stubGlobal('window', { speechSynthesis: { getVoices: () => [], addEventListener: () => {}, cancel: () => {}, speak: (u: { text: string }) => said.push(u.text) } });
   const [recordings, tts] = [await import('./recordings'), await import('./tts')];
   await recordings.loadRecordings('de-DE');
+  await recordings.loadRecordings('ja-JP');
   return { ...recordings, ...tts };
 }
 
@@ -41,7 +41,7 @@ describe('recordings of German words', () => {
     const base = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/';
     // As in the data of kaikki.org.
     expect(recordingsFor('Haus', 'de-DE')?.map((r) => r.url)).toEqual([`${base}7/7e/De-Haus.ogg/De-Haus.ogg.mp3`]);
-    expect(recordingsFor('verzögern', 'de')).toEqual([{ url: `${base}8/8d/De-verz%C3%B6gern.ogg/De-verz%C3%B6gern.ogg.mp3`, page: 'https://commons.wikimedia.org/wiki/File:De-verz%C3%B6gern.ogg' }]);
+    expect(recordingsFor('verzögern', 'de')).toEqual([{ url: `${base}8/8d/De-verz%C3%B6gern.ogg/De-verz%C3%B6gern.ogg.mp3`, page: 'https://commons.wikimedia.org/wiki/File:De-verz%C3%B6gern.ogg', by: 'Wikimedia Commons' }]);
     expect(recordingsFor('wilde', 'de')?.[0].url).toMatch(/\/LL-Q188_\(deu\)-Jeuwre-wilde\.wav\/LL-Q188_\(deu\)-Jeuwre-wilde\.wav\.mp3$/);
   });
 
@@ -84,8 +84,31 @@ describe('recordings of German words', () => {
   });
 
   it('are listed with a directory, and a file where the name says less than the word', () => {
-    const rows = tsv.trimEnd().split('\n');
+    const rows = readFileSync('public/data/de-audio.tsv', 'utf8').trimEnd().split('\n');
     expect(rows.length).toBeGreaterThan(40_000);
     expect(rows.filter((r) => !/^[^\t]+\t[0-9a-f]{2}(?:\t[^\t]+\.(?:ogg|oga|wav))?$/i.test(r))).toEqual([]);
+  });
+});
+
+describe('recordings of Japanese words', () => {
+  it('are the files of Tofugu, which name the word and its reading', async () => {
+    const { recordingsFor } = await load();
+    const [cat] = recordingsFor('猫', 'ja-JP') ?? [];
+    expect(decodeURIComponent(cat.url)).toMatch(/^https:\/\/raw\.githubusercontent\.com\/tofugu\/japanese-vocabulary-pronunciation-audio\/[0-9a-f]{40}\/lib\/mp3\/猫【ねこ】\.mp3$/);
+    expect(cat.by).toContain('CC BY-SA 4.0');
+  });
+
+  it('are not for sentences, nor for words that are also read another way', async () => {
+    const { recordingsFor } = await load();
+    for (const text of ['猫がいる。', '猫 犬', '市', '何人', '〜人', 'ねこ']) expect(recordingsFor(text, 'ja'), text).toBeUndefined();
+    expect(recordingsFor('猫', 'de')).toBeUndefined();
+  });
+
+  it('are for the reading they have', async () => {
+    const { recordingsFor, recordedAs } = await load();
+    expect(recordedAs(recordingsFor('学校', 'ja'), 'ガッコウ')).toBe(true);
+    expect(recordedAs(recordingsFor('学校', 'ja'), 'まなびや')).toBe(false);
+    expect(recordedAs(recordingsFor('Haus', 'de'), 'Haus')).toBe(false);
+    expect(recordedAs(undefined, 'がっこう')).toBe(false);
   });
 });

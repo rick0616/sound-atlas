@@ -1,20 +1,52 @@
 /**
- * Recordings of single German words by people, from Wikimedia Commons. public/data/de-audio.tsv
- * says which words have one (scripts/build_de_audio.py); the sound itself is played from there.
+ * Recordings of single words by people: German from Wikimedia Commons, Japanese from Tofugu and
+ * WaniKani. public/data/<language>-audio.tsv says which words have one (scripts/build_de_audio.py,
+ * build_ja_audio.py); the sound itself is played from where it was published.
  */
 import { useSyncExternalStore } from 'react';
 import { dataUrl } from './dataUrl';
 
-const FILES: Record<string, string> = { de: 'de-audio.tsv' };
-const SOUND = 'https://upload.wikimedia.org/wikipedia/commons/transcoded';
-const PAGE = 'https://commons.wikimedia.org/wiki/File:';
+const COMMONS = 'https://upload.wikimedia.org/wikipedia/commons/transcoded';
+const TOFUGU = 'tofugu/japanese-vocabulary-pronunciation-audio';
+
+interface Source {
+  file: string;
+  /** The first of two words that are played one after the other. */
+  pair?: RegExp;
+  recording: (word: string, row: string) => Recording;
+}
+
+const SOURCES: Record<string, Source> = {
+  de: {
+    file: 'de-audio.tsv',
+    pair: /^(?:der|die|das|sich)$/,
+    recording(word, row) {
+      const [folder, name = `De-${word}.ogg`] = row.split('\t');
+      const file = encodeURIComponent(name.replace(/ /g, '_'));
+      return { url: `${COMMONS}/${folder[0]}/${folder}/${file}/${file}.mp3`, page: `https://commons.wikimedia.org/wiki/File:${file}`, by: 'Wikimedia Commons' };
+    },
+  },
+  ja: {
+    file: 'ja-audio.tsv',
+    recording: (word, reading) => ({
+      url: `https://raw.githubusercontent.com/${TOFUGU}/9725e0e7d628ab616e8b14e126d3daa33eba8d36/lib/mp3/${encodeURIComponent(`${word}【${reading}】.mp3`)}`,
+      page: `https://github.com/${TOFUGU}`,
+      by: 'Tofugu／WaniKani（CC BY-SA 4.0）',
+      reading,
+    }),
+  },
+};
 /** Longer than this without a sound, and the voice of the browser says it. */
 const PATIENCE = 3000;
 
 export interface Recording {
   url: string;
-  /** Its page on Commons, with who made it and the licence. */
+  /** The page with who made it and the licence. */
   page: string;
+  /** Where it is from. */
+  by: string;
+  /** How the word is read in it, where the spelling does not say (学校: がっこう). */
+  reading?: string;
 }
 
 const lists = new Map<string, Map<string, string>>();
@@ -31,10 +63,10 @@ export const parseRecordings = (tsv: string) =>
 /** Once per language; after a failure the next call tries again. */
 export function loadRecordings(lang: string): Promise<void> {
   const code = codeOf(lang);
-  if (!FILES[code]) return Promise.resolve();
+  if (!SOURCES[code]) return Promise.resolve();
   let p = loading.get(code);
   if (!p) {
-    p = fetch(dataUrl(FILES[code]))
+    p = fetch(dataUrl(SOURCES[code].file))
       .then((r) => { if (!r.ok) throw new Error(`${r.status}`); return r.text(); })
       .then((t) => { lists.set(code, parseRecordings(t)); listeners.forEach((f) => f()); })
       .catch(() => { loading.delete(code); });
@@ -43,25 +75,23 @@ export function loadRecordings(lang: string): Promise<void> {
   return p;
 }
 
-function recordingOf(word: string, list: Map<string, string>): Recording | undefined {
-  const row = list.get(word);
-  if (!row) return undefined;
-  const [folder, name = `De-${word}.ogg`] = row.split('\t');
-  const file = encodeURIComponent(name.replace(/ /g, '_'));
-  return { url: `${SOUND}/${folder[0]}/${folder}/${file}/${file}.mp3`, page: PAGE + file };
-}
-
 /**
  * What to play for a word, one after the other: a noun with its article (die Erfahrung) and a
  * verb with sich are two recordings. Undefined for anything longer, and when a part has none.
  */
 export function recordingsFor(text: string, lang: string): Recording[] | undefined {
-  const list = lists.get(codeOf(lang));
+  const code = codeOf(lang);
+  const list = lists.get(code);
   const words = text.trim().split(/\s+/);
-  if (!list || words.length > 2 || (words.length === 2 && !/^(?:der|die|das|sich)$/.test(words[0]))) return undefined;
-  const found = words.map((w) => recordingOf(w, list));
+  if (!list || words.length > 2 || (words.length === 2 && !SOURCES[code].pair?.test(words[0]))) return undefined;
+  const found = words.map((w) => { const row = list.get(w); return row ? SOURCES[code].recording(w, row) : undefined; });
   return found.every((r) => r !== undefined) ? found : undefined;
 }
+
+const hiragana = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+/** Whether a word is recorded with this reading: 工場 as こうじょう is not the one for こうば. */
+export const recordedAs = (recordings: Recording[] | undefined, reading: string) =>
+  !!recordings?.length && recordings.every((r) => r.reading !== undefined && hiragana(r.reading) === hiragana(reading));
 
 /** The recordings of a text, also when the list arrives later. */
 export function useRecordings(text: string, lang: string): Recording[] | undefined {

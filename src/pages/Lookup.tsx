@@ -58,7 +58,7 @@ export default function Lookup() {
   const phraseWords = phrase ? [...new Set(target.match(/\p{L}[\p{L}|+-]*/gu) ?? [])] : [];
   const matches = q ? lang.words.filter((w) => w.text.includes(q) || w.gloss.includes(q)).slice(0, 12) : [];
 
-  const sounds = analysis && (analysis.output || analysis.unread) ? <AnalysisView lang={lang} analysis={analysis} /> : null;
+  const sounds = analysis && (analysis.output || analysis.unread) ? <AnalysisView lang={lang} analysis={analysis} written={target.trim()} /> : null;
   const links = (
     <>
       <h3>{WordDetail ? '真人發音與外部字典' : '真人發音'}</h3>

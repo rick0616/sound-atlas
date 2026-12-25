@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule, TappedWord, WordEntry } from '../core/types';
+import { recordedAs, recordingsFor } from '../core/recordings';
 import { speak } from '../core/tts';
 import { addCard, analyzeWithReading, cardKey, collectsCards, draftCard, useCards, wordKey } from '../core/cards';
 import { cut } from '../core/quiz';
@@ -55,7 +56,11 @@ export function WordPanelProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState<Open | null>(null);
   const show = useCallback((lang: LanguageModule, word: WordEntry) => {
     setOpen({ lang, word });
-    speak(word.say ?? word.text, lang.ttsLang);
+    const said = word.say ?? word.text;
+    const recordings = recordingsFor(said, lang.ttsLang);
+    // 工場 listed as こうば: the recording says こうじょう. (`pron` is IPA in some lists.)
+    const kana = word.pron && /^[ぁ-んァ-ヶー]+$/.test(word.pron) ? word.pron : undefined;
+    speak(kana && recordings?.[0].reading && !recordedAs(recordings, kana) ? kana : said, lang.ttsLang);
   }, []);
   const close = useCallback(() => setOpen(null), []);
   useEffect(() => {
@@ -118,6 +123,7 @@ function Drawer({ open: tapped, close }: { open: Open; close: () => void }) {
               lang={lang}
               analysis={analyzeWithReading(lang, info ? info.spelled ?? info.lemma : open.word.text, open.word.pron)!}
               head={info ? info.say ?? info.lemma : open.word.form ? open.word.say : undefined}
+              written={open.word.text}
               compact
             />
           ) : (

@@ -6,7 +6,7 @@ import { hlStyle, QuoteText, ReasonTags, SourceTag } from '../components/QuoteBi
 import { OfflineNote } from '../components/OfflineNote';
 import { PiperOffer } from '../components/PiperVoice';
 import { SpeakButton } from '../components/Speak';
-import { speaksPiper } from '../core/tts';
+import { piperLang } from '../core/piper/voices';
 import { download } from '../core/cards';
 import {
   addQuotes, articleName, articlesOf, bookmarklet, cleanText, cleanUrl, clearSource, correctionPrompt, highlights, importQuotes, lastSource, loadQuotes, NEW_PER_DAY, paint,
@@ -224,6 +224,7 @@ function Bookmarklet({ lang }: { lang: LanguageModule }) {
 
 function List({ lang }: { lang: LanguageModule }) {
   const quotes = useQuotes(lang.code);
+  const piper = piperLang(lang.ttsLang);
   const [params, setParams] = useSearchParams();
   const [given] = useState(() => ({ text: params.get('text')?.trim() ?? '', url: params.get('url') ?? '', title: params.get('title')?.trim() ?? '' }));
   const [q, setQ] = useState('');
@@ -282,7 +283,7 @@ function List({ lang }: { lang: LanguageModule }) {
           <OfflineNote code={lang.code} />
         </div>
       ) : null}
-      {quotes.length && speaksPiper(lang.ttsLang) ? <PiperOffer lang={lang.ttsLang} /> : null}
+      {quotes.length && piper ? <PiperOffer lang={piper} /> : null}
 
       <Keep lang={lang} given={given} onSaved={() => { if (params.size) setParams({}, { replace: true }); }} />
       <Bookmarklet lang={lang} />
