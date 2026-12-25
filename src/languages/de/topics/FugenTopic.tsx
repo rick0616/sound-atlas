@@ -8,7 +8,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule, WordEntry } from '../../../core/types';
 import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, Expandable, ExpandGroup, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, Expandable, ExpandGroup, FilterBar, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { InlineWord } from '../../../components/WordChip';
 import { deDictNow, loadDeDict } from '../dict';
 import { adviseFuge, countOf, deFugen, hasS, type Advice, type LinkUse, type NounLinks } from '../fugen';
@@ -83,7 +83,7 @@ function Checker({ lang }: { lang: LanguageModule }) {
         <span>第一個詞、整個複合詞，或兩個要接起來的詞</span>
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="例如 Regierung、Arbeitsplatz、Verkehr Mittel" lang="de" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
       </label>
-      <div className="chips" style={{ marginBottom: '0.9rem' }}>
+      <div className="pills" style={{ marginBottom: '0.9rem' }}>
         {TRY.map((x) => <Chip key={x.text} on={input === x.text} onClick={() => setInput(x.text)} label={<span lang="de">{x.text}</span>} sub={x.sub} />)}
       </div>
       {body}
@@ -230,12 +230,10 @@ function Words({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>規則猜不到、又非常常用的 {LEARN_WORDS.length} 個詞。連著後面的橫線一起背：不是背 <span lang="de">Arbeit</span>，是背 <b lang="de">Arbeits-</b>。</p>
-      <div className="toolbar">
-        <label className="field inline" style={{ flex: '1 1 14rem' }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 Land、戰爭" aria-label="搜尋要背的詞" />
-        </label>
-        <AddSet lang={lang} words={LEARN_WORDS.map(LEARN_ENTRY)} what="每個詞的第一個例子" />
-      </div>
+      <FilterBar
+        q={q} onQ={setQ} placeholder="搜尋要背的詞，例如 Land、戰爭"
+        extra={<AddSet lang={lang} words={LEARN_WORDS.map(LEARN_ENTRY)} what="每個詞的第一個例子" />}
+      />
       {LEARN.map((g) => {
         const words = g.words.filter(match);
         return words.length ? (

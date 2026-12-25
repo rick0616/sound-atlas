@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, countLabel, Expandable, ExpandGroup, FilterBar, SentenceRow, SpokenLine, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   FORM_LABEL,
   KIND_LABEL,
@@ -122,12 +122,6 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
         描寫外觀質感與動作的<b>擬態語</b>（{w('もちもち', 'Q彈')}、{w('ふわふわ', '蓬鬆')}），以及描寫心理與身體感受的<b>擬情語</b>（{w('ドキドキ', '撲通跳')}、{w('わくわく', '滿心期待')}）。
         抓到清音與濁音的轉換規律，看到新詞也能猜出大概的畫面與力道。
       </p>
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>點日文詞或韓語對應詞可聽發音並開字卡抽屜；例句旁的 🔊 會朗讀整句。
-        </p>
-      </div>
-
       <TopicTabs
         tabs={[
           {
@@ -135,14 +129,13 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
             label: '清濁規律',
             content: (
               <>
-              <h2>用清濁區分大小與輕重</h2>
               <p>
                 日語擬聲擬態語最核心的規則就是<b>清音・半濁音 ↔ 濁音</b>的對立：<b>清音／半濁音</b>偏向「小、輕、細、乾淨、柔和」；
                 加上兩點的<b>濁音</b>則往往變成「大、重、粗、強、有時偏不舒服或失控」。點一組聽聽差別：
               </p>
 
-              <div className="tool-card scenario-box">
-                <div className="chips">
+              <div className="scenario-box">
+                <div className="pills">
                   {VOICING_CONTRASTS.map((c) => (
                     <Chip
                       key={c.id}
@@ -190,26 +183,14 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
             label: `速查（${ONOMATOPOEIA.length}）`,
             content: (
               <>
-              <h2>{ONOMATOPOEIA.length} 個高頻擬聲擬態語速查</h2>
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：假名、意思、例句">
                 <CategoryChips items={ONOMATOPOEIA} of={(item) => item.sense} labels={SENSE_LABEL} value={sense} onChange={setSense} />
-                <label className="field inline">
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：假名、意思、例句" />
-                </label>
-              </div>
+                <CategoryChips items={ONOMATOPOEIA} of={(item) => item.form} labels={FORM_LABEL} value={form} onChange={setForm} all="全部構詞" />
+                {sense ? <div className="muted small">{SENSE_LABEL[sense].desc}</div> : null}
+                {form ? <div className="muted small">{FORM_LABEL[form].desc}</div> : null}
+              </FilterBar>
 
-              <div style={{ margin: '0.4rem 0 0.9rem' }}>
-                <div className="small muted" style={{ marginBottom: '0.35rem' }}>構詞結構</div>
-                <CategoryChips items={ONOMATOPOEIA} of={(item) => item.form} labels={FORM_LABEL} value={form} onChange={setForm} />
-              </div>
-
-              {sense ? <p className="muted">{SENSE_LABEL[sense].desc}</p> : null}
-              {form ? <p className="muted">{FORM_LABEL[form].desc}</p> : null}
-              {sense || form || q.trim() ? (
-                <p className="muted small">顯示 {list.length} / {ONOMATOPOEIA.length} 個詞</p>
-              ) : null}
-
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(list.length, ONOMATOPOEIA.length, '個')}>
                 <div className="filler-list">
                   {list.map((item) => (
                     <OnomatopoeiaCard key={item.id} lang={lang} ko={ko} item={item} />
@@ -225,7 +206,6 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
             label: '日韓對照',
             content: (
               <>
-              <h2>和韓語對照：清濁 vs 母音陰陽與子音強弱</h2>
               <p>
                 日語和韓語都是世界上擬聲擬態語極為豐富的語言，但調整「大小、輕重、強弱」的開關完全不同：
                 日語靠<b>子音清濁</b>，韓語則靠<b>母音陰陽調和</b>（ㅏ・ㅗ 陽性 ↔ ㅓ・ㅜ 陰性）加上<b>子音三階</b>（平音 → 緊音 → 送氣音）。
@@ -322,7 +302,6 @@ export default function OnomatopoeiaTopic({ lang }: { lang: LanguageModule }) {
             label: '句型用法',
             content: (
               <>
-              <h2>怎麼用進句子：〜する、〜と、〜だ／〜の、〜に</h2>
               <div className="callout">
                 <p>
                   <b>先記大原則：</b>多數擬聲擬態語本身就能當副詞修飾動詞（或接「と」）；表示感覺動作接「する」；

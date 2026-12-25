@@ -231,11 +231,11 @@ describe('pages render without crashing', () => {
     expect(html).toContain('粵語「學」hok6');
   });
 
-  it('kanji-on renders clickable Middle Chinese readings and collapsible guide', () => {
+  it('kanji-on renders clickable Middle Chinese readings and phonetic guide', () => {
     const html = render('/ja/topics/kanji-on');
     expect(html).toContain('中古漢語擬音');
     expect(html).toContain('AI 人聲擬音');
-    expect(html).toContain('展開音標表');
+    expect(html).toContain('音標速查表');
   });
 
   it('German lookup breaks a word into prefix, root and suffix', () => {

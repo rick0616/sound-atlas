@@ -56,9 +56,40 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
         （對外人談到自己公司的上司或家人時，必須降格不用尊敬語）。
       </p>
 
+      <TopicTabs
+        tabs={[
+          {
+            id: 'basics',
+            label: '三種敬語',
+            content: (
+              <>
+              <p>
+                日本文化審議會《敬語の指針》把敬語分為尊敬語、謙讓語（I／II）、丁寧語與美化語。
+              </p>
+              <div className="vs">
+                {KEIGO_TYPES.map((t) => (
+                  <div key={t.id} className="pitfall">
+                    <b>{t.name}</b> <small className="muted">（{t.kana}）</small>
+                    <div className="muted small" style={{ marginBottom: '0.35rem' }}>{t.target}</div>
+                    <p>{t.summary}</p>
+                    <div style={{ margin: '0.45rem 0' }}>
+                      <span className="muted small">例：</span>
+                      {t.examples.map((ex, idx) => (
+                        <Fragment key={ex.text}>
+                          {idx > 0 ? <span className="muted">、</span> : null}
+                          {jw(ex)}
+                        </Fragment>
+                      ))}
+                    </div>
+                    <div className="small"><b>韓語對照：</b>{t.koEquivalent}</div>
+                    <p className="muted small" style={{ margin: 0 }}>{t.koCompare}</p>
+                  </div>
+                ))}
+              </div>
+              <h2>和韓語差最多的兩件事</h2>
       <div className="vs">
-        <div className="card">
-          <div className="card-title">對外人提到自己部長：日語降格 vs 韓語照尊</div>
+        <div>
+          <b>對外人提到自己部長：日語降格 vs 韓語照尊</b>
           <p>
             日語把自家部長劃為「內（己方）」，對客戶不能用尊敬語、不加さん；現代韓語職場則不用舊式壓尊法（압존법），一般照樣加 -님 與 -(으)시-：
           </p>
@@ -71,8 +102,8 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
             ) : null}
           </ul>
         </div>
-        <div className="card">
-          <div className="card-title">謙讓語：日語系統壓低自己 vs 韓語多維持原詞</div>
+        <div>
+          <b>謙讓語：日語系統壓低自己 vs 韓語多維持原詞</b>
           <p>
             韓語只有 드리다、여쭈다、뵙다 等少數客體謙讓詞，自己吃、看、去仍用原動詞；日語則有一整套壓低自己的專屬詞：
           </p>
@@ -86,49 +117,17 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
           </ul>
         </div>
       </div>
-
-      <TopicTabs
-        tabs={[
+              </>
+            ),
+          },
           {
-            id: 'basics',
-            label: '三種敬語與判斷器',
+            id: 'scenario',
+            label: '該用哪一種',
             content: (
               <>
-              <h2>三種敬語＋美化語（對照韓語）</h2>
-              <p>
-                日本文化審議會《敬語の指針》把敬語分為尊敬語、謙讓語（I／II）、丁寧語與美化語。點下方單字可以聽發音並查詢詞條。
-              </p>
-              <div className="vs">
-                {KEIGO_TYPES.map((t) => (
-                  <div key={t.id} className="card">
-                    <div className="card-title">
-                      {t.name} <small className="muted">（{t.kana}）</small>
-                    </div>
-                    <div className="muted small" style={{ marginBottom: '0.35rem' }}>{t.target}</div>
-                    <p style={{ color: 'var(--ink)' }}>{t.summary}</p>
-                    <div style={{ margin: '0.45rem 0' }}>
-                      <span className="muted small">例：</span>
-                      {t.examples.map((ex, idx) => (
-                        <Fragment key={ex.text}>
-                          {idx > 0 ? <span className="muted">、</span> : null}
-                          {jw(ex)}
-                        </Fragment>
-                      ))}
-                    </div>
-                    <div className="callout" style={{ margin: '0.5rem 0 0', padding: '0.55rem 0.75rem' }}>
-                      <div className="small"><b>韓語對照：</b>{t.koEquivalent}</div>
-                      <p className="muted small" style={{ marginBottom: 0 }}>{t.koCompare}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <h2>什麼場合該用哪一種？情境判斷器</h2>
-              <p className="muted">
-                比照<Link to="/ko/topics/speech-levels">韓文版情境判斷器</Link>：點一個對象或場合，看日語建議說法與理由，以及韓語會不會做出不同選擇。
-              </p>
-              <div className="tool-card scenario-box">
-                <div className="chips">
+              <p className="muted">點一個對象或場合，看日語建議說法與理由，以及韓語會不會做出不同選擇。</p>
+              <div className="scenario-box">
+                <div className="pills">
                   {SCENARIOS.map((s) => (
                     <Chip
                       key={s.id}
@@ -180,10 +179,9 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
           },
           {
             id: 'verbs',
-            label: '動詞表與公式',
+            label: `動詞表（${KEIGO_VERBS.length}）`,
             content: (
               <>
-              <h2>特殊敬語動詞表（{KEIGO_VERBS.length} 組）</h2>
               <p>
                 高頻動詞不能只套一般公式，必須整組替換成特殊敬語動詞。點任何日語或韓語動詞都可以打開單字抽屜聽發音與查字典。
               </p>
@@ -279,7 +277,14 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
                 </table>
               </div>
 
-              <h2>一般敬語公式</h2>
+              </>
+            ),
+          },
+          {
+            id: 'formulas',
+            label: '一般公式',
+            content: (
+              <>
               <p>
                 沒有特殊替換詞的動詞，就依詞類（和語動詞 vs 漢語「名詞＋する」）套用下面五條規則。對比韓語幾乎全靠一個詞尾{' '}
                 {ko ? <Link to="/ko/grammar/honorific-seyo">-(으)시-</Link> : '-(으)시-'} 處理，日語則把尊敬和謙讓分成兩套公式。
@@ -319,10 +324,9 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
           },
           {
             id: 'practice',
-            label: '四級對照與常見錯誤',
+            label: '四級對照',
             content: (
               <>
-              <h2>同一句話的四級對照（附韓語）</h2>
               <p className="muted">
                 同一個意思在日語四個層級怎麼變，以及韓語怎麼分「一般說法（반말／해요）」與「正式＋敬語（하십시오＋-(으)시-）」。點 🔊 可聽整句發音。
               </p>
@@ -364,7 +368,14 @@ export default function Keigo({ lang }: { lang: LanguageModule }) {
                 </table>
               </div>
 
-              <h2>最常見的 5 個敬語錯誤</h2>
+              </>
+            ),
+          },
+          {
+            id: 'pitfalls',
+            label: '常見錯誤',
+            content: (
+              <>
               <p>
                 日本人在職場和打工現場也常講錯，日文稱作「二重敬語」或「バイト敬語（打工敬語）」。聽得懂就好，自己盡量避免：
               </p>

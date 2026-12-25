@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, SentenceRow, SpokenLine, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, FilterBar, Fold, SentenceRow, SpokenLine, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { QuickAdd } from '../../../components/WordPanel';
 import { replyEntry } from '../phrases';
 import { REGISTER, REPLIES, REPLY_GROUPS, type Reply } from './replies';
@@ -65,25 +65,22 @@ function Replies({ lang }: { lang: LanguageModule }) {
   };
   return (
     <>
-      <div className="chips">
-        {REPLY_GROUPS.map((g) => (
-          <Chip key={g.id} on={!searching && g.id === group.id} label={g.title} sub={REPLIES.filter((r) => r.group === g.id).length} onClick={() => open(g.id)} />
-        ))}
-      </div>
-      <div className="toolbar">
-        <label className="field inline">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋全部：德文、中文、英文" aria-label="搜尋接話" />
-        </label>
-        <label className="small">
-          <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} /> 先遮住回答
-        </label>
-        <AddSet key={searching ? 'search' : group.id} lang={lang} words={list.map(replyEntry)} what={searching ? '搜尋結果' : '這一組'} />
-      </div>
+      <FilterBar
+        q={q} onQ={setQ} placeholder="搜尋全部：德文、中文、英文"
+        extra={<label><input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />先遮住回答</label>}
+      >
+        <div className="pills">
+          {REPLY_GROUPS.map((g) => (
+            <Chip key={g.id} on={!searching && g.id === group.id} label={g.title} sub={REPLIES.filter((r) => r.group === g.id).length} onClick={() => open(g.id)} />
+          ))}
+        </div>
+      </FilterBar>
       {searching ? <p className="muted small">找到 {list.length} 句。</p> : <p><b>{group.title}：</b>{group.when}</p>}
       <div className="filler-list">
         {list.map((r) => <ReplyCard key={`${r.id}${hide}`} lang={lang} r={r} hide={hide} />)}
         {!list.length ? <p className="empty">找不到符合的句子。</p> : null}
       </div>
+      <AddSet key={searching ? 'search' : group.id} lang={lang} words={list.map(replyEntry)} what={searching ? '搜尋結果' : '這一組'} />
     </>
   );
 }
@@ -318,11 +315,11 @@ export default function UmgangTopic({ lang }: { lang: LanguageModule }) {
       <p>
         看得懂新聞，朋友一開口卻接不上，通常是三件事：不知道<b>短短地回一句什麼</b>；聽漏了 <b lang="de">doch</b>、<b lang="de">mal</b>、<b lang="de">halt</b> 這些小字；以及常見的字被<b>縮短、吞掉</b>（<span lang="de">Haste mal 'n Euro?</span>）。這個專題照這三件事整理，最後有練習。
       </p>
-      <div className="callout">
+      <Fold label="怎麼練">
         <p>
-          <b>怎麼用：</b>先挑一組接話，把「對方」那句唸出來，自己接，再看答案。喜歡的句子按＋收進單字卡，卡片背面會附上整段對話。英文夾德文的說法另外整理在<Link to={`/${lang.code}/topics/denglisch`}>〈Denglisch〉</Link>。
+          先挑一組接話，把「對方」那句唸出來，自己接，再看答案。喜歡的句子按＋收進單字卡，卡片背面會附上整段對話。英文夾德文的說法另外整理在<Link to={`/${lang.code}/topics/denglisch`}>〈Denglisch〉</Link>。
         </p>
-      </div>
+      </Fold>
       <TopicTabs
         tabs={[
           { id: 'reply', label: `接話（${REPLIES.length}）`, content: <Replies lang={lang} /> },

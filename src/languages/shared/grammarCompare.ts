@@ -145,7 +145,7 @@ export const GRAMMAR_COMPARE: GrammarCompareEntry[] = [
     note: '在引入新資訊、描述眼前現象、疑問詞作主語（誰が＝누가）時兩邊都用 が／이・가；在已知主題、一般陳述與兩項對比（把受詞換成主題標記）時兩邊都用 は／은・는，核心邏輯完全相通。',
     jaGrammar: ['wa-ga'],
     koGrammar: ['topic-eun-neun', 'subject-i-ga'],
-    topics: [{ to: '/ja/tools', label: '日文工具：は／が 選擇器' }],
+    topics: [{ to: '/ja/tools?tab=wa-ga', label: '日文工具：は／が 選擇器' }],
   },
   {
     id: 'particle-mo-do',
@@ -298,7 +298,7 @@ export const GRAMMAR_COMPARE: GrammarCompareEntry[] = [
     note: '這是雙語學習者最高頻的助詞地雷！日語的 好きだ、わかる、できる 把對象標成 が（〜たい 則 が、を 都常用），韓語的 좋아하다、알다、할 수 있다 與 -고 싶다 卻用受格 을/를。不能寫成 ×私は日本語を好きです，也不能在韓語套成 ×저는 일본어가 알아요。',
     jaGrammar: ['wa-ga', 'want-tai'],
     koGrammar: ['subject-i-ga', 'object-eul-reul', 'want-go-sipda'],
-    topics: [{ to: '/ja/tools', label: '日文工具：は／が 選擇器' }],
+    topics: [{ to: '/ja/tools?tab=wa-ga', label: '日文工具：は／が 選擇器' }],
   },
   {
     id: 'wa-ga-mismatch-question',
@@ -321,7 +321,7 @@ export const GRAMMAR_COMPARE: GrammarCompareEntry[] = [
     note: '「誰が来ますか＝누가 와요?」（疑問詞本身當主語）兩邊一致，但當疑問詞在後面問「某物在哪裡／是什麼」時，日語必須把被問的事物當主題用 は，韓語卻常直接用 이/가，不能誤套成 ×かばんがどこにありますか？；另外在修飾名詞或 たら・とき 從屬子句內，日語原則上只能用 が（誤套成 ×雨は降ったら 就錯了），韓語在修飾子句雖也用 이/가，在部分對比或連接子句裡仍比日語常保留 은/는。',
     jaGrammar: ['wa-ga'],
     koGrammar: ['topic-eun-neun', 'subject-i-ga'],
-    topics: [{ to: '/ja/tools', label: '日文工具：は／が 選擇器' }],
+    topics: [{ to: '/ja/tools?tab=wa-ga', label: '日文工具：は／が 選擇器' }],
   },
   {
     id: 'te-iru-vs-go-a-itda',

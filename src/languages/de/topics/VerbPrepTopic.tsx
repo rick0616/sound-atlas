@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { useLang } from '../../../pages/useLang';
@@ -8,12 +8,14 @@ import {
   Chip,
   ExpandGroup,
   Expandable,
+  FilterBar,
+  Fold,
   SentenceRow,
   TopicTabs,
+  countLabel,
   sentenceLookup,
   textMatches,
 } from '../../../components/TopicKit';
-import { DeGroups, type DeGroup } from '../DeGroups';
 import { DeAddSet, DeInlineWord, DeWordChip } from '../DeWordChip';
 import { POS_LABEL, headword } from '../lexicon';
 import { splitSentenceByPieces } from './confusables';
@@ -29,7 +31,6 @@ import {
   prepCompound,
   type PrepCase,
   type PrepKey,
-  type PrepSense,
   type VerbPrep,
 } from './verbPrep';
 
@@ -108,21 +109,6 @@ function matchesEntry(item: VerbPrep, q: string): boolean {
     ...item.examples.flatMap((e) => [e.sentence, e.gloss]),
     ...(item.related ?? []).flatMap((r) => [r.text, headword(r), r.gloss]),
   ]);
-}
-
-function toDeGroup(sense: PrepSense, entries: VerbPrep[]): DeGroup {
-  const exceptWords = (sense.exceptIds ?? [])
-    .map((id) => BY_ID.get(id)?.word)
-    .filter((w): w is NonNullable<typeof w> => Boolean(w));
-  return {
-    id: sense.id,
-    cue: sense.cue,
-    result: fullCaseLabel(sense.prep, sense.case),
-    stars: sense.stars,
-    note: sense.note,
-    words: entries.map((e) => e.word),
-    ...(exceptWords.length ? { except: exceptWords } : {}),
-  };
 }
 
 function shuffleIndices(length: number, avoidFirst?: number): number[] {
@@ -363,7 +349,7 @@ function PracticePanel({ lang }: { lang: LanguageModule }) {
 
   return (
     <div className="tool-card quiz">
-      <div className="chips" style={{ marginBottom: '0.9rem' }}>
+      <div className="pills" style={{ marginBottom: '0.9rem' }}>
         <Chip on={mode === 'prep'} onClick={() => switchMode('prep')} label="選介系詞" sub={`${PREP_QUIZ_ITEMS.length} 題`} />
         <Chip on={mode === 'case'} onClick={() => switchMode('case')} label="選格（den／dem）" sub={`${CASE_QUIZ_ITEMS.length} 題`} />
         <Chip on={mode === 'wower'} onClick={() => switchMode('wower')} label="wo- 還是 wer" sub={`${WO_WER_QUIZ_ITEMS.length} 題`} />
@@ -443,15 +429,16 @@ function PracticePanel({ lang }: { lang: LanguageModule }) {
 export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
   const currentLang = useLang() ?? lang;
   const hasInsepVocab = currentLang.vocab.some((s) => s.id === 'inseparable');
-  const [selectedPrep, setSelectedPrep] = useState<PrepKey | null>(null);
+  const [selectedPrep, setSelectedPrep] = useState<PrepKey | null>(PREP_ORDER[0]);
   const [q, setQ] = useState('');
 
   const filtered = VERB_PREPS.filter((item) => {
-    if (selectedPrep && item.prep !== selectedPrep) return false;
+    // A search looks through every preposition.
+    if (!q.trim() && selectedPrep && item.prep !== selectedPrep) return false;
     return matchesEntry(item, q);
   });
 
-  const visiblePreps = selectedPrep ? [selectedPrep] : PREP_ORDER.filter((p) => filtered.some((item) => item.prep === p));
+  const visiblePreps = PREP_ORDER.filter((p) => filtered.some((item) => item.prep === p));
 
   const verbCount = VERB_PREPS.filter((item) => item.word.pos === 'V').length;
   const nonVerbCount = VERB_PREPS.length - verbCount;
@@ -466,11 +453,11 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
         <DeInlineWord w={BY_ID.get('angst-um')!.word} colloc />（擔心安危）。本頁收錄 {VERB_PREPS.length} 組常用搭配（動詞 {verbCount}、名詞與形容詞 {nonVerbCount}），依介系詞＋格的傾向分模組記憶。
       </p>
 
-      <div className="callout">
+      <Fold label="哪些介系詞接第幾格">
         <p>
-          <b>格的快速規則：</b>固定接 Dativ 的介系詞有 <code>mit</code>、<code>von</code>、<code>zu</code>、<code>aus</code>、<code>bei</code>、<code>nach</code>、<code>seit</code>；固定接 Akkusativ 的有 <code>für</code>、<code>um</code>、<code>gegen</code>、<code>durch</code>、<code>ohne</code>。兩格介系詞搭配動詞時通常固定一格：<code>über</code> 幾乎都接 Akk、<code>vor</code> 幾乎都接 Dat（★★）；<code>an</code> 依傾向分 Akk／Dat；<code>auf</code> 大多接 Akk（<code>bestehen auf</code>、<code>beruhen auf</code> 等少數接 Dat）。
+          固定接 Dativ 的介系詞有 <code>mit</code>、<code>von</code>、<code>zu</code>、<code>aus</code>、<code>bei</code>、<code>nach</code>、<code>seit</code>；固定接 Akkusativ 的有 <code>für</code>、<code>um</code>、<code>gegen</code>、<code>durch</code>、<code>ohne</code>。兩格介系詞搭配動詞時通常固定一格：<code>über</code> 幾乎都接 Akk、<code>vor</code> 幾乎都接 Dat（★★）；<code>an</code> 依傾向分 Akk／Dat；<code>auf</code> 大多接 Akk（<code>bestehen auf</code>、<code>beruhen auf</code> 等少數接 Dat）。
         </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -479,88 +466,45 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
             label: '依介系詞',
             content: (
               <>
-                <div className="toolbar">
-                  <label className="field inline" style={{ flex: '1 1 18rem' }}>
-                    <input
-                      value={q}
-                      onChange={(e) => setQ(e.target.value)}
-                      placeholder="搜尋：動詞、名詞、介系詞、中文釋義或例句"
-                    />
-                  </label>
-                  {q.trim() ? (
-                    <button type="button" className="btn" onClick={() => setQ('')}>
-                      清除
-                    </button>
-                  ) : null}
-                </div>
+                <FilterBar q={q} onQ={setQ} placeholder="搜尋全部：德文、中文、例句">
+                  <CategoryChips
+                    items={VERB_PREPS}
+                    of={(item) => item.prep as PrepKey}
+                    labels={PREP_LABELS}
+                    value={q.trim() ? null : selectedPrep}
+                    onChange={(k) => { setQ(''); setSelectedPrep(k); }}
+                  />
+                </FilterBar>
 
-                <CategoryChips
-                  items={VERB_PREPS}
-                  of={(item) => item.prep as PrepKey}
-                  labels={PREP_LABELS}
-                  value={selectedPrep}
-                  onChange={setSelectedPrep}
-                  style={{ marginBottom: '0.8rem' }}
-                />
-
-                {q.trim() || selectedPrep ? (
-                  <p className="muted small">
-                    顯示 {filtered.length} / {VERB_PREPS.length} 筆搭配
-                  </p>
-                ) : null}
-
-                {visiblePreps.map((prep) => {
-                  const prepItems = filtered.filter((item) => item.prep === prep);
-                  if (!prepItems.length) return null;
-                  const senses = PREP_SENSES.filter((s) => s.prep === prep);
-                  const senseGroups = senses
-                    .map((s) => toDeGroup(s, prepItems.filter((item) => item.sense === s.id)))
-                    .filter((g) => g.words.length > 0);
-                  const otherItems = prepItems.filter((item) => !item.sense);
-
-                  return (
-                    <section key={prep} style={{ marginTop: '1.3rem' }}>
-                      <h2 lang="de">{PREP_LABELS[prep].title}</h2>
-                      <p className="muted small" style={{ marginTop: '-0.2rem' }}>{PREP_LABELS[prep].desc}</p>
-
-                      {senseGroups.length > 0 ? <DeGroups groups={senseGroups} showMorph colloc /> : null}
-
-                      <ExpandGroup>
-                        <div className="filler-list">
-                          {senses.map((sense) => {
-                            const entries = prepItems.filter((item) => item.sense === sense.id);
-                            if (!entries.length) return null;
-                            return (
-                              <div key={`${sense.id}-cards`}>
-                                <h3 style={{ margin: '0.9rem 0 0.35rem', fontSize: '0.95rem' }}>
-                                  {sense.cue}{' '}
-                                  <span className="muted small" lang="de">{fullCaseLabel(sense.prep, sense.case)}</span>
-                                </h3>
-                                <div className="filler-list" style={{ marginTop: 0 }}>
-                                  {entries.map((item) => (
-                                    <EntryCard key={item.id} lang={lang} item={item} hasInsepVocab={hasInsepVocab} />
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })}
-
-                          {otherItems.length > 0 ? (
-                            <div>
-                              <h3 style={{ margin: '0.9rem 0 0.35rem', fontSize: '0.95rem' }}>其他（個別記憶）</h3>
-                              <div className="filler-list" style={{ marginTop: 0 }}>
-                                {otherItems.map((item) => (
-                                  <EntryCard key={item.id} lang={lang} item={item} hasInsepVocab={hasInsepVocab} />
-                                ))}
-                              </div>
-                              <DeAddSet words={otherItems.map((item) => item.word)} colloc />
+                <ExpandGroup status={countLabel(filtered.length, VERB_PREPS.length, '組')}>
+                  {visiblePreps.map((prep) => {
+                    const prepItems = filtered.filter((item) => item.prep === prep);
+                    const parts = [
+                      ...PREP_SENSES.filter((s) => s.prep === prep).map((sense) => ({ sense, entries: prepItems.filter((item) => item.sense === sense.id) })),
+                      { sense: undefined, entries: prepItems.filter((item) => !item.sense) },
+                    ].filter((part) => part.entries.length);
+                    return (
+                      <section key={prep}>
+                        <h2 lang="de">{PREP_LABELS[prep].title}</h2>
+                        <p className="muted small">{PREP_LABELS[prep].desc}</p>
+                        {parts.map(({ sense, entries }) => (
+                          <Fragment key={sense?.id ?? 'other'}>
+                            <h3>
+                              {sense ? sense.cue : '其他（個別記憶）'}{' '}
+                              {sense ? <small className="muted" lang="de">{fullCaseLabel(sense.prep, sense.case)}</small> : null}{' '}
+                              {sense ? <span className="stars">{STARS[sense.stars]}</span> : null}
+                            </h3>
+                            {sense?.note ? <p className="muted small">{sense.note}</p> : null}
+                            <div className="filler-list">
+                              {entries.map((item) => <EntryCard key={item.id} lang={lang} item={item} hasInsepVocab={hasInsepVocab} />)}
                             </div>
-                          ) : null}
-                        </div>
-                      </ExpandGroup>
-                    </section>
-                  );
-                })}
+                            <DeAddSet words={entries.map((item) => item.word)} colloc />
+                          </Fragment>
+                        ))}
+                      </section>
+                    );
+                  })}
+                </ExpandGroup>
 
                 {!filtered.length ? <p className="empty">找不到符合條件的搭配。</p> : null}
               </>
@@ -571,7 +515,6 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
             label: `對照（${CONTRAST_GROUPS.length}）`,
             content: (
               <>
-                <h2>容易混淆的介系詞對照</h2>
                 <p className="muted small">
                   同一個動詞換介系詞，意思或受詞角色就完全不同；把整組放在一起記最不容易混。
                 </p>
@@ -632,14 +575,13 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
             label: 'da-／wo-',
             content: (
               <>
-                <h2>da-／wo- 複合詞與問句</h2>
                 <p>
                   代替「介系詞＋事物」時，德語會把 <code>da-</code>／<code>wo-</code> 和介系詞合寫成一個詞。介系詞若以<strong>母音開頭</strong>（a、e、i、o、u、ä、ö、ü），中間多插一個 <code>r</code>（例如 <code>da + r + auf → darauf</code>、<code>wo + r + über → worüber</code>）。
                 </p>
 
                 <div className="vs">
-                  <div className="card">
-                    <div className="card-title">指事物：用 da-／wo-</div>
+                  <div>
+                    <b>指事物：用 da-／wo-</b>
                     <p className="muted small">
                       代替事件、物品、整段子句（dass／ob／wie 或 zu 不定式），或對事物發問。
                     </p>
@@ -650,8 +592,8 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
                       Ich freue mich <b>darauf, dass</b> du kommst.
                     </p>
                   </div>
-                  <div className="card">
-                    <div className="card-title">指人：介系詞＋代名詞／wen／wem</div>
+                  <div>
+                    <b>指人：介系詞＋代名詞／wen／wem</b>
                     <p className="muted small">
                       對象是「人」時<strong>不能</strong>用 da-／wo-，要保留介系詞再加人稱代名詞或疑問代名詞（Akk 用 wen、Dat 用 wem）。
                     </p>
@@ -729,7 +671,6 @@ export default function VerbPrepTopic({ lang }: { lang: LanguageModule }) {
             label: '練習',
             content: (
               <>
-                <h2>三種題型練習</h2>
                 <PracticePanel lang={lang} />
               </>
             ),
@@ -771,8 +712,6 @@ function EntryCard({
       </div>
       <div className="filler-badges">
         {item.word.pos !== 'V' ? <span className="badge">{POS_LABEL[item.word.pos]}</span> : null}
-        {item.object ? <span className="badge">雙受詞</span> : null}
-        {!item.sense ? <span className="badge">其他</span> : null}
       </div>
     </div>
   );

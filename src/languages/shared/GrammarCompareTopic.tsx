@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { GrammarPoint, LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SpokenLine, sentenceLookup, textMatches } from '../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SpokenLine, sentenceLookup, textMatches } from '../../components/TopicKit';
 import { GRAMMAR_JA } from '../ja/grammar';
 import { GRAMMAR as GRAMMAR_KO } from '../ko/grammar';
 import {
@@ -62,8 +62,8 @@ function CompareCard({
   const head = (
     <>
       <div className="idiom-head">
-        <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
         <b>{item.title}</b>
+        <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
       </div>
       <div className="vs compare-patterns">
         <div>
@@ -159,14 +159,13 @@ export default function GrammarCompareTopic({ lang }: { lang: LanguageModule }) 
         三分（韓語統稱 {kw('주다', '給')}）或韓語的多層終結語體與母音縮約，則是另一邊沒有的系統。這份總覽收錄 <b>{GRAMMAR_COMPARE.length} 組</b>對照，幫你快速分辨哪些能直接搬過去、哪些得特別閃開。
       </p>
 
-      <div className="callout">
+      <Fold>
         <p>
-          <b>怎麼用：</b>上方標籤可依「可以直接套用／形似但會套錯／各自獨有」篩選；每筆先列日韓句型，點「例句與說明」展開同義例句（按 🔊 可聽整句朗讀），
-          展開後附有「看文法點」連結，點過去可直接看接續表與完整例句，本頁只做結構比較而不重複講解。
+          每筆先列日韓句型，點一下展開同義的例句和說明（按 🔊 聽整句）。展開後的「看文法點」連到接續表與完整例句，這一頁只比較結構。
         </p>
-      </div>
+      </Fold>
 
-      <div className="toolbar">
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋：句型、助詞、例句">
         <CategoryChips
           items={GRAMMAR_COMPARE}
           of={(item) => item.kind}
@@ -174,21 +173,10 @@ export default function GrammarCompareTopic({ lang }: { lang: LanguageModule }) 
           value={kind}
           onChange={setKind}
         />
-        <label className="field inline">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="搜尋：句型、助詞、例句"
-          />
-        </label>
-      </div>
+        {kind ? <div className="muted small">{KIND_LABEL[kind].desc}</div> : null}
+      </FilterBar>
 
-      {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
-      {kind || q.trim() ? (
-        <p className="muted small">顯示 {list.length} / {GRAMMAR_COMPARE.length} 筆</p>
-      ) : null}
-
-      <ExpandGroup>
+      <ExpandGroup status={countLabel(list.length, GRAMMAR_COMPARE.length, '組')}>
         <div className="idiom-list">
           {list.map((item) => (
             <CompareCard key={item.id} item={item} ja={ja} ko={ko} />

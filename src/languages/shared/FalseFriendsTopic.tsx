@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../core/types';
 import { getLanguage } from '../../core/registry';
 import { InlineWord } from '../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches } from '../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SentenceRow, textMatches } from '../../components/TopicKit';
 import { FALSE_FRIENDS, KIND_LABEL, type FalseFriend, type FalseFriendKind } from './falseFriends';
 
 const KIND_BADGE: Record<FalseFriendKind, string> = {
@@ -78,23 +78,10 @@ function FalseFriendCard({
   ja: LanguageModule | undefined;
   ko: LanguageModule | undefined;
 }) {
-  const headline =
-    item.kind === 'diff-word'
-      ? item.concept ?? `${item.ja.kanji}／${item.ko.hanja}`
-      : item.ko.hanja === item.ja.kanji
-        ? item.ko.hanja
-        : `${item.ko.hanja}／${item.ja.kanji}`;
-
   const head = (
-    <>
-      <div className="idiom-head">
-        <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
-        <b>{headline}</b>
-      </div>
-
       <div className="idiom-langs">
         <div>
-          <small className="muted">日語</small>
+          <small className="muted lang-label">日語</small>
           <div className="idiom-form" lang="ja">
             {ja ? (
               <InlineWord
@@ -112,7 +99,7 @@ function FalseFriendCard({
         </div>
 
         <div>
-          <small className="muted">韓語</small>
+          <small className="muted lang-label">韓語</small>
           <div className="idiom-form" lang="ko">
             {ko ? (
               <InlineWord
@@ -129,7 +116,7 @@ function FalseFriendCard({
         </div>
 
         <div>
-          <small className="muted">中文（台灣）</small>
+          <small className="muted lang-label">中文（台灣）</small>
           {item.zh ? (
             <div>{item.zh}</div>
           ) : item.concept ? (
@@ -137,9 +124,9 @@ function FalseFriendCard({
           ) : (
             <div className="muted">—</div>
           )}
+          <span className={`kind-badge ${KIND_BADGE[item.kind]}`}>{KIND_LABEL[item.kind].title}</span>
         </div>
       </div>
-    </>
   );
 
   return (
@@ -182,15 +169,15 @@ export default function FalseFriendsTopic({ lang }: { lang: LanguageModule }) {
         兩邊字一樣意思卻完全不同、核心義有部分重疊、同一個概念用了不同漢字詞，或是日韓一致但和台灣中文不一樣的「雙語共通假朋友」。
       </p>
 
-      <div className="callout">
+      <Fold>
         <p>
-          <b>怎麼用：</b>點日語或韓語的詞可以直接聽發音並打開分析抽屜；例句旁的 🔊 會朗讀整句。
-          同形詞下方附有逐字讀音對照，可搭配<Link to="/ko/topics/sino-korean">韓國漢字音</Link>與
+          點日語或韓語的詞可以直接聽發音並打開分析抽屜；例句旁的 🔊 會朗讀整句。
+          展開同形詞會看到逐字讀音對照，可搭配<Link to="/ko/topics/sino-korean">韓國漢字音</Link>與
           <Link to="/ja/topics/kanji-on">日語音讀</Link>一起看。
         </p>
-      </div>
+      </Fold>
 
-      <div className="toolbar">
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋：漢字、한글、かな、意思、例句">
         <CategoryChips
           items={FALSE_FRIENDS}
           of={(item) => item.kind}
@@ -198,21 +185,11 @@ export default function FalseFriendsTopic({ lang }: { lang: LanguageModule }) {
           value={kind}
           onChange={setKind}
         />
-        <label className="field inline">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="搜尋：漢字、한글、かな、意思、例句"
-          />
-        </label>
-      </div>
+        {kind ? <div className="muted small">{KIND_LABEL[kind].desc}</div> : null}
+      </FilterBar>
 
-      {kind ? <p className="muted">{KIND_LABEL[kind].desc}</p> : null}
-      {kind || q.trim() ? (
-        <p className="muted small">顯示 {list.length} / {FALSE_FRIENDS.length} 筆</p>
-      ) : null}
-
-      <ExpandGroup>
+      <ExpandGroup status={countLabel(list.length, FALSE_FRIENDS.length, '組')}>
+        <div className="idiom-langs lang-head"><span>日語</span><span>韓語</span><span>中文（台灣）</span></div>
         <div className="idiom-list">
           {list.map((item) => (
             <FalseFriendCard key={item.id} item={item} ja={ja} ko={ko} />

@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Chip, SentenceRow, SpokenLine, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, SentenceRow, SpokenLine, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   HONORIFIC_KIND_LABEL,
   HONORIFIC_PAIRS,
@@ -30,27 +30,11 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         另一條看<b>「句子裡做動作的人或對象是誰」</b>（決定動詞要不要加 -(으)시- 或換成敬語詞彙）。
       </p>
 
-      <div className="vs">
-        <div className="card">
-          <div className="card-title">聽者是朋友（半語）＋ 主角是媽媽（敬語）</div>
-          <p>跟好朋友講話用半語句尾，但媽媽是長輩，動作還是要加 -(으)시-：</p>
-          <ul className="sentences filler-examples">
-            <SentenceRow lang={lang} text="엄마가 아직 안 오셨어." gloss="媽媽還沒來。" />
-          </ul>
-        </div>
-        <div className="card">
-          <div className="card-title">聽者是主管（敬語）＋ 主角是自己（一般）</div>
-          <p>對主管要禮貌用 해요체／합쇼체，但說自己的事不能加 -(으)시-：</p>
-          <ul className="sentences filler-examples">
-            <SentenceRow lang={lang} text="저는 어제 먼저 퇴근했어요." gloss="我昨天先下班了。" />
-          </ul>
-        </div>
-      </div>
-
-      <h2>現在該用哪一種？情境判斷器</h2>
+      <TopicTabs tabs={[
+        { id: 'scenario', label: '該用哪一種', content: (<>
       <p className="muted">點一個對象或場合，看建議語體、原因和實際例句。</p>
-      <div className="tool-card scenario-box">
-        <div className="chips">
+      <div className="scenario-box">
+        <div className="pills">
           {SCENARIOS.map((s) => (
             <Chip key={s.id} on={s.id === scenario.id} onClick={() => setScenarioId(s.id)} label={s.label} />
           ))}
@@ -73,7 +57,25 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         </div>
       </div>
 
-      <h2>四種最常用語體與同句對照</h2>
+      <h2>聽者和主角分開看</h2>
+      <div className="vs">
+        <div>
+          <b>聽者是朋友（半語）＋ 主角是媽媽（敬語）</b>
+          <p>跟好朋友講話用半語句尾，但媽媽是長輩，動作還是要加 -(으)시-：</p>
+          <ul className="sentences filler-examples">
+            <SentenceRow lang={lang} text="엄마가 아직 안 오셨어." gloss="媽媽還沒來。" />
+          </ul>
+        </div>
+        <div>
+          <b>聽者是主管（敬語）＋ 主角是自己（一般）</b>
+          <p>對主管要禮貌用 해요체／합쇼체，但說自己的事不能加 -(으)시-：</p>
+          <ul className="sentences filler-examples">
+            <SentenceRow lang={lang} text="저는 어제 먼저 퇴근했어요." gloss="我昨天先下班了。" />
+          </ul>
+        </div>
+      </div>
+        </>) },
+        { id: 'levels', label: '四種語體', content: (<>
       <p>
         傳統文法把語體分成六種，現代日常主要用下面四種
         （{w('하게체')}、{w('하오체')} 多半只在古裝劇或年長者口中聽到，認得即可）。
@@ -138,7 +140,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>敬語不是只有句尾：詞彙與助詞替換</h2>
+        </>) },
+        { id: 'words', label: '敬語詞彙', content: (<>
       <p>
         句子的主角或動作對象是長輩、上司或客戶時，一般動詞加{' '}
         <Link to={`/${lang.code}/grammar/honorific-seyo`}>-(으)시-</Link> 即可（가다 → 가시다），
@@ -189,7 +192,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>怎麼從敬語換成半語？（말 놓기）</h2>
+        </>) },
+        { id: 'switch', label: '換成半語', content: (<>
       <ol>
         <li><b>起手一律先用 해요체：</b>除非對方明顯是小孩子，不然認識新朋友、遇到店員或網友都先講敬語。</li>
         <li><b>同齡人也要先問一句：</b>確認彼此同年後，主動問「{w('말 놓을까요', '要換半語嗎')}？」再一起切換，最自然不尷尬。</li>
@@ -208,7 +212,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         ))}
       </ul>
 
-      <h2>最容易踩的 5 個敬語地雷</h2>
+        </>) },
+        { id: 'pitfalls', label: '地雷', content: (<>
       <div className="pitfall-list">
         {PITFALLS.map((pf) => (
           <div key={pf.id} className="pitfall">
@@ -224,7 +229,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
         ))}
       </div>
 
-      <h2>敬語裡常遇到的音變</h2>
+        </>) },
+        { id: 'sound', label: '音變', content: (<>
       <ul>
         <li>
           <b>鼻音化（<Link to={`/${lang.code}/rules/nasalization`}>비음화</Link>）：</b>
@@ -251,6 +257,8 @@ export default function SpeechLevels({ lang }: { lang: LanguageModule }) {
           見 <Link to={`/${lang.code}/topics/fillers`}>〈口語填充詞與連接詞〉</Link>。
         </li>
       </ul>
+        </>) },
+      ]} />
     </>
   );
 }

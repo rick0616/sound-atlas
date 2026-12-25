@@ -4,7 +4,7 @@ import type { LanguageModule } from '../../../core/types';
 import { getLanguage } from '../../../core/registry';
 import { SpeakButton } from '../../../components/Speak';
 import { InlineWord, WordChip } from '../../../components/WordChip';
-import { CategoryChips, Chip, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, Chip, countLabel, Expandable, ExpandGroup, FilterBar, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   ABBREVIATIONS,
   LOANWORD_RULES,
@@ -75,7 +75,7 @@ function GuessEnglishQuiz({ lang, ko }: { lang: LanguageModule; ko: LanguageModu
 
   return (
     <div className="tool-card quiz">
-      <div className="chips" style={{ marginBottom: '0.85rem' }}>
+      <div className="pills" style={{ marginBottom: '0.85rem' }}>
         <Chip
           on={mode === 'rules'}
           onClick={() => switchMode('rules')}
@@ -98,7 +98,7 @@ function GuessEnglishQuiz({ lang, ko }: { lang: LanguageModule; ko: LanguageModu
 
       <p className="muted small" style={{ marginTop: 0 }}>
         {isRules
-          ? '先唸唸看或套用〈轉寫規則與縮略〉分頁的規則，猜猜原本的英語單字是什麼，再按揭曉。'
+          ? '先唸唸看或套用〈轉寫規則〉分頁的規則，猜猜原本的英語單字是什麼，再按揭曉。'
           : '這個片假名詞看起來像英文，但英語母語者其實怎麼說？先猜再揭曉。'}
       </p>
 
@@ -202,20 +202,13 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
       <p>
         日語現代詞彙裡有大量寫成片假名的外來語（カタカナ語），其中絕大多數來自英語。只要抓住「補母音、長音、促音、子音替換」的轉寫規律，就能聽出 {w('コーヒー', 'coffee｜咖啡')}、{w('コンピューター', 'computer｜電腦')} 是什麼字。另一方面，日語也創造了許多「看起來像英文、英語卻不這樣說」的<b>和製英語</b>（如 {w('サラリーマン', '上班族')}），而且不少詞後來直接借進韓語，形成台日韓三邊有趣的對照。
       </p>
-      <div className="callout">
-        <p>
-          <b>怎麼用：</b>點任何片假名詞會播放發音並開啟抽屜，看到對應的 IPA 音標與羅馬字；韓語欄位也可點擊發音，比較兩邊借詞的唸法。最後一個分頁是看片假名「猜英文」的小練習。
-        </p>
-      </div>
-
       <TopicTabs
         tabs={[
           {
             id: 'rules',
-            label: '轉寫規則與縮略',
+            label: `轉寫規則（${LOANWORD_RULES.length}）`,
             content: (
               <>
-              <h2>1. 英語 → 片假名的 {LOANWORD_RULES.length} 條轉寫規則</h2>
               <p>
                 日語音節以「子音＋母音」為基本結構，而且不區分 l／r、沒有咬舌音 th 與唇齒音 v／f。掌握這 {LOANWORD_RULES.length} 條規則，看到陌生的片假名也能往回推原本的英文拼法。
               </p>
@@ -241,7 +234,14 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
                 </div>
               ))}
 
-              <h2>2. 常見縮略：四拍習慣與韓語對照</h2>
+              </>
+            ),
+          },
+          {
+            id: 'short',
+            label: '縮略',
+            content: (
+              <>
               <p>
                 英語借進日語後常變得太長，於是日語習慣把長詞截短成<b>三到四拍</b>（最常見是前字取兩拍＋後字取兩拍的「2＋2」組合，如
                 {w('パソコン', 'personal computer｜個人電腦')}）。韓語也常縮寫外來語，但留下的段落或選用漢字詞的方式往往和日語不同：
@@ -292,12 +292,14 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
             label: `和製英語（${WASEI_EIGO.length}）`,
             content: (
               <>
-              <h2>3. 和製英語（{WASEI_EIGO.length} 個）：日・英・韓對照</h2>
               <p>
                 下面收錄 {WASEI_EIGO.length} 個高頻和製英語（以及語意大幅偏移的英語借詞）。其中標示「韓語也同用 ✓」的詞，大多是經由日語傳入韓語，講給英語母語者聽容易誤會，講給韓國人反而一聽就懂。
               </p>
 
-              <div className="toolbar">
+              <FilterBar
+                q={q} onQ={setQ} placeholder="搜尋：片假名、英語、韓語、意思"
+                extra={<label><input type="checkbox" checked={koOnly} onChange={(e) => setKoOnly(e.target.checked)} />只看韓語也同用的（{koSameCount}）</label>}
+              >
                 <CategoryChips
                   items={WASEI_EIGO}
                   of={(item) => item.category}
@@ -305,29 +307,13 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
                   value={category}
                   onChange={setCategory}
                 />
-                <Chip
-                  on={koOnly}
-                  onClick={() => setKoOnly((prev) => !prev)}
-                  label="只看韓語也同用 ✓"
-                  sub={koSameCount}
-                />
-                <label className="field inline">
-                  <input
-                    value={q}
-                    onChange={(e) => setQ(e.target.value)}
-                    placeholder="搜尋：片假名、英語、韓語、意思"
-                  />
-                </label>
-              </div>
+                {category ? <div className="muted small">{WASEI_CATEGORY_LABEL[category].desc}</div> : null}
+              </FilterBar>
 
-              {category ? <p className="muted">{WASEI_CATEGORY_LABEL[category].desc}</p> : null}
-              {category || koOnly || q.trim() ? (
-                <p className="muted small">顯示 {waseiList.length} / {WASEI_EIGO.length} 個詞</p>
-              ) : null}
-
+              <ExpandGroup status={countLabel(waseiList.length, WASEI_EIGO.length, '個')}>
               <div className="filler-list">
                 {waseiList.map((item) => (
-                  <div key={item.id} className="filler">
+                  <Expandable key={item.id} className="filler" label="看起來像什麼、韓語怎麼說" head={<>
                     <div className="filler-head">
                       <div className="filler-main">
                         <span className="filler-word" lang={lang.code}>
@@ -342,12 +328,9 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
                       </div>
                     </div>
 
-                    <p className="filler-meaning">{item.gloss}</p>
-
-                    <div className="pitfall-pair">
-                      <span className="pitfall-bad">看起來像：<span className="mono">{item.looksLike}</span></span>
-                      <span className="pitfall-good">英語說：<span className="mono">{item.actual}</span></span>
-                    </div>
+                    <p className="filler-meaning">{item.gloss} <span className="muted">英語說 <span lang="en">{item.actual}</span></span></p>
+                  </>}>
+                    <p className="filler-note">看起來像 <span className="mono">{item.looksLike}</span>，但英語不這樣說。</p>
 
                     {item.ko ? (
                       <div className="redup-pair">
@@ -366,10 +349,11 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
                     ) : null}
 
                     <p className="muted filler-note">{item.note}</p>
-                  </div>
+                  </Expandable>
                 ))}
                 {!waseiList.length ? <p className="empty">找不到符合的和製英語。</p> : null}
               </div>
+              </ExpandGroup>
               </>
             ),
           },
@@ -378,7 +362,6 @@ export default function LoanwordsTopic({ lang }: { lang: LanguageModule }) {
             label: '猜英文練習',
             content: (
               <>
-              <h2>4. 「猜英文」小練習</h2>
               <GuessEnglishQuiz lang={lang} ko={ko} />
               </>
             ),

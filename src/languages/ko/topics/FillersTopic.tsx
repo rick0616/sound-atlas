@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
-import { CategoryChips, Expandable, ExpandGroup, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
+import { CategoryChips, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SentenceRow, textMatches, TopicTabs, WordWithPron } from '../../../components/TopicKit';
 import {
   CATEGORY_LABEL,
   FILLERS,
@@ -76,12 +76,12 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
         {w('약간', '有點／算是')}、{w('있잖아', '欸跟你說')}。這些填充詞（필러）和談話標記（담화표지）
         負責連接語氣、爭取思考時間、軟化批評，少了它們句子會太硬、像在唸稿。
       </p>
-      <div className="callout">
+      <Fold>
         <p>
-          <b>怎麼用：</b>點韓文字可聽發音、看音變；🔊 播放整句，「看發音」跳到查詢頁看整句的連音與音變。
+          點韓文字可聽發音、看音變；🔊 播放整句，「看發音」跳到查詢頁看整句的連音與音變。
           不確定什麼場合該用半語還是敬語，見<Link to={`/${lang.code}/topics/speech-levels`}>〈半語與敬語使用時機〉</Link>。
         </p>
-      </div>
+      </Fold>
 
       <TopicTabs
         tabs={[
@@ -90,15 +90,12 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
             label: `詞表（${FILLERS.length}）`,
             content: (
               <>
-              <div className="toolbar">
+              <FilterBar q={q} onQ={setQ} placeholder="搜尋：한글、中文意思、例句">
                 <CategoryChips items={FILLERS} of={(item) => item.category} labels={CATEGORY_LABEL} value={category} onChange={setCategory} />
-                <label className="field inline">
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：한글、中文意思、例句" />
-                </label>
-              </div>
-              {category ? <p className="muted">{CATEGORY_LABEL[category].desc}</p> : null}
+                {category ? <div className="muted small">{CATEGORY_LABEL[category].desc}</div> : null}
+              </FilterBar>
 
-              <ExpandGroup>
+              <ExpandGroup status={countLabel(list.length, FILLERS.length, '個')}>
                 <div className="filler-list">
                   {list.map((item) => (
                     <FillerCard key={item.id} lang={lang} item={item} />
@@ -114,7 +111,6 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
             label: '그- 家族與疊用',
             content: (
               <>
-              <h2>「그-」連接詞家族一次分清</h2>
               <p>
                 這組連接詞都來自指示詞「그」（那樣），多半就是「그러하다／그렇다」接上連接語尾，
                 意思多半能對應到右欄的連接語尾。
@@ -169,7 +165,6 @@ export default function Fillers({ lang }: { lang: LanguageModule }) {
             label: '發音與口語提醒',
             content: (
               <>
-              <h2>聽力發音與書面／口語提醒</h2>
               <ul>
                 <li>
                   <b>緊音化（<Link to={`/${lang.code}/rules/tensification`}>경음화</Link>）：</b>

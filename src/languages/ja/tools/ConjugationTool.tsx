@@ -99,7 +99,7 @@ export default function ConjugationTool() {
         </p>
       ) : null}
 
-      <div className="chips" style={{ marginBottom: '0.8rem' }}>
+      <div className="pills" style={{ marginBottom: '0.8rem' }}>
         {EXAMPLES.map((ex) => (
           <Chip
             key={ex.text}

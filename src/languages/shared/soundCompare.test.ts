@@ -245,7 +245,7 @@ describe('Japanese–Korean sound comparison topic (AG-12)', () => {
 
       for (const token of [
         '發音系統比較',
-        '漢字音對應：從韓文收音猜日文音讀',
+        '漢字音對應',
         '可以通用',
         '只有日文要注意',
         '只有韓文要注意',
@@ -257,7 +257,7 @@ describe('Japanese–Korean sound comparison topic (AG-12)', () => {
         'つ／ち',
         'う（舊假名 ふ，常合成長音）',
         'う／い（長音）',
-        '小練習：看韓文漢字音猜日文音讀',
+        '猜讀練習',
         '學',
       ]) {
         expect(html).toContain(token);

@@ -87,7 +87,7 @@ export default function PrefixTool() {
         />
       </label>
 
-      <div className="chips" style={{ marginBottom: '0.9rem' }}>
+      <div className="pills" style={{ marginBottom: '0.9rem' }}>
         {EXAMPLES.map((ex) => (
           <Chip
             key={ex.text}

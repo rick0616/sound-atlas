@@ -38,6 +38,7 @@ describe('Japanese–Korean grammar comparison topic data', () => {
     const validRoutes = new Set([
       '/ja/tools',
       '/ko/tools',
+      ...japanese.tools.map((t) => `/ja/tools?tab=${t.id}`),
       ...japanese.articles.map((a) => `/ja/topics/${a.id}`),
       ...korean.articles.map((a) => `/ko/topics/${a.id}`),
     ]);

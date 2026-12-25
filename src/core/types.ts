@@ -256,6 +256,9 @@ export interface Article {
   title: string;
   /** Native term, e.g. 두음 법칙. */
   native?: string;
+  /** Heading it stands under in the list of topics, e.g. 詞彙. */
+  group: string;
+  /** One line for the list of topics; the page itself starts with its own introduction. */
   summary: string;
   Component: ComponentType<{ lang: LanguageModule }>;
 }

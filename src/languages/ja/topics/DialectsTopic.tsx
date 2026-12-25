@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { InlineWord } from '../../../components/WordChip';
 import { Pitch } from '../../../components/Pitch';
-import { Chip, SentenceRow, SpokenLine } from '../../../components/TopicKit';
+import { Chip, SentenceRow, SpokenLine, TopicTabs } from '../../../components/TopicKit';
 import {
   EAST_WEST,
   JA_DIALECT_REGIONS,
@@ -28,17 +28,10 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
         {w('津軽弁', '津輕話')}。課本教的「{w('共通語', '共通語')}」以東京話為基礎，但日本人在家鄉、在綜藝、在動畫角色身上，
         天天聽得到各地方言。韓語的方言可以對照<Link to="/ko/topics/dialects">南韓方言</Link>專題。
       </p>
-      <div className="callout">
-        <p>
-          <b>發音提醒：</b>🔊 用的是共通語（<code>ja-JP</code>）語音，方言句子只是「照字唸」，
-          唸不出關西的音調或東北的濁化。
-        </p>
-      </div>
-
-      <h2>九大方言區特色與代表句</h2>
-      <p className="muted">點地圖或下方按鈕切換地區，看音調類型、招牌語尾、代表句與常用詞。</p>
-
-      <div className="tool-card dialect-explorer">
+      <TopicTabs tabs={[
+        { id: 'map', label: '九大方言區', content: (<>
+      <p className="muted small">🔊 用的是共通語語音，方言句子只是照字唸，唸不出關西的音調或東北的濁化。</p>
+      <div className="dialect-explorer">
         <div className="dialect-layout ja-layout">
           <div className="dialect-map-wrap">
             <JapanDialectMap selected={region.id} onSelect={setRegionId} />
@@ -48,9 +41,9 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
           </div>
 
           <div className="dialect-detail">
-            <div className="chips">
+            <div className="pills">
               {JA_DIALECT_REGIONS.map((r) => (
-                <Chip key={r.id} on={r.id === region.id} onClick={() => setRegionId(r.id)} label={r.short} sub={r.cities.split('・')[0]} />
+                <Chip key={r.id} on={r.id === region.id} onClick={() => setRegionId(r.id)} label={r.short} title={r.native} />
               ))}
             </div>
 
@@ -102,7 +95,8 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
         </div>
       </div>
 
-      <h2>東西對立：一條線把日本分成兩半</h2>
+        </>) },
+        { id: 'east-west', label: '東西對立', content: (<>
       <p>
         日語方言最大的分界是東西：大致沿著新潟縣糸魚川（親不知）到靜岡縣濱名湖（地圖上的虛線），
         東邊說「だ・ない・いる」，西邊說「や／じゃ・ん・おる」。這條線也大致是日本東西的電源頻率（50／60 Hz）與
@@ -131,7 +125,8 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>東京 vs 關西的音調（アクセント）</h2>
+        </>) },
+        { id: 'pitch', label: '東京和關西的音調', content: (<>
       <p>
         日語靠高低音（pitch accent）分辨同音詞。東京式和京阪式常常剛好相反：同樣是「はし」，
         東京的「箸」是高低，關西卻是低低（接 が 才升高）；「橋」則反過來。
@@ -167,7 +162,8 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
         熊本、宮城一帶則不分高低（無アクセント）。
       </p>
 
-      <h2>同一句話，九個地區怎麼說？</h2>
+        </>) },
+        { id: 'same', label: '同一句話對照', content: (<>
       <p className="muted">每格都可以點來聽。北海道和東京的說法相同；沖繩那列是沖繩語（ウチナーグチ）。</p>
       <div className="table-wrap">
         <table>
@@ -179,11 +175,9 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
           </thead>
           <tbody>
             {SAME_SENTENCE.map((row) => (
-              <tr key={row.region} className={row.region === region.id ? 'row-on' : undefined}>
+              <tr key={row.region}>
                 <td>
-                  <button type="button" className="iw" onClick={() => setRegionId(row.region)}>
-                    <b>{nameOf.get(row.region)}</b>
-                  </button>
+                  <Link to="?tab=map" onClick={() => setRegionId(row.region)}><b>{nameOf.get(row.region)}</b></Link>
                   <div className="muted small">{row.city}</div>
                 </td>
                 {row.cells.map((c, i) => (
@@ -195,7 +189,8 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>小心「方言假朋友」</h2>
+        </>) },
+        { id: 'friends', label: '方言假朋友', content: (<>
       <p>這些詞共通語也有，但在方言裡意思完全不同，誤會起來很好笑（或很尷尬）：</p>
       <div className="table-wrap">
         <table>
@@ -212,7 +207,7 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
             {JA_FALSE_FRIENDS.map((ff) => (
               <tr key={ff.word}>
                 <td className="big" lang={lang.code}>{w(ff.word, `${ff.region}：${ff.dialectSense}`)}</td>
-                <td><span className="badge" style={{ marginLeft: 0 }}>{ff.region}</span></td>
+                <td>{ff.region}</td>
                 <td>{ff.standardSense}</td>
                 <td>{ff.dialectSense}</td>
                 <td>
@@ -223,6 +218,9 @@ export default function JaDialects({ lang }: { lang: LanguageModule }) {
           </tbody>
         </table>
       </div>
+
+        </>) },
+      ]} />
 
       <h2>延伸閱讀</h2>
       <ul>

@@ -1,5 +1,5 @@
-/** Building blocks shared by the topic pages (專題): clickable words, example sentences, filter chips. */
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+/** Building blocks shared by the topic pages (專題): clickable words, example sentences, filters, rows that open. */
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../core/types';
 import { TapText } from './TapText';
@@ -64,17 +64,18 @@ export function SpokenLine({ lang, text, gloss, tap, children }: { lang: Languag
   );
 }
 
+/** One choice in a row of filters or views (`<div className="pills">`). Words to look up are WordChip. */
 export function Chip({ on, onClick, label, sub, title }: {
   on: boolean;
   onClick: () => void;
   label: ReactNode;
-  /** Small second line: a count or a hint. */
+  /** Small, after the label: a count or a hint. */
   sub?: ReactNode;
   title?: string;
 }) {
   return (
-    <button type="button" className={`chip ${on ? 'on' : ''}`} onClick={onClick} title={title}>
-      <b>{label}</b>
+    <button type="button" className={`pill ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick} title={title}>
+      <span>{label}</span>
       {sub != null ? <small>{sub}</small> : null}
     </button>
   );
@@ -83,17 +84,19 @@ export function Chip({ on, onClick, label, sub, title }: {
 type Label = string | { title: string; desc?: string };
 
 /** 「全部」 plus one chip per category, each with its item count. `null` means all. */
-export function CategoryChips<T, K extends string>({ items, of, labels, value, onChange, style }: {
+export function CategoryChips<T, K extends string>({ items, of, labels, value, onChange, all = '全部', style }: {
   items: readonly T[];
   of: (item: T) => K;
   labels: Record<K, Label>;
   value: K | null;
   onChange: (k: K | null) => void;
+  /** The first chip, when 「全部」 alone would not say of what (two rows of filters). */
+  all?: string;
   style?: CSSProperties;
 }) {
   return (
-    <div className="chips" style={style}>
-      <Chip on={value === null} onClick={() => onChange(null)} label="全部" sub={items.length} />
+    <div className="pills" style={style}>
+      <Chip on={value === null} onClick={() => onChange(null)} label={all} sub={items.length} />
       {(Object.entries(labels) as [K, Label][]).map(([k, l]) => (
         <Chip
           key={k}
@@ -114,21 +117,65 @@ export function textMatches(query: string, fields: (string | undefined)[]): bool
   return !q || fields.some((f) => f?.toLowerCase().includes(q));
 }
 
+/**
+ * What stands above a list: the search box, `extra` beside it, then the filters
+ * (`children`, rows of pills). The same order on every page.
+ */
+export function FilterBar({ q, onQ, placeholder, extra, children }: {
+  q: string;
+  onQ: (q: string) => void;
+  placeholder: string;
+  /** A checkbox or 整組加入, beside the search box. */
+  extra?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="filter-bar">
+      <div className="filter-row">
+        <input type="search" className="filter-q" value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+        {extra}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** 「3 / 56 組」 while a filter is on, 「56 組」 otherwise. */
+export const countLabel = (shown: number, total: number, unit = '筆') => (shown === total ? `${total} ${unit}` : `${shown} / ${total} ${unit}`);
+
+/**
+ * Something a reader needs once at most (how to use the page, what the marks
+ * mean), folded to one line so that the page starts with its content.
+ */
+export function Fold({ label = '怎麼用這一頁', children }: { label?: ReactNode; children: ReactNode }) {
+  return (
+    <details className="fold">
+      <summary>{label}</summary>
+      <div className="fold-body">{children}</div>
+    </details>
+  );
+}
+
 /** The last 全部展開／全部收合 click in an ExpandGroup; `epoch` 0 means none yet. */
 const ExpandAll = createContext<{ open: boolean; epoch: number }>({ open: false, epoch: 0 });
 
 /**
- * A long list of Expandable cards with one 全部展開／全部收合 button above it.
- * Cards start collapsed; the button opens or closes every card at once, and
- * cards that appear later (after filtering) follow the last click.
+ * A long list of Expandable rows with one 全部展開／全部收合 button above it.
+ * Rows start collapsed; the button opens or closes every row at once, and
+ * rows that appear later (after filtering) follow the last click.
  */
-export function ExpandGroup({ children }: { children: ReactNode }) {
+export function ExpandGroup({ status, children }: {
+  /** Left of the button: how many rows there are (`countLabel`). */
+  status?: ReactNode;
+  children: ReactNode;
+}) {
   const [all, setAll] = useState({ open: false, epoch: 0 });
   return (
     <ExpandAll.Provider value={all}>
       <div className="expand-bar">
+        <span className="muted small">{status}</span>
         <button type="button" className="expand-toggle" onClick={() => setAll((a) => ({ open: !a.open, epoch: a.epoch + 1 }))}>
-          {all.open ? '▴ 全部收合' : '▾ 全部展開'}
+          {all.open ? '全部收合' : '全部展開'}
         </button>
       </div>
       {children}
@@ -136,21 +183,26 @@ export function ExpandGroup({ children }: { children: ReactNode }) {
   );
 }
 
+/** Clicks that mean something else than opening the row: a word, a link, selected text. */
+const isOwnClick = (e: MouseEvent) =>
+  (e.target as Element).closest('button, a, input, label, [role="button"]') !== null || window.getSelection()?.isCollapsed === false;
+
 /**
- * A list card that always shows `head` (the word, its meaning, tags) and shows
- * `children` (examples, notes) only when opened. No toggle when there is no body.
+ * A list row that always shows `head` (the word, its meaning, tags) and shows
+ * `children` (examples, notes) only when opened, by the arrow or anywhere on the
+ * head. No arrow when there is no body.
  * The closed body stays in the page as `hidden="until-found"`, so the browser's
- * find-in-page still reaches it and opens the card.
+ * find-in-page still reaches it and opens the row.
  */
 export function Expandable({ className, head, children, label = '例句與說明', id, startOpen = false }: {
   className: string;
   head: ReactNode;
   children?: ReactNode;
-  /** What the toggle opens, e.g. 例句與說明. */
+  /** What the arrow opens, e.g. 例句與說明; read out and shown on hover. */
   label?: string;
-  /** Element id, for links that scroll to this card. */
+  /** Element id, for links that scroll to this row. */
   id?: string;
-  /** Open when first shown (a link to this card, a search hit). Read once: change `key` to apply it again. */
+  /** Open when first shown (a link to this row, a search hit). Read once: change `key` to apply it again. */
   startOpen?: boolean;
 }) {
   const all = useContext(ExpandAll);
@@ -168,17 +220,14 @@ export function Expandable({ className, head, children, label = '例句與說明
     return () => el.removeEventListener('beforematch', reveal);
   }, [open]);
   const hasBody = Array.isArray(children) ? children.some(Boolean) : Boolean(children);
+  if (!hasBody) return <div className={className} id={id}>{head}</div>;
   return (
-    <div className={className} id={id}>
-      {head}
-      {hasBody ? (
-        <>
-          <div ref={body} hidden={!open}>{children}</div>
-          <button type="button" className="expand-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? '▴ 收起' : `▾ ${label}`}
-          </button>
-        </>
-      ) : null}
+    <div className={`${className} row-fold ${open ? 'open' : ''}`} id={id}>
+      <div className="row-head" onClick={(e) => { if (!isOwnClick(e)) setOpen(!open); }}>
+        <div>{head}</div>
+        <button type="button" className="row-arrow" aria-expanded={open} aria-label={label} title={open ? '收起' : label} onClick={() => setOpen(!open)} />
+      </div>
+      <div ref={body} hidden={!open}>{children}</div>
     </div>
   );
 }
@@ -194,12 +243,19 @@ export interface TopicTab {
  * Splits a long topic page into tabs. The open tab is kept in the URL
  * (?tab=<id>) so it can be linked and survives a reload. The other tabs stay
  * in the page as `hidden="until-found"`: find-in-page still reaches them and
- * switches to the tab it found. Each tab ends with a link to the next one.
+ * switches to the tab it found. Each tab ends with a link to the next one,
+ * unless they are not read in order (`next={false}`).
  */
-export function TopicTabs({ tabs }: { tabs: TopicTab[] }) {
+export function TopicTabs({ tabs, next: linkNext = true }: { tabs: TopicTab[]; next?: boolean }) {
   const [params, setParams] = useSearchParams();
   const bar = useRef<HTMLDivElement>(null);
   const active = tabs.find((t) => t.id === params.get('tab'))?.id ?? tabs[0].id;
+  // On a phone the bar scrolls sideways: a link to a later tab must show that tab.
+  useEffect(() => {
+    const el = bar.current;
+    const on = el?.querySelector<HTMLElement>('.on');
+    if (el && on) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+  }, [active]);
   const go = (id: string, scroll = false) => {
     setParams(
       (prev) => {
@@ -214,7 +270,7 @@ export function TopicTabs({ tabs }: { tabs: TopicTab[] }) {
   };
   return (
     <>
-      <div className="topic-tabs" role="tablist" ref={bar}>
+      <div className="topic-tabs" role="tablist" ref={bar} hidden={tabs.length < 2}>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -231,10 +287,10 @@ export function TopicTabs({ tabs }: { tabs: TopicTab[] }) {
       {tabs.map((t, i) => (
         <TabPanel key={t.id} active={t.id === active} onReveal={() => go(t.id)}>
           {t.content}
-          {tabs[i + 1] ? (
+          {linkNext && tabs[i + 1] ? (
             <p className="next-tab">
               <button type="button" className="expand-toggle" onClick={() => go(tabs[i + 1].id, true)}>
-                下一個分頁：{tabs[i + 1].label} →
+                下一頁：{tabs[i + 1].label} →
               </button>
             </p>
           ) : null}

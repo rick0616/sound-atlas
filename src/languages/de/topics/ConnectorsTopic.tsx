@@ -7,7 +7,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { LanguageModule } from '../../../core/types';
 import { AddSet } from '../../../components/AddSet';
 import { SpeakButton } from '../../../components/Speak';
-import { Chip, Expandable, ExpandGroup, SentenceRow, SpokenLine, textMatches, TopicTabs } from '../../../components/TopicKit';
+import { Chip, countLabel, Expandable, ExpandGroup, FilterBar, Fold, SentenceRow, SpokenLine, textMatches, TopicTabs } from '../../../components/TopicKit';
 import { QuickAdd } from '../../../components/WordPanel';
 import { InlineWord } from '../../../components/WordChip';
 import { ConnectorFacts, ConnectorTags, newsLevel } from '../Connector';
@@ -40,13 +40,8 @@ function Sets({ lang }: { lang: LanguageModule }) {
   return (
     <>
       <p>每組都先給一個判斷方法，再用幾乎一樣的句子比較，差別就看得出來。例句裡的字都能點。</p>
-      <div className="toolbar">
-        <label className="field inline" style={{ flex: '1 1 16rem' }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="輸入你分不清的字，例如 zufolge、因此" aria-label="搜尋對照組" />
-        </label>
-      </div>
-      {q.trim() ? <p className="muted small">顯示 {shown.length} / {CONNECTOR_SETS.length} 組</p> : null}
-      <ExpandGroup>
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋你分不清的字，例如 zufolge" />
+      <ExpandGroup status={countLabel(shown.length, CONNECTOR_SETS.length, '組')}>
         <div className="filler-list">
           {shown.map((s) => (
             <Expandable
@@ -101,7 +96,7 @@ const isRare = (c: Connector) => ['read', 'rare'].includes(newsLevel(c) ?? '');
 
 function ConnectorCard({ lang, c }: { lang: LanguageModule; c: Connector }) {
   return (
-    <div className="filler" id={c.id}>
+    <Expandable id={c.id} className="filler" label="位置、用法與例句" head={(
       <div className="filler-head">
         <div className="filler-main">
           <span className="filler-word" lang="de">{c.text}</span>
@@ -110,12 +105,13 @@ function ConnectorCard({ lang, c }: { lang: LanguageModule; c: Connector }) {
         </div>
         <div className="filler-badges"><ConnectorTags c={c} /><QuickAdd lang={lang} word={connectorWord(c)} /></div>
       </div>
+    )}>
       <ConnectorFacts c={c} />
       <p className="filler-note">{c.use}</p>
       <ul className="sentences filler-examples">
         {c.examples.map((x) => <SentenceRow tap key={x.de} lang={lang} text={x.de} gloss={x.zh} />)}
       </ul>
-    </div>
+    </Expandable>
   );
 }
 
@@ -133,30 +129,29 @@ function List({ lang }: { lang: LanguageModule }) {
   };
   return (
     <>
-      <div className="chips">
-        {CONNECTOR_GROUPS.map((g) => (
-          <Chip key={g.id} on={!searching && g.id === group.id} label={g.title} sub={pool.filter((c) => c.group === g.id).length} onClick={() => open(g.id)} />
-        ))}
-      </div>
-      <div className="toolbar">
-        <label className="field inline" style={{ flex: '1 1 14rem' }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋全部：德文、中文、英文" aria-label="搜尋連接詞" />
-        </label>
-        <label className="small">
-          <input type="checkbox" checked={common} onChange={(e) => setCommon(e.target.checked)} /> 只看新聞常見的
-        </label>
-        <AddSet key={`${searching ? 'search' : group.id}${common}`} lang={lang} words={list.map(connectorWord)} what={searching ? '搜尋結果' : '這一組'} />
-      </div>
-      {searching ? <p className="muted small">找到 {list.length} 個。</p> : (
+      <FilterBar
+        q={q} onQ={setQ} placeholder="搜尋全部：德文、中文、英文"
+        extra={<label><input type="checkbox" checked={common} onChange={(e) => setCommon(e.target.checked)} />只看新聞常見的</label>}
+      >
+        <div className="pills">
+          {CONNECTOR_GROUPS.map((g) => (
+            <Chip key={g.id} on={!searching && g.id === group.id} label={g.title} sub={pool.filter((c) => c.group === g.id).length} onClick={() => open(g.id)} />
+          ))}
+        </div>
+      </FilterBar>
+      {searching ? null : (
         <>
           <p>{group.intro}</p>
           <p className="muted small">B1 已經學過，這裡不再列：<span lang="de">{group.known}</span></p>
         </>
       )}
-      <div className="filler-list">
-        {list.map((c) => <ConnectorCard key={c.id} lang={lang} c={c} />)}
-        {!list.length ? <p className="empty">找不到符合的連接詞。</p> : null}
-      </div>
+      <ExpandGroup status={countLabel(list.length, searching ? pool.length : list.length, '個')}>
+        <div className="filler-list">
+          {list.map((c) => <ConnectorCard key={c.id} lang={lang} c={c} />)}
+          {!list.length ? <p className="empty">找不到符合的連接詞。</p> : null}
+        </div>
+      </ExpandGroup>
+      <AddSet key={`${searching ? 'search' : group.id}${common}`} lang={lang} words={list.map(connectorWord)} what={searching ? '搜尋結果' : '這一組'} />
     </>
   );
 }
@@ -276,11 +271,11 @@ export default function ConnectorsTopic({ lang }: { lang: LanguageModule }) {
       <p>
         <b lang="de">jedoch</b>、<b lang="de">dennoch</b>、<b lang="de">hingegen</b> 查字典都是「但是、然而」，卻不能互換。書面德文的連接詞難在三件事：<b>意思差在哪</b>、<b>動詞放哪裡</b>、<b>後面接第幾格</b>。像 <b lang="de">jenseits</b> 其實是介系詞，後面接名詞，但是在新聞裡一樣常見、一樣難分，所以一起收。
       </p>
-      <div className="callout">
+      <Fold label="先背哪些">
         <p>
-          <b>先背哪些：</b>標籤「優先背、值得背」表示新聞裡常見（數的是約 2.2 萬篇 tagesschau 報導），「看懂就好、少見」可以先跳過。常見的字如果還有別的用法，次數算不準，就不標。
+          標籤「優先背、值得背」表示新聞裡常見（數的是約 2.2 萬篇 tagesschau 報導），「看懂就好、少見」可以先跳過。常見的字如果還有別的用法，次數算不準，就不標。
         </p>
-      </div>
+      </Fold>
       <TopicTabs
         tabs={[
           { id: 'sets', label: `容易搞混（${CONNECTOR_SETS.length} 組）`, content: <Sets lang={lang} /> },

@@ -133,7 +133,7 @@ src/
     offline.ts        離線：註冊 src/sw.js，請它存下有在複習的語言的字典
     changelog.ts      更新紀錄
     theme.ts、wiktionary.ts   深淺色；即時查英文 Wiktionary
-  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TapText 是每個字都能點的例句；TopicKit 是專題頁共用的例句列與篩選標籤；Pitch 是逐拍高低圖與查詢頁的音調區；Quiz、CardMemo、AnkiImport 是單字卡的填空、記憶救星與匯入）
+  components/         語言無關的 UI（WordPanel 抽屜、AnalysisView、WordChip；TapText 是每個字都能點的例句；TopicKit 是專題頁共用的例句列、搜尋與篩選列、可展開的清單和分頁；SectionNav 是專題、文法、音變規則、背單字共用的目錄頁與側邊清單；Pitch 是逐拍高低圖與查詢頁的音調區；Quiz、CardMemo、AnkiImport 是單字卡的填空、記憶救星與匯入）
   pages/              語言無關的頁面，透過 /:lang/... 路由讀取模組
   languages/
     ko/

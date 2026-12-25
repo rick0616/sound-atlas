@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CategoryChips, ExpandGroup, Expandable, textMatches } from '../../../components/TopicKit';
-import { DeAddSet, DeWordChip } from '../DeWordChip';
+import { CategoryChips, countLabel, ExpandGroup, Expandable, FilterBar, textMatches } from '../../../components/TopicKit';
+import { DeAddSet, DeInlineWord } from '../DeWordChip';
 import { headword } from '../lexicon';
 import { NounLine, SynonymRows } from '../Related';
 import { synonymGroups, type SynonymGroup } from './synonyms';
@@ -33,15 +33,10 @@ export default function SynonymsTopic() {
       <p>
         <b lang="de">verzögern</b>、<b lang="de">sich verspäten</b>、<b lang="de">verschieben</b> 翻成中文都跟「延」有關，用起來卻不能互換。這裡把新聞和職場常見的近義詞分成 {groups.length} 組，每組先講怎麼分，再看每個字的用法和例句。
       </p>
-      <p className="muted small">點單字可以聽發音、看拆解、加入單字卡。在單字查詢查到這些字時，也會列出同一組的近義詞。</p>
-      <CategoryChips items={groups} of={kindOf} labels={KINDS} value={kind} onChange={setKind} />
-      <div className="toolbar">
-        <label className="field inline" style={{ flex: '1 1 18rem' }}>
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="搜尋：德文、中文或英文，例如 verspäten、延後、delay" />
-        </label>
-      </div>
-      {q.trim() || kind ? <p className="muted small">顯示 {shown.length} / {groups.length} 組</p> : null}
-      <ExpandGroup>
+      <FilterBar q={q} onQ={setQ} placeholder="搜尋：德文、中文、英文">
+        <CategoryChips items={groups} of={kindOf} labels={KINDS} value={kind} onChange={setKind} />
+      </FilterBar>
+      <ExpandGroup status={countLabel(shown.length, groups.length, '組')}>
         <div className="filler-list">
           {shown.map((g) => (
             <Expandable
@@ -49,20 +44,15 @@ export default function SynonymsTopic() {
               id={`syn-${g.id}`}
               className="filler"
               startOpen={g.id === target}
-              label="用法與例句"
+              label="怎麼分、用法與例句"
               head={(
                 <>
-                  <div className="filler-head">
-                    <span className="filler-word">{g.title} <span className="en" lang="en">{g.en}</span></span>
-                    <div className="filler-badges"><span className="badge">{g.members.length} 詞</span></div>
-                  </div>
-                  <div className="chips" style={{ marginTop: '0.55rem' }}>
-                    {g.members.map((m) => <DeWordChip key={m.name} w={m.e.w} />)}
-                  </div>
-                  <p className="filler-note"><b>怎麼分：</b>{g.tip}</p>
+                  <span className="filler-word">{g.title}</span> <span className="en" lang="en">{g.en}</span>
+                  <div className="de-members">{g.members.map((m, i) => <Fragment key={m.name}>{i ? '、' : ''}<DeInlineWord w={m.e.w} /></Fragment>)}</div>
                 </>
               )}
             >
+              <p className="filler-note"><b>怎麼分：</b>{g.tip}</p>
               <SynonymRows group={g} examples />
               <NounLine group={g} />
               <DeAddSet words={g.members.map((m) => m.e.w)} />

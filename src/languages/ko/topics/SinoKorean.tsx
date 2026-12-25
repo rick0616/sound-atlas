@@ -11,6 +11,7 @@ import {
 } from '../../../core/phoneticSynth';
 import { InlineWord } from '../../../components/WordChip';
 import { AudioWord, McWord, PhoneticGuide } from '../../../components/PhoneticGuide';
+import { Chip, Fold, TopicTabs } from '../../../components/TopicKit';
 import { HUNMIN_INITIALS, MULTI_READINGS, SINO_FEATURES, SINO_ROWS } from './sino';
 
 const enc = encodeURIComponent;
@@ -60,10 +61,9 @@ function HanjaLookup({ lang }: { lang: LanguageModule }) {
   const [q, setQ] = useState('學');
   const chars = [...new Set([...q].filter((c) => /\p{Script=Han}/u.test(c)))].slice(0, 8);
   return (
-    <div className="tool-card converter">
-      <h3 style={{ margin: 0 }}>查一個漢字的中古音</h3>
+    <div className="converter">
       <label className="field">
-        <span>輸入漢字（繁簡皆可）。表裡有的字直接顯示並可點擊發音，其他字給你外部辭典連結。</span>
+        <span>輸入漢字（繁簡皆可），看它的中古音和各地讀音。表裡有的字直接顯示並可點擊發音，其他字給你外部辭典連結。</span>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="例如 學、韓國、音樂" />
       </label>
       {chars.map((c) => {
@@ -128,7 +128,6 @@ function HanjaLookup({ lang }: { lang: LanguageModule }) {
 
 export default function SinoKorean({ lang }: { lang: LanguageModule }) {
   const [tag, setTag] = useState<string | null>(null);
-  const [guideOpen, setGuideOpen] = useState(true);
   const [, bumpVoices] = useState(0);
   useEffect(() => onVoicesChanged(() => bumpVoices((n) => n + 1)), []);
 
@@ -151,19 +150,15 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         </p>
       </div>
 
-      <h2>對應規律</h2>
-      <p className="muted">點一個規律，下面的表只顯示相關的字。</p>
-      <div className="chips">
-        <button type="button" className={`chip ${tag === null ? 'on' : ''}`} onClick={() => setTag(null)}><b>全部</b></button>
-        {SINO_FEATURES.map((f) => (
-          <button key={f.id} type="button" className={`chip ${tag === f.id ? 'on' : ''}`} onClick={() => setTag(f.id)}>
-            <b>{f.title}</b>
-          </button>
-        ))}
+      <TopicTabs tabs={[
+        { id: 'table', label: '對應規律', content: (<>
+      <p className="muted">點一個規律，看說明和相關的字；表格裡的讀音都能點來聽。</p>
+      <div className="pills">
+        <Chip on={tag === null} onClick={() => setTag(null)} label="全部" sub={SINO_ROWS.length} />
+        {SINO_FEATURES.map((f) => <Chip key={f.id} on={tag === f.id} onClick={() => setTag(f.id)} label={f.title} />)}
       </div>
       {feature ? (
         <div className="callout">
-          <p><b>{feature.title}</b></p>
           <p className={feature.id === 'ny' ? 'old' : undefined}>{feature.body}</p>
           {feature.id === 'l' ? (
             <p><Link to={`/${lang.code}/topics/north-south`}>→ 頭音法則與南北韓差異</Link></p>
@@ -171,27 +166,15 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         </div>
       ) : null}
 
-      <div className="audio-legend">
-        <p className="muted">
-          <b>點表格任一欄都能聽：</b>
+      <Fold label="聲音從哪來，音標怎麼讀">
+        <p>
           中古漢語為 AI 人聲擬音（漢火擬音，即時播放）；
           台語優先用教育部辭典真人音檔（缺檔改模擬）；
           粵語{hasYue ? '使用系統粵語語音' : '使用瀏覽器粵語模擬'}；
           華語{hasCmn ? '使用系統中文語音' : '使用瀏覽器模擬'}。
+          音標見<Link to="?tab=phonetic">〈音標速查表〉</Link>。
         </p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            setGuideOpen(true);
-            setTimeout(() => {
-              document.getElementById('phonetic-guide')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }, 0);
-          }}
-        >
-          看不懂音標？跳到對照表 ↓
-        </button>
-      </div>
+      </Fold>
 
       <div className="table-wrap">
         <table>
@@ -243,19 +226,10 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         韓語欄的「륙／육」：前者是漢字本音（北韓寫法、詞中讀音），後者是南韓詞首套用頭音法則後的讀音。
       </p>
 
-      {!tag ? (
-        <div className="cards">
-          {SINO_FEATURES.map((f) => (
-            <button key={f.id} type="button" className="card" style={{ textAlign: 'left', font: 'inherit' }} onClick={() => setTag(f.id)}>
-              <div className="card-title">{f.title}</div>
-              <p className={f.id === 'ny' ? 'old' : undefined}>{f.body}</p>
-            </button>
-          ))}
-        </div>
-      ) : null}
 
-      <HanjaLookup lang={lang} />
-
+        </>) },
+        { id: 'lookup', label: '查一個字', content: <HanjaLookup lang={lang} /> },
+        { id: 'hunmin', label: '訓民正音', content: (<>
       <h2>訓民正音的字母表，就是一張中古漢語聲母表</h2>
       <p>
         《訓民正音》每個初聲字母都附一個例字，像「ㄱ 如君字初發聲」。把這些例字拿去查中古漢語，會發現它們剛好分屬三十六字母裡不同的聲母，
@@ -287,11 +261,12 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
           <b>ㆁ 業：</b>疑母 ŋ-。今天的 {w('업', '業')} 已經沒有 [ŋ] 開頭，但 15 世紀的字母表還替它留了位置。
         </li>
         <li>
-          <b>ㅿ 穰、日母：</b>見上面的「日母 → ㅿ → ∅」。
+          <b>ㅿ 穰、日母：</b>見〈對應規律〉的「日母 → ㅿ → ∅」。
         </li>
       </ul>
 
-      <h2>一字多音：中古漢語的「破讀」</h2>
+        </>) },
+        { id: 'multi', label: '一字多音', content: (<>
       <p>
         中古漢語常用改變聲調或讀音來區分意思（四聲別義、破讀），韓國漢字音把這些區別也一起借過來了。
       </p>
@@ -314,13 +289,9 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
         </table>
       </div>
 
-      <h2>怎麼讀擬音與音標</h2>
-      <PhoneticGuide
-        defaultTab="mc"
-        collapsible
-        open={guideOpen}
-        onOpenChange={setGuideOpen}
-      />
+        </>) },
+        { id: 'phonetic', label: '音標速查表', content: (<>
+      <PhoneticGuide defaultTab="mc" />
       <ul>
         <li>
           擬音是學術推測，各家（高本漢、王力、鄭張尚芳、潘悟雲、Baxter）不同；Wiktionary 與韻典網可對照多家擬音與《廣韻》反切。
@@ -330,6 +301,9 @@ export default function SinoKorean({ lang }: { lang: LanguageModule }) {
           <a href="https://github.com/hanhuo-org/niyin" target="_blank" rel="noreferrer">漢火擬音（Hanfire Niyin v1.0）</a>（Apache-2.0）依《廣韻》切韻音系離線產生；台語真人發音取自教育部《臺灣台語常用詞辭典》（CC BY-ND 3.0 TW）；無系統語音或詞目缺檔時由 eSpeak-NG（WebAssembly）備援模擬。
         </li>
       </ul>
+
+        </>) },
+      ]} />
 
       <h2>延伸閱讀</h2>
       <ul>

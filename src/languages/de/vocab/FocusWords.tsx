@@ -66,7 +66,7 @@ function FocusWords({ area }: { area: FocusArea }) {
   const list = sorted && often ? [...chosen].sort(byWorth) : chosen;
   return (
     <>
-      <div className="chips">
+      <div className="filter-bar"><div className="pills">
         {themes.map((t) => (
           <Chip
             key={t.id} on={t.id === theme.id} label={t.title}
@@ -74,9 +74,8 @@ function FocusWords({ area }: { area: FocusArea }) {
             onClick={() => { setLevel(null); setParams({ theme: t.id }, { replace: true }); }}
           />
         ))}
-      </div>
-      <h2>{theme.title} <small className="muted" lang="de">{theme.native}</small></h2>
-      {theme.note ? <p className="muted">{theme.note}</p> : null}
+      </div></div>
+      <p className="muted"><b lang="de">{theme.native}</b>{theme.note ? <>：{theme.note}</> : null}</p>
       <div className="toolbar de-focus-tools">
         <label className="small">
           <input type="checkbox" checked={hide} onChange={(e) => { setHide(e.target.checked); localStorage.setItem(HIDE_KEY, e.target.checked ? '1' : '0'); }} /> 先遮住意思
