@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom';
 import type { Analysis, LanguageModule } from '../core/types';
 import { Headword } from './Headword';
+import { recordedAs, useRecordings } from '../core/recordings';
 import { RecordingCredit, SpeakButton } from './Speak';
 
-/** `head`: shown and spoken instead of what was analysed (der Umzug for Umzug, übersetzen for über|setzen). */
-export function AnalysisView({ lang, analysis, compact, head }: { lang: LanguageModule; analysis: Analysis; compact?: boolean; head?: string }) {
+/**
+ * `head`: shown and spoken instead of what was analysed (der Umzug for Umzug, übersetzen for über|setzen).
+ * `written`: the spelling whose reading was analysed (学校 for がっこう), which a recording is found by.
+ */
+export function AnalysisView({ lang, analysis, compact, head, written = '' }: { lang: LanguageModule; analysis: Analysis; compact?: boolean; head?: string; written?: string }) {
+  const recorded = recordedAs(useRecordings(written, lang.ttsLang), analysis.input);
+  const say = head ?? (recorded ? written : analysis.input);
   const ruleName = (id: string) => lang.rules.find((r) => r.id === id)?.name ?? id;
   return (
     <div className="analysis">
@@ -16,8 +22,8 @@ export function AnalysisView({ lang, analysis, compact, head }: { lang: Language
           {analysis.romanization ? <div className="roman">{analysis.romanization}</div> : null}
         </div>
         <div className="analysis-say">
-          <SpeakButton text={head ?? analysis.input} lang={lang.ttsLang} label="播放" />
-          <RecordingCredit text={head ?? analysis.input} lang={lang.ttsLang} />
+          <SpeakButton text={say} lang={lang.ttsLang} label="播放" />
+          <RecordingCredit text={say} lang={lang.ttsLang} />
         </div>
       </div>
       {analysis.unread ? (

@@ -179,7 +179,7 @@ function Layout() {
       </main>
       <footer className="foot">
         {mod?.code === 'ja'
-          ? '發音以東京標準語為準，由規則引擎從假名推導，漢字的讀音由 kuromoji 斷詞推測；單詞的音調（アクセント）取自 UniDic（BSD 授權），複合詞、活用形與句子的音調尚未支援；字典取自 JMdict／KANJIDIC2（EDRDG，CC BY-SA 4.0）。語音使用瀏覽器內建 TTS。'
+          ? '發音以東京標準語為準，由規則引擎從假名推導，漢字的讀音由 kuromoji 斷詞推測；單詞的音調（アクセント）取自 UniDic（BSD 授權），複合詞、活用形與句子的音調尚未支援；字典取自 JMdict／KANJIDIC2（EDRDG，CC BY-SA 4.0）。約 1,300 個常用字播放 Tofugu／WaniKani 的真人錄音（CC BY-SA 4.0），其餘使用瀏覽器內建 TTS。'
           : mod?.code === 'de'
             ? '德文的釋義與例句由本站自行整理，查證請用 DWDS、Duden（每個詞的抽屜裡都有連結）。單字優先播放 Wikimedia Commons 的真人錄音，沒有錄音的字和句子使用瀏覽器內建 TTS，或下載的 AI 語音 Thorsten（Piper）。'
             : '發音以《표준 발음법》為準，由規則引擎推導；ㄴ 添加、漢字詞緊音化等需查詞彙表，未收錄的詞可能有誤。語音使用瀏覽器內建 TTS，或下載的 AI 語音 KSS（Piper；CC BY-NC-SA 4.0，限非商業使用）。'}

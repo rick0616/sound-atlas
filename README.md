@@ -83,7 +83,7 @@
 
 ### 三種語言共用
 
-- **點字查詢**：網站上任何單字都能點；歌詞、單字卡和德文例句裡的每個字也能點。點了會播放發音（德文單字優先用真人錄音，其餘用瀏覽器 TTS；德文句子與韓文可以改用下載的 AI 語音）、打開抽屜顯示意思與發音，並附外部連結（YouGlish、Forvo，以及 Naver、Jisho、DWDS、Duden 等該語言的字典）。
+- **點字查詢**：網站上任何單字都能點；歌詞、單字卡和德文例句裡的每個字也能點。點了會播放發音（德文單字與日文常用字優先用真人錄音，其餘用瀏覽器 TTS；德文句子與韓文可以改用下載的 AI 語音）、打開抽屜顯示意思與發音，並附外部連結（YouGlish、Forvo，以及 Naver、Jisho、DWDS、Duden 等該語言的字典）。
 - **單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、原句與翻譯，還有自己寫的「記憶救星」。德文的每一塊（zer-、werfen、-ung）也能各寫一句，所有含這塊的字共用。
   - **複習**：間隔重複，除了翻卡片也能打字作答：例句挖空、看意思寫字、德文名詞的性與複數。可以自己加主題，只複習一個主題；德文從句子本存進來的字會自動依文章分組，也能只複習一篇。
   - **Anki**：下載 TSV，或用 AnkiConnect 一鍵送進 Anki；也能從 Anki 匯入純文字筆記或整個牌組，連複習進度一起帶回來。
@@ -116,8 +116,8 @@ src/
   core/
     types.ts          LanguageModule 介面：所有語言共用的契約
     registry.ts       註冊語言（新增語言只改這裡）
-    tts.ts            播放發音：有真人錄音的德文單字放錄音，其餘用選好的語音（Web Speech API 或 Piper）
-    recordings.ts     德文單字的真人錄音（Wikimedia Commons）
+    tts.ts            播放發音：有真人錄音的單字放錄音，其餘用選好的語音（Web Speech API 或 Piper）
+    recordings.ts     單字的真人錄音：德文（Wikimedia Commons）、日文（Tofugu／WaniKani）
     piper/            AI 語音（德文 Thorsten、韓文 KSS）：voices.ts 語音清單，voice.ts 下載、保存與播放，worker.ts 合成，phonemes.ts 把文字變成模型的輸入
     phonetics.ts      Baxter／台羅／粵拼 → IPA 與 eSpeak 音素
     phoneticSynth.ts  點聽：系統語音 → 教育部台語音檔 → eSpeak-NG（WebAssembly）
@@ -230,6 +230,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - `public/data/de-fugen.tsv`：約 3,800 個德文名詞當複合詞的第一個詞時接什麼（Arbeit-s-、Haus-），附個數與例字（0.2 MB，gzip 後約 70 KB，打開〈複合名詞什麼時候加 s〉時下載）。從 `de-dict.tsv` 的詞和 [tagesschau 2018–2023 報導](https://huggingface.co/datasets/bjoernp/tagesschau-2018-2023)裡出現的詞統計，只存單字與個數，不含報導內容。由 `scripts/build_de_fugen.py` 產生，以 CC BY-SA 4.0 釋出。
 - `public/data/de-examples.tsv`：約 2.65 萬個字典詞的例句（2.8 MB，gzip 後約 1.3 MB，查字典裡的字時下載）。多半取自 [Tatoeba](https://tatoeba.org/)（CC BY 2.0 FR，附句子編號），翻譯是中文，沒有中文就用英文；其餘取自德文 Wiktionary（CC BY-SA 4.0）或自行撰寫（`scripts/de_examples.txt`）。由 `scripts/build_de_examples.py` 產生，沒有逐句校對。
 - `public/data/de-audio.tsv`：約 4.7 萬個德文詞形的真人錄音在 [Wikimedia Commons](https://commons.wikimedia.org/) 的檔名（0.6 MB，gzip 後約 0.2 MB，打開德文頁面時下載）。清單取自 [kaikki.org](https://kaikki.org/dictionary/German/) 抽取的英文 Wiktionary，由 `scripts/build_de_audio.py` 產生。錄音不存進 repo，播放時直接連到 Commons；錄音的人與授權在每個檔案的頁面，查詢頁與抽屜的「真人錄音 ↗」會連過去。奧地利、瑞士等地的錄音，以及有兩種重音的字（übersetzen、umfahren）不收，這些字用系統語音。
+- `public/data/ja-audio.tsv`：約 1,300 個日文單字的真人錄音檔名（25 KB），錄音來自 [Tofugu／WaniKani](https://github.com/tofugu/japanese-vocabulary-pronunciation-audio)（CC BY-SA 4.0），播放時直接連到那個 repo 的固定版本。原始檔有兩位說話者，只收東京腔的男聲，關西腔的女聲音調不同所以不收；有兩種常見讀音的字也不收。由 `scripts/build_ja_audio.py` 產生。
 - 日文斷詞：[kuromoji.js](https://github.com/takuyaa/kuromoji.js)（Apache-2.0）與它內附的 mecab-ipadic 字典（© NAIST）；建置時從 `node_modules/kuromoji/dict` 複製到 `dist/kuromoji/`，附上 IPADIC 授權（`NOTICE.md`）。
 - 中古音音檔 `public/audio/mc/*.mp3`：用[漢火擬音（Hanfire Niyin）](https://github.com/hanhuo-org/niyin) v1.0（Apache-2.0）離線合成；台語發音播放[教育部臺灣台語常用詞辭典](https://sutian.moe.edu.tw/)的音檔（經 ChhoeTaigi 的鏡像），不存進 repo。
 - 語音合成：[spellophone](https://github.com/Spelling-Creator/spellophone)（eSpeak-NG 的 WebAssembly 版，GPL-3.0-or-later），建置時把語音資料複製到 `dist/espeak-ng-data/`。
@@ -256,7 +257,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 ### 其他
 
 - YouGlish 內嵌播放器需要 API key；目前用外部連結。若要內嵌，可在 `WordPanel.tsx` 加一個 provider，key 放 `VITE_YOUGLISH_KEY`。
-- 德文真人錄音只有單字，要連網；名詞的冠詞是另一個錄音，和名詞接著播。句子、沒有錄音的字與離線時用 TTS。
+- 德文真人錄音只有單字，要連網；名詞的冠詞是另一個錄音，和名詞接著播。句子、沒有錄音的字與離線時用 TTS。日文錄音只認漢字寫法，輸入假名（ねこ）仍用 TTS。
 - AI 語音只用一個執行緒（GitHub Pages 不能設定多執行緒要的標頭），舊手機會比較慢；少於 8 個字母的德文單字、單音節的韓文字唸不好，改用瀏覽器語音。
 - TTS 依賴系統語音。macOS：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入韓文（Yuna）、日文、德文語音。
 - 德文字典的中文意思與例句多半取自 Wiktionary 和 Tatoeba，沒有逐字校對；頁面上會標出來源。
