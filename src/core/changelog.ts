@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 61,
+    date: '2026-12-25 10:45',
+    title: '網站換了新圖示',
+    items: [
+      { text: '新圖示是一顆用聲波畫成的地球儀，不再只有韓文的「한」。瀏覽器分頁和手機主畫面都會換。' },
+      { text: 'iPhone 已經加到主畫面的不會自動換，要看到新圖示得刪掉再加一次。刪除前先確認單字卡已經同步或匯出。', to: '/sync' },
+    ],
+  },
+  {
     id: 60,
     date: '2026-12-25 10:06',
     title: '韓文可以用新的 AI 語音，日文常用字放真人錄音',

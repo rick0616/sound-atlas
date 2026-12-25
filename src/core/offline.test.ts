@@ -129,6 +129,7 @@ it('the site can be put on a home screen: its pictures exist', () => {
   for (const { src } of m.icons) expect(existsSync(`public/${src}`), src).toBe(true);
   // An id would be read from the root of the address, which other sites share.
   expect(m).not.toHaveProperty('id');
-  expect(readFileSync('index.html', 'utf8')).toContain('/icons/180.png');
-  expect(existsSync('public/icons/180.png')).toBe(true);
+  const linked = [...readFileSync('index.html', 'utf8').matchAll(/href="(\/icons\/[^"]+)"/g)].map((x) => x[1]);
+  expect(linked).toContain('/icons/180.png');
+  for (const src of linked) expect(existsSync(`public${src}`), src).toBe(true);
 });
