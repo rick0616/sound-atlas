@@ -83,7 +83,7 @@
 
 ### 三種語言共用
 
-- **點字查詢**：網站上任何單字都能點；歌詞、單字卡和德文例句裡的每個字也能點。點了會播放發音（德文單字優先用真人錄音，其餘用瀏覽器 TTS；德文句子可以改用下載的 AI 語音）、打開抽屜顯示意思與發音，並附外部連結（YouGlish、Forvo，以及 Naver、Jisho、DWDS、Duden 等該語言的字典）。
+- **點字查詢**：網站上任何單字都能點；歌詞、單字卡和德文例句裡的每個字也能點。點了會播放發音（德文單字優先用真人錄音，其餘用瀏覽器 TTS；德文句子與韓文可以改用下載的 AI 語音）、打開抽屜顯示意思與發音，並附外部連結（YouGlish、Forvo，以及 Naver、Jisho、DWDS、Duden 等該語言的字典）。
 - **單字卡**：查詢頁或單字抽屜按「＋ 加入單字卡」，卡片含發音、意思、詞源、聯想詞、原句與翻譯，還有自己寫的「記憶救星」。德文的每一塊（zer-、werfen、-ung）也能各寫一句，所有含這塊的字共用。
   - **複習**：間隔重複，除了翻卡片也能打字作答：例句挖空、看意思寫字、德文名詞的性與複數。可以自己加主題，只複習一個主題；德文從句子本存進來的字會自動依文章分組，也能只複習一篇。
   - **Anki**：下載 TSV，或用 AnkiConnect 一鍵送進 Anki；也能從 Anki 匯入純文字筆記或整個牌組，連複習進度一起帶回來。
@@ -118,7 +118,7 @@ src/
     registry.ts       註冊語言（新增語言只改這裡）
     tts.ts            播放發音：有真人錄音的德文單字放錄音，其餘用選好的語音（Web Speech API 或 Piper）
     recordings.ts     德文單字的真人錄音（Wikimedia Commons）
-    piper/            德文 AI 語音 Thorsten：voice.ts 下載、保存與播放，worker.ts 合成，phonemes.ts 把文字變成模型的輸入
+    piper/            AI 語音（德文 Thorsten、韓文 KSS）：voices.ts 語音清單，voice.ts 下載、保存與播放，worker.ts 合成，phonemes.ts 把文字變成模型的輸入
     phonetics.ts      Baxter／台羅／粵拼 → IPA 與 eSpeak 音素
     phoneticSynth.ts  點聽：系統語音 → 教育部台語音檔 → eSpeak-NG（WebAssembly）
     lyrics.ts         LRCLIB 搜尋、LRC 時間軸清除、歌詞存取
@@ -197,7 +197,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - **例句點字**：要讓例句的每個字都能點，用 `TapText`（單字卡、複習、填空、德文例句都用它），斷詞在 `src/core/pieces.ts`，跟歌詞頁共用。德文由模組的 `wordIn` 照句子判斷：先看拆開的可分動詞和虛詞表，再查站上的字表與內建字典。
 - **填空**：`src/core/quiz.ts` 依複習次數輪流出題，對錯只用來建議評分。語言特有的部分（ä 打成 ae、變化形、性與複數、漢字的讀音）由模組的 `quiz` 提供，沒有也能考例句挖空和看意思寫字。
 - **離線**：`vite.config.ts` 的 `offlinePlugin` 把這次 build 的首頁和檔案清單填進 `src/sw.js`，輸出 `dist/sw.js`。有網路時首頁一律拿最新的（超過 3 秒才用存好的）；`public/data` 的網址帶雜湊，存一次就不再下載。開發伺服器不啟用，要試離線請用 `npm run build && npm run preview`。
-- **德文 AI 語音**：模型不在 repo 裡，使用者按下載時才從 Hugging Face 抓（固定版本並核對 SHA-256），和 15 MB 的 onnxruntime 一起存進 Cache Storage 的 `sound-atlas-voice`。文字先經過 `src/languages/de/sayable.ts` 展開日期、年份與縮寫，再由 eSpeak-NG 轉成音素；`phonemes.test.ts` 用官方 piper-tts 的輸出核對。換模型時，網址、大小、雜湊與 `phonemes.ts` 的符號表要一起改。
+- **德文、韓文 AI 語音**：模型不在 repo 裡，使用者按下載時才從 Hugging Face 抓（固定版本並核對 SHA-256），和 15 MB 的 onnxruntime 一起存進 Cache Storage 的 `sound-atlas-voice`。文字先經過 `src/languages/<語言>/sayable.ts`，再由 eSpeak-NG 轉成音素：德文展開日期、年份與縮寫；韓文展開數字後用 `pronounce.ts` 改寫成實際發音，所以改發音規則也會改變它怎麼唸；`phonemes.test.ts` 用官方 piper-tts 的輸出核對。換模型時，`voices.ts` 的網址、大小、雜湊與 `phonemes.ts` 的符號表要一起改。加一種語言：`voices.ts`、`worker.ts` 的 `SAYABLE`、`phonemes.ts` 的 `LEARNED`，以及 `vite.config.ts` 的 eSpeak 字典。
 - **主題**：`Card.topics` 是使用者加的；沒加過就用字表的主題（`CardInfo.topics`，德文 24 組），後者不存進卡片。文章也不存：`sortArticles` 用卡片的例句對回句子本，找不到才用 `Card.source`。
 - **句子本**：`src/core/quotes.ts` 的 `readPaste` 分開句子和網址，`backLink` 用 `#:~:text=` 連回原文（只接受 http／https），`articlesOf` 把同一篇的句子收成一組，`patternOf` 取骨架，`highlights` 取標起來的字，`lastSource` 找下一句要沿用的出處，`compare` 逐字比對。
 
@@ -234,6 +234,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 - 中古音音檔 `public/audio/mc/*.mp3`：用[漢火擬音（Hanfire Niyin）](https://github.com/hanhuo-org/niyin) v1.0（Apache-2.0）離線合成；台語發音播放[教育部臺灣台語常用詞辭典](https://sutian.moe.edu.tw/)的音檔（經 ChhoeTaigi 的鏡像），不存進 repo。
 - 語音合成：[spellophone](https://github.com/Spelling-Creator/spellophone)（eSpeak-NG 的 WebAssembly 版，GPL-3.0-or-later），建置時把語音資料複製到 `dist/espeak-ng-data/`。
 - 德文 AI 語音：[Piper](https://github.com/OHF-Voice/piper1-gpl) 的 [de_DE-thorsten-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/medium)（63 MB，用 [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice) 的 CC0 錄音訓練），用 [onnxruntime-web](https://github.com/microsoft/onnxruntime)（MIT）執行。
+- 韓文 AI 語音：Piper 的 [ko_KR-kss-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/ko/ko_KR/kss/medium)（63 MB），用 [KSS Dataset](https://www.kaggle.com/datasets/bryanpark/korean-single-speaker-speech-dataset) 訓練，錄音授權 CC BY-NC-SA 4.0，**只限非商業使用**：網站若要收費或放廣告，要先拿掉這個語音。
 - 外來語來源、英文釋義、同義／衍生詞：查詢時即時讀取英文 Wiktionary（CC BY-SA），不存進 repo。
 - 德文新聞單字，以及 `scripts/de_news_words.txt`（字典要多收的詞）：選字時參考了 [bjoernp/tagesschau-2018-2023](https://huggingface.co/datasets/bjoernp/tagesschau-2018-2023)（約 2.2 萬篇報導）的詞頻，只用來決定收哪些字，報導內容不在 repo 裡；釋義、拆解、記憶路徑與例句都是自己寫的。職場單字是人工挑選，沒有詞頻依據。
 
@@ -256,7 +257,7 @@ scripts/              產生 public/data 的 Python 腳本，用法寫在每個�
 
 - YouGlish 內嵌播放器需要 API key；目前用外部連結。若要內嵌，可在 `WordPanel.tsx` 加一個 provider，key 放 `VITE_YOUGLISH_KEY`。
 - 德文真人錄音只有單字，要連網；名詞的冠詞是另一個錄音，和名詞接著播。句子、沒有錄音的字與離線時用 TTS。
-- 德文 AI 語音只用一個執行緒（GitHub Pages 不能設定多執行緒要的標頭），舊手機會比較慢；少於 8 個字母的單字唸不好，改用瀏覽器語音。
+- AI 語音只用一個執行緒（GitHub Pages 不能設定多執行緒要的標頭），舊手機會比較慢；少於 8 個字母的德文單字、單音節的韓文字唸不好，改用瀏覽器語音。
 - TTS 依賴系統語音。macOS：系統設定 → 輔助使用 → 朗讀內容 → 系統語音 → 管理語音，加入韓文（Yuna）、日文、德文語音。
 - 德文字典的中文意思與例句多半取自 Wiktionary 和 Tatoeba，沒有逐字校對；頁面上會標出來源。
 - 單字卡、筆記、歌詞、句子都只存在瀏覽器的 localStorage，清掉瀏覽器資料就沒了。要保險就開啟 GitHub 同步，或在單字卡、筆記本、句子本頁按「備份」匯出 JSON。

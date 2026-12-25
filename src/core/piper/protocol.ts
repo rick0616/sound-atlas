@@ -1,5 +1,7 @@
 /** What the page and the worker say to each other. */
-export interface Start { store: string; model: string; wasm: string; espeakData: string }
+import type { PiperLang } from './voices';
+
+export interface Start { lang: PiperLang; store: string; model: string; wasm: string; espeakData: string }
 /** `slowness`: 1 is the voice's own speed, 2 takes twice as long. */
 export interface Order { id: number; text: string; slowness: number }
 /** One per sentence. */

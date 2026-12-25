@@ -1,9 +1,10 @@
 /**
  * Says a text: a German word with a recording by a person is played (recordings.ts), anything else
  * is read by the voice chosen in the header: one of the browser's Web Speech API (free, offline on
- * macOS/iOS), or for German the one that can be downloaded (piper/voice.ts).
+ * macOS/iOS), or for German and Korean the one that can be downloaded (piper/).
  */
 import { canPiper, piperState, speakPiper, stopPiper, warmPiper } from './piper/voice';
+import { piperLang, VOICES } from './piper/voices';
 import { loadRecordings, playRecordings, recordingsFor, stopRecording } from './recordings';
 
 let cachedVoices: SpeechSynthesisVoice[] = [];
@@ -147,16 +148,18 @@ export function setVoiceName(lang: string, name: string | null): void {
 
 /** The name the downloaded voice is chosen by; no voice of a browser is called this. */
 export const PIPER = 'piper';
-export const speaksPiper = (lang: string) => normLang(lang).split('-')[0] === 'de';
-export const usesPiper = (lang: string) => speaksPiper(lang) && getVoiceName(lang) === PIPER && piperState().is === 'ready' && canPiper();
-
-/** It learned from sentences: a short word alone (Küche, tun) comes out worse than from the browser. */
-const forPiper = (text: string, lang: string) => usesPiper(lang) && (/\s/.test(text.trim()) || text.length >= 8 || !hasVoiceFor(lang));
+/** The language of the downloaded voice where it is the one that reads. */
+function piperFor(lang: string) {
+  const code = piperLang(lang);
+  return code && getVoiceName(lang) === PIPER && piperState(code).is === 'ready' && canPiper() ? code : undefined;
+}
+export const usesPiper = (lang: string) => !!piperFor(lang);
 
 /** Before the first tap: loads what is needed to say a word or sentence at once. */
 export function prepareSpeech(lang: string): void {
   void loadRecordings(lang);
-  if (usesPiper(lang)) warmPiper();
+  const code = piperFor(lang);
+  if (code) warmPiper(code);
 }
 
 /** Without a network, a voice that is not on the device says nothing. */
@@ -205,7 +208,8 @@ export function speak(text: string, lang: string): void {
 }
 
 function readOut(text: string, lang: string): void {
-  if (forPiper(text, lang)) speakPiper(text, getRate() / 0.9, () => readAloud(text, lang));
+  const code = piperFor(lang);
+  if (code && (VOICES[code].reads(text) || !hasVoiceFor(lang))) speakPiper(code, text, getRate() / 0.9, () => readAloud(text, lang));
   else readAloud(text, lang);
 }
 

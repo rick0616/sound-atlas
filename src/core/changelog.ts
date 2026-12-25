@@ -27,6 +27,15 @@ export const changeDateTime = (date: string) => (date.includes(' ') ? `${date.re
 
 export const changelog: ChangeEntry[] = [
   {
+    id: 60,
+    date: '2026-12-25 10:06',
+    title: '韓文單字和句子可以用新的 AI 語音',
+    items: [
+      { text: '在頁首的語音選單選 KSS 下載（約 67 MB，只下載一次），之後沒有網路也能用。', to: '/ko/lookup' },
+      { text: '它唸的是站上顯示的實際發音，例如 신라 唸 [실라]、색연필 唸 [생년필]；3시、2.4% 這類數字也會唸對。單音節的字仍用瀏覽器的語音。' },
+    ],
+  },
+  {
     id: 59,
     date: '2026-12-25 09:29',
     title: '德文發音：單字放真人錄音，句子可以用新的 AI 語音',

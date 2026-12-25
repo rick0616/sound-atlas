@@ -12,6 +12,7 @@ const ESPEAK_DATA_FILES = [
   'cmn_dict.gz',
   'yue_dict.gz',
   'de_dict.gz',
+  'ko_dict.gz',
 ] as const;
 
 function espeakDataPlugin(): Plugin {

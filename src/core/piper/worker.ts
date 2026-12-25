@@ -1,10 +1,13 @@
-/** Makes the sound of German text with the Piper voice, beside the page so that it does not stand still. */
+/** Makes the sound of a text with a Piper voice, beside the page so that it does not stand still. */
 import { createEspeak } from '@spelling-creator/spellophone/browser';
 import espeakWasmUrl from '@spelling-creator/spellophone/wasm/espeak-ng.wasm?url';
 import * as ort from 'onnxruntime-web/wasm';
-import { sayable } from '../../languages/de/sayable';
+import { sayable as german } from '../../languages/de/sayable';
+import { sayable as korean } from '../../languages/ko/sayable';
 import { numbersOf } from './phonemes';
 import type { Answer, Order, Start } from './protocol';
+
+const SAYABLE = { de: german, ko: korean };
 
 const self_ = self as unknown as { onmessage: (e: MessageEvent<Start | Order>) => void; postMessage: (a: Answer, transfer?: Transferable[]) => void };
 
@@ -15,16 +18,16 @@ async function kept(store: string, url: string, load: boolean): Promise<ArrayBuf
   return have.arrayBuffer();
 }
 
-async function start({ store, model, wasm, espeakData }: Start) {
+async function start({ lang, store, model, wasm, espeakData }: Start) {
   const [runtime, voice, espeak] = await Promise.all([
     kept(store, wasm, true),
     kept(store, model, false),
-    createEspeak({ dataUrl: espeakData, wasmUrl: new URL(espeakWasmUrl, self.location.href).href, languages: ['de'] }),
+    createEspeak({ dataUrl: espeakData, wasmUrl: new URL(espeakWasmUrl, self.location.href).href, languages: [lang] }),
   ]);
   // GitHub Pages cannot send the headers that more threads need.
   ort.env.wasm.numThreads = 1;
   ort.env.wasm.wasmBinary = runtime;
-  return { espeak, session: await ort.InferenceSession.create(new Uint8Array(voice)) };
+  return { lang, espeak, session: await ort.InferenceSession.create(new Uint8Array(voice)) };
 }
 
 let ready: ReturnType<typeof start> | undefined;
@@ -39,8 +42,8 @@ self_.onmessage = async ({ data }) => {
   const { id, text, slowness } = data;
   wanted = id;
   try {
-    const { espeak, session } = await ready!;
-    const sentences = numbersOf(sayable(text), (clause) => espeak.phonemes(clause, { voice: 'de' }));
+    const { lang, espeak, session } = await ready!;
+    const sentences = numbersOf(SAYABLE[lang](text), (clause) => espeak.phonemes(clause, { voice: lang }), lang);
     if (!sentences.length) throw new Error('nothing to say');
     for (const [k, numbers] of sentences.entries()) {
       // Let a newer order in: what was tapped before it is not wanted any more.

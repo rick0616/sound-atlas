@@ -3,7 +3,9 @@
  * sounds of each clause, the punctuation goes between them, and each symbol has a number.
  */
 
-/** Symbol → number: its place in this list. From the voice's own file (de_DE-thorsten-medium.onnx.json). */
+import type { PiperLang } from './voices';
+
+/** Symbol → number: its place in this list. From the voices' own files (de_DE-thorsten-medium.onnx.json), the same for all. */
 const SYMBOLS = [
   ..."_^$ !'(),-.:;?abcdefhijklmnopqrstuvwxyzæçðøħŋœǀǁǂǃɐɑɒɓɔɕɖɗɘəɚɛɜɞɟɠɡɢɣɤɥɦɧɨɪɫɬɭɮɯɰɱɲɳɴɵɶɸɹɺɻɽɾʀʁʂʃʄʈʉʊʋʌʍʎʏʐʑʒʔʕʘʙʛʜʝʟʡʢʲˈˌːˑ˞βθχᵻⱱ0123456789\u0327\u0303\u032a\u032f\u0329ʰˤε↓#\"↑\u033a\u033bgʦX\u031d\u030aɝʷ",
   'aɪ', 'aʊ', 'ɔɪ', 'eɪ', 'oʊ',
@@ -12,10 +14,13 @@ const NUMBER = new Map(SYMBOLS.map((s, k) => [s, k]));
 const PAD = NUMBER.get('_')!;
 
 /**
- * eSpeak NG in the browser (1.52) writes two sounds differently from the one the voice learned from:
- * the r of drei like the r of der, and Asien without the glide after the i.
+ * eSpeak NG in the browser (1.52) writes some sounds differently from the one the voices learned from:
+ * the r of drei like the r of der, and Asien and 시에 without the glide after the i.
  */
-const asLearned = (ipa: string) => ipa.replace(/(?<=[pbtdkɡ])ɾ(?=[ˈˌ]?[aeiouyøœæɑɐəɛɜɪɔʊʏ])/gu, 'r').replace(/(?<![aɔe])ɪ(?=[ˈˌ]?[aeiouyøœæɑɐəɛɜɔʏ])/gu, 'ɪʲ');
+const LEARNED: Record<PiperLang, (ipa: string) => string> = {
+  ko: (ipa) => ipa.replace(/i(?= ?[ˈˌ]?[aeiouɐɛɯʌ])/gu, 'iʲ'),
+  de: (ipa) => ipa.replace(/(?<=[pbtdkɡ])ɾ(?=[ˈˌ]?[aeiouyøœæɑɐəɛɜɪɔʊʏ])/gu, 'r').replace(/(?<![aɔe])ɪ(?=[ˈˌ]?[aeiouyøœæɑɐəɛɜɔʏ])/gu, 'ɪʲ'),
+};
 
 export interface Clause {
   text: string;
@@ -45,7 +50,7 @@ export function clausesOf(text: string): Clause[] {
 }
 
 /** The numbers for each sentence. `sounds` gives the IPA of a clause. */
-export function numbersOf(text: string, sounds: (clause: string) => string): number[][] {
+export function numbersOf(text: string, sounds: (clause: string) => string, lang: PiperLang): number[][] {
   const out: number[][] = [];
   let sentence = '';
   const end = () => {
@@ -54,7 +59,7 @@ export function numbersOf(text: string, sounds: (clause: string) => string): num
   };
   for (const c of clausesOf(text)) {
     // (en) and (de) are where eSpeak changes to the sounds of another language and back.
-    sentence += asLearned(sounds(c.text).replace(/\([^)]+\)/g, '').replace(/\n/g, ' ')) + c.mark;
+    sentence += LEARNED[lang](sounds(c.text).replace(/\([^)]+\)/g, '').replace(/\n/g, ' ')) + c.mark;
     if (c.last) end();
     else sentence += ' ';
   }
